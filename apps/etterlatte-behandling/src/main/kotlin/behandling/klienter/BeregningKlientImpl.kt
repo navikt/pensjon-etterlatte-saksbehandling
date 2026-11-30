@@ -110,6 +110,11 @@ interface BeregningKlient {
         brukerTokenInfo: BrukerTokenInfo,
     ): AvkortingDto?
 
+    suspend fun hentManglendeInntektsaar(
+        behandlingId: UUID,
+        brukerTokenInfo: BrukerTokenInfo,
+    ): List<Int>
+
     suspend fun harAvkortingMedSanksjonGamleRegler(
         behandlingId: UUID,
         inntektsaar: Int,
@@ -222,6 +227,32 @@ class BeregningKlientImpl(
         } catch (e: Exception) {
             throw InternfeilException(
                 "Henting av avkorting for behandling med behandlingId=$behandlingId feilet",
+                e,
+            )
+        }
+    }
+
+    override suspend fun hentManglendeInntektsaar(
+        behandlingId: UUID,
+        brukerTokenInfo: BrukerTokenInfo,
+    ): List<Int> {
+        logger.info("Henter manglende inntektsår for behandling med behandlingId=$behandlingId")
+        try {
+            return downstreamResourceClient
+                .get(
+                    resource =
+                        Resource(
+                            clientId = clientId,
+                            url = "$resourceUrl/api/beregning/avkorting/$behandlingId/manglende-inntektsaar",
+                        ),
+                    brukerTokenInfo = brukerTokenInfo,
+                ).mapBoth(
+                    success = { resource -> resource.response.let { objectMapper.readValue(it.toString()) } },
+                    failure = { throwableErrorMessage -> throw throwableErrorMessage },
+                )
+        } catch (e: Exception) {
+            throw InternfeilException(
+                "Henting av manglende inntektsår for behandling med behandlingId=$behandlingId feilet",
                 e,
             )
         }

@@ -237,6 +237,11 @@ class BeregningKlientTest :
         brukerTokenInfo: BrukerTokenInfo,
     ): AvkortingDto? = null
 
+    override suspend fun hentManglendeInntektsaar(
+        behandlingId: UUID,
+        brukerTokenInfo: BrukerTokenInfo,
+    ): List<Int> = emptyList()
+
     override suspend fun harAvkortingMedSanksjonGamleRegler(
         behandlingId: UUID,
         inntektsaar: Int,

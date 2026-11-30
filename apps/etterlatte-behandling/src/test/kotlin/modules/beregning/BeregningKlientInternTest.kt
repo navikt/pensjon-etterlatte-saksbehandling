@@ -272,6 +272,16 @@ class BeregningKlientInternTest {
         }
 
     @Test
+    fun `henter manglende inntektsaar fra avkorting`() =
+        runBlocking<Unit> {
+            every {
+                avkortingService.manglendeInntektsaar(behandlingId = behandlingId, brukerTokenInfo = bruker)
+            } returns listOf(2027)
+
+            klient.hentManglendeInntektsaar(behandlingId, bruker) shouldBe listOf(2027)
+        }
+
+    @Test
     fun `sjekker sanksjon etter gamle regler for valgt aar`() =
         runBlocking<Unit> {
             val response = mockk<MaanederMedGammelSanksjonIAvkorting>()
@@ -301,6 +311,7 @@ class BeregningKlientInternTest {
                     false to { klient.hentOverstyrtBeregning(behandlingId, it) },
                     false to { klient.hentBeregning(behandlingId, it) },
                     false to { klient.hentAvkorting(behandlingId, it) },
+                    false to { klient.hentManglendeInntektsaar(behandlingId, it) },
                     false to { klient.hentSanksjoner(behandlingId, it) },
                     false to { klient.hentBeregningsgrunnlag(behandlingId, it) },
                     false to { klient.harAvkortingMedSanksjonGamleRegler(behandlingId, aar, it) },

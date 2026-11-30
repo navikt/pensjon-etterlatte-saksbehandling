@@ -121,7 +121,7 @@ Feil fra de flyttede tjenestene sendes videre uten automatisk forsøk mot den ga
 `BeregningModule` tilbyr en ikke-null intern klient. `KlientModule` velger mellom intern
 klient og HTTP-klient med bryteren. Hvis intern beregning er aktivert uten en konfigurert
 intern klient, feiler klientopprettelsen i stedet for å velge HTTP-klienten.
-UI-ens BFF har en egen miljøvariabel med samme navn som velger hvilken app forespørslene går til.
+Hver konsument har en egen miljøvariabel med samme navn som velger backend og tilhørende token-scope.
 
 Manifestene setter disse verdiene:
 
@@ -129,6 +129,10 @@ Manifestene setter disse verdiene:
 | --- | --- | --- | --- |
 | Behandling | `BRUK_INTERN_BEREGNING` | `false` | `false` |
 | UI | `BRUK_INTERN_BEREGNING` | `false` | `false` |
+| Beregning-kafka | `BRUK_INTERN_BEREGNING` | `false` | `false` |
+| Brev-api | `BRUK_INTERN_BEREGNING` | `false` | `false` |
+| Statistikk | `BRUK_INTERN_BEREGNING` | `false` | `false` |
+| Testdata-behandler | `BRUK_INTERN_BEREGNING` | `false` | Ikke deployet |
 | Beregning (CRUD-ruter) | `BRUK_INTERN_BEREGNING` | `true` | `false` |
 | Behandling | `BRUK_EGEN_DATABASE_FOR_BEREGNING` | `false` | `false` |
 
@@ -139,29 +143,58 @@ i `etterlatte-beregning`.
 Klienten bruker systemtoken fra behandling. Beregning må ha `BRUK_INTERN_BEREGNING=true`
 før disse operasjonene tas i bruk. CRUD-endepunktene er foreløpig deaktivert i prod.
 
-Sett `BRUK_EGEN_DATABASE_FOR_BEREGNING=true` når behandling sin database har de nødvendige
-dataene. Da bruker alle seks repositories behandling sin database, uten HTTP-kall.
+De flyttede tjenestene gjør validering, oppslag og responsmapping før CRUD-skriving der
+resultatet ikke avhenger av lagringen. Lokal behandlingsstatus oppdateres før det siste
+CRUD-kallet, og transaksjonen holdes åpen til kallet er fullført. Hvis kallet feiler,
+rulles lokale statusendringer tilbake. En eventuell transaksjon hos kalleren gjenbrukes.
+
+Etteroppgjør beregner både avkorting og resultat før én
+`PUT /api/beregning/intern/etteroppgjoer/{forbehandlingId}` lagrer dem atomisk.
+År og avkortingsreferanse kontrolleres før lagring. Beregning må deployes med dette
+endepunktet før behandling tar det i bruk. Ingen brytere eller databasedata flyttes av endringen.
+
+Dette gir ikke en felles transaksjon mellom appene: ved timeout etter at beregning har
+committet, kan fjernlagringen være gjennomført selv om behandling ruller tilbake.
+Den frittstående appen har allerede tilsvarende risiko fordi den lagrer før status
+oppdateres over HTTP. Ved uavklart utfall av en beregnings- eller avkortingslagring
+gjentas samme steg før arbeidet fortsetter. Dette gjelder ikke automatisk andre
+flertrinnsflyter. CRUD-klienten logger operasjon og tilgjengelig behandlings- eller
+ressursreferanse, uten payload, og sender feilen videre.
+Den samlede repository-operasjonen har også sin egen transaksjon ved lokal JDBC;
+den deltar ikke i behandling sin `DatabaseContext`.
+Resultatavhengig lokal lagring og hendelser i etteroppgjørsforbehandlingen skjer fortsatt
+etter beregningen. For øvrige flertrinnsflyter og gjenstående risiko, se
+[migreringsstatusen](../../.github/domenekontekst/beregning-migrering.md).
+
+Hold `BRUK_EGEN_DATABASE_FOR_BEREGNING=false` i prod gjennom CRUD-mellomsteget.
+Før lokal database aktiveres må dataflytting og de lokale transaksjonsgrensene avklares.
+Med `true` bruker alle seks repositories behandling sin database, uten HTTP-kall.
 Endringen krever deployment og omstart. Det finnes ingen automatisk fallback eller
 dobbeltskriving; ved bytte må dataene være oppdaterte i databasen som tas i bruk.
 
 Flyttet beregning er deaktivert i både dev og prod. UI bruker fortsatt den frittstående
 beregningsappen. Denne endringen klargjør koblingene og databasevalget; aktivering gjøres
 i en egen PR. Den eksisterende CRUD-bryteren i beregningsappen endres ikke.
-Kafka-konsumenter i andre apper bruker fortsatt beregningsappen.
+De øvrige konsumentene bruker fortsatt beregningsappen til deres egen bryter aktiveres.
 
 Ved senere aktivering deployer du først beregning med CRUD-rutene aktivert,
-deretter behandling med `BRUK_INTERN_BEREGNING=true` og til slutt UI med samme verdi.
+deretter behandling med `BRUK_INTERN_BEREGNING=true`. Aktiver så én konsument om gangen
+med samme verdi i konsumentens eget manifest. URL og scope byttes samlet. Ved rollback
+må konsumentene flyttes tilbake før rutene i behandling deaktiveres.
 Kontroller at beregningsbryterne i Unleash også gjelder `etterlatte-behandling`.
 De flyttede UI-kallene og interne servicekall bruker denne appens Unleash-kontekst.
 Etter aktivering kan du teste begge datakildene i dev ved å endre
 `BRUK_EGEN_DATABASE_FOR_BEREGNING` i behandling og deploye på nytt.
 Bruk testdata som finnes i den valgte databasen,
 og kontroller både lagring, uthenting, oppdatering og sletting.
-For å sende UI-trafikken tilbake til beregningsappen setter du UI-ens
-`BRUK_INTERN_BEREGNING=false` og deployer UI på nytt. Ikke deaktiver rutene i behandling
-mens UI fortsatt sender forespørsler dit.
-Når UI er flyttet tilbake, kan du også sette `BRUK_INTERN_BEREGNING=false` i behandling
-og deploye behandling på nytt for å sende interne kall tilbake til beregningsappen.
+Ved rollback flyttes UI og andre eksterne konsumenter tilbake til beregningsappen først.
+For UI setter du `BRUK_INTERN_BEREGNING=false` i BFF-en og deployer UI på nytt.
+Ikke deaktiver rutene i behandling mens konsumenter fortsatt sender forespørsler dit.
+Deretter kan du sette `BRUK_INTERN_BEREGNING=false` i behandling og deploye på nytt for
+å sende interne kall tilbake til beregningsappen. Behold CRUD-rutene i beregningsappen
+til ingen gamle instanser eller pågående kall trenger dem.
+Med uendret autoritativ database og bakoverkompatible datakontrakter krever dette
+ingen datasynkronisering. Rollback av rutingen angrer ikke lagrede endringer.
 
 ## Enhetstester
 

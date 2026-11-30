@@ -16,6 +16,9 @@ import no.nav.etterlatte.rapidsandrivers.ListenerMedLogging
 import org.slf4j.LoggerFactory
 import tools.jackson.module.kotlin.treeToValue
 
+/** Settes av innsendt-soeknad på søknader som journalføres der (B12). Se pensjon-etterlatte. */
+internal const val MOTTAKSFLYT_KEY = "@mottaksflyt"
+
 data class SoeknadSkyggeRequest(
     val soeknadId: String,
     val sakType: SakType,
@@ -41,6 +44,8 @@ internal class SoeknadSkyggeRiver(
 
     init {
         initialiserRiver(rapidsConnection, SoeknadInnsendtHendelseType.EVENT_NAME_INNSENDT) {
+            // Søknader i prosesseringsløpet i innsendt-soeknad publiserer et kompatibilitetsevent uten hele søknaden.
+            precondition { it.forbid(MOTTAKSFLYT_KEY) }
             validate { it.requireKey(SoeknadInnsendt.skjemaInfoKey) }
             validate { it.requireKey(SoeknadInnsendt.lagretSoeknadIdKey) }
             validate { it.requireKey(SoeknadInnsendt.fnrSoekerKey) }

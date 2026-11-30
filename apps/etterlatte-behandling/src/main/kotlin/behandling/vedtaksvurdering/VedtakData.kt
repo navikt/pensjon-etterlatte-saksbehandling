@@ -23,12 +23,6 @@ data class BeregningOgAvkorting(
     val avkorting: AvkortingDto? = null,
 )
 
-/**
- * Vedtaksdata som hentes fra beregning. Skilles ut slik at de kan hentes før transaksjonen som skriver vedtaket,
- * og ikke holder en SERIALIZABLE-transaksjon åpen mens vi venter på HTTP-kall.
- *
- * [vilkaarsvurderingUtfall] er utfallet som avgjorde hva som ble hentet, og kontrolleres på nytt når vedtaket skrives.
- */
 data class EksterneVedtaksdata(
     val vilkaarsvurderingUtfall: VilkaarsvurderingUtfall?,
     val beregningOgAvkorting: BeregningOgAvkorting?,

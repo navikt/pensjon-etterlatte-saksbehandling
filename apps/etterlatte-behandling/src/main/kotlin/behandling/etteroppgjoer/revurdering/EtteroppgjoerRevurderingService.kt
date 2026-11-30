@@ -303,10 +303,6 @@ class EtteroppgjoerRevurderingService(
     ): BeregnetEtteroppgjoerResultatDto =
         hentBeregnetResultatForRevurdering(behandlingId, hentForbehandlingForRevurdering(behandlingId), brukerTokenInfo)
 
-    /**
-     * Henter resultatet fra beregning uten egne databaseoppslag i behandling, og kan derfor kalles utenfor
-     * en transaksjon.
-     */
     fun hentBeregnetResultatForRevurdering(
         behandlingId: UUID,
         forbehandling: EtteroppgjoerForbehandling,

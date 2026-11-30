@@ -369,10 +369,6 @@ fun Route.vedtaksvurderingRoute(
     }
 }
 
-/**
- * Beregningsdataene hentes før transaksjonen åpnes, så SERIALIZABLE-transaksjonen ikke står åpen mens vi venter på
- * HTTP-kall. Ved serialiseringsfeil prøves bare den korte skrivingen på nytt.
- */
 private suspend fun opprettEllerOppdaterVedtak(
     vedtakBehandlingService: VedtakBehandlingService,
     behandlingId: UUID,

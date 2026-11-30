@@ -81,10 +81,6 @@ class VedtakBehandlingService(
 ) {
     private val logger = LoggerFactory.getLogger(this::class.java)
 
-    /**
-     * Henter vedtaksdataene fra beregning som [opprettEllerOppdaterVedtak] trenger. Databaseoppslagene gjøres i en
-     * kort transaksjon, og HTTP-kallene gjøres etter at den er lukket. Må derfor kalles utenfor en transaksjon.
-     */
     suspend fun hentEksterneVedtaksdata(
         behandlingId: UUID,
         brukerTokenInfo: BrukerTokenInfo,
@@ -114,10 +110,6 @@ class VedtakBehandlingService(
         )
     }
 
-    /**
-     * [eksterneVedtaksdata] bør hentes med [hentEksterneVedtaksdata] før transaksjonen åpnes. Hvis de ikke er
-     * oppgitt, hentes de fra beregning mens transaksjonen er åpen.
-     */
     fun opprettEllerOppdaterVedtak(
         behandlingId: UUID,
         brukerTokenInfo: BrukerTokenInfo,

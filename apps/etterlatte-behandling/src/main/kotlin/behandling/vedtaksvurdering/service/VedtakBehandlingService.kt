@@ -8,6 +8,7 @@ import no.nav.etterlatte.behandling.etteroppgjoer.revurdering.EtteroppgjoerRevur
 import no.nav.etterlatte.behandling.klienter.BeregningKlient
 import no.nav.etterlatte.behandling.klienter.TrygdetidKlient
 import no.nav.etterlatte.behandling.vedtaksvurdering.BeregningOgAvkorting
+import no.nav.etterlatte.behandling.vedtaksvurdering.EksterneVedtaksdata
 import no.nav.etterlatte.behandling.vedtaksvurdering.OppdaterSamordningsmelding
 import no.nav.etterlatte.behandling.vedtaksvurdering.OpprettVedtak
 import no.nav.etterlatte.behandling.vedtaksvurdering.Samordningsvedtak
@@ -21,6 +22,7 @@ import no.nav.etterlatte.behandling.vedtaksvurdering.erVedtakMedEtterbetaling
 import no.nav.etterlatte.behandling.vedtaksvurdering.klienter.SamordningsKlient
 import no.nav.etterlatte.behandling.vedtaksvurdering.routes.UnderkjennVedtakDto
 import no.nav.etterlatte.grunnlag.GrunnlagVersjonValidering.validerVersjon
+import no.nav.etterlatte.inTransaction
 import no.nav.etterlatte.libs.common.Regelverk
 import no.nav.etterlatte.libs.common.behandling.BehandlingType
 import no.nav.etterlatte.libs.common.behandling.DetaljertBehandling
@@ -78,9 +80,55 @@ class VedtakBehandlingService(
 ) {
     private val logger = LoggerFactory.getLogger(this::class.java)
 
+    /**
+     * Henter vedtaksdataene fra beregning som [opprettEllerOppdaterVedtak] trenger. Databaseoppslagene gjøres i en
+     * kort transaksjon, og HTTP-kallene gjøres etter at den er lukket. Må derfor kalles utenfor en transaksjon.
+     */
+    suspend fun hentEksterneVedtaksdata(
+        behandlingId: UUID,
+        brukerTokenInfo: BrukerTokenInfo,
+    ): EksterneVedtaksdata {
+        val (sakType, vilkaarsvurderingUtfall, etteroppgjoerForbehandling) =
+            inTransaction {
+                vedtaksvurderingRepository.hentVedtak(behandlingId)?.let {
+                    verifiserGyldigVedtakStatus(it.status, listOf(VedtakStatus.OPPRETTET, VedtakStatus.RETURNERT))
+                }
+                val behandling =
+                    behandlingService.hentDetaljertBehandling(behandlingId, brukerTokenInfo)
+                        ?: throw GenerellIkkeFunnetException()
+                val sak = sakLesDao.hentSak(behandling.sak) ?: throw GenerellIkkeFunnetException()
+                val etteroppgjoerForbehandling =
+                    if (behandling.revurderingsaarsak === Revurderingaarsak.ETTEROPPGJOER) {
+                        etteroppgjorRevurderingService.hentForbehandlingForRevurdering(behandlingId)
+                    } else {
+                        null
+                    }
+                Triple(
+                    sak.sakType,
+                    vilkaarsvurderingService.hentVilkaarsvurderingDto(behandlingId)?.resultat?.utfall,
+                    etteroppgjoerForbehandling,
+                )
+            }
+
+        return EksterneVedtaksdata(
+            vilkaarsvurderingUtfall = vilkaarsvurderingUtfall,
+            beregningOgAvkorting =
+                hentBeregningOgAvkorting(behandlingId, sakType, vilkaarsvurderingUtfall, brukerTokenInfo),
+            etteroppgjoerResultat =
+                etteroppgjoerForbehandling?.let {
+                    etteroppgjorRevurderingService.hentBeregnetResultatForRevurdering(behandlingId, it, brukerTokenInfo)
+                },
+        )
+    }
+
+    /**
+     * [eksterneVedtaksdata] bør hentes med [hentEksterneVedtaksdata] før transaksjonen åpnes. Hvis de ikke er
+     * oppgitt, hentes de fra beregning mens transaksjonen er åpen.
+     */
     fun opprettEllerOppdaterVedtak(
         behandlingId: UUID,
         brukerTokenInfo: BrukerTokenInfo,
+        eksterneVedtaksdata: EksterneVedtaksdata? = null,
     ): Vedtak {
         val vedtak = vedtaksvurderingRepository.hentVedtak(behandlingId)
 
@@ -90,7 +138,7 @@ class VedtakBehandlingService(
 
         val (behandling, vilkaarsvurdering, beregningOgAvkorting, _, trygdetider, etteroppgjoerResultat) =
             runBlocking {
-                hentDataForVedtak(behandlingId, brukerTokenInfo)
+                hentDataForVedtak(behandlingId, brukerTokenInfo, eksterneVedtaksdata)
             }
         validerVersjon(vilkaarsvurdering, beregningOgAvkorting, trygdetider, behandling)
 
@@ -750,6 +798,7 @@ class VedtakBehandlingService(
     private suspend fun hentDataForVedtak(
         behandlingId: UUID,
         brukerTokenInfo: BrukerTokenInfo,
+        forhaandshentedeVedtaksdata: EksterneVedtaksdata? = null,
     ): VedtakData =
         coroutineScope {
             val behandling =
@@ -767,72 +816,82 @@ class VedtakBehandlingService(
                     brukerTokenInfo = brukerTokenInfo,
                 )
 
-            val etteroppgjoerResultat =
-                if (behandling.revurderingsaarsak === Revurderingaarsak.ETTEROPPGJOER) {
-                    etteroppgjorRevurderingService.hentBeregnetResultatForRevurdering(
-                        behandlingId = behandling.id,
-                        brukerTokenInfo = brukerTokenInfo,
-                    )
-                } else {
-                    null
-                }
-
             when (behandling.behandlingType) {
                 BehandlingType.FØRSTEGANGSBEHANDLING, BehandlingType.REVURDERING -> {
                     val vilkaarsvurdering = vilkaarsvurderingService.hentVilkaarsvurderingDto(behandling.id)
+                    val vilkaarsvurderingUtfall = vilkaarsvurdering?.resultat?.utfall
 
-                    when (vilkaarsvurdering?.resultat?.utfall) {
-                        VilkaarsvurderingUtfall.IKKE_OPPFYLT -> {
-                            VedtakData(
-                                detaljertBehandling = behandling,
-                                vilkaarsvurdering = vilkaarsvurdering,
-                                beregningOgAvkorting = null,
-                                sak = sak,
-                                trygdetid = trygdetider,
-                                etteroppgjoerResultat = etteroppgjoerResultat,
+                    val eksterneVedtaksdata =
+                        if (forhaandshentedeVedtaksdata != null) {
+                            if (forhaandshentedeVedtaksdata.vilkaarsvurderingUtfall != vilkaarsvurderingUtfall) {
+                                throw VilkaarsvurderingEndretUnderveis()
+                            }
+                            forhaandshentedeVedtaksdata
+                        } else {
+                            EksterneVedtaksdata(
+                                vilkaarsvurderingUtfall = vilkaarsvurderingUtfall,
+                                beregningOgAvkorting =
+                                    hentBeregningOgAvkorting(
+                                        behandling.id,
+                                        sak.sakType,
+                                        vilkaarsvurderingUtfall,
+                                        brukerTokenInfo,
+                                    ),
+                                etteroppgjoerResultat =
+                                    if (behandling.revurderingsaarsak === Revurderingaarsak.ETTEROPPGJOER) {
+                                        etteroppgjorRevurderingService.hentBeregnetResultatForRevurdering(
+                                            behandlingId = behandling.id,
+                                            brukerTokenInfo = brukerTokenInfo,
+                                        )
+                                    } else {
+                                        null
+                                    },
                             )
                         }
 
-                        VilkaarsvurderingUtfall.OPPFYLT -> {
-                            val beregning =
-                                beregningKlient.hentBeregning(
-                                    behandlingId = behandling.id,
-                                    brukerTokenInfo = brukerTokenInfo,
-                                ) ?: throw GenerellIkkeFunnetException()
-
-                            val avkorting =
-                                if (sak.sakType == SakType.OMSTILLINGSSTOENAD) {
-                                    beregningKlient.hentAvkorting(
-                                        behandlingId = behandling.id,
-                                        brukerTokenInfo = brukerTokenInfo,
-                                    )
-                                } else {
-                                    null
-                                }
-
-                            val beregningOgAvkorting =
-                                BeregningOgAvkorting(
-                                    beregning = beregning,
-                                    avkorting = avkorting,
-                                )
-
-                            VedtakData(
-                                detaljertBehandling = behandling,
-                                vilkaarsvurdering = vilkaarsvurdering,
-                                beregningOgAvkorting = beregningOgAvkorting,
-                                sak = sak,
-                                trygdetid = trygdetider,
-                                etteroppgjoerResultat = etteroppgjoerResultat,
-                            )
-                        }
-
-                        null -> {
-                            throw InternfeilException("Mangler resultat av vilkårsvurdering for behandling $behandlingId")
-                        }
+                    if (vilkaarsvurderingUtfall == null) {
+                        throw InternfeilException("Mangler resultat av vilkårsvurdering for behandling $behandlingId")
                     }
+
+                    VedtakData(
+                        detaljertBehandling = behandling,
+                        vilkaarsvurdering = vilkaarsvurdering,
+                        beregningOgAvkorting = eksterneVedtaksdata.beregningOgAvkorting,
+                        sak = sak,
+                        trygdetid = trygdetider,
+                        etteroppgjoerResultat = eksterneVedtaksdata.etteroppgjoerResultat,
+                    )
                 }
             }
         }
+
+    private suspend fun hentBeregningOgAvkorting(
+        behandlingId: UUID,
+        sakType: SakType,
+        vilkaarsvurderingUtfall: VilkaarsvurderingUtfall?,
+        brukerTokenInfo: BrukerTokenInfo,
+    ): BeregningOgAvkorting? {
+        if (vilkaarsvurderingUtfall != VilkaarsvurderingUtfall.OPPFYLT) {
+            return null
+        }
+        val beregning =
+            beregningKlient.hentBeregning(
+                behandlingId = behandlingId,
+                brukerTokenInfo = brukerTokenInfo,
+            ) ?: throw GenerellIkkeFunnetException()
+
+        val avkorting =
+            if (sakType == SakType.OMSTILLINGSSTOENAD) {
+                beregningKlient.hentAvkorting(
+                    behandlingId = behandlingId,
+                    brukerTokenInfo = brukerTokenInfo,
+                )
+            } else {
+                null
+            }
+
+        return BeregningOgAvkorting(beregning = beregning, avkorting = avkorting)
+    }
 
     private fun vilkaarsvurderingUtfallNonNull(vilkaarsvurderingUtfall: VilkaarsvurderingUtfall?) =
         krevIkkeNull(vilkaarsvurderingUtfall) { "Behandling mangler utfall på vilkårsvurdering" }
@@ -871,6 +930,12 @@ class ManglerBeregningsperioder :
         code = "VEDTAKSVURDERING_MANGLER_BEREGNINGSPERIODER",
         detail =
             "Det mangler beregnet ytelse. Gå igjennom stegene fra beregningsgrunnlag en gang til.",
+    )
+
+class VilkaarsvurderingEndretUnderveis :
+    UgyldigForespoerselException(
+        code = "VILKAARSVURDERING_ENDRET_UNDERVEIS",
+        detail = "Vilkårsvurderingen ble endret mens vedtaket ble oppdatert. Prøv igjen.",
     )
 
 class VirkningstidspunktEtterOpphoerException :

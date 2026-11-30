@@ -294,21 +294,30 @@ class EtteroppgjoerRevurderingService(
         return etteroppgjoerForbehandlingService.hentForbehandling(forbehandlingId)
     }
 
+    fun hentForbehandlingForRevurdering(behandlingId: UUID): EtteroppgjoerForbehandling =
+        hentForbehandlingForRevurdering(hentBehandling(behandlingId))
+
     fun hentBeregnetResultatForRevurdering(
         behandlingId: UUID,
         brukerTokenInfo: BrukerTokenInfo,
-    ): BeregnetEtteroppgjoerResultatDto {
-        val behandling =
-            behandlingService.hentBehandling(behandlingId)
-                ?: throw IkkeFunnetException("INGEN_BEHANDLING", "Behandling med id=$behandlingId finnes ikke")
-        val forbehandling = hentForbehandlingForRevurdering(behandling)
-        return etteroppgjoerForbehandlingService.hentBeregnetEtteroppgjoerResultat(forbehandling, brukerTokenInfo)
+    ): BeregnetEtteroppgjoerResultatDto =
+        hentBeregnetResultatForRevurdering(behandlingId, hentForbehandlingForRevurdering(behandlingId), brukerTokenInfo)
+
+    /**
+     * Henter resultatet fra beregning uten egne databaseoppslag i behandling, og kan derfor kalles utenfor
+     * en transaksjon.
+     */
+    fun hentBeregnetResultatForRevurdering(
+        behandlingId: UUID,
+        forbehandling: EtteroppgjoerForbehandling,
+        brukerTokenInfo: BrukerTokenInfo,
+    ): BeregnetEtteroppgjoerResultatDto =
+        etteroppgjoerForbehandlingService.hentBeregnetEtteroppgjoerResultat(forbehandling, brukerTokenInfo)
             ?: throw IkkeFunnetException(
                 "MANGLER_BEREGNET_RESULTAT",
                 "Forbehandling med id=${forbehandling.id} til revurdering med id=$behandlingId har " +
                     "ikke et beregnet resultat for etteroppgjøret.",
             )
-    }
 
     private fun opprettRevurdering(
         sakId: SakId,

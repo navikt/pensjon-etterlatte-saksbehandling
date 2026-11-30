@@ -31,6 +31,7 @@ import no.nav.etterlatte.behandling.vedtaksvurdering.klienter.SamordningsKlient
 import no.nav.etterlatte.behandling.vedtaksvurdering.routes.UnderkjennVedtakDto
 import no.nav.etterlatte.behandling.vedtaksvurdering.service.KanskjeAlleredeUtfoertOppdatering
 import no.nav.etterlatte.behandling.vedtaksvurdering.service.VedtakBehandlingService
+import no.nav.etterlatte.behandling.vedtaksvurdering.service.VilkaarsvurderingEndretUnderveis
 import no.nav.etterlatte.behandling.vedtaksvurdering.service.VirkningstidspunktEtterOpphoerException
 import no.nav.etterlatte.behandling.vedtaksvurdering.service.VirkningstidspunktOgOpphoerFomPaaSammeDatoException
 import no.nav.etterlatte.grunnbeloep.Grunnbeloep
@@ -233,6 +234,69 @@ internal class VedtakBehandlingServiceTest(
 
         vedtak shouldNotBe null
         vedtak.status shouldBe VedtakStatus.OPPRETTET
+    }
+
+    @Test
+    fun `skal bruke forhaandshentede vedtaksdata uten aa kalle beregning paa nytt`() {
+        val behandlingId = randomUUID()
+        val virkningstidspunkt = VIRKNINGSTIDSPUNKT_JAN_2023
+        mockDatabasedataForVedtak(behandlingId, virkningstidspunkt, VilkaarsvurderingUtfall.OPPFYLT)
+        val eksterneVedtaksdata =
+            EksterneVedtaksdata(
+                vilkaarsvurderingUtfall = VilkaarsvurderingUtfall.OPPFYLT,
+                beregningOgAvkorting =
+                    BeregningOgAvkorting(
+                        beregning = mockBeregning(virkningstidspunkt, behandlingId, Beregningstype.BP),
+                    ),
+                etteroppgjoerResultat = null,
+            )
+
+        val vedtak = service.opprettEllerOppdaterVedtak(behandlingId, saksbehandler, eksterneVedtaksdata)
+
+        vedtak.status shouldBe VedtakStatus.OPPRETTET
+        (vedtak.innhold as VedtakInnhold.Behandling).beregning shouldNotBe null
+        coVerify(exactly = 0) { beregningKlientMock.hentBeregning(any(), any()) }
+    }
+
+    @Test
+    fun `skal ikke skrive vedtak hvis vilkaarsvurderingen er endret etter at vedtaksdata ble hentet`() {
+        val behandlingId = randomUUID()
+        mockDatabasedataForVedtak(behandlingId, VIRKNINGSTIDSPUNKT_JAN_2023, VilkaarsvurderingUtfall.IKKE_OPPFYLT)
+        val eksterneVedtaksdata =
+            EksterneVedtaksdata(
+                vilkaarsvurderingUtfall = VilkaarsvurderingUtfall.OPPFYLT,
+                beregningOgAvkorting =
+                    BeregningOgAvkorting(
+                        beregning = mockBeregning(VIRKNINGSTIDSPUNKT_JAN_2023, behandlingId, Beregningstype.BP),
+                    ),
+                etteroppgjoerResultat = null,
+            )
+
+        shouldThrow<VilkaarsvurderingEndretUnderveis> {
+            service.opprettEllerOppdaterVedtak(behandlingId, saksbehandler, eksterneVedtaksdata)
+        }
+        repository.hentVedtak(behandlingId) shouldBe null
+    }
+
+    private fun mockDatabasedataForVedtak(
+        behandlingId: UUID,
+        virkningstidspunkt: YearMonth,
+        vilkaarsvurderingUtfall: VilkaarsvurderingUtfall,
+    ) {
+        coEvery { behandlingService.hentDetaljertBehandling(any(), any()) } returns
+            mockBehandling(virkningstidspunkt, behandlingId)
+        every { sakLesDao.hentSak(any()) } returns
+            Sak(
+                ident = SAKSBEHANDLER_1,
+                sakType = SakType.BARNEPENSJON,
+                id = sakId1,
+                enhet = ENHET_1,
+                adressebeskyttelse = null,
+                erSkjermet = null,
+            )
+        every { vilkaarsvurderingService.hentVilkaarsvurderingDto(any()) } returns
+            mockVilkaarsvurdering(vilkaarsvurderingUtfall)
+        coEvery { trygdetidKlientMock.hentTrygdetid(any(), any()) } returns trygdetidDtoUtenDiff()
     }
 
     @Test

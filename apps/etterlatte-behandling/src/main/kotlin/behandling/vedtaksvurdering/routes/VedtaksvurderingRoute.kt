@@ -163,10 +163,15 @@ fun Route.vedtaksvurderingRoute(
                     }
                 }
 
+                val eksterneVedtaksdata = vedtakBehandlingService.hentEksterneVedtaksdata(behandlingId, brukerTokenInfo)
                 val vedtak =
                     withSerializableRetry {
                         inTransaction {
-                            vedtakBehandlingService.opprettEllerOppdaterVedtak(behandlingId, brukerTokenInfo)
+                            vedtakBehandlingService.opprettEllerOppdaterVedtak(
+                                behandlingId,
+                                brukerTokenInfo,
+                                eksterneVedtaksdata,
+                            )
                         }
                     }
                 call.respond(vedtak.toDto())
@@ -176,10 +181,15 @@ fun Route.vedtaksvurderingRoute(
         post("/{$BEHANDLINGID_CALL_PARAMETER}/upsert") {
             kunSkrivetilgang {
                 logger.info("Oppretter eller oppdaterer vedtak for behandling $behandlingId")
+                val eksterneVedtaksdata = vedtakBehandlingService.hentEksterneVedtaksdata(behandlingId, brukerTokenInfo)
                 val nyttVedtak =
                     withSerializableRetry {
                         inTransaction {
-                            vedtakBehandlingService.opprettEllerOppdaterVedtak(behandlingId, brukerTokenInfo)
+                            vedtakBehandlingService.opprettEllerOppdaterVedtak(
+                                behandlingId,
+                                brukerTokenInfo,
+                                eksterneVedtaksdata,
+                            )
                         }
                     }
                 call.respond(nyttVedtak.toDto())

@@ -63,6 +63,7 @@ import no.nav.etterlatte.libs.common.vedtak.VedtakFattet
 import no.nav.etterlatte.libs.common.vedtak.VedtakInnholdDto
 import no.nav.etterlatte.libs.common.vedtak.VedtakSammendragDto
 import no.nav.etterlatte.libs.common.vedtak.VedtakStatus
+import no.nav.etterlatte.libs.common.vilkaarsvurdering.VilkaarsvurderingUtfall
 import no.nav.etterlatte.nyKontekstMedBrukerOgDatabase
 import no.nav.etterlatte.vedtaksvurdering.VedtakOgRapid
 import no.nav.security.mock.oauth2.MockOAuth2Server
@@ -93,6 +94,12 @@ internal class VedtaksvurderingRouteTest(
     private val rapidService: VedtaksvurderingRapidService = mockk()
     private val brevService: BrevService = mockk(relaxed = true)
     private val mockOAuth2Server = MockOAuth2Server()
+    private val eksterneVedtaksdata =
+        EksterneVedtaksdata(
+            vilkaarsvurderingUtfall = VilkaarsvurderingUtfall.OPPFYLT,
+            beregningOgAvkorting = null,
+            etteroppgjoerResultat = null,
+        )
 
     private val user: SaksbehandlerMedEnheterOgRoller = mockk()
     private lateinit var context: Context
@@ -383,7 +390,8 @@ internal class VedtaksvurderingRouteTest(
     @Test
     fun `skal opprette eller oppdatere vedtak`() {
         val opprettetVedtak = vedtak()
-        coEvery { vedtakBehandlingService.opprettEllerOppdaterVedtak(any(), any()) } returns opprettetVedtak
+        coEvery { vedtakBehandlingService.hentEksterneVedtaksdata(any(), any()) } returns eksterneVedtaksdata
+        coEvery { vedtakBehandlingService.opprettEllerOppdaterVedtak(any(), any(), any()) } returns opprettetVedtak
 
         withTestApplication(context) { client ->
 
@@ -421,7 +429,12 @@ internal class VedtaksvurderingRouteTest(
             }
 
             coVerify(exactly = 1) {
-                vedtakBehandlingService.opprettEllerOppdaterVedtak(any(), match { it.ident() == SAKSBEHANDLER_1 })
+                vedtakBehandlingService.hentEksterneVedtaksdata(any(), match { it.ident() == SAKSBEHANDLER_1 })
+                vedtakBehandlingService.opprettEllerOppdaterVedtak(
+                    any(),
+                    match { it.ident() == SAKSBEHANDLER_1 },
+                    eksterneVedtaksdata,
+                )
             }
         }
     }
@@ -431,7 +444,8 @@ internal class VedtaksvurderingRouteTest(
         val behandlingId = UUID.randomUUID()
         val opprettetVedtak = vedtak(behandlingId = behandlingId)
         every { vedtaksvurderingService.hentVedtakMedBehandlingId(behandlingId) } returns null
-        every { vedtakBehandlingService.opprettEllerOppdaterVedtak(behandlingId, any()) } throws
+        coEvery { vedtakBehandlingService.hentEksterneVedtaksdata(behandlingId, any()) } returns eksterneVedtaksdata
+        every { vedtakBehandlingService.opprettEllerOppdaterVedtak(behandlingId, any(), eksterneVedtaksdata) } throws
             PSQLException("could not serialize access", PSQLState.SERIALIZATION_FAILURE) andThen opprettetVedtak
 
         withTestApplication(context) { client ->
@@ -447,7 +461,10 @@ internal class VedtaksvurderingRouteTest(
 
             vedtak.id shouldBe opprettetVedtak.id
             verify(exactly = 1) { vedtaksvurderingService.hentVedtakMedBehandlingId(behandlingId) }
-            verify(exactly = 2) { vedtakBehandlingService.opprettEllerOppdaterVedtak(behandlingId, any()) }
+            coVerify(exactly = 1) { vedtakBehandlingService.hentEksterneVedtaksdata(behandlingId, any()) }
+            verify(exactly = 2) {
+                vedtakBehandlingService.opprettEllerOppdaterVedtak(behandlingId, any(), eksterneVedtaksdata)
+            }
         }
     }
 

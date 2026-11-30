@@ -42,9 +42,9 @@
 - Observation: Før jeg endret reglene sjekket jeg OMS-koden for å se hvordan de løste det samme problemet – det gav meg korrekt mønster direkte (`multiply(grunnbeloep).divide(12)`), og samsvarte med planens antagelser.
 - Action: Ved beregningsregelendringer, alltid finn den tilsvarende regelen i det andre regelsettet (BP/OMS) som referanseimplementasjon.
 
-**2026-05-29 — Estimering**
-- Observation: Jeg antok at en mock var "bare bekvemmelighet" og estimerte fjerning som trivielt – uten å verifisere det.
-- Action: Anta at en mock er en del av testkontrakten til det motsatte er bevist. Verifiser antagelsen med en rask sjekk før du estimerer.
+**2026-05-29 / 2026-11-30 — Estimering og refaktorering mot mocks**
+- Observation: Jeg antok at en mock var "bare bekvemmelighet" og estimerte fjerning som trivielt – uten å verifisere det. Da jeg delte opp `hentDataForVedtak`, var jeg nær ved å hente behandlingen via `hentBehandling`, mens ~40 tester mocker `hentDetaljertBehandling`.
+- Action: Anta at en mock er en del av testkontrakten til det motsatte er bevist. Når jeg deler opp en funksjon, bruker jeg de samme avhengighetskallene som originalen, så testkontrakten ikke endres ved et uhell.
 
 **2026-06-03 — Fikse logikk / verifisering**
 - Observation: To ganger har en løsning som "så logisk ut" ikke faktisk fikset problemet: en status-basert fix sperret ikke statusen som urettmessig passerte, og en filtrering baserte seg på et felt (`vedtak_referanse`) som ikke er garantert befolket for historiske data.

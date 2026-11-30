@@ -278,6 +278,8 @@ tilgjengelig, ellers ressursens ID eller sti. Skrivefeil med HTTP 5xx og uvented
 vellykkede statuskoder logges også som uavklart utfall. Payload og feilmelding fra
 transport eller deserialisering tas ikke med i denne advarselen. Feilen sendes videre.
 Lesinger logges ikke som uavklart skriving, heller ikke lesinger som bruker POST.
+Ved rollback logger `DatabaseContext` bare unntakstypen i vanlig logg. Hele unntaket,
+inkludert årsakskjeden som kan inneholde svarverdier fra deserialisering, går til sikker logg.
 
 #### Gjenoppretting ved nytt beregningsforsøk
 

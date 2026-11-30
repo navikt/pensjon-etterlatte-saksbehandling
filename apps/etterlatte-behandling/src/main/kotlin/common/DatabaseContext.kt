@@ -1,6 +1,7 @@
 package no.nav.etterlatte.common
 
 import no.nav.etterlatte.DatabaseKontekst
+import no.nav.etterlatte.sikkerLogg
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import java.sql.Connection
@@ -39,7 +40,8 @@ class DatabaseContext(
             retur
         } catch (ex: Throwable) {
             c.rollback()
-            logger.warn("Reason for rollback", ex)
+            logger.warn("Transaction rolled back. See secure log for details. exceptionType={}", ex.javaClass.simpleName)
+            sikkerLogg.warn("Reason for rollback", ex)
             throw ex
         } finally {
             transactionalConnection = null

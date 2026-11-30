@@ -28,9 +28,9 @@ Statusdatoen i dette dokumentet er ikke bevis på at implementasjonene er avstem
 
 ## Nåværende tilstand
 
-Kildehistorikken er sist kontrollert 24. november 2026 mot `origin/main` på commit
-[`668d269a0`](https://github.com/navikt/pensjon-etterlatte-saksbehandling/commit/668d269a0).
-PR-status er sist kontrollert på GitHub 23. november. Miljøverdiene nedenfor kommer fra manifestene,
+Kildehistorikken er sist kontrollert 30. november 2026 mot `origin/main` på commit
+[`836821728`](https://github.com/navikt/pensjon-etterlatte-saksbehandling/commit/836821728).
+Miljøverdiene nedenfor kommer fra manifestene,
 ikke fra en live-avlesning av prod eller Unleash.
 
 Med produksjonsoppsettet i `main` kjører beregningslogikken fortsatt i
@@ -49,10 +49,14 @@ bytte autoritativ database. Ingen av migreringsstegene nedenfor kopierer produks
 | --- | --- | --- | --- | --- |
 | `etterlatte-beregning` | `BRUK_INTERN_BEREGNING` | `true` | `false` | Registrering av CRUD-rutene under `/api/beregning/intern`. De ordinære beregningsrutene påvirkes ikke. |
 | UI-ens BFF | `BRUK_INTERN_BEREGNING` | `false` | `false` | Backend og token-scope for `/api/beregning`: `false` velger beregning, `true` velger behandling. |
+| Beregning-kafka | `BRUK_INTERN_BEREGNING` | `false` | `false` | Backend og token-scope for alle tre rivers: `false` velger beregning, `true` velger behandling. |
+| Brev-api | `BRUK_INTERN_BEREGNING` | `false` | `false` | Backend og token-scope for alle operasjonene i `BeregningKlient`. |
+| Statistikk | `BRUK_INTERN_BEREGNING` | `false` | `false` | Backend og token-scope for beregning og ferdig avkorting. |
+| Testdata-behandler | `BRUK_INTERN_BEREGNING` | `false` | Ikke deployet | Backend og token-scope for beregning, beregningsgrunnlag og avkorting. |
 | `etterlatte-behandling` | `BRUK_INTERN_BEREGNING` | `false` | `false` | Aktivering av den flyttede beregningsmodulen og rutene under `/api/beregning`. |
 | `etterlatte-behandling` | `BRUK_EGEN_DATABASE_FOR_BEREGNING` | `false` | `false` | Datakilde for alle seks repositories: `false` velger CRUD i beregning, `true` velger lokal JDBC. |
 
-Begge er miljøvariabler som leses ved oppstart, ikke Unleash-toggles.
+Bryterne er miljøvariabler som leses ved oppstart, ikke Unleash-toggles.
 Samme navn betyr ikke en felles bryter på tvers av apper. Endring krever deployment/omstart.
 CRUD-rutene i prod er altså fortsatt deaktivert, og UI er ikke flyttet i noen av miljøene.
 
@@ -221,6 +225,42 @@ Ved kontroll mot `668d269a0` 24. november er det ingen nye kildeendringer i
 beregningsappen eller de berørte delte beregnings- og databasebibliotekene siden
 `7fe221cbc` som må overføres.
 
+### Merget PR #9077: øvrige konsumenter
+
+[#9077](https://github.com/navikt/pensjon-etterlatte-saksbehandling/pull/9077) ble merget
+30. november 2026 med commit
+[`836821728`](https://github.com/navikt/pensjon-etterlatte-saksbehandling/commit/836821728).
+Den forbereder `BRUK_INTERN_BEREGNING` i beregning-kafka, brev-api,
+statistikk og testdata-behandler. Alle verdier er `false`, både i dev og prod
+der appen er deployet. Merge betyr ikke deployment eller aktivering.
+UI og behandling beholder bryterne fra de tidligere stegene.
+
+| Konsument | Når bryteren er `true` | Konfigurasjon |
+| --- | --- | --- |
+| UI-ens BFF | `/api/beregning` går til behandling med behandling-scope | Eksisterende `BEHANDLING_API_URL` og `BEHANDLING_API_SCOPE`; beregning-verdiene beholdes for rollback. |
+| Brev-api | Alle operasjonene i `BeregningKlient` bruker behandling | Eksisterende `behandling.resource.url` og `behandling.client.id`. Brevflyten endres ikke. |
+| Statistikk | Beregning og ferdig avkorting hentes fra behandling | `BEHANDLING_URL` og eksisterende `BEHANDLING_AZURE_SCOPE`; gammel backend bruker `BEREGNING_URL` og `BEREGNING_AZURE_SCOPE`. |
+| Beregning-kafka | Alle tre rivers bruker behandling gjennom samme `BeregningService` | `BEHANDLING_URL` og `BEHANDLING_AZURE_SCOPE`; gammel backend bruker `BEREGNING_URL` og `BEREGNING_AZURE_SCOPE`. |
+| Testdata-behandler | Beregning, beregningsgrunnlag og avkorting bruker behandling | `behandling.azure.scope`, `behandling.client.id` og `behandling.resource.url`, sistnevnte fra `ETTERLATTE_BEHANDLING_URL`. Bare dev. |
+
+Beregning-kafka får outbound-tilgang til behandling og tilsvarende inbound-regel i
+behandling i begge miljøer. De øvrige konsumentene har allerede nødvendige tilganger.
+Tilgangene til beregning beholdes så lenge gammel ruting og CRUD fortsatt brukes.
+Ingen konsument prøver gammel backend automatisk hvis den valgte backend feiler.
+Kotlin-appene avviser ugyldige bryterverdier ved oppstart.
+
+Søk i sporet kildekode og konfigurasjon ved arbeidet med #9077 fant ingen flere direkte konsumenter.
+Det omfatter også UI-ens lokale Azure-app. Beregning-modellbiblioteker i blant annet
+api og behandling-kafka er ikke HTTP-konsumenter av beregningsappen.
+De seks rutefamiliene beholder metoder og stier under `/api/beregning`, inkludert
+sletting av avkorting, overstyring og sanksjoner.
+
+Fra `d5253ab84` til `836821728` er den frittstående beregningsappen uendret.
+Det delte `EnvKey` får `BEREGNING_URL` for konsumentvalget. Den kopierte modulen får
+også en tidligere utelatt diagnostikkendring: feilen for perioder utenfor årsoppgjøret
+oppgir året. Dette endrer ikke valideringen eller beregningsreglene.
+Endringene følger med fra `main` og trenger ingen ekstra kopi.
+
 ### Avstemming av indekser 30. november
 
 Kildehistorikken siden `668d269a0` er kontrollert mot `origin/main` på `d5253ab84`.
@@ -324,11 +364,11 @@ Beregning må deployes med det nye samlede endepunktet før behandling tar det i
 1. **Merge og aktivering.** Merge sikrere CRUD-skriving uten å likestille dette med aktivering.
    Prøv flytene i dev først, også med begge datakilder og relevante testdata.
    Når CRUD brukes, må beregningsappen ha CRUD-rutene aktivert før behandling aktiveres.
-   Aktiver behandling før UI sendes dit. Kontroller faktisk deployet versjon, tilgangskontroll,
+   Aktiver behandling før noen konsument sendes dit. Kontroller faktisk deployet versjon, tilgangskontroll,
    Unleash-kontekst og flytene for BP, OMS, etteroppgjør og vedtak.
-2. **Øvrige konsumenter.** Flytt `etterlatte-beregning-kafka`, `etterlatte-brev-api` og
-   `etterlatte-statistikk`, samt `etterlatte-testdata-behandler` i dev. Kontroller alle brukte
-   endpoints, inkludert vedlikehold og sletting. Oppdater URL, token-scope og Nais-tilganger.
+2. **Øvrige konsumenter.** Aktiver én konsument om gangen med appens egen
+   `BRUK_INTERN_BEREGNING=true`, først i dev. Prøv også vedlikehold og sletting.
+   Kontroller URL, token-scope og Nais-tilganger i det deployede miljøet.
    Behandling sin bryter endrer ikke konfigurasjonen i andre apper.
 3. **Dataflytting.** Planlegg og gjennomfør flytting fra `beregning` til `sakogbehandlinger`,
    med avklart skrivepunkt, eventuell skrivepause/siste synk og kontroll av data og referanser.
@@ -349,8 +389,8 @@ bakoverkompatible, krever rollback av rutingen ingen dataflytting eller synkroni
 Rollback av rutingen angrer ikke allerede lagrede endringer eller uavklarte kall.
 
 1. Flytt UI og andre konsumenter tilbake til beregningsappen først. For UI betyr det
-   `BRUK_INTERN_BEREGNING=false` i BFF-en og ny deployment. For andre konsumenter må
-   URL, token-scope og Nais-tilganger peke tilbake på beregningsappen.
+   `BRUK_INTERN_BEREGNING=false` i BFF-en og ny deployment. For andre konsumenter setter
+   du samme verdi i appens eget manifest og deployer. URL og token-scope byttes samlet.
 2. Når ingen eksterne konsumenter bruker beregningsrutene i behandling, sett
    `BRUK_INTERN_BEREGNING=false` i behandling og deploy på nytt. Da går også behandling
    sine interne beregningskall tilbake til den frittstående appen.

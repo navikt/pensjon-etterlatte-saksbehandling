@@ -221,6 +221,17 @@ Ved kontroll mot `668d269a0` 24. november er det ingen nye kildeendringer i
 beregningsappen eller de berørte delte beregnings- og databasebibliotekene siden
 `7fe221cbc` som må overføres.
 
+### Avstemming av indekser 30. november
+
+Kildehistorikken siden `668d269a0` er kontrollert mot `origin/main` på `d5253ab84`.
+Arbeidsgrenen kopierer alle 15 indeksene fra beregning sine migreringer V71 og V72
+([#9084](https://github.com/navikt/pensjon-etterlatte-saksbehandling/pull/9084) og
+[#9086](https://github.com/navikt/pensjon-etterlatte-saksbehandling/pull/9086)) til behandling
+i `V364__indekser_avkorting.sql`, uten `CONCURRENTLY`. Eksisterende migreringer endres ikke.
+Dette flytter ingen data og aktiverer ikke lokal lagring. Endringene i oppstartsinnstillinger
+og delt Flyway-oppsett i [#9087](https://github.com/navikt/pensjon-etterlatte-saksbehandling/pull/9087)
+krever ingen endring i den kopierte beregningsmodulen.
+
 ### Arbeidsgren: sikrere skriving via CRUD
 
 Denne endringen er ikke merget eller aktivert. Mellomsteget bruker fortsatt CRUD mot

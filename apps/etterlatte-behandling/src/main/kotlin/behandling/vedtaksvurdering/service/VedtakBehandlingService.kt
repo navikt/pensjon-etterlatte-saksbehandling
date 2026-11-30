@@ -4,6 +4,7 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.runBlocking
 import no.nav.etterlatte.behandling.BehandlingService
 import no.nav.etterlatte.behandling.BehandlingStatusService
+import no.nav.etterlatte.behandling.etteroppgjoer.forbehandling.EtteroppgjoerForbehandling
 import no.nav.etterlatte.behandling.etteroppgjoer.revurdering.EtteroppgjoerRevurderingService
 import no.nav.etterlatte.behandling.klienter.BeregningKlient
 import no.nav.etterlatte.behandling.klienter.TrygdetidKlient
@@ -97,27 +98,19 @@ class VedtakBehandlingService(
                     behandlingService.hentDetaljertBehandling(behandlingId, brukerTokenInfo)
                         ?: throw GenerellIkkeFunnetException()
                 val sak = sakLesDao.hentSak(behandling.sak) ?: throw GenerellIkkeFunnetException()
-                val etteroppgjoerForbehandling =
-                    if (behandling.revurderingsaarsak === Revurderingaarsak.ETTEROPPGJOER) {
-                        etteroppgjorRevurderingService.hentForbehandlingForRevurdering(behandlingId)
-                    } else {
-                        null
-                    }
                 Triple(
                     sak.sakType,
                     vilkaarsvurderingService.hentVilkaarsvurderingDto(behandlingId)?.resultat?.utfall,
-                    etteroppgjoerForbehandling,
+                    hentEtteroppgjoerForbehandling(behandling),
                 )
             }
 
-        return EksterneVedtaksdata(
-            vilkaarsvurderingUtfall = vilkaarsvurderingUtfall,
-            beregningOgAvkorting =
-                hentBeregningOgAvkorting(behandlingId, sakType, vilkaarsvurderingUtfall, brukerTokenInfo),
-            etteroppgjoerResultat =
-                etteroppgjoerForbehandling?.let {
-                    etteroppgjorRevurderingService.hentBeregnetResultatForRevurdering(behandlingId, it, brukerTokenInfo)
-                },
+        return hentFraBeregning(
+            behandlingId,
+            sakType,
+            vilkaarsvurderingUtfall,
+            etteroppgjoerForbehandling,
+            brukerTokenInfo,
         )
     }
 
@@ -819,39 +812,27 @@ class VedtakBehandlingService(
             when (behandling.behandlingType) {
                 BehandlingType.FØRSTEGANGSBEHANDLING, BehandlingType.REVURDERING -> {
                     val vilkaarsvurdering = vilkaarsvurderingService.hentVilkaarsvurderingDto(behandling.id)
-                    val vilkaarsvurderingUtfall = vilkaarsvurdering?.resultat?.utfall
+                    val vilkaarsvurderingUtfall =
+                        vilkaarsvurdering?.resultat?.utfall
+                            ?: throw InternfeilException(
+                                "Mangler resultat av vilkårsvurdering for behandling $behandlingId",
+                            )
 
                     val eksterneVedtaksdata =
-                        if (forhaandshentedeVedtaksdata != null) {
+                        if (forhaandshentedeVedtaksdata == null) {
+                            hentFraBeregning(
+                                behandling.id,
+                                sak.sakType,
+                                vilkaarsvurderingUtfall,
+                                hentEtteroppgjoerForbehandling(behandling),
+                                brukerTokenInfo,
+                            )
+                        } else {
                             if (forhaandshentedeVedtaksdata.vilkaarsvurderingUtfall != vilkaarsvurderingUtfall) {
                                 throw VilkaarsvurderingEndretUnderveis()
                             }
                             forhaandshentedeVedtaksdata
-                        } else {
-                            EksterneVedtaksdata(
-                                vilkaarsvurderingUtfall = vilkaarsvurderingUtfall,
-                                beregningOgAvkorting =
-                                    hentBeregningOgAvkorting(
-                                        behandling.id,
-                                        sak.sakType,
-                                        vilkaarsvurderingUtfall,
-                                        brukerTokenInfo,
-                                    ),
-                                etteroppgjoerResultat =
-                                    if (behandling.revurderingsaarsak === Revurderingaarsak.ETTEROPPGJOER) {
-                                        etteroppgjorRevurderingService.hentBeregnetResultatForRevurdering(
-                                            behandlingId = behandling.id,
-                                            brukerTokenInfo = brukerTokenInfo,
-                                        )
-                                    } else {
-                                        null
-                                    },
-                            )
                         }
-
-                    if (vilkaarsvurderingUtfall == null) {
-                        throw InternfeilException("Mangler resultat av vilkårsvurdering for behandling $behandlingId")
-                    }
 
                     VedtakData(
                         detaljertBehandling = behandling,
@@ -864,6 +845,30 @@ class VedtakBehandlingService(
                 }
             }
         }
+
+    private fun hentEtteroppgjoerForbehandling(behandling: DetaljertBehandling): EtteroppgjoerForbehandling? =
+        if (behandling.revurderingsaarsak == Revurderingaarsak.ETTEROPPGJOER) {
+            etteroppgjorRevurderingService.hentForbehandlingForRevurdering(behandling.id)
+        } else {
+            null
+        }
+
+    private suspend fun hentFraBeregning(
+        behandlingId: UUID,
+        sakType: SakType,
+        vilkaarsvurderingUtfall: VilkaarsvurderingUtfall?,
+        etteroppgjoerForbehandling: EtteroppgjoerForbehandling?,
+        brukerTokenInfo: BrukerTokenInfo,
+    ): EksterneVedtaksdata =
+        EksterneVedtaksdata(
+            vilkaarsvurderingUtfall = vilkaarsvurderingUtfall,
+            beregningOgAvkorting =
+                hentBeregningOgAvkorting(behandlingId, sakType, vilkaarsvurderingUtfall, brukerTokenInfo),
+            etteroppgjoerResultat =
+                etteroppgjoerForbehandling?.let {
+                    etteroppgjorRevurderingService.hentBeregnetResultatForRevurdering(behandlingId, it, brukerTokenInfo)
+                },
+        )
 
     private suspend fun hentBeregningOgAvkorting(
         behandlingId: UUID,

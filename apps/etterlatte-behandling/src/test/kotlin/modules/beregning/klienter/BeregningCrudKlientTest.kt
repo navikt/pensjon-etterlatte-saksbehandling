@@ -1,21 +1,35 @@
 package no.nav.etterlatte.modules.beregning.klienter
 
+import ch.qos.logback.classic.Level
+import ch.qos.logback.classic.Logger
+import ch.qos.logback.classic.spi.ILoggingEvent
+import ch.qos.logback.classic.spi.ThrowableProxy
+import ch.qos.logback.core.read.ListAppender
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.string.shouldContain
+import io.kotest.matchers.string.shouldNotContain
+import io.kotest.matchers.types.shouldBeSameInstanceAs
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
 import io.ktor.client.engine.mock.toByteArray
+import io.ktor.client.plugins.HttpRequestTimeoutException
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.http.ContentType
 import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.fullPath
 import io.ktor.http.headersOf
+import io.ktor.serialization.JsonConvertException
 import io.ktor.serialization.jackson3.JacksonConverter
+import io.mockk.every
+import io.mockk.mockk
+import io.mockk.verify
 import no.nav.etterlatte.beregning.grunnlag.BeregningsGrunnlag
 import no.nav.etterlatte.beregning.grunnlag.GrunnlagMedPeriode
 import no.nav.etterlatte.beregning.grunnlag.OverstyrBeregningGrunnlagDao
 import no.nav.etterlatte.beregning.grunnlag.Vedtaksperiode
+import no.nav.etterlatte.common.DatabaseContext
 import no.nav.etterlatte.libs.common.beregning.BeregningsMetode
 import no.nav.etterlatte.libs.common.beregning.EtteroppgjoerResultatType
 import no.nav.etterlatte.libs.common.beregning.InntektsjusteringAvkortingInfoRequest
@@ -53,13 +67,19 @@ import no.nav.etterlatte.modules.beregning.regler.lagreSanksjon
 import no.nav.etterlatte.modules.beregning.regler.sanksjon
 import no.nav.etterlatte.modules.beregning.regler.toGrunnlag
 import no.nav.etterlatte.regler.Beregningstall
+import no.nav.etterlatte.sikkerLogg
 import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.ValueSource
+import org.slf4j.LoggerFactory
+import java.io.IOException
+import java.net.SocketTimeoutException
+import java.sql.Connection
 import java.time.LocalDate
 import java.time.YearMonth
 import java.util.UUID
+import javax.sql.DataSource
 
 internal class BeregningCrudKlientTest {
     private val behandlingId = UUID.randomUUID()
@@ -288,6 +308,19 @@ internal class BeregningCrudKlientTest {
         medKlient(HttpMethod.Put, "/etteroppgjoer/resultat", resultat, status = HttpStatusCode.NoContent) {
             it.lagreEtteroppgjoerResultat(resultat)
         }
+        val avkorting = Avkorting(listOf(etteroppgjoer()))
+        val samletResultat =
+            resultat.copy(
+                referanseAvkorting = resultat.referanseAvkorting.copy(avkortingForbehandling = avkorting.aarsoppgjoer.single().id),
+            )
+        medKlient(
+            HttpMethod.Put,
+            "/etteroppgjoer/$behandlingId",
+            mapOf("sakId" to sakId, "avkorting" to avkorting, "resultat" to samletResultat),
+            status = HttpStatusCode.NoContent,
+        ) {
+            it.lagreAvkortingOgEtteroppgjoerResultat(sakId, avkorting, samletResultat)
+        }
     }
 
     @Test
@@ -375,13 +408,154 @@ internal class BeregningCrudKlientTest {
     @ValueSource(ints = [200, 400, 401, 403, 404, 500, 503])
     fun `skrivefeil og uventede statuser blir ikke tolket som vellykket lagring`(statuskode: Int) {
         val avkorting = Avkorting()
-        medKlient(
-            HttpMethod.Put,
-            "/avkorting/$behandlingId",
-            mapOf("sakId" to sakId, "avkorting" to avkorting),
-            status = HttpStatusCode.fromValue(statuskode),
-        ) {
-            assertThrows(InternfeilException::class.java) { it.lagreAvkorting(behandlingId, sakId, avkorting) }
+        medLogg { hendelser ->
+            medKlient(
+                HttpMethod.Put,
+                "/avkorting/$behandlingId",
+                mapOf("sakId" to sakId, "avkorting" to avkorting),
+                status = HttpStatusCode.fromValue(statuskode),
+            ) {
+                assertThrows(InternfeilException::class.java) { it.lagreAvkorting(behandlingId, sakId, avkorting) }
+            }
+            hendelser.size shouldBe if (statuskode >= 500 || statuskode in 200..299) 1 else 0
+            hendelser.forEach {
+                it.level shouldBe Level.WARN
+                it.formattedMessage shouldContain behandlingId.toString()
+                it.formattedMessage shouldContain "HTTP $statuskode"
+            }
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = [0, 1, 2])
+    fun `nettverksfeil ved skriving logges med behandling uten aa logge data`(feiltype: Int) {
+        val feil =
+            when (feiltype) {
+                0 -> SocketTimeoutException("skal-ikke-logges")
+                1 -> IOException("skal-ikke-logges")
+                else -> HttpRequestTimeoutException("http://beregning", 1000)
+            }
+        val beregning = beregning().copy(behandlingId = behandlingId)
+        val engine = MockEngine { throw feil }
+        medLogg { hendelser ->
+            HttpClient(engine) {
+                install(ContentNegotiation) {
+                    register(ContentType.Application.Json, JacksonConverter(objectMapper))
+                }
+            }.use { client ->
+                val kastet =
+                    assertThrows(feil.javaClass) {
+                        BeregningCrudKlient(client, "http://beregning").lagreEllerOppdaterBeregning(beregning)
+                    }
+                kastet.message shouldBe feil.message
+            }
+            hendelser.size shouldBe 1
+            val hendelse = hendelser.single()
+            hendelse.level shouldBe Level.WARN
+            hendelse.formattedMessage shouldContain "PUT /beregning"
+            hendelse.formattedMessage shouldContain "behandlingId=$behandlingId"
+            hendelse.formattedMessage shouldContain feil.javaClass.simpleName
+            hendelse.formattedMessage shouldNotContain "skal-ikke-logges"
+            hendelse.throwableProxy shouldBe null
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = [true, false])
+    fun `nettverksfeil ved lesing logges ikke som uavklart skriving`(brukPost: Boolean) {
+        val feil = SocketTimeoutException("Lesingen feilet")
+        val engine = MockEngine { throw feil }
+        medLogg { hendelser ->
+            HttpClient(engine) {
+                install(ContentNegotiation) {
+                    register(ContentType.Application.Json, JacksonConverter(objectMapper))
+                }
+            }.use { client ->
+                val klient = BeregningCrudKlient(client, "http://beregning")
+                assertThrows(SocketTimeoutException::class.java) {
+                    if (brukPost) klient.hentAlleAarsoppgjoer(listOf(behandlingId)) else klient.hent(behandlingId)
+                }
+            }
+            hendelser shouldBe emptyList()
+        }
+    }
+
+    @Test
+    fun `ugyldig JSON i skrivesvar logges som uavklart uten aa logge svaret`() {
+        val beregning = beregning().copy(behandlingId = behandlingId)
+        medLogg { hendelser ->
+            medKlient(HttpMethod.Put, "/beregning", beregning, svar = "skal-ikke-logges") {
+                assertThrows(Exception::class.java) { it.lagreEllerOppdaterBeregning(beregning) }
+            }
+            hendelser.size shouldBe 1
+            hendelser.single().formattedMessage shouldContain "behandlingId=$behandlingId"
+            hendelser.single().formattedMessage shouldNotContain "skal-ikke-logges"
+            hendelser.single().throwableProxy shouldBe null
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = [true, false])
+    fun `deserialiseringsfeil ved rollback logges bare i sikker logg`(skriving: Boolean) {
+        val svarinnhold = "syntetisk-svarinnhold-skal-ikke-i-vanlig-logg"
+        val dataSource = mockk<DataSource>()
+        val connection = mockk<Connection>(relaxed = true)
+        every { dataSource.connection } returns connection
+        every { connection.autoCommit } returns true
+        val databaseContext = DatabaseContext(dataSource)
+        val logger = LoggerFactory.getLogger(DatabaseContext::class.java) as Logger
+        val beregning = beregning().copy(behandlingId = behandlingId)
+
+        medLogg(logger) { vanligeHendelser ->
+            medLogg(sikkerLogg as Logger) { sikreHendelser ->
+                medKlient(
+                    metode = if (skriving) HttpMethod.Put else HttpMethod.Get,
+                    sti = if (skriving) "/beregning" else "/beregning/$behandlingId",
+                    data = if (skriving) beregning else null,
+                    svar = svarinnhold,
+                ) { klient ->
+                    val feil =
+                        assertThrows(JsonConvertException::class.java) {
+                            databaseContext.inTransaction {
+                                if (skriving) klient.lagreEllerOppdaterBeregning(beregning) else klient.hent(behandlingId)
+                            }
+                        }
+                    feil.message.orEmpty() shouldContain svarinnhold
+                    feil.cause?.message.orEmpty() shouldContain svarinnhold
+
+                    val vanligHendelse = vanligeHendelser.single()
+                    vanligHendelse.level shouldBe Level.WARN
+                    vanligHendelse.formattedMessage shouldContain feil.javaClass.simpleName
+                    vanligHendelse.formattedMessage shouldNotContain svarinnhold
+                    vanligHendelse.argumentArray.toList() shouldBe listOf(feil.javaClass.simpleName)
+                    vanligHendelse.throwableProxy shouldBe null
+
+                    val sikkerHendelse = sikreHendelser.single()
+                    sikkerHendelse.level shouldBe Level.WARN
+                    sikkerHendelse.throwableProxy.message shouldBe feil.message
+                    sikkerHendelse.throwableProxy.cause.message shouldBe feil.cause?.message
+                    (sikkerHendelse.throwableProxy as ThrowableProxy).throwable shouldBeSameInstanceAs feil
+                }
+            }
+        }
+
+        databaseContext.harIntransaction() shouldBe false
+        verify(exactly = 1) {
+            connection.rollback()
+            connection.setAutoCommit(true)
+            connection.close()
+        }
+        verify(exactly = 0) { connection.commit() }
+    }
+
+    @Test
+    fun `vellykket skriving logges ikke som uavklart`() {
+        val beregning = beregning().copy(behandlingId = behandlingId)
+        medLogg { hendelser ->
+            medKlient(HttpMethod.Put, "/beregning", beregning, beregning) {
+                it.lagreEllerOppdaterBeregning(beregning) shouldBe beregning
+            }
+            hendelser shouldBe emptyList()
         }
     }
 
@@ -396,6 +570,20 @@ internal class BeregningCrudKlientTest {
     fun `ugyldig JSON i et vellykket svar gir feil`() {
         medKlient(HttpMethod.Get, "/beregning/$behandlingId", svar = "ugyldig beregning") {
             assertThrows(Exception::class.java) { it.hent(behandlingId) }
+        }
+    }
+
+    private fun medLogg(
+        logger: Logger = LoggerFactory.getLogger(BeregningCrudKlient::class.java) as Logger,
+        test: (List<ILoggingEvent>) -> Unit,
+    ) {
+        val appender = ListAppender<ILoggingEvent>().apply { start() }
+        logger.addAppender(appender)
+        try {
+            test(appender.list)
+        } finally {
+            logger.detachAppender(appender)
+            appender.stop()
         }
     }
 

@@ -12,6 +12,7 @@ import no.nav.etterlatte.libs.common.deserialize
 import no.nav.etterlatte.libs.common.feilhaandtering.ForespoerselException
 import no.nav.etterlatte.libs.common.sak.SakId
 import no.nav.etterlatte.libs.common.toJson
+import no.nav.etterlatte.libs.database.withSerializableRetry
 import java.sql.Connection
 import java.sql.ResultSet
 import java.time.Instant
@@ -239,13 +240,17 @@ class BrevBatchDao(
         )
 
     private fun <T> transaksjon(block: (Connection) -> T): T =
-        dataSource.connection.use {
-            it.autoCommit = false
-            try {
-                block(it).also { _ -> it.commit() }
-            } catch (e: Throwable) {
-                it.rollback()
-                throw e
+        withSerializableRetry {
+            dataSource.connection.use { connection ->
+                connection.autoCommit = false
+                try {
+                    val resultat = block(connection)
+                    connection.commit()
+                    resultat
+                } catch (e: Throwable) {
+                    connection.rollback()
+                    throw e
+                }
             }
         }
 }

@@ -614,6 +614,7 @@ internal class VilkaarsvurderingServiceTest(
                             VilkaarType.OMS_OVERLAPPENDE_YTELSER,
                             VilkaarType.OMS_YRKESSKADE,
                             VilkaarType.OMS_AVDOEDES_MEDLEMSKAP,
+                            VilkaarType.OMS_AVDOEDES_MEDLEMSKAP_EOES,
                         )
                 }
     }
@@ -677,6 +678,7 @@ internal class VilkaarsvurderingServiceTest(
                         VilkaarType.OMS_OVERLAPPENDE_YTELSER,
                         VilkaarType.OMS_YRKESSKADE,
                         VilkaarType.OMS_AVDOEDES_MEDLEMSKAP,
+                        VilkaarType.OMS_AVDOEDES_MEDLEMSKAP_EOES,
                     )
             }
         kopiert.vilkaar.map { it.hovedvilkaar.type } shouldContainExactly beholdteVilkaar.map { it.hovedvilkaar.type }

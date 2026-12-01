@@ -24,6 +24,7 @@ import { VilkaarsvurderingResultat } from '~shared/api/vilkaarsvurdering'
 import { useInnloggetSaksbehandler } from '../useInnloggetSaksbehandler'
 import { SimulerUtbetaling } from '~components/behandling/beregne/SimulerUtbetaling'
 import { useBehandling } from '~components/behandling/useBehandling'
+import { meldingOmManglendeInntektsaar } from '~components/behandling/avkorting/manglendeInntektsaar'
 
 export const BeregneOMS = () => {
   const behandling = useBehandling()
@@ -50,14 +51,25 @@ export const BeregneOMS = () => {
   )
 
   const [manglerBrevutfall, setManglerbrevutfall] = useState(false)
+  const [visManglendeInntektsaar, setVisManglendeInntektsaar] = useState(false)
 
   const erOpphoer = behandling.vilkaarsvurdering?.resultat?.utfall == VilkaarsvurderingResultat.IKKE_OPPFYLT
+
+  const manglendeInntektsaar = useAppSelector((state) => state.behandlingReducer.behandling?.manglendeInntektsaar)
+  const manglendeInntektsaarMelding =
+    redigerbar && !erOpphoer ? meldingOmManglendeInntektsaar(manglendeInntektsaar) : undefined
 
   useEffect(() => {
     if (!erOpphoer) {
       hentBeregningRequest(behandling.id, (res) => dispatch(oppdaterBeregning(res)))
     }
   }, [])
+
+  useEffect(() => {
+    if (!manglendeInntektsaarMelding) {
+      setVisManglendeInntektsaar(false)
+    }
+  }, [manglendeInntektsaarMelding])
 
   const erAvkortet = !(
     [
@@ -68,7 +80,15 @@ export const BeregneOMS = () => {
     ] as IBehandlingStatus[]
   ).includes(behandling.status)
 
+  const visSimuleringOgBrevutfall = erAvkortet && !manglendeInntektsaarMelding
+
   const opprettEllerOppdaterVedtak = () => {
+    if (manglendeInntektsaarMelding) {
+      setVisManglendeInntektsaar(true)
+      return
+    }
+    setVisManglendeInntektsaar(false)
+
     const skalSendeBrev = behandling.sendeBrev
     if (skalSendeBrev && !brevutfallOgEtterbetaling?.brevutfall) {
       setManglerbrevutfall(true)
@@ -106,13 +126,18 @@ export const BeregneOMS = () => {
                   <OmstillingsstoenadSammendrag beregning={beregning} />
                   <Avkorting />
                 </>
-                {erAvkortet && <SimulerUtbetaling behandling={behandling} />}
-                {erAvkortet && (
+                {visSimuleringOgBrevutfall && <SimulerUtbetaling behandling={behandling} />}
+                {visSimuleringOgBrevutfall && (
                   <Brevutfall behandling={behandling} resetBrevutfallvalidering={() => setManglerbrevutfall(false)} />
                 )}
                 {manglerBrevutfall && (
                   <Alert style={{ maxWidth: '16em' }} variant="error">
                     Du må fylle ut utfall i brev
+                  </Alert>
+                )}
+                {visManglendeInntektsaar && manglendeInntektsaarMelding && (
+                  <Alert style={{ maxWidth: '30em' }} variant="error">
+                    {manglendeInntektsaarMelding}
                   </Alert>
                 )}
               </VStack>

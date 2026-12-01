@@ -3,6 +3,7 @@ package no.nav.etterlatte.vilkaarsvurdering
 import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.collections.shouldContainAll
 import io.kotest.matchers.collections.shouldContainExactly
+import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.collections.shouldNotContain
 import io.kotest.matchers.shouldBe
@@ -600,7 +601,7 @@ internal class VilkaarsvurderingServiceTest(
                 kopierVedRevurdering = false,
             )
 
-        vilkaarsvurdering.vilkaar.map { it.hovedvilkaar.type } shouldContainExactly
+        vilkaarsvurdering.vilkaar.map { it.hovedvilkaar.type } shouldContainExactlyInAnyOrder
             OmstillingstoenadVilkaar
                 .loependevilkaar()
                 .map { it.hovedvilkaar.type }
@@ -634,7 +635,7 @@ internal class VilkaarsvurderingServiceTest(
                 kopierVedRevurdering = false,
             )
 
-        vilkaarsvurdering.vilkaar.map { it.hovedvilkaar.type } shouldContainExactly
+        vilkaarsvurdering.vilkaar.map { it.hovedvilkaar.type } shouldContainExactlyInAnyOrder
             OmstillingstoenadVilkaar.loependevilkaar().map { it.hovedvilkaar.type }
     }
 

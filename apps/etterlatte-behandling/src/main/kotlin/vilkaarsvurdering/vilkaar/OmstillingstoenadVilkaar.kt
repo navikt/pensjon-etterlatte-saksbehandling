@@ -26,8 +26,6 @@ object OmstillingstoenadVilkaar {
     fun forlengetOmsVilkaar() =
         listOf(
             gjenlevendesMedlemskap(),
-            vurderingAvEksport(),
-            rettTilStoenadUtenTidsbegrensning(),
             aktivitetsplikt(),
             sivilstand(),
         )

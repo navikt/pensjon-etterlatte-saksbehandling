@@ -53,6 +53,8 @@ import no.nav.etterlatte.vilkaarsvurdering.service.VilkaarsvurderingService
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.EnumSource
 import java.security.SecureRandom
 import java.time.LocalDateTime
 import java.time.Month
@@ -157,8 +159,9 @@ internal class VedtaksbrevServiceTest {
         resultat shouldBe klage
     }
 
-    @Test
-    fun `oppretter vedtaksbrev for endring`() {
+    @ParameterizedTest
+    @EnumSource(value = Revurderingaarsak::class, names = ["ANNEN", "FORLENGET_OMS"])
+    fun `oppretter vedtaksbrev for endring`(aarsak: Revurderingaarsak) {
         val sakType = SakType.OMSTILLINGSSTOENAD
         val sakId = SakId(1336)
         val sak = Sak("fnr", sakType, sakId, Enheter.defaultEnhet.enhetNr, null, null)
@@ -168,6 +171,7 @@ internal class VedtaksbrevServiceTest {
                 type = BehandlingType.REVURDERING,
                 sakId = sak.id,
                 virkningstidspunkt = virkningstidspunkt,
+                aarsak = aarsak,
             )
         val vedtak =
             vedtak(
@@ -190,7 +194,9 @@ internal class VedtaksbrevServiceTest {
                 virkningstidspunkt = virkningstidspunkt.dato,
                 utfall = VilkaarsvurderingUtfall.OPPFYLT,
                 omsRettUtenTidsbegrensning = Utfall.OPPFYLT,
-            )
+            ).let {
+                if (aarsak == Revurderingaarsak.FORLENGET_OMS) it.copy(vilkaar = emptyList()) else it
+            }
         coEvery {
             beregningKlient.hentBeregningOgAvkorting(revurdering.id, brukerTokenInfo)
         } returns
@@ -218,7 +224,7 @@ internal class VedtaksbrevServiceTest {
         with(brevSlot.captured) {
             this.sak.id shouldBe sakId
             (this.brevFastInnholdData as OmstillingsstoenadRevurderingVedtakBrevData.Vedtak).let {
-                it.omsRettUtenTidsbegrensning shouldBe true
+                it.omsRettUtenTidsbegrensning shouldBe (aarsak != Revurderingaarsak.FORLENGET_OMS)
                 it.feilutbetaling shouldBe FeilutbetalingType.INGEN_FEILUTBETALING
                 it.bosattUtland shouldBe false
                 it.innholdForhaandsvarsel shouldBe emptyList()

@@ -7,6 +7,7 @@ import no.nav.etterlatte.libs.common.beregning.BeregningDTO
 import no.nav.etterlatte.libs.common.sak.Sak
 import no.nav.etterlatte.libs.common.trygdetid.TrygdetidDto
 import no.nav.etterlatte.libs.common.vilkaarsvurdering.VilkaarsvurderingDto
+import no.nav.etterlatte.libs.common.vilkaarsvurdering.VilkaarsvurderingUtfall
 
 data class VedtakData(
     val detaljertBehandling: DetaljertBehandling,
@@ -20,4 +21,10 @@ data class VedtakData(
 data class BeregningOgAvkorting(
     val beregning: BeregningDTO,
     val avkorting: AvkortingDto? = null,
+)
+
+data class EksterneVedtaksdata(
+    val vilkaarsvurderingUtfall: VilkaarsvurderingUtfall?,
+    val beregningOgAvkorting: BeregningOgAvkorting?,
+    val etteroppgjoerResultat: BeregnetEtteroppgjoerResultatDto?,
 )

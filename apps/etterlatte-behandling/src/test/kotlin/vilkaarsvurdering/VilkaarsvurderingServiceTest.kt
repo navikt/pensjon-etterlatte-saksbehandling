@@ -583,7 +583,7 @@ internal class VilkaarsvurderingServiceTest(
     }
 
     @Test
-    fun `forlenget OMS oppretter nye vilkaar uten etterlatte lever, doedsfall og oevrige vilkaar`() {
+    fun `forlenget OMS oppretter kun gjeldende vilkaar`() {
         every { behandlingService.hentBehandling(behandlingId) } returns
             revurdering(
                 id = behandlingId,
@@ -610,12 +610,13 @@ internal class VilkaarsvurderingServiceTest(
                             VilkaarType.OMS_ETTERLATTE_LEVER,
                             VilkaarType.OMS_DOEDSFALL,
                             VilkaarType.OMS_OEVRIGE_VILKAAR,
+                            VilkaarType.OMS_OVERLAPPENDE_YTELSER,
                         )
                 }
     }
 
     @Test
-    fun `annen OMS revurdering beholder etterlatte lever, doedsfall og oevrige vilkaar`() {
+    fun `annen OMS revurdering beholder alle loepende vilkaar`() {
         every { behandlingService.hentBehandling(behandlingId) } returns
             revurdering(
                 id = behandlingId,
@@ -670,6 +671,7 @@ internal class VilkaarsvurderingServiceTest(
                         VilkaarType.OMS_ETTERLATTE_LEVER,
                         VilkaarType.OMS_DOEDSFALL,
                         VilkaarType.OMS_OEVRIGE_VILKAAR,
+                        VilkaarType.OMS_OVERLAPPENDE_YTELSER,
                     )
             }
         kopiert.vilkaar.map { it.hovedvilkaar.type } shouldContainExactly beholdteVilkaar.map { it.hovedvilkaar.type }

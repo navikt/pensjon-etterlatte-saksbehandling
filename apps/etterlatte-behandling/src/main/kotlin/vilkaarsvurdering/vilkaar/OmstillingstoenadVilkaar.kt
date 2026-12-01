@@ -25,7 +25,6 @@ object OmstillingstoenadVilkaar {
 
     fun forlengetOmsVilkaar() =
         listOf(
-            avdoedesMedlemskap(),
             avdoedesMedlemskapEoes(),
             gjenlevendesMedlemskap(),
             vurderingAvEksport(),

@@ -611,6 +611,7 @@ internal class VilkaarsvurderingServiceTest(
                             VilkaarType.OMS_DOEDSFALL,
                             VilkaarType.OMS_OEVRIGE_VILKAAR,
                             VilkaarType.OMS_OVERLAPPENDE_YTELSER,
+                            VilkaarType.OMS_YRKESSKADE,
                         )
                 }
     }
@@ -672,6 +673,7 @@ internal class VilkaarsvurderingServiceTest(
                         VilkaarType.OMS_DOEDSFALL,
                         VilkaarType.OMS_OEVRIGE_VILKAAR,
                         VilkaarType.OMS_OVERLAPPENDE_YTELSER,
+                        VilkaarType.OMS_YRKESSKADE,
                     )
             }
         kopiert.vilkaar.map { it.hovedvilkaar.type } shouldContainExactly beholdteVilkaar.map { it.hovedvilkaar.type }

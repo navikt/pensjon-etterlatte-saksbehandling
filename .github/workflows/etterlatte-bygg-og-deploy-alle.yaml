@@ -1,0 +1,41 @@
+name: etterlatte-bygg-og-deploy-alle
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  start-build-and-deploy:
+    name: Build and deploy all apps from main
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # ratchet:actions/checkout@v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Start app workflows on main
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          shopt -s failglob
+          status=0
+          echo 'App workflows rebuild images and deploy to dev, then prod where configured. Follow the links for build and deployment results.' >> "$GITHUB_STEP_SUMMARY"
+          for workflow in .github/workflows/app-*.yaml; do
+            workflow_file="${workflow##*/}"
+            url="${GITHUB_SERVER_URL}/${GH_REPO}/actions/workflows/${workflow_file}?query=branch%3Amain"
+            if gh workflow run "$workflow_file" --ref main; then
+              echo "- Started [${workflow_file}](${url}) on main." >> "$GITHUB_STEP_SUMMARY"
+            else
+              echo "::error::Failed to start ${workflow_file} on main"
+              echo "- Failed to start [${workflow_file}](${url})." >> "$GITHUB_STEP_SUMMARY"
+              status=1
+            fi
+          done
+          exit "$status"

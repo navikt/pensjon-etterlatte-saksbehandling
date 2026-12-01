@@ -255,6 +255,7 @@ internal class VilkaarsvurderingServiceTest(
         vilkaarsvurdering.behandlingId shouldBe behandlingId
         vilkaarsvurdering.vilkaar shouldHaveSize OmstillingstoenadVilkaar.inngangsvilkaar().size
         vilkaarsvurdering.vilkaar.map { it.hovedvilkaar.type } shouldContain VilkaarType.OMS_ETTERLATTE_LEVER
+        vilkaarsvurdering.vilkaar.map { it.hovedvilkaar.type } shouldContain VilkaarType.OMS_DOEDSFALL
     }
 
     @Test
@@ -582,7 +583,7 @@ internal class VilkaarsvurderingServiceTest(
     }
 
     @Test
-    fun `forlenget OMS oppretter nye vilkaar uten etterlatte lever`() {
+    fun `forlenget OMS oppretter nye vilkaar uten etterlatte lever og doedsfall`() {
         every { behandlingService.hentBehandling(behandlingId) } returns
             revurdering(
                 id = behandlingId,
@@ -603,11 +604,11 @@ internal class VilkaarsvurderingServiceTest(
             OmstillingstoenadVilkaar
                 .loependevilkaar()
                 .map { it.hovedvilkaar.type }
-                .filterNot { it == VilkaarType.OMS_ETTERLATTE_LEVER }
+                .filterNot { it in listOf(VilkaarType.OMS_ETTERLATTE_LEVER, VilkaarType.OMS_DOEDSFALL) }
     }
 
     @Test
-    fun `annen OMS revurdering beholder etterlatte lever`() {
+    fun `annen OMS revurdering beholder etterlatte lever og doedsfall`() {
         every { behandlingService.hentBehandling(behandlingId) } returns
             revurdering(
                 id = behandlingId,
@@ -629,7 +630,7 @@ internal class VilkaarsvurderingServiceTest(
     }
 
     @Test
-    fun `forlenget OMS kopierer vilkaar uten etterlatte lever men krever et nytt eksplisitt utfall`() {
+    fun `forlenget OMS kopierer vilkaar uten etterlatte lever og doedsfall men krever et nytt eksplisitt utfall`() {
         val opprinneligBehandlingId = randomUUID()
         val nyBehandlingId = randomUUID()
         val vilkaar =
@@ -655,7 +656,10 @@ internal class VilkaarsvurderingServiceTest(
             )
 
         kopiert.resultat shouldBe null
-        val beholdteVilkaar = vilkaar.vilkaar.filterNot { it.hovedvilkaar.type == VilkaarType.OMS_ETTERLATTE_LEVER }
+        val beholdteVilkaar =
+            vilkaar.vilkaar.filterNot {
+                it.hovedvilkaar.type in listOf(VilkaarType.OMS_ETTERLATTE_LEVER, VilkaarType.OMS_DOEDSFALL)
+            }
         kopiert.vilkaar.map { it.hovedvilkaar.type } shouldContainExactly beholdteVilkaar.map { it.hovedvilkaar.type }
         kopiert.vilkaar.map { it.vurdering } shouldBe beholdteVilkaar.map { it.vurdering }
         repository.hent(opprinneligBehandlingId) shouldBe vilkaar

@@ -404,9 +404,10 @@ class VilkaarsvurderingService(
                     }
 
                     BehandlingType.REVURDERING -> {
-                        OmstillingstoenadVilkaar.loependevilkaar().filterNot {
-                            revurderingsaarsak == Revurderingaarsak.FORLENGET_OMS &&
-                                it.hovedvilkaar.type == VilkaarType.OMS_ETTERLATTE_LEVER
+                        if (revurderingsaarsak == Revurderingaarsak.FORLENGET_OMS) {
+                            OmstillingstoenadVilkaar.forlengetOmsVilkaar()
+                        } else {
+                            OmstillingstoenadVilkaar.loependevilkaar()
                         }
                     }
                 }

@@ -299,12 +299,6 @@ class EtteroppgjoerRevurderingService(
 
     fun hentBeregnetResultatForRevurdering(
         behandlingId: UUID,
-        brukerTokenInfo: BrukerTokenInfo,
-    ): BeregnetEtteroppgjoerResultatDto =
-        hentBeregnetResultatForRevurdering(behandlingId, hentForbehandlingForRevurdering(behandlingId), brukerTokenInfo)
-
-    fun hentBeregnetResultatForRevurdering(
-        behandlingId: UUID,
         forbehandling: EtteroppgjoerForbehandling,
         brukerTokenInfo: BrukerTokenInfo,
     ): BeregnetEtteroppgjoerResultatDto =

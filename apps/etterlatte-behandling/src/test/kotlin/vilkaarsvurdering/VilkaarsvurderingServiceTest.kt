@@ -617,6 +617,7 @@ internal class VilkaarsvurderingServiceTest(
                             VilkaarType.OMS_AVDOEDES_MEDLEMSKAP_EOES,
                             VilkaarType.OMS_VURDERING_AV_EKSPORT,
                             VilkaarType.OMS_RETT_UTEN_TIDSBEGRENSNING,
+                            VilkaarType.OMS_AKTIVITETSPLIKT,
                         )
                 }
     }
@@ -683,6 +684,7 @@ internal class VilkaarsvurderingServiceTest(
                         VilkaarType.OMS_AVDOEDES_MEDLEMSKAP_EOES,
                         VilkaarType.OMS_VURDERING_AV_EKSPORT,
                         VilkaarType.OMS_RETT_UTEN_TIDSBEGRENSNING,
+                        VilkaarType.OMS_AKTIVITETSPLIKT,
                     )
             }
         kopiert.vilkaar.map { it.hovedvilkaar.type } shouldContainExactly beholdteVilkaar.map { it.hovedvilkaar.type }

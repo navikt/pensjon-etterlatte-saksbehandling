@@ -26,7 +26,6 @@ object OmstillingstoenadVilkaar {
     fun forlengetOmsVilkaar() =
         listOf(
             gjenlevendesMedlemskap(),
-            sivilstand(),
         )
 
     private fun etterlatteLever() =

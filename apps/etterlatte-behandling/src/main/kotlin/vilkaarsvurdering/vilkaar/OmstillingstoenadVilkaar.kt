@@ -25,7 +25,6 @@ object OmstillingstoenadVilkaar {
 
     fun forlengetOmsVilkaar() =
         listOf(
-            oevrigeVilkaar(),
             overlappendeYtelser(),
             yrkesskade(),
             avdoedesMedlemskap(),

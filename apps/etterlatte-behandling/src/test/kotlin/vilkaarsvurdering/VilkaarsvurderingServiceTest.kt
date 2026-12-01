@@ -254,6 +254,7 @@ internal class VilkaarsvurderingServiceTest(
         vilkaarsvurdering shouldNotBe null
         vilkaarsvurdering.behandlingId shouldBe behandlingId
         vilkaarsvurdering.vilkaar shouldHaveSize OmstillingstoenadVilkaar.inngangsvilkaar().size
+        vilkaarsvurdering.vilkaar.map { it.hovedvilkaar.type } shouldContain VilkaarType.OMS_ETTERLATTE_LEVER
     }
 
     @Test
@@ -581,7 +582,54 @@ internal class VilkaarsvurderingServiceTest(
     }
 
     @Test
-    fun `forlenget OMS kopierer vilkaar men krever et nytt eksplisitt utfall`() {
+    fun `forlenget OMS oppretter nye vilkaar uten etterlatte lever`() {
+        every { behandlingService.hentBehandling(behandlingId) } returns
+            revurdering(
+                id = behandlingId,
+                sakId = sakId1,
+                sakType = SakType.OMSTILLINGSSTOENAD,
+                revurderingAarsak = Revurderingaarsak.FORLENGET_OMS,
+                virkningstidspunkt = VirkningstidspunktTestData.virkningstidsunkt(YearMonth.of(2027, 1)),
+            )
+
+        val (vilkaarsvurdering) =
+            vilkaarsvurderingServiceImpl.opprettVilkaarsvurdering(
+                behandlingId,
+                brukerTokenInfo,
+                kopierVedRevurdering = false,
+            )
+
+        vilkaarsvurdering.vilkaar.map { it.hovedvilkaar.type } shouldContainExactly
+            OmstillingstoenadVilkaar
+                .loependevilkaar()
+                .map { it.hovedvilkaar.type }
+                .filterNot { it == VilkaarType.OMS_ETTERLATTE_LEVER }
+    }
+
+    @Test
+    fun `annen OMS revurdering beholder etterlatte lever`() {
+        every { behandlingService.hentBehandling(behandlingId) } returns
+            revurdering(
+                id = behandlingId,
+                sakId = sakId1,
+                sakType = SakType.OMSTILLINGSSTOENAD,
+                revurderingAarsak = Revurderingaarsak.ANNEN,
+                virkningstidspunkt = VirkningstidspunktTestData.virkningstidsunkt(YearMonth.of(2027, 1)),
+            )
+
+        val (vilkaarsvurdering) =
+            vilkaarsvurderingServiceImpl.opprettVilkaarsvurdering(
+                behandlingId,
+                brukerTokenInfo,
+                kopierVedRevurdering = false,
+            )
+
+        vilkaarsvurdering.vilkaar.map { it.hovedvilkaar.type } shouldContainExactly
+            OmstillingstoenadVilkaar.loependevilkaar().map { it.hovedvilkaar.type }
+    }
+
+    @Test
+    fun `forlenget OMS kopierer vilkaar uten etterlatte lever men krever et nytt eksplisitt utfall`() {
         val opprinneligBehandlingId = randomUUID()
         val nyBehandlingId = randomUUID()
         val vilkaar =
@@ -607,7 +655,10 @@ internal class VilkaarsvurderingServiceTest(
             )
 
         kopiert.resultat shouldBe null
-        kopiert.vilkaar.map { it.vurdering } shouldBe vilkaar.vilkaar.map { it.vurdering }
+        val beholdteVilkaar = vilkaar.vilkaar.filterNot { it.hovedvilkaar.type == VilkaarType.OMS_ETTERLATTE_LEVER }
+        kopiert.vilkaar.map { it.hovedvilkaar.type } shouldContainExactly beholdteVilkaar.map { it.hovedvilkaar.type }
+        kopiert.vilkaar.map { it.vurdering } shouldBe beholdteVilkaar.map { it.vurdering }
+        repository.hent(opprinneligBehandlingId) shouldBe vilkaar
         verify(exactly = 0) { behandlingStatus.settVilkaarsvurdert(nyBehandlingId, brukerTokenInfo, false) }
     }
 

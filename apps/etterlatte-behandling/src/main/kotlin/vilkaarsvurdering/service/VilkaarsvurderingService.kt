@@ -269,6 +269,7 @@ class VilkaarsvurderingService(
                 virkningstidspunkt,
                 behandling.type,
                 behandling.sak.sakType,
+                behandling.revurderingsaarsak(),
             )
 
         val nyeHovedvilkaarTyper =
@@ -362,6 +363,7 @@ class VilkaarsvurderingService(
                 virkningstidspunkt,
                 behandling.type,
                 behandling.sak.sakType,
+                behandling.revurderingsaarsak(),
             )
 
         return repository.opprettVilkaarsvurdering(
@@ -378,6 +380,7 @@ class VilkaarsvurderingService(
         virkningstidspunkt: Virkningstidspunkt,
         behandlingType: BehandlingType,
         sakType: SakType,
+        revurderingsaarsak: Revurderingaarsak?,
     ): List<Vilkaar> =
         when (sakType) {
             SakType.BARNEPENSJON -> {
@@ -396,8 +399,17 @@ class VilkaarsvurderingService(
 
             SakType.OMSTILLINGSSTOENAD -> {
                 when (behandlingType) {
-                    BehandlingType.FØRSTEGANGSBEHANDLING -> OmstillingstoenadVilkaar.inngangsvilkaar()
-                    BehandlingType.REVURDERING -> OmstillingstoenadVilkaar.loependevilkaar()
+                    BehandlingType.FØRSTEGANGSBEHANDLING -> {
+                        OmstillingstoenadVilkaar.inngangsvilkaar()
+                    }
+
+                    BehandlingType.REVURDERING -> {
+                        if (revurderingsaarsak == Revurderingaarsak.FORLENGET_OMS) {
+                            OmstillingstoenadVilkaar.forlengetOmsVilkaar()
+                        } else {
+                            OmstillingstoenadVilkaar.loependevilkaar()
+                        }
+                    }
                 }
             }
         }

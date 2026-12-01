@@ -39,6 +39,7 @@ import no.nav.etterlatte.libs.common.behandling.FeilutbetalingValg
 import no.nav.etterlatte.libs.common.behandling.Klage
 import no.nav.etterlatte.libs.common.behandling.Prosesstype
 import no.nav.etterlatte.libs.common.behandling.Revurderingaarsak.AARLIG_INNTEKTSJUSTERING
+import no.nav.etterlatte.libs.common.behandling.Revurderingaarsak.FORLENGET_OMS
 import no.nav.etterlatte.libs.common.behandling.Revurderingaarsak.FRA_0UTBETALING_TIL_UTBETALING
 import no.nav.etterlatte.libs.common.behandling.Revurderingaarsak.INNTEKTSENDRING
 import no.nav.etterlatte.libs.common.behandling.Revurderingaarsak.NY_SOEKNAD
@@ -490,9 +491,13 @@ class VedtaksbrevService(
             val vilkaarsvurdering =
                 krevIkkeNull(vilkaarsvurderingService.hentVilkaarsvurdering(behandlingId)) { "Mangler vilkårsvurdering" }
             val omsRettUtenTidsbegrensning =
-                vilkaarsvurdering.vilkaar
-                    .single { it.hovedvilkaar.type in listOf(VilkaarType.OMS_RETT_UTEN_TIDSBEGRENSNING) }
-                    .let { it.hovedvilkaar.resultat == Utfall.OPPFYLT }
+                if (behandling.behandlingType == REVURDERING && behandling.revurderingsaarsak == FORLENGET_OMS) {
+                    false
+                } else {
+                    vilkaarsvurdering.vilkaar
+                        .single { it.hovedvilkaar.type in listOf(VilkaarType.OMS_RETT_UTEN_TIDSBEGRENSNING) }
+                        .let { it.hovedvilkaar.resultat == Utfall.OPPFYLT }
+                }
 
             val brevutfall = behandlingInfoService.hentBrevutfall(behandlingId) ?: throw ManglerBrevutfall(behandlingId)
 

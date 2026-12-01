@@ -23,6 +23,12 @@ object OmstillingstoenadVilkaar {
 
     fun loependevilkaar() = inngangsvilkaar() + sivilstand()
 
+    fun forlengetOmsVilkaar() =
+        listOf(
+            gjenlevendesMedlemskap(),
+            sivilstand(),
+        )
+
     private fun etterlatteLever() =
         Vilkaar(
             hovedvilkaar =

@@ -1,6 +1,7 @@
-# etterlatte-trygdetid
+# Trygdetid
 
-Håndterer og beregner trygdetid for avdøde – dvs. perioder med opptjening i Norge og utlandet som avgjør størrelsen på ytelsen.
+Domenet ligger i `etterlatte-behandling` etter at den egne trygdetidstjenesten ble avviklet.
+Håndterer og beregner trygdetid for avdøde, altså opptjening i Norge og utlandet som avgjør størrelsen på ytelsen.
 
 ## Ansvarsområder
 
@@ -10,12 +11,12 @@ Håndterer og beregner trygdetid for avdøde – dvs. perioder med opptjening i 
 
 ## Sentrale begreper
 
-| Begrep | Forklaring |
-|---|---|
-| `Trygdetid` | Aggregert resultat med alle perioder for én behandling |
-| `TrygdetidGrunnlag` | Én enkelt periode (fra/til-dato, land, kilde) |
+| Begrep                       | Forklaring                                                |
+| ---------------------------- | --------------------------------------------------------- |
+| `Trygdetid`                  | Aggregert resultat med alle perioder for én behandling    |
+| `TrygdetidGrunnlag`          | Én enkelt periode (fra/til-dato, land, kilde)             |
 | `DetaljertBeregnetTrygdetid` | Ferdig beregnet trygdetid som sendes videre til beregning |
-| `Avtale` | Utenlandsavtale som gir opptjening utenfor Norge |
+| `Avtale`                     | Utenlandsavtale som gir opptjening utenfor Norge          |
 
 ## Nøkkelklasser
 
@@ -25,4 +26,5 @@ Håndterer og beregner trygdetid for avdøde – dvs. perioder med opptjening i 
 
 ## Avhengigheter
 
-Kaller: `etterlatte-behandling` (behandlingskontekst, vedtak, tilgangskontroll og grunnlag inkl. persondata for avdøde), Pesys (kun lesing – henter trygdetid for avdøde med uføretrygd eller alderspensjon fra legacy-systemet)
+Bruker behandling sine tjenester for behandlingskontekst, vedtak, tilgangskontroll og grunnlag, inkludert persondata for avdøde.
+Kaller Pesys for å lese trygdetid for avdøde med uføretrygd eller alderspensjon.

@@ -3,6 +3,8 @@ package no.nav.etterlatte.utbetaling.simulering
 import com.typesafe.config.Config
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
+import io.ktor.client.plugins.ResponseException
+import io.ktor.client.plugins.retry
 import io.ktor.client.plugins.timeout
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
@@ -31,6 +33,7 @@ import tools.jackson.module.kotlin.jacksonMapperBuilder
 import tools.jackson.module.kotlin.readValue
 import java.io.IOException
 import java.time.Duration
+import java.util.concurrent.CancellationException
 
 private typealias RequestWrapper = no.nav.system.os.tjenester.simulerfpservice.simulerfpservicegrensesnitt.SimulerBeregningRequest
 private typealias ResponseWrapper = no.nav.system.os.tjenester.simulerfpservice.simulerfpservicegrensesnitt.SimulerBeregningResponse
@@ -71,6 +74,10 @@ class SimuleringOsKlient(
                     requestTimeoutMillis = Duration.ofSeconds(30).toMillis()
                     socketTimeoutMillis = Duration.ofSeconds(30).toMillis()
                     connectTimeoutMillis = Duration.ofSeconds(30).toMillis()
+                }
+                retry {
+                    retryOnServerErrors(maxRetries = 2)
+                    retryOnExceptionIf { _, cause -> cause !is ResponseException && cause !is CancellationException }
                 }
             }
         if (!response.status.isSuccess()) {

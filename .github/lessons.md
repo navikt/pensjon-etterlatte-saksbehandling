@@ -1,119 +1,79 @@
-**2026-04-09 — Kommunikasjon**
-- Observation: Lange svar uten oppsummering gjør at essensen drukner.
-- Action: Avslutt alltid lange svar med en TL;DR – 2–4 linjer, cave-man stil.
+# Lærdommer
 
-**2026-04-10 — Metaoppgaver**
-- Observation: Lessons.md ble ikke oppdatert underveis fordi planmodus absorberte all oppmerksomhet, og meta-oppgaver ble behandlet som cleanup, ikke inline-forpliktelse.
-- Action: Lessons-oppdatering er ikke en post-task jobb – den skal skje i samme svar som kursjusteringen, også under planlegging.
+Refleksjoner om egen tenkning, samlet etter tema. Prosjektfakta hører hjemme i [domenekonteksten](domenekontekst/README.md).
+Datoene viser erfaringene som er samlet i hvert punkt, ikke når koden sist ble kontrollert.
 
-**2026-04-10 / 2026-09-08 / 2026-10-19 — Endring av semantikk i delt kode**
-- Observation: Samme feil i tre former. (1) Ved datamodellendring vurderte jeg lag isolert i stedet for som en sammenhengende pipeline, og plasserte data feil. (2) Da `enheterMedSkrivetilgang()` fikk rollekrav, endret betydningen av *alle* `kunSkrivetilgang`-kallsteder seg samtidig — flere lå på rene lese-operasjoner (bl.a. `get("pdf")` for forhåndsvisning) fordi «skrivetilgang» tidligere de facto var enhetstilgang. Regresjonen ble funnet av brukeren i UI. (3) En ny `SoeknadType`-verdi fra felles så ferdig håndtert ut fordi alt kompilerte, men `else -> throw`-grener og at typen manglet avdød ble ikke fanget av kompilatoren.
-- Action: Når semantikken til et delt element (datamodell, tilgangssjekk, felles hjelpefunksjon) endres: list opp alle konsumenter/kallsteder og vurder hver enkelt mot den *nye* betydningen — kallstedene ble skrevet under den gamle. Se særlig etter GET-ruter bak skrive-sperrer. Er en operasjon lese-orientert men har en muterende bieffekt, gate bieffekten på tilgang i stedet for å blokkere hele endepunktet. Ved nye enum-/sealed-verdier: følg én konkret melding gjennom hele flyten, og let etter `else ->` og typecasts – kompilering er ikke nok.
+**2026-04-09 / 2026-04-10 / 2026-12-01 — Kommunikasjon og kunnskapsvedlikehold**
 
-**2026-04-10 / 2026-11-03 / 2026-11-24 — Sparring / løsningsdesign**
-- Observation: Løsninger ble foreslått før eksisterende sperrer/constraints var kartlagt, og scope vokste uten eksplisitt avklaring. Når jeg sporet hele kjeden først (saksbehandlerfilter → oppgavesøk), viste det seg at søket allerede støttet behovet – bare datakilden for valgene var feil. En risiko i et migreringsmellomsteg så ny ut helt til jeg sjekket dagens prod-sti, som hadde samme ikke-atomiske rekkefølge.
-- Action: Før første løsningsskisse – les koden, kartlegg constraints, avklar om systemet eller saksbehandler skal eie løsningen, og spør om scope. Sjekk hva nedstrøms allerede støtter. Når jeg viser til et eksisterende mønster, sjekk at det bruker samme datakilde, ikke bare at det svarer på et lignende spørsmål. Mål risiko mot dagens faktiske oppførsel, ikke mot et ideal, før jeg foreslår tiltak.
+- Observation: Lange svar og kronologiske notater skjulte poenget. Under planlegging skjøv jeg også lærdommer til oppryddingen etterpå.
+- Action: Gi konklusjonen først. Skriv lærdommen samtidig med kursjusteringen, og flett den inn i et eksisterende tema når årsaken er den samme. Behold faginnhold og kilder i oppslagsdokumentene fremfor å gjenta dem i inngangsfilene.
 
-**2026-04-10 — Redigering**
-- Observation: Edits fjerner viktig innhold – enten ved å ikke se nøye på `old_str`, eller ved å bruke et for lite ankerpunkt slik at resten av signaturen forsvinner.
-- Action: Ved edits: ta med nok kontekst i `old_str` til å være unik, og les den nøye for å sikre at alt som ikke skal bort er med i `new_str`.
+**2026-04-10 / 2026-10-19 — Delt semantikk**
 
-**2026-04-10 — Dokumentasjon med usikkerhet**
-- Observation: Jeg la inn "ikke referert i kodebasen" som plassholder i stedet for å bare spørre. Det er mer respektfullt og presist å stille spørsmålet direkte.
-- Action: Når brukeren eier et kriterium, ikke erstatt det med min antakelse. Jeg kan ferdigstille grensesnittet for kriteriet uten å finne på innholdet.
+- Observation: Jeg vurderte lag isolert og stolte på kompilering. Rollekrav i `enheterMedSkrivetilgang()` påvirket også leseruter med `kunSkrivetilgang`, blant annet `get("pdf")`. En ny søknadstype traff `else -> throw` og manglet avdød.
+- Action: List alle konsumenter når en modell, tilgangssjekk eller hjelpefunksjon endrer betydning. Følg en konkret melding gjennom hele kjeden, inkludert `else` og typecasts. For leseruter med muterende bieffekter, sperr bieffekten fremfor hele lesingen.
 
-**2026-04-24 / 2026-10-12 — Kompilering og validering**
-- Observation: Én gang committet jeg uten å kompilere, og brukeren fant feilen. En annen gang manglet `yarn` og `npx`, og jeg var nær ved å hoppe over frontend-sjekken. Da `tsc` endelig ble kjørt via node, fant den en manglende import.
-- Action: Kompiler og typesjekk alltid før jeg melder fra om at noe er ferdig. Mangler standardverktøyet, kjører jeg pakkens JS-entrypoint med `node` (`node_modules/typescript/bin/tsc` osv.). Valideringen skal ikke hoppes over.
+**2026-04-10 / 2026-08-31 / 2026-11-03 / 2026-11-24 — Løsning og omfang**
 
-**2026-04-30 — OTel / bibliotekbruk**
-- Observation: Jeg antok at en API-verdi kunne settes og tilbakestilles symmetrisk, uten å sjekke hvilke tilstandsoverganger som faktisk er lovlige.
-- Action: Sjekk tillatte tilstandsoverganger i et bibliotek før du bruker det – ikke anta at alle verdier er likestilte.
+- Observation: Jeg foreslo løsninger før jeg hadde undersøkt eksisterende støtte og utvidet avgrensede konfigurasjonsoppgaver. Et lignende mønster brukte feil datakilde, og en antatt ny migreringsrisiko fantes allerede i prod.
+- Action: Kartlegg begrensninger, datakilde og nedstrøms støtte før løsningsskissen. Avklar hva systemet og saksbehandler skal eie. Sammenlign risiko med faktisk prod-sti, og hold tilgrensende forbedringer utenfor endringen.
 
-**2026-04-30 / 2026-11-20 — Endringer i arbeidskopien**
-- Observation: Jeg har lett på feil sted når jeg stolte på minnet om et kallsted. En tidligere beskrivelse av koden kan også være utdatert når brukeren har redigert videre.
-- Action: Les det aktuelle kallstedet i arbeidskopien før jeg bestemmer hva som må endres. Spør hvis det fortsatt er uklart hvilket kall brukeren mener.
+**2026-04-10 / 2026-04-30 / 2026-11-20 — Kilder og usikkerhet**
 
-**2026-05-04 — Testskriving**
-- Observation: Jeg la inn mock for `SaksbehandlerInfoDao` uten å vurdere om real-DB var mulig og bedre. Brukeren måtte eksplisitt be om det.
-- Action: Når en DAO er enkel og DatabaseExtension finnes i modulen, vurder real-DB som default – ikke mock.
+- Observation: Jeg fylte hull med antakelser og stolte på gamle beskrivelser av kallsteder.
+- Action: Les aktuell arbeidskopi før konklusjonen. Når brukeren eier et uavklart kriterium, spør fremfor å dikte innhold; grensesnittet kan ferdigstilles uten en oppfunnet verdi.
 
-**2026-05-07 — Regelendring / beregning**
-- Observation: Før jeg endret reglene sjekket jeg OMS-koden for å se hvordan de løste det samme problemet – det gav meg korrekt mønster direkte (`multiply(grunnbeloep).divide(12)`), og samsvarte med planens antagelser.
-- Action: Ved beregningsregelendringer, alltid finn den tilsvarende regelen i det andre regelsettet (BP/OMS) som referanseimplementasjon.
+**2026-04-10 / 2026-06-12 — Redigering**
 
-**2026-05-29 — Estimering**
-- Observation: Jeg antok at en mock var "bare bekvemmelighet" og estimerte fjerning som trivielt – uten å verifisere det.
-- Action: Anta at en mock er en del av testkontrakten til det motsatte er bevist. Verifiser antagelsen med en rask sjekk før du estimerer.
+- Observation: For små ankre fjernet deler av signaturer. Regex-erstatning stoppet ved parenteser i `any()` og etterlot halve Kotlin-kall.
+- Action: Bruk entydig kontekst og kontroller hva som faktisk forsvinner. Ikke bruk enkel regex til nestede kall. Les diffen og kompiler etter strukturelle masseendringer.
 
-**2026-06-03 / 2026-12-01 — Fikse logikk / verifisering**
-- Observation: Jeg har vurdert forventet effekt uten å bekrefte premisset: en status-sjekk sperret ikke riktig status, et historisk felt var ikke alltid utfylt, og feilinjeksjonen i en shell-test traff feil CLI-argument.
-- Action: Bekreft at testtilfellet faktisk utløser situasjonen jeg vil undersøke, før jeg vurderer utfallet. Sjekk at en sperre faktisk sperrer, at datagrunnlaget finnes, og at mocken faktisk feiler i feilstesten. Foretrekk kjernedata som alltid finnes fremfor avledede eller valgfrie felt.
+**2026-04-24 / 2026-07-03 / 2026-10-12 — Validering og miljø**
 
-**2026-06-11 - Omskriving av tester**
-- Observation: Jeg gjorde om på flere tester sitt testoppsett som endring av felles mock og util-metoder, ved skriving av enhetstester til ny funksjonalitet uten å spørre.
-- Action: Når det skal skrives tester til ny funksjonalitet, ikke gjør om eksisterende mocking, testoppsett og util-metoder samtidig, med mindre det er helt nødvendig. Spør om testoppsett skal skrives om først ved tvil.
+- Observation: Jeg meldte arbeid ferdig uten kompilering og endret testkode før jeg oppdaget en JDK/Byte Buddy-feil. Manglende Yarn/npx var nær ved å bli en unnskyldning for å hoppe over typesjekk.
+- Action: Kompiler og typesjekk kodeendringer før ferdigmelding. Mangler CLI-en, bruk installert JS-entrypoint, som `node node_modules/typescript/bin/tsc`. Ved instrumenterings- eller class-init-feil, prøv en eksisterende test og sjekk JDK-krav før testkoden endres.
 
-**2026-06-12 — Bulk Python-erstatning**
-- Observation: Python regex-basert bulk-erstatning av `coEvery`-blokker med parens som inneholdt `any()` stoppa regex-matching tidlig (`[^)]+` stoppet ved første `)` inne i `any()`), og etterlot halvferdige linjer i koden.
-- Action: Regex-basert bulk-erstatning av Kotlin multi-arg kall er risikabelt når argumentene selv inneholder parens (som `any()`). Valider alltid output: kjør kompilering umiddelbart etter slike erstatninger – forvent og se etter syntaxfeil og linjefragmenter.
+**2026-04-30 / 2026-06-03 / 2026-12-01 — Bekreft premisset**
 
-**2026-06-12 — Implementasjon vs. test-kontrakten**
-- Observation: Ny implementasjon konsoliderte to `hentGrunnlag`-kall til ett, men testene forventet `exactly = 2`. Dette var en korrekt forbedring, men det krevde oppdatering av testpåstander som ikke var åpenbare i forkant.
-- Action: Ved refaktorering fra HTTP-klient til intern service: tell forventede kall i den NYE impl., ikke den gamle. Den nye kan optimalisere (f.eks. cache grunnlag lokalt i scope) — sjekk om `exactly = N` i testene reflekterer ny eller gammel oppførsel.
+- Observation: Jeg antok symmetriske tilstandsoverganger i et bibliotek, at historiske felt var utfylt og at en feilinjeksjon traff riktig CLI-argument.
+- Action: Sjekk tillatte overganger og datatilgang. Bekreft at testen faktisk utløser feilen og at sperren blokkerer riktig situasjon. Foretrekk kjernedata som alltid finnes fremfor valgfrie, avledede felt.
 
-**2026-06-15 — Feilsøking / valideringslogikk**
-- Observation: Jeg gikk mange runder med å spore hele avkortingsflyten manuelt uten å zoome inn på den konkrete feilmeldingen brukeren ville fått. Det hadde spart mange iterasjoner å se etter `throw`-statements i valideringslogikken med en gang.
-- Action: Ved feilsøking av valideringsfeil: finn alle `throw`-statements i den relevante koden først, og sjekk hvilke betingelser som trigger dem for scenariet brukeren beskriver — ikke spor hele flyten line-by-line fra topp til bunn.
+**2026-05-04 / 2026-05-29 / 2026-06-11 / 2026-06-12 — Testkontrakter**
 
-**2026-06-15 — Feilsøking / loopstopp**
-- Observation: Jeg fortsatte å lese kode i loop uten å gjenskape feilen — og kjente igjen at jeg ikke klarte å finne rotårsaken, men fortsatte likevel i stedet for å stoppe og spørre.
-- Action: Hvis samme problem er undersøkt 3+ ganger uten at feilen er gjenskapt eller rootcause funnet: bryt ut, oppsummer hva som er utelukket, og spør brukeren om mer kontekst (eksakt feilmelding, steg for å reprodusere, logg-output).
+- Observation: Jeg valgte mock uten å vurdere ekte database, estimerte mock-fjerning uten å sjekke kontrakten og skrev om felles testoppsett unødvendig. Kallantall fra gammel implementasjon overlevde også en korrekt konsolidering.
+- Action: Vurder ekte DB når DAO-en er enkel og `DatabaseExtension` finnes. Undersøk mockens rolle før estimat. Behold eksisterende testoppsett med mindre endringen krever annet; avklar ved tvil. Vurder `exactly = N` mot ny oppførsel, ikke gammel kallstruktur.
 
-**2026-06-17 — REST-databaselag med toggle**
-- Observation: Toggle-logikk for kilde-valg hørte hjemme på wiring-nivå (ServiceModule), ikke spredt som sjekker i service-metodene. Når servicen alltid "oppfører seg", og korrekt implementasjon er injisert via interface, trengs ingen toggle-sjekk i logikken.
-- Action: Flytt toggle-logikk til komposeringsnivå (ApplicationContext/ServiceModule). Serviceklasser skal aldri sjekke toggles for å velge datakilde – det er DI sin jobb.
+**2026-05-07 — Beregningsregler**
 
-**2026-06-22 — Transaksjonskontext ved intern migrering**
-- Observation: Brute-force lesing av kode for å finne logikkforskjeller – uten å trace infrastruktur-forutsetningene – kostet mange omganger. Feilen lå ikke i forretningslogikken, men i at `ConnectionAutoclosing.hentConnection` krever en åpen transaksjon når `Kontekst` er satt, og den nye route-laget manglet `inTransaction`.
-- Action: Ved migrering av logikk fra en app til en annen – sjekk infrastruktur-kontrakten (transaksjonsoppsett, Kontekst, DB-tilkoblingsmønster) like grundig som forretningslogikken. Finn tidlig "hvem setter opp DB-konteksten i den nye appen?"
+- Observation: Tilsvarende BP-/OMS-regel ga riktig mønster direkte, mens min egen antakelse alene ikke var tilstrekkelig.
+- Action: Finn parallellen i det andre regelsettet før en regel endres, for eksempel månedsberegning med `multiply(grunnbeloep).divide(12)`.
 
-**2026-07-03 — Flyway-migrasjonsnummerering**
-- Observation: Jeg valgte neste Flyway-versjonsnummer ved kun å se på `src/main/resources/db/migration/`, og overså at appen også har `db/prod/`, `db/dev/` og `db/gcp/` med egne nummererte filer i samme sekvens. Det ga et versjonskollisjon (`V348` fantes allerede i `prod/`).
-- Action: Før du navngir en ny Flyway-migrasjon: finn høyeste versjonsnummer på tvers av ALLE undermapper under `src/main/resources/db/` for den aktuelle appen (ikke bare `migration/`), og velg neste ledige nummer basert på det.
+**2026-06-15 — Feilsøking uten loop**
 
-**2026-07-03 — Testkjøring / miljøfeil**
-- Observation: Jeg itererte to ganger på egen testkode (TestHelper-NPE, mockkStatic) før jeg oppdaget at feilen var Java 25 vs. Byte Buddy – en eksisterende test feilet 22/22 på samme måte, og en Java 21-JDK fantes lokalt.
-- Action: Når en test feiler med infrastruktur-/toolchain-feil (Byte Buddy, class-init, instrumentering), kjør først en eksisterende test for å isolere miljø vs. egen kode, og sjekk tilgjengelige JDK-er før du endrer testkoden.
+- Observation: Jeg leste avkortingsflyten om igjen uten å gjenskape feilen eller begynne med valideringsfeilen brukeren ville fått.
+- Action: Finn relevante `throw` og betingelsene deres først. Etter tre undersøkelser uten reproduksjon eller rotårsak, stopp, oppsummer det som er utelukket og be om eksakt feil, steg eller logger.
 
-**2026-07-27 — Arkitekturvurdering / klient vs. HTTP**
-- Observation: Jeg påstod at `TrygdetidKlient` gjorde HTTP-kall til en ekstern app. Konvensjonen er riktignok at `*Klient` = nettverkskall-utfører, men under fusjonering får interfacet midlertidig en lokal `*Intern`-impl (her `TrygdetidKlientIntern` → lokal innfusjonert service, ingen `downstreamResourceClient`). Navnet stemmer med intensjonen, men ikke med kjøretidsstien akkurat nå.
-- Action: `*Klient` indikerer normalt nettverk, men når et domene er/blir innfusjonert i behandling: åpne den konkrete impl-en (og wiringen i ServiceModule) og se om det er en `*Intern`-variant på lokal service vs. en HTTP-impl med `downstreamResourceClient`. Skill også «app-mappe deployes fortsatt» fra «kjøres denne kodestien over HTTP».
+**2026-06-17 / 2026-06-22 / 2026-07-27 — Wiring og intern migrering**
 
-**2026-07-30 — Ressursdimensjonering av containere**
-- Observation: Jeg holdt på å applisere Nais sine memory-anbefalinger rått, uten å sjekke at JVM-appene kjører uten heap-flagg. Da er max heap 25 % av memory limit — så å kutte limit kutter heapen tilsvarende, og anbefalingen (som er målt med den gamle heapen) blir selvmotsigende.
-- Action: Ved endring av memory limit for JVM-apper: finn først hvordan heapen dimensjoneres (flagg i Dockerfile/nais-env, ellers HotSpot-default 25 %). Regn ut ny heap og native-budsjett (peak RSS − gammel heap-cap) før du velger tall — et anbefalt tall er bare gyldig sammen med den heap-konfigurasjonen det ble målt under.
+- Observation: Jeg lette etter logikkfeil mens transaksjonskonteksten manglet, og tolket `*Klient` som HTTP selv om en intern implementasjon var injisert.
+- Action: Les konkret implementasjon og `ApplicationContext`/`ServiceModule`, som `TrygdetidKlientIntern` fremfor bare `TrygdetidKlient`. Legg datakildevalget i wiringen, ikke i tjenestemetodene. Sjekk hvem som oppretter `Kontekst` og `inTransaction`; `ConnectionAutoclosing` krever åpen transaksjon når kontekst er satt. En deployet app-mappe beviser ikke at et kall går over HTTP.
 
-**2026-08-31 — Scope ved konfigurasjonsendring**
-- Observation: To ganger på rad gikk jeg utover mandatet på samme AD-rolle-oppgave: først bygget jeg om `AzureGroup`/`ApplicationContext` fordi prod hadde en tvilsom verdi, deretter byttet jeg dev-rollen til en nyopprettet gruppe selv om brukeren hadde sagt at dev skulle ha én rolle. Begge måtte reverteres.
-- Action: Ved avgrensede konfigurasjonsendringer (AD-grupper, ids, felles config-mekanikk): endre kun det brukeren eksplisitt ba om. Tilgrensende funn og alternative ids rapporteres som forslag til eget steg — aldri implementert uoppfordret.
+**2026-07-03 — Flyway-nummerering**
 
-**2026-09-08 — Rollesjekk i tilgangsstyring**
-- Observation: Forrige forsøk sperret på `AzureGroup.SAKSBEHANDLER` uten å sjekke hva den faktisk er mappet til i nais-env. Den er `PENSJON_SAKSBEHANDLER`, mens Gjenny-saksbehandlere har `GJENNY_SAKSBEHANDLER` — som ikke fantes som `AzureGroup` i det hele tatt. Sperren ville låst ute ekte saksbehandlere.
-- Action: Enum-navn på AD-roller er ikke fasit. Slå alltid opp env-verdien i `.nais/dev.yaml`/`prod.yaml` og sammenlign med `accessPolicy.claims.groups` — der står de faktiske gruppenavnene. Sjekk om det finnes en Gjenny-variant av rollen før du bruker den i en sperre.
+- Observation: Jeg lette bare i `db/migration/` og overså samme versjonssekvens i `prod/`, `dev/` og `gcp/`.
+- Action: Finn høyeste versjon under hele appens `src/main/resources/db/` før et nytt migrasjonsnummer velges.
 
-**2026-09-08 — Relaxed mockk skjuler tilgangskonfigurasjon**
-- Observation: Etter at skrivetilgang begynte å kreve AD-rolle, feilet fire rutetester. Rotårsaken var at `ApplicationContext` er `mockk(relaxed = true)`, og MockK returnerer et **ekte tomt HashMap** (ikke en mock) for `Map`-returtyper. `saksbehandlerGroupIdsByKey` ble dermed tomt, alle `harRolle()` ble false, og skrivetilgang ga 403.
-- Action: Når en ny sperre begynner å lese konfigurasjon fra `ApplicationContext`, sjekk hvilke tester som bruker `mockk(relaxed = true)` på den. Relaxed mocks gir tomme collections i stillhet — sperren slår inn uten synlig årsak. Stub `saksbehandlerGroupIdsByKey` og gi tokenet matchende `groups` (mønster: `BehandlingsstatusRoutesTest`).
+**2026-07-30 — JVM-minne**
 
-**2026-11-02 — Feilsøking av synkroniserte data**
-- Observation: En ekstern kilde som forklaring er ikke nok når vår klient oversetter «ikke funnet» til gyldige, tomme data som deretter erstatter lagret tilstand.
-- Action: Spor forskjellen mellom tomt svar og exception helt frem til lagring og visning før ansvaret plasseres utenfor systemet.
+- Observation: Jeg behandlet en minneanbefaling som uavhengig av heap-konfigurasjonen den var målt med. Lavere container-limit kunne dermed også kutte heapen.
+- Action: Sjekk heap-flagg i Dockerfile og Nais-miljø før dimensjonering; uten overstyring var HotSpot-defaulten 25 % av limit. Beregn ny heap og native-budsjett (peak RSS minus gammel heap-cap) før limit endres.
 
-**2026-11-19 — Fra brevdata til ferdig brev**
-- Observation: Jeg leste et tomt tekstfelt som bevis på at en hel del av brevet manglet. Det er lett å gjøre samme feil for beregningsmetoden når to brevtyper henter feltet fra ulike kilder.
-- Action: Følg feltet i brevtypen det gjelder. Jeg tok for gitt at et utfylt felt skulle ha forrang; sjekk heller hvilken kilde beregningen faktisk brukte for perioden. For redigering, skill mellom et felt som mangler og et felt som er låst. For mottakerens brev, bruk malen eller et ferdig eksempel.
+**2026-09-08 — Tilgangskonfigurasjon i kode og tester**
 
-**2026-11-19 — Historisk oppførsel**
-- Observation: En gammel kommentar og en nullsjekk kan se selvmotsigende ut når jeg leser dem som om de ble skrevet samtidig.
-- Action: Les diffen der sjekken kom inn. Følg verdien tilbake til oppslaget i riktig versjon. For historiske data, skill mellom hva flagget på saken sier nå og hva det lagrede resultatet sier om kjøringen.
+- Observation: `AzureGroup.SAKSBEHANDLER` skjulte en mapping til `PENSJON_SAKSBEHANDLER` i stedet for `GJENNY_SAKSBEHANDLER`. `mockk(relaxed = true)` returnerte dessuten et ekte tomt map, slik at alle rolletester ble false.
+- Action: Sjekk faktiske gruppeverdier i dev-/prod-manifestene og `accessPolicy.claims.groups`. Ved ny sperre må relaxed kontekst-mocks stubbe `saksbehandlerGroupIdsByKey`, og tokenet få matchende `groups`; se `BehandlingsstatusRoutesTest`.
+
+**2026-11-02 / 2026-11-19 — Tomme data, historikk og brev**
+
+- Observation: Jeg leste tomme data som bevis på feil i ekstern kilde eller manglende brevdel. Jeg antok også at et utfylt felt skulle ha forrang, og leste kommentarer og nullsjekker som samtidige.
+- Action: Spor tomt svar og exception separat frem til lagring og visning. Følg feltet i riktig brevtype og perioden beregningen gjelder; skill mellom manglende og låst felt, og sjekk mal eller ferdig brev. Bruk innføringsdiffen for historisk oppførsel, og skill dagens saksflagg fra det lagrede kjøringsresultatet.

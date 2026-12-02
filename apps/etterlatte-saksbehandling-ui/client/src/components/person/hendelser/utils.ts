@@ -135,7 +135,7 @@ export const formaterFoedselsnummerMedNavn = (
   if (person) {
     return `${skjulNavn(genererNavn(person))} (${skjulFnr(foedselsnummer)})`
   }
-  return `${skjulFnr(foedselsnummer)}`
+  return skjulFnr(foedselsnummer)
 }
 
 const genererNavn = (personInfo: PersonMedNavn) => {

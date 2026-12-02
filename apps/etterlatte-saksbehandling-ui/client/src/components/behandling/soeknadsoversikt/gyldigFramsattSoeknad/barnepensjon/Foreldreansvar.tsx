@@ -45,8 +45,8 @@ export const Foreldreansvar = ({ gjenlevendeGrunnlag, soekerGrunnlag, harKildePe
     }
   }
 
-  function fulltNavn(person: IPdlPerson | undefined) {
-    return person ? skjulNavn([person?.fornavn, person?.mellomnavn, person?.etternavn].join(' ')) : 'Ukjent'
+  function fulltNavn(person: IPdlPerson | undefined): string {
+    return person ? skjulNavn([person.fornavn, person.mellomnavn, person.etternavn].join(' ')) : 'Ukjent'
   }
 
   return <Info tekst={foreldreansvar ?? 'Ukjent'} undertekst={tekst} label={label} />

@@ -47,9 +47,8 @@ const SammendragGammeltRegelverk = (props: {
                 return (
                   soeskenIFlokken && (
                     <ListWithoutBullet key={soeskenIFlokken.foedselsnummer}>
-                      {`${skjulNavn(`${soeskenIFlokken.fornavn} ${soeskenIFlokken.etternavn}`)} / ${skjulFnr(
-                        soeskenIFlokken.foedselsnummer
-                      )} / ${hentAlderForDato(soeskenIFlokken.foedselsdato)} år`}
+                      {skjulNavn(`${soeskenIFlokken.fornavn} ${soeskenIFlokken.etternavn}`)} /{' '}
+                      {skjulFnr(soeskenIFlokken.foedselsnummer)} / {hentAlderForDato(soeskenIFlokken.foedselsdato)} år
                     </ListWithoutBullet>
                   )
                 )

@@ -1,14 +1,30 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, expectTypeOf, it } from 'vitest'
 import { settSkjulSensitiveOpplysninger, skjulAdresse, skjulFnr, skjulNavn } from './sensitiveOpplysninger'
 
 describe('sensitiveOpplysninger', () => {
   afterEach(() => settSkjulSensitiveOpplysninger(false))
 
-  it('endrer ingenting når innstillingen er av', () => {
-    expect(skjulNavn('Ola Nordmann')).toBe('Ola Nordmann')
-    expect(skjulFnr('01010112345')).toBe('01010112345')
-    expect(skjulAdresse('Storgata 12B')).toBe('Storgata 12B')
+  describe.each([
+    { type: 'navn', skjul: skjulNavn, tekst: 'Ola Nordmann' },
+    { type: 'fødselsnummer', skjul: skjulFnr, tekst: '01010112345' },
+    { type: 'adresse', skjul: skjulAdresse, tekst: 'Storgata 12B' },
+  ])('$type', ({ skjul, tekst }) => {
+    it('endrer ingenting når innstillingen er av', () => {
+      expect(skjul(tekst)).toBe(tekst)
+    })
+
+    it('beholder tomme og manglende verdier når innstillingen er på', () => {
+      settSkjulSensitiveOpplysninger(true)
+
+      expect(skjul('')).toBe('')
+      expect(skjul(null)).toBeNull()
+      expect(skjul(undefined)).toBeUndefined()
+    })
+
+    it('returnerer string, ikke den opprinnelige literaltypen', () => {
+      expectTypeOf(skjul('Ola')).toEqualTypeOf<string>()
+    })
   })
 
   it('maskerer navn med første og siste bokstav i hvert navneledd', () => {
@@ -16,7 +32,6 @@ describe('sensitiveOpplysninger', () => {
 
     expect(skjulNavn('Ola Nordmann-Hansen')).toBe('O*a N******n-H****n')
     expect(skjulNavn('Åse Øy Ø')).toBe('Å*e Ø* *')
-    expect(skjulNavn(undefined)).toBeUndefined()
   })
 
   it('maskerer personnummeret, men ikke andre tall', () => {
@@ -35,5 +50,6 @@ describe('sensitiveOpplysninger', () => {
     settSkjulSensitiveOpplysninger(true)
 
     expect(skjulAdresse('Storgata 12B')).toBe('S******a 1*B')
+    expect(skjulAdresse('  Storgata 12B,\nHus-2 / A. ')).toBe('  S******a 1*B,\nH*s-* / *. ')
   })
 })

@@ -500,6 +500,60 @@ internal class AvkortingTest {
                     ),
             )
 
+        private val aarsoppgjoer2026FraFebruar =
+            AarsoppgjoerLoepende(
+                id = UUID.randomUUID(),
+                aar = 2026,
+                fom = YearMonth.of(2026, Month.FEBRUARY),
+                ytelseFoerAvkorting =
+                    listOf(
+                        YtelseFoerAvkorting(
+                            beregning = 20902,
+                            periode = Periode(YearMonth.of(2026, Month.FEBRUARY), null),
+                            beregningsreferanse = beregningId,
+                        ),
+                    ),
+                inntektsavkorting =
+                    listOf(
+                        Inntektsavkorting(
+                            avkortinggrunnlag(
+                                periode =
+                                    Periode(
+                                        fom = YearMonth.of(2026, Month.FEBRUARY),
+                                        tom = null,
+                                    ),
+                            ),
+                        ),
+                    ),
+            )
+
+        private val aarsoppgjoer2026FraFebruarMedUgyldigTom =
+            AarsoppgjoerLoepende(
+                id = UUID.randomUUID(),
+                aar = 2026,
+                fom = YearMonth.of(2026, Month.FEBRUARY),
+                ytelseFoerAvkorting =
+                    listOf(
+                        YtelseFoerAvkorting(
+                            beregning = 20902,
+                            periode = Periode(YearMonth.of(2026, Month.FEBRUARY), null),
+                            beregningsreferanse = beregningId,
+                        ),
+                    ),
+                inntektsavkorting =
+                    listOf(
+                        Inntektsavkorting(
+                            avkortinggrunnlag(
+                                periode =
+                                    Periode(
+                                        fom = YearMonth.of(2026, Month.FEBRUARY),
+                                        tom = YearMonth.of(2026, Month.JANUARY),
+                                    ),
+                            ),
+                        ),
+                    ),
+            )
+
         private val nyAvkorting = eksisterendeAvkorting.kopierAvkorting()
 
         @Test
@@ -546,6 +600,35 @@ internal class AvkortingTest {
             val kopiert = avkortingMed2024og2025.kopierAvkorting(opphoerFra2025)
             assertEquals(1, kopiert.aarsoppgjoer.size)
             assertEquals(2024, kopiert.aarsoppgjoer.single().aar)
+        }
+
+        @Test
+        fun `skal filtrere bort årsoppgjør som starter i opphørsmåneden`() {
+            val avkortingMed2024og2026 =
+                eksisterendeAvkorting.copy(
+                    aarsoppgjoer = listOf(eksisterendeAvkorting.aarsoppgjoer.single(), aarsoppgjoer2026FraFebruar),
+                )
+            val opphoerFraFebruar2026 = YearMonth.of(2026, Month.FEBRUARY)
+            val kopiert = avkortingMed2024og2026.kopierAvkorting(opphoerFraFebruar2026)
+            kopiert.aarsoppgjoer.map { it.aar } shouldContainExactly listOf(2024)
+        }
+
+        @Test
+        fun `skal ignorere årsoppgjør som starter i opphørsmåneden ved reberegning`() {
+            val avkortingMedUgyldigPeriode =
+                Avkorting(
+                    aarsoppgjoer = listOf(aarsoppgjoer2026FraFebruarMedUgyldigTom),
+                )
+            val opphoerFraFebruar2026 = YearMonth.of(2026, Month.FEBRUARY)
+            val reberegnet =
+                avkortingMedUgyldigPeriode.beregnAvkorting(
+                    virkningstidspunkt = virkningstidspunkt,
+                    beregning = null,
+                    sanksjoner = emptyList(),
+                    opphoerFom = opphoerFraFebruar2026,
+                    brukNyeReglerAvkorting = false,
+                )
+            reberegnet.aarsoppgjoer shouldContainExactly emptyList()
         }
 
         // TODO Etteroppgjør

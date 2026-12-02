@@ -111,7 +111,7 @@ data class Avkorting(
                 // Ytelse----->|OPPHØR i måned M - dvs. ingen ytelse fra og med M - og siste måned med ytelse
                 // må da være måneden før M (opphoerFom.minusMonths(1))
                 val sisteTom = opphoerFom.minusMonths(1)
-                this.aarsoppgjoer.filter { it.aar <= sisteTom.year }
+                this.aarsoppgjoer.filter { it.fom <= sisteTom }
             }
 
         return Avkorting(
@@ -491,10 +491,12 @@ data class Avkorting(
         opphoerFom: YearMonth?,
         brukNyeReglerAvkorting: Boolean,
     ): Avkorting {
+        val sisteMaanedMedYtelse = opphoerFom?.minusMonths(1)
         val oppdaterteOppgjoer =
             (aarsoppgjoer)
-                .filter { it.aar <= (opphoerFom?.year ?: it.aar) }
-                .map { aarsoppgjoer ->
+                .filter { aarsoppgjoer ->
+                    sisteMaanedMedYtelse == null || aarsoppgjoer.fom <= sisteMaanedMedYtelse
+                }.map { aarsoppgjoer ->
                     val ytelseFoerAvkorting = ytelseFoerAvkortingForBeregning(aarsoppgjoer, beregning)
 
                     when (aarsoppgjoer) {

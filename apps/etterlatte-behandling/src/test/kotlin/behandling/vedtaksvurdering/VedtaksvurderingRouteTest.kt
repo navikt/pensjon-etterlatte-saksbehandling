@@ -35,6 +35,7 @@ import no.nav.etterlatte.behandling.vedtaksvurdering.routes.klagevedtakRoute
 import no.nav.etterlatte.behandling.vedtaksvurdering.routes.vedtaksvurderingRoute
 import no.nav.etterlatte.behandling.vedtaksvurdering.service.VedtakBehandlingService
 import no.nav.etterlatte.behandling.vedtaksvurdering.service.VedtakKlageService
+import no.nav.etterlatte.behandling.vedtaksvurdering.service.VedtaksdataEndretUnderveis
 import no.nav.etterlatte.behandling.vedtaksvurdering.service.VedtaksvurderingRapidService
 import no.nav.etterlatte.behandling.vedtaksvurdering.service.VedtaksvurderingService
 import no.nav.etterlatte.brev.BrevService
@@ -74,6 +75,8 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestInstance
 import org.junit.jupiter.api.extension.ExtendWith
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.ValueSource
 import org.postgresql.util.PSQLException
 import org.postgresql.util.PSQLState
 import tools.jackson.module.kotlin.readValue
@@ -99,6 +102,7 @@ internal class VedtaksvurderingRouteTest(
             vilkaarsvurderingUtfall = VilkaarsvurderingUtfall.OPPFYLT,
             beregningOgAvkorting = null,
             etteroppgjoerResultat = null,
+            behandlingsopplysninger = mockk(),
         )
 
     private val user: SaksbehandlerMedEnheterOgRoller = mockk()
@@ -465,6 +469,36 @@ internal class VedtaksvurderingRouteTest(
             verify(exactly = 2) {
                 vedtakBehandlingService.opprettEllerOppdaterVedtak(behandlingId, any(), eksterneVedtaksdata)
             }
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = ["simulering", "upsert"])
+    fun `skal be saksbehandler proeve igjen naar vedtaksdata endres`(endpoint: String) {
+        val behandlingId = UUID.randomUUID()
+        if (endpoint == "simulering") {
+            every { vedtaksvurderingService.hentVedtakMedBehandlingId(behandlingId) } returns null
+        }
+        coEvery { vedtakBehandlingService.hentEksterneVedtaksdata(behandlingId, any()) } returns eksterneVedtaksdata
+        every { vedtakBehandlingService.opprettEllerOppdaterVedtak(behandlingId, any(), eksterneVedtaksdata) } throws
+            VedtaksdataEndretUnderveis()
+
+        withTestApplication(context) { client ->
+            val response =
+                client.post("/api/vedtak/$behandlingId/$endpoint") {
+                    header(HttpHeaders.Authorization, "Bearer $saksbehandlerToken")
+                }
+            response.status shouldBe HttpStatusCode.BadRequest
+            val feil = objectMapper.readTree(response.bodyAsText())
+            feil["code"].asText() shouldBe "VEDTAKSDATA_ENDRET_UNDERVEIS"
+            feil["detail"].asText() shouldBe VedtaksdataEndretUnderveis().detail
+        }
+        if (endpoint == "simulering") {
+            verify(exactly = 1) { vedtaksvurderingService.hentVedtakMedBehandlingId(behandlingId) }
+        }
+        coVerify(exactly = 1) { vedtakBehandlingService.hentEksterneVedtaksdata(behandlingId, any()) }
+        verify(exactly = 1) {
+            vedtakBehandlingService.opprettEllerOppdaterVedtak(behandlingId, any(), eksterneVedtaksdata)
         }
     }
 

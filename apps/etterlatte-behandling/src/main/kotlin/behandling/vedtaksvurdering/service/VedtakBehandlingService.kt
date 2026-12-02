@@ -8,6 +8,7 @@ import no.nav.etterlatte.behandling.etteroppgjoer.forbehandling.EtteroppgjoerFor
 import no.nav.etterlatte.behandling.etteroppgjoer.revurdering.EtteroppgjoerRevurderingService
 import no.nav.etterlatte.behandling.klienter.BeregningKlient
 import no.nav.etterlatte.behandling.klienter.TrygdetidKlient
+import no.nav.etterlatte.behandling.vedtaksvurdering.BehandlingsopplysningerForVedtak
 import no.nav.etterlatte.behandling.vedtaksvurdering.BeregningOgAvkorting
 import no.nav.etterlatte.behandling.vedtaksvurdering.EksterneVedtaksdata
 import no.nav.etterlatte.behandling.vedtaksvurdering.OppdaterSamordningsmelding
@@ -85,29 +86,31 @@ class VedtakBehandlingService(
         behandlingId: UUID,
         brukerTokenInfo: BrukerTokenInfo,
     ): EksterneVedtaksdata {
-        val (sakType, vilkaarsvurderingUtfall, etteroppgjoerForbehandling) =
+        val (lokaleData, vedtakVedHenting) =
             inTransaction {
-                vedtaksvurderingRepository.hentVedtak(behandlingId)?.let {
+                val vedtak = vedtaksvurderingRepository.hentVedtak(behandlingId)
+                vedtak?.let {
                     verifiserGyldigVedtakStatus(it.status, listOf(VedtakStatus.OPPRETTET, VedtakStatus.RETURNERT))
                 }
                 val behandling =
                     behandlingService.hentDetaljertBehandling(behandlingId, brukerTokenInfo)
                         ?: throw GenerellIkkeFunnetException()
-                val sak = sakLesDao.hentSak(behandling.sak) ?: throw GenerellIkkeFunnetException()
+                sakLesDao.hentSak(behandling.sak) ?: throw GenerellIkkeFunnetException()
                 Triple(
-                    sak.sakType,
+                    behandling,
                     vilkaarsvurderingService.hentVilkaarsvurderingDto(behandlingId)?.resultat?.utfall,
                     hentEtteroppgjoerForbehandling(behandling),
-                )
+                ) to vedtak
             }
 
+        val (behandling, vilkaarsvurderingUtfall, etteroppgjoerForbehandling) = lokaleData
         return hentFraBeregning(
-            behandlingId,
-            sakType,
+            behandling,
+            behandling.sakType,
             vilkaarsvurderingUtfall,
             etteroppgjoerForbehandling,
             brukerTokenInfo,
-        )
+        ).copy(vedtakVedHenting = vedtakVedHenting)
     }
 
     fun opprettEllerOppdaterVedtak(
@@ -146,6 +149,12 @@ class VedtakBehandlingService(
                     beregningOgAvkorting,
                     vilkaarsvurdering,
                 )
+            if (eksterneVedtaksdata != null &&
+                !vedtak.harSammeBeregningsdata(eksterneVedtaksdata.vedtakVedHenting) &&
+                !vedtak.harSammeBeregningsdata(oppdatertVedtak)
+            ) {
+                throw VedtaksdataEndretUnderveis()
+            }
             vedtaksvurderingRepository.oppdaterVedtak(oppdatertVedtak)
         } else {
             logger.info("Oppretter vedtak for behandling med behandlingId=$behandlingId")
@@ -615,6 +624,13 @@ class VedtakBehandlingService(
         return oppdatertVedtak
     }
 
+    private fun Vedtak.harSammeBeregningsdata(annet: Vedtak?): Boolean {
+        val innhold = innhold as VedtakInnhold.Behandling
+        val annetInnhold = annet?.innhold as? VedtakInnhold.Behandling ?: return false
+        // Utbetalingsperioder får nye database-ID-er også når beregningsdataene er uendret.
+        return type == annet.type && innhold.beregning == annetInnhold.beregning && innhold.avkorting == annetInnhold.avkorting
+    }
+
     private fun utledOpphoerFraOgMed(
         vedtakType: VedtakType,
         virkningstidspunkt: YearMonth,
@@ -813,7 +829,7 @@ class VedtakBehandlingService(
                     val eksterneVedtaksdata =
                         if (forhaandshentedeVedtaksdata == null) {
                             hentFraBeregning(
-                                behandling.id,
+                                behandling,
                                 sak.sakType,
                                 vilkaarsvurderingUtfall,
                                 hentEtteroppgjoerForbehandling(behandling),
@@ -822,6 +838,9 @@ class VedtakBehandlingService(
                         } else {
                             if (forhaandshentedeVedtaksdata.vilkaarsvurderingUtfall != vilkaarsvurderingUtfall) {
                                 throw VilkaarsvurderingEndretUnderveis()
+                            }
+                            if (forhaandshentedeVedtaksdata.behandlingsopplysninger != BehandlingsopplysningerForVedtak.fra(behandling)) {
+                                throw VedtaksdataEndretUnderveis()
                             }
                             forhaandshentedeVedtaksdata
                         }
@@ -846,7 +865,7 @@ class VedtakBehandlingService(
         }
 
     private suspend fun hentFraBeregning(
-        behandlingId: UUID,
+        behandling: DetaljertBehandling,
         sakType: SakType,
         vilkaarsvurderingUtfall: VilkaarsvurderingUtfall?,
         etteroppgjoerForbehandling: EtteroppgjoerForbehandling?,
@@ -855,11 +874,12 @@ class VedtakBehandlingService(
         EksterneVedtaksdata(
             vilkaarsvurderingUtfall = vilkaarsvurderingUtfall,
             beregningOgAvkorting =
-                hentBeregningOgAvkorting(behandlingId, sakType, vilkaarsvurderingUtfall, brukerTokenInfo),
+                hentBeregningOgAvkorting(behandling.id, sakType, vilkaarsvurderingUtfall, brukerTokenInfo),
             etteroppgjoerResultat =
                 etteroppgjoerForbehandling?.let {
-                    etteroppgjorRevurderingService.hentBeregnetResultatForRevurdering(behandlingId, it, brukerTokenInfo)
+                    etteroppgjorRevurderingService.hentBeregnetResultatForRevurdering(behandling.id, it, brukerTokenInfo)
                 },
+            behandlingsopplysninger = BehandlingsopplysningerForVedtak.fra(behandling),
         )
 
     private suspend fun hentBeregningOgAvkorting(
@@ -933,6 +953,12 @@ class VilkaarsvurderingEndretUnderveis :
     UgyldigForespoerselException(
         code = "VILKAARSVURDERING_ENDRET_UNDERVEIS",
         detail = "Vilkårsvurderingen ble endret mens vedtaket ble oppdatert. Prøv igjen.",
+    )
+
+class VedtaksdataEndretUnderveis :
+    UgyldigForespoerselException(
+        code = "VEDTAKSDATA_ENDRET_UNDERVEIS",
+        detail = "Behandlingen eller vedtaket ble endret mens vedtaket ble oppdatert. Prøv igjen.",
     )
 
 class VirkningstidspunktEtterOpphoerException :

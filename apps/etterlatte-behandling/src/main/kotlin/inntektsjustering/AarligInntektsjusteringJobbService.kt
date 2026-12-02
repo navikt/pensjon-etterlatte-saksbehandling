@@ -96,7 +96,10 @@ class AarligInntektsjusteringJobbService(
         oppgaveId: UUID,
         saksbehandler: Saksbehandler,
     ): Revurdering {
-        val harAapenBehandlingOppgave = oppgaveService.harSakAapenBehandlingOppgave(sakId)
+        val harAapenBehandlingOppgave =
+            oppgaveService.harSakAapenBehandlingOppgave(sakId) {
+                it.id != oppgaveId
+            }
 
         if (harAapenBehandlingOppgave) {
             logger.info("Sak har åpne behandlinger, kan ikke opprette revurdering")

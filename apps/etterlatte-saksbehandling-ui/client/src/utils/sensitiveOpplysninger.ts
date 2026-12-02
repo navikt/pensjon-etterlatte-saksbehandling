@@ -1,8 +1,9 @@
 /**
  * Skjuler navn, fødselsnummer og adresser i visningen når saksbehandler har slått det på.
  *
- * Innstillingen lagres i localStorage, slik at den også gjelder i nye faner. Siden lastes på nytt når
- * innstillingen endres, så funksjonene kan brukes direkte i rendering og vanlige hjelpefunksjoner.
+ * Innstillingen lagres i localStorage, slik at den også gjelder i nye faner. Den leses én gang når modulen
+ * lastes. Siden lastes på nytt når innstillingen endres, så funksjonene kan brukes direkte i rendering og
+ * vanlige hjelpefunksjoner.
  *
  * Bruk funksjonene bare på verdier som vises. Verdier som sendes til backend, kopieres eller brukes i
  * skjemaer, oppslag og lenker skal ikke maskeres.
@@ -10,12 +11,18 @@
 
 export const SKJUL_SENSITIVE_OPPLYSNINGER_KEY = 'skjul-sensitive-opplysninger'
 
-export function skalSkjuleSensitiveOpplysninger(): boolean {
+function lesSkjulSensitiveOpplysninger(): boolean {
   try {
     return localStorage.getItem(SKJUL_SENSITIVE_OPPLYSNINGER_KEY) === 'true'
   } catch {
     return false
   }
+}
+
+let skjulSensitiveOpplysninger = lesSkjulSensitiveOpplysninger()
+
+export function skalSkjuleSensitiveOpplysninger(): boolean {
+  return skjulSensitiveOpplysninger
 }
 
 export function settSkjulSensitiveOpplysninger(skjul: boolean): void {
@@ -24,6 +31,7 @@ export function settSkjulSensitiveOpplysninger(skjul: boolean): void {
   } else {
     localStorage.removeItem(SKJUL_SENSITIVE_OPPLYSNINGER_KEY)
   }
+  skjulSensitiveOpplysninger = skjul
 }
 
 // Fast lengde, så ordlengden ikke avslører noe
@@ -46,6 +54,7 @@ export function skjulNavn(navn: string | null | undefined): string | null | unde
 
 /**
  * Skjuler hele fødselsnummeret, også fødselsdatoen: «01010112345» blir «***********».
+ * Alle frittstående 11-sifrede tall maskeres, også kontonummer. Det er med vilje.
  * Annen tekst, som saksnummer, beholdes.
  */
 export function skjulFnr(tekst: string): string

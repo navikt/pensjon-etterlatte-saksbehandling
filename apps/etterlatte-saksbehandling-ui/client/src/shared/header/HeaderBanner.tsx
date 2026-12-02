@@ -32,7 +32,10 @@ export const HeaderBanner = () => {
   }, [])
 
   const endreSkjulSensitiveOpplysninger = (skjul: boolean) => {
-    if (!window.confirm('Siden lastes på nytt. Ulagrede endringer går tapt. Vil du fortsette?')) return
+    const bekreftet = window.confirm(
+      'Alle åpne Gjenny-faner, også denne, lastes på nytt. Ulagrede endringer i fanene går tapt. Vil du fortsette?'
+    )
+    if (!bekreftet) return
     settSkjulSensitiveOpplysninger(skjul)
     // Laster siden på nytt så all visning bruker den nye innstillingen
     window.location.reload()

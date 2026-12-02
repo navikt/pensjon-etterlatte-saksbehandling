@@ -491,10 +491,12 @@ data class Avkorting(
         opphoerFom: YearMonth?,
         brukNyeReglerAvkorting: Boolean,
     ): Avkorting {
+        val sisteMaanedMedYtelse = opphoerFom?.minusMonths(1)
         val oppdaterteOppgjoer =
             (aarsoppgjoer)
-                .filter { it.aar <= (opphoerFom?.year ?: it.aar) }
-                .map { aarsoppgjoer ->
+                .filter { aarsoppgjoer ->
+                    sisteMaanedMedYtelse == null || aarsoppgjoer.fom <= sisteMaanedMedYtelse
+                }.map { aarsoppgjoer ->
                     val ytelseFoerAvkorting = ytelseFoerAvkortingForBeregning(aarsoppgjoer, beregning)
 
                     when (aarsoppgjoer) {

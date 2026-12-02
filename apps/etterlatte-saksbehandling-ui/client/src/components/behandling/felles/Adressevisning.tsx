@@ -1,6 +1,7 @@
 import { IAdresse } from '~shared/types/IAdresse'
 import { VStack } from '@navikt/ds-react'
 import { formaterKanskjeStringDatoMedFallback } from '~utils/formatering/dato'
+import { skjulAdresse } from '~utils/sensitiveOpplysninger'
 
 export const Adressevisning = ({
   adresser,
@@ -39,12 +40,12 @@ export const Adresse = ({ adresse, soeknadsoversikt }: { adresse: IAdresse; soek
             {fra} - {til}:
           </span>
           <span>
-            {adresse.adresseLinje1} {adresse.poststed}
+            {skjulAdresse(adresse.adresseLinje1)} {adresse.poststed}
           </span>
         </VStack>
       ) : (
         <div>
-          <div>{adresse.adresseLinje1}</div>
+          <div>{skjulAdresse(adresse.adresseLinje1)}</div>
           <div>
             {adresse.postnr} {adresse.poststed}
           </div>

@@ -13,6 +13,7 @@ import { useInnloggetSaksbehandler } from '~components/behandling/useInnloggetSa
 import { GOSYS_TEMA_FILTER } from '~components/oppgavebenk/filtreringAvOppgaver/typer'
 import { ApiErrorAlert } from '~ErrorBoundary'
 import { ClickEvent, trackClick } from '~utils/analytics'
+import { skjulFnr } from '~utils/sensitiveOpplysninger'
 
 export const OverfoerOppgaveTilGjenny = ({
   oppgave,
@@ -82,7 +83,7 @@ export const OverfoerOppgaveTilGjenny = ({
             <Alert variant="warning">
               Kan ikke overføre oppgave siden brukeren mangler sak i Gjenny.
               <br />
-              Vil du opprette en {formaterSakstype(sakType!!)}-sak på brukeren ({oppgave.bruker?.ident})?
+              Vil du opprette en {formaterSakstype(sakType!!)}-sak på brukeren ({skjulFnr(oppgave.bruker?.ident)})?
               <br />
               <br />
               <Checkbox value={skalOppretteSak} onChange={(e) => setSkalOppretteSak(e.target.checked)}>

@@ -5,6 +5,7 @@ import { hentAdresserEtterDoedsdato, hentAlderForDato } from '~components/behand
 import { Familieforhold, IPdlPerson } from '~shared/types/Person'
 import { BodyShort, HStack, Label, VStack } from '@navikt/ds-react'
 import { Personopplysning } from '~shared/types/grunnlag'
+import { skjulFnr, skjulNavn } from '~utils/sensitiveOpplysninger'
 
 export const Soesken = ({ person, familieforhold }: { person: IPdlPerson; familieforhold: Familieforhold }) => {
   const avdoede = familieforhold.avdoede.find((po) => po)!
@@ -20,16 +21,14 @@ export const Soesken = ({ person, familieforhold }: { person: IPdlPerson; famili
       <VStack>
         <HStack gap="space-8">
           <ChildEyesIcon aria-hidden />
-          <BodyShort>
-            {person.fornavn} {person.etternavn}
-          </BodyShort>
+          <BodyShort>{skjulNavn(`${person.fornavn} ${person.etternavn}`)}</BodyShort>
           <BodyShort>({hentAlderForDato(person.foedselsdato)} år)</BodyShort>
         </HStack>
         <BodyShort>{erHelsoesken(familieforhold.soeker, person) ? 'Helsøsken' : 'Halvsøsken'}</BodyShort>
       </VStack>
       <VStack>
         <Label>Fødselsnummer</Label>
-        <BodyShort>{person.foedselsnummer}</BodyShort>
+        <BodyShort>{skjulFnr(person.foedselsnummer)}</BodyShort>
       </VStack>
       <PersonInfoAdresse
         adresser={hentAdresserEtterDoedsdato(person.bostedsadresse!!, avdoede.opplysning.doedsdato)}

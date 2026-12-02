@@ -29,6 +29,7 @@ import { BodyShort, Label, VStack } from '@navikt/ds-react'
 import { Adressevisning } from '~components/behandling/felles/Adressevisning'
 import { SakType } from '~shared/types/sak'
 import { institusjonstype } from '~shared/types/Institusjonsopphold'
+import { skjulFnr, skjulNavn } from '~utils/sensitiveOpplysninger'
 
 const VisAnsvarligeForeldreSamsvar = ({ samsvar }: { samsvar: AnsvarligeForeldreSamsvar }) => {
   const navneMap = useContext(FnrTilNavnMapContext)
@@ -151,7 +152,7 @@ const GrunnlagVergemaal = ({ vergemaal }: { vergemaal: VergemaalEllerFremtidsful
         {omfangetErInnenPersonligOmraade ? 'Er innenfor personlig område' : 'Er ikke innenfor personlig område'}
       </KortTekst>
       <KortTekst size="small">
-        Verge: {navn ?? 'ikke angitt'} ({motpartsPersonident})
+        Verge: {skjulNavn(navn) ?? 'ikke angitt'} ({skjulFnr(motpartsPersonident)})
       </KortTekst>
     </>
   )

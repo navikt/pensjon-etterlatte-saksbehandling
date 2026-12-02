@@ -3,6 +3,7 @@ import { usePersonopplysninger } from '~components/person/usePersonopplysninger'
 import { BodyShort, Detail, Table, VStack } from '@navikt/ds-react'
 import { formaterDatoMedFallback } from '~utils/formatering/dato'
 import { formaterNavn } from '~shared/types/Person'
+import { skjulNavn } from '~utils/sensitiveOpplysninger'
 
 export const SoeknadInformasjon = ({ behandling }: { behandling: IDetaljertBehandling }) => {
   const personopplysninger = usePersonopplysninger()
@@ -57,7 +58,7 @@ export const SoeknadInformasjon = ({ behandling }: { behandling: IDetaljertBehan
                 <VStack>
                   <BodyShort>
                     {personopplysninger?.soeker.opplysning.vergemaalEllerFremtidsfullmakt.map(
-                      (vergemaal) => vergemaal.vergeEllerFullmektig.navn ?? 'Har ikke navn på verge'
+                      (vergemaal) => skjulNavn(vergemaal.vergeEllerFullmektig.navn) ?? 'Har ikke navn på verge'
                     )}
                   </BodyShort>
                 </VStack>

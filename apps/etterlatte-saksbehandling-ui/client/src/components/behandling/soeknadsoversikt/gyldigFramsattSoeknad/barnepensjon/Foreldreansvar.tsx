@@ -2,6 +2,7 @@ import { Info } from '../../Info'
 import { Personopplysning } from '~shared/types/grunnlag'
 import { IPdlPerson } from '~shared/types/Person'
 import { KopierbarVerdi } from '~shared/statusbar/KopierbarVerdi'
+import { skjulNavn } from '~utils/sensitiveOpplysninger'
 
 interface Props {
   gjenlevendeGrunnlag: Personopplysning | undefined
@@ -45,7 +46,7 @@ export const Foreldreansvar = ({ gjenlevendeGrunnlag, soekerGrunnlag, harKildePe
   }
 
   function fulltNavn(person: IPdlPerson | undefined) {
-    return person ? [person?.fornavn, person?.mellomnavn, person?.etternavn].join(' ') : 'Ukjent'
+    return person ? skjulNavn([person?.fornavn, person?.mellomnavn, person?.etternavn].join(' ')) : 'Ukjent'
   }
 
   return <Info tekst={foreldreansvar ?? 'Ukjent'} undertekst={tekst} label={label} />

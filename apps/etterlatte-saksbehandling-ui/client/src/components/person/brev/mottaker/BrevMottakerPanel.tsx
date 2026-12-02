@@ -12,6 +12,7 @@ import { hentDistKanal, oppdaterMottaker, settHovedmottaker } from '~shared/api/
 import { SlettMottakerModal } from '~components/person/brev/mottaker/SlettMottakerModal'
 import { PersonCheckmarkIcon } from '@navikt/aksel-icons'
 import { Distribusjonskanal, DokDistKanalResponse } from '~shared/types/dokdist'
+import { skjulAdresse, skjulFnr, skjulNavn } from '~utils/sensitiveOpplysninger'
 
 interface MottakerProps {
   brevId: number
@@ -217,14 +218,14 @@ const MottakerInnholdKompakt = ({ mottaker }: { mottaker: Mottaker }) => {
     <VStack gap="space-8">
       <BodyShort as="div">
         {/[a-zA-Z\s]/.test(navn) ? (
-          navn
+          skjulNavn(navn)
         ) : (
           <Alert variant="error" size="small" inline>
             Navn mangler
           </Alert>
         )}
         <br />
-        {foedselsnummer && foedselsnummer.value}
+        {foedselsnummer && skjulFnr(foedselsnummer.value)}
         {!!orgnummer && orgnummer}
       </BodyShort>
       <BodyShort as="div">
@@ -235,7 +236,7 @@ const MottakerInnholdKompakt = ({ mottaker }: { mottaker: Mottaker }) => {
         ) : (
           [adresse?.adresselinje1, adresse?.adresselinje2, adresse?.adresselinje3]
             .filter((linje) => !!linje)
-            .map((linje, i) => <div key={`adresselinje-${i}`}>{linje}</div>)
+            .map((linje, i) => <div key={`adresselinje-${i}`}>{skjulAdresse(linje)}</div>)
         )}
         {mottaker.adresse.adresseType !== AdresseType.UTENLANDSKPOSTADRESSE &&
         !adresse?.postnummer &&
@@ -276,7 +277,7 @@ const MottakerInnhold = ({ mottaker }: { mottaker: Mottaker }) => {
         label="Navn"
         tekst={
           /[a-zA-Z\s]/.test(navn) ? (
-            navn
+            skjulNavn(navn)
           ) : (
             <Alert variant="error" size="small" inline>
               Navn mangler
@@ -284,7 +285,7 @@ const MottakerInnhold = ({ mottaker }: { mottaker: Mottaker }) => {
           )
         }
       />
-      {foedselsnummer && <Info label="Fødselsnummer" tekst={foedselsnummer.value} wide />}
+      {foedselsnummer && <Info label="Fødselsnummer" tekst={skjulFnr(foedselsnummer.value)} wide />}
       {orgnummer && <Info label="Org.nr." tekst={orgnummer} wide />}
       <Info
         wide
@@ -298,7 +299,7 @@ const MottakerInnhold = ({ mottaker }: { mottaker: Mottaker }) => {
             ) : (
               [adresse?.adresselinje1, adresse?.adresselinje2, adresse?.adresselinje3]
                 .filter((linje) => !!linje)
-                .map((linje, i) => <div key={`adresselinje-${i}`}>{linje}</div>)
+                .map((linje, i) => <div key={`adresselinje-${i}`}>{skjulAdresse(linje)}</div>)
             )}
           </>
         }

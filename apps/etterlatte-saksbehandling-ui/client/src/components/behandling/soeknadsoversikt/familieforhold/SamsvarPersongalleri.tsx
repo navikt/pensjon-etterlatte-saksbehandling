@@ -15,6 +15,7 @@ import { mapApiResult } from '~shared/api/apiUtils'
 import { Info } from '~components/behandling/soeknadsoversikt/Info'
 import { ILand } from '~utils/kodeverk'
 import { finnLandSomTekst } from '~components/person/personopplysninger/utils'
+import { skjulNavn } from '~utils/sensitiveOpplysninger'
 
 export function formaterKanskjeNavn(navn: Partial<PersonNavn>) {
   return [navn.fornavn, navn.mellomnavn, navn.etternavn].filter((navn) => !!navn).join(' ')
@@ -32,7 +33,10 @@ function PersonerUtenIdenterVisning(props: { saktype: SakType; personer: Array<P
         <Box background="brand-blue-soft" paddingInline="space-16" key={index}>
           <UstiletListe>
             <li>Rolle: {relativPersonrolleTekst[saktype][person.rolle]}</li>
-            <li>Navn: {person.person.navn ? formaterKanskjeNavn(person.person.navn) || 'Ukjent' : 'Ukjent'} </li>
+            <li>
+              Navn:{' '}
+              {person.person.navn ? skjulNavn(formaterKanskjeNavn(person.person.navn)) || 'Ukjent' : 'Ukjent'}{' '}
+            </li>
             <li>Kjønn: {person.person.kjoenn ?? 'Ukjent'} </li>
             <li>Fødselsdato: {formaterKanskjeStringDatoMedFallback('Ukjent', person.person.foedselsdato)} </li>
             <li>

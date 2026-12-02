@@ -15,6 +15,7 @@ import {
 } from '~shared/types/sak'
 import { BagdeIcon, Buildings3Icon, FolderIcon, PadlockLockedIcon } from '@navikt/aksel-icons'
 import { ENHETER } from '~shared/types/Enhet'
+import { skjulFnr } from '~utils/sensitiveOpplysninger'
 
 export const Sakshistorikk = ({ sakId }: { sakId: number }) => {
   const [hentSaksendringerStatus, hentSaksendringerKall, resetSaksendringer] = useApiCall(hentSaksendringer)
@@ -84,7 +85,7 @@ const Endringstekst = ({ endring }: { endring: ISaksendring }) => {
   } else if (endring.endringstype === Endringstype.ENDRE_IDENT) {
     return (
       <>
-        Identitetsnummer {endring.foer.ident} er erstattet med {endring.etter.ident}
+        Identitetsnummer {skjulFnr(endring.foer.ident)} er erstattet med {skjulFnr(endring.etter.ident)}
       </>
     )
   } else if (endring.endringstype === Endringstype.ENDRE_ADRESSEBESKYTTELSE) {

@@ -13,6 +13,7 @@ import { Revurderingaarsak } from '~shared/types/Revurderingaarsak'
 import { SakType } from '~shared/types/sak'
 import { IBehandlingStatus, IBehandlingsType } from '~shared/types/IDetaljertBehandling'
 import { behandlingErIverksatt, enhetErSkrivbar, erFerdigBehandlet } from '~components/behandling/felles/utils'
+import { skjulFnr, skjulNavn } from '~utils/sensitiveOpplysninger'
 
 export const grunnlagsendringsTittel: Record<GrunnlagendringshendelseSamsvarType, string> = {
   GRUNNBELOEP: 'Regulering feilet',
@@ -132,9 +133,9 @@ export const formaterFoedselsnummerMedNavn = (
 ): string => {
   const person = fnrTilNavn[foedselsnummer]
   if (person) {
-    return `${genererNavn(person)} (${foedselsnummer})`
+    return `${skjulNavn(genererNavn(person))} (${skjulFnr(foedselsnummer)})`
   }
-  return `${foedselsnummer}`
+  return `${skjulFnr(foedselsnummer)}`
 }
 
 const genererNavn = (personInfo: PersonMedNavn) => {

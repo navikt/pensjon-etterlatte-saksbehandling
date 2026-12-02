@@ -1,9 +1,10 @@
 import { Search } from './Search'
 import { ReleaseAlerts } from './ReleaseAlerts'
-import { Dropdown, HStack, InternalHeader, Spacer } from '@navikt/ds-react'
-import { LeaveIcon } from '@navikt/aksel-icons'
+import { Box, Dropdown, HStack, InternalHeader, Spacer, Switch, Tag } from '@navikt/ds-react'
+import { EyeSlashIcon, LeaveIcon } from '@navikt/aksel-icons'
 import { useInnloggetSaksbehandler } from '~components/behandling/useInnloggetSaksbehandler'
 import { AppSwitcher } from '~shared/header/AppSwitcher'
+import { settSkjulSensitiveOpplysninger, skalSkjuleSensitiveOpplysninger } from '~utils/sensitiveOpplysninger'
 
 export const HeaderBanner = () => {
   const innloggetSaksbehandler = useInnloggetSaksbehandler()
@@ -11,6 +12,14 @@ export const HeaderBanner = () => {
   const erDesember = new Date().getMonth() === 11
 
   const erPaaske = false
+
+  const skjulerSensitiveOpplysninger = skalSkjuleSensitiveOpplysninger()
+
+  const endreSkjulSensitiveOpplysninger = (skjul: boolean) => {
+    settSkjulSensitiveOpplysninger(skjul)
+    // Laster siden på nytt så all visning bruker den nye innstillingen
+    window.location.reload()
+  }
 
   return (
     <InternalHeader data-theme="light">
@@ -46,6 +55,13 @@ export const HeaderBanner = () => {
       <Search />
       <AppSwitcher />
       <ReleaseAlerts />
+      {skjulerSensitiveOpplysninger && (
+        <HStack align="center" paddingInline="space-8">
+          <Tag variant="strong" data-color="warning" size="small" icon={<EyeSlashIcon aria-hidden />}>
+            Sensitive opplysninger skjult
+          </Tag>
+        </HStack>
+      )}
       <Dropdown>
         <InternalHeader.UserButton
           data-theme="dark"
@@ -54,6 +70,17 @@ export const HeaderBanner = () => {
           description={innloggetSaksbehandler.ident}
         />
         <Dropdown.Menu placement="bottom-start" style={{ width: 'fit-content' }}>
+          <Box paddingInline="space-8" paddingBlock="space-4">
+            <Switch
+              size="small"
+              checked={skjulerSensitiveOpplysninger}
+              onChange={(e) => endreSkjulSensitiveOpplysninger(e.target.checked)}
+              description="Maskerer navn, fødselsnummer og adresser"
+            >
+              Skjul sensitive opplysninger
+            </Switch>
+          </Box>
+          <Dropdown.Menu.Divider />
           <Dropdown.Menu.List>
             <Dropdown.Menu.List.Item as="a" href="/oauth2/logout">
               <LeaveIcon aria-hidden /> Logg ut

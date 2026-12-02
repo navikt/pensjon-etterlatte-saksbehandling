@@ -37,6 +37,7 @@ import no.nav.etterlatte.libs.common.beregning.InntektsjusteringAvkortingInfoRes
 import no.nav.etterlatte.libs.common.feilhaandtering.InternfeilException
 import no.nav.etterlatte.libs.common.feilhaandtering.UgyldigForespoerselException
 import no.nav.etterlatte.libs.common.feilhaandtering.krevIkkeNull
+import no.nav.etterlatte.libs.common.feilhaandtering.sjekk
 import no.nav.etterlatte.libs.common.logging.getCorrelationId
 import no.nav.etterlatte.libs.common.logging.sikkerlogger
 import no.nav.etterlatte.libs.common.oppgave.OppgaveKilde
@@ -96,10 +97,13 @@ class AarligInntektsjusteringJobbService(
         oppgaveId: UUID,
         saksbehandler: Saksbehandler,
     ): Revurdering {
+        val oppgave = oppgaveService.hentOppgave(oppgaveId)
+        sjekk(oppgave.sakId == sakId) { "Oppgaven tilhører ikke saken!" }
+
         val harAapenBehandlingOppgave =
-            oppgaveService.harSakAapenBehandlingOppgave(sakId) {
-                it.id != oppgaveId
-            }
+            oppgaveService
+                .aapneBehandlingOppgaver(sakId)
+                .any { it.id != oppgaveId }
 
         if (harAapenBehandlingOppgave) {
             logger.info("Sak har åpne behandlinger, kan ikke opprette revurdering")

@@ -41,6 +41,10 @@ import no.nav.etterlatte.libs.common.grunnlag.Grunnlagsopplysning
 import no.nav.etterlatte.libs.common.grunnlag.opplysningstyper.Opplysningstype
 import no.nav.etterlatte.libs.common.gyldigSoeknad.GyldighetsResultat
 import no.nav.etterlatte.libs.common.gyldigSoeknad.VurderingsResultat
+import no.nav.etterlatte.libs.common.oppgave.OppgaveIntern
+import no.nav.etterlatte.libs.common.oppgave.OppgaveKilde
+import no.nav.etterlatte.libs.common.oppgave.OppgaveType
+import no.nav.etterlatte.libs.common.oppgave.Status
 import no.nav.etterlatte.libs.common.pdl.OpplysningDTO
 import no.nav.etterlatte.libs.common.pdl.PersonDTO
 import no.nav.etterlatte.libs.common.pdl.PersonDoedshendelseDto
@@ -593,3 +597,25 @@ fun gyldighetsresultatVurdering() =
         vurderinger = emptyList(),
         vurdertDato = Tidspunkt.now().toLocalDatetimeUTC(),
     )
+
+fun lagNyOppgave(
+    sak: Sak,
+    oppgaveKilde: OppgaveKilde = OppgaveKilde.BEHANDLING,
+    oppgaveType: OppgaveType = OppgaveType.FOERSTEGANGSBEHANDLING,
+    gruppeId: String? = null,
+    id: UUID = UUID.randomUUID(),
+) = OppgaveIntern(
+    id = id,
+    status = Status.NY,
+    enhet = sak.enhet,
+    sakId = sak.id,
+    kilde = oppgaveKilde,
+    referanse = "referanse",
+    gruppeId = gruppeId,
+    merknad = "merknad",
+    opprettet = Tidspunkt.now(),
+    sakType = sak.sakType,
+    fnr = sak.ident,
+    frist = null,
+    type = oppgaveType,
+)

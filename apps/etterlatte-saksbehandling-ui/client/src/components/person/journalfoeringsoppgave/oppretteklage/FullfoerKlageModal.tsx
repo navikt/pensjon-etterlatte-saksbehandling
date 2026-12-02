@@ -10,6 +10,7 @@ import { Journalpost } from '~shared/types/Journalpost'
 import { OppgaveDTO } from '~shared/types/oppgave'
 import { SakTypeTag } from '~shared/tags/SakTypeTag'
 import { hentSakOgNavigerTilSaksoversikt } from '~components/generellbehandling/KravpakkeUtlandBehandling'
+import { skjulFnr } from '~utils/sensitiveOpplysninger'
 
 interface ModalProps {
   oppgave: OppgaveDTO
@@ -63,7 +64,8 @@ export default function FullfoerKlageModal({ oppgave, klageRequest, journalpost 
 
           {isSuccess(opprettKlageStatus) && isSuccess(ferdigstillOppgaveStatus) ? (
             <Alert variant="success">
-              Klage opprettet for bruker med fødselsnummer {oppgave.fnr}. Du blir straks sendt til saksoversikten.
+              Klage opprettet for bruker med fødselsnummer {skjulFnr(oppgave.fnr)}. Du blir straks sendt til
+              saksoversikten.
             </Alert>
           ) : (
             <HStack gap="space-16" justify="center">

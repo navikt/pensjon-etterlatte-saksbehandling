@@ -6,6 +6,7 @@ import { InputFlexRow } from './OppdaterJournalpost'
 import { fnrHarGyldigFormat } from '~utils/fnr'
 import { useForm } from 'react-hook-form'
 import { PersonSoekModal } from '~components/person/journalfoeringsoppgave/journalpost/modal/PersonSoekModal'
+import { skjulNavn } from '~utils/sensitiveOpplysninger'
 
 export const EndreAvsenderMottaker = ({
   avsenderMottaker,
@@ -114,7 +115,7 @@ export const EndreAvsenderMottaker = ({
         <>
           <InputFlexRow>
             <BodyShort spacing className="flex" as="div">
-              {avsenderMottaker.navn || '-'}
+              {skjulNavn(avsenderMottaker.navn) || '-'}
               {avsenderMottaker.id && <KopierbarVerdi value={avsenderMottaker?.id} />}
             </BodyShort>
 

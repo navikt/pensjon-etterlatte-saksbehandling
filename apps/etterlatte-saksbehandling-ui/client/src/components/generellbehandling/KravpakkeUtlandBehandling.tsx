@@ -45,6 +45,7 @@ import { hentAlleLand } from '~shared/api/behandling'
 import { ILand, sorterLand } from '~utils/kodeverk'
 import { NavigateFunction } from 'react-router'
 import { Accent600 } from '@navikt/ds-tokens/js'
+import { skjulFnr } from '~utils/sensitiveOpplysninger'
 
 const TextFieldBegrunnelse = styled(Textarea).attrs({ size: 'medium' })`
   max-width: 40rem;
@@ -182,7 +183,7 @@ const KravpakkeUtlandBehandling = (props: {
                           <h3>Informasjon om avdøde</h3>
                           <HStack gap="space-16">
                             <Info label="Navn" tekst={formaterNavn(avdoed.opplysning)} />
-                            <Info label="Fødselsnummer" tekst={avdoed.opplysning.foedselsnummer} />
+                            <Info label="Fødselsnummer" tekst={skjulFnr(avdoed.opplysning.foedselsnummer)} />
                           </HStack>
                         </>
                       ),

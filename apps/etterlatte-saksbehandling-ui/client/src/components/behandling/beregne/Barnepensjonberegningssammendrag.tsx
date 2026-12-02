@@ -9,6 +9,7 @@ import {
 } from '~shared/types/Beregning'
 import React from 'react'
 import { hentAlderForDato } from '~components/behandling/felles/utils'
+import { skjulFnr, skjulNavn } from '~utils/sensitiveOpplysninger'
 
 interface BeregningsdetaljerPerson {
   fornavn: string
@@ -46,9 +47,8 @@ const SammendragGammeltRegelverk = (props: {
                 return (
                   soeskenIFlokken && (
                     <ListWithoutBullet key={soeskenIFlokken.foedselsnummer}>
-                      {`${soeskenIFlokken.fornavn} ${soeskenIFlokken.etternavn} / ${
-                        soeskenIFlokken.foedselsnummer
-                      } / ${hentAlderForDato(soeskenIFlokken.foedselsdato)} år`}
+                      {skjulNavn(`${soeskenIFlokken.fornavn} ${soeskenIFlokken.etternavn}`)} /{' '}
+                      {skjulFnr(soeskenIFlokken.foedselsnummer)} / {hentAlderForDato(soeskenIFlokken.foedselsdato)} år
                     </ListWithoutBullet>
                   )
                 )
@@ -85,7 +85,8 @@ const SammendragNyttRegelverk = (props: {
       <Label>Beregningen gjelder:</Label>
       <ul>
         <ListWithoutBullet>
-          {soeker.fornavn} {soeker.etternavn} / {soeker.foedselsnummer} {hentAlderForDato(soeker.foedselsdato)} år
+          {skjulNavn(`${soeker.fornavn} ${soeker.etternavn}`)} / {skjulFnr(soeker.foedselsnummer)}{' '}
+          {hentAlderForDato(soeker.foedselsdato)} år
         </ListWithoutBullet>
       </ul>
     </div>

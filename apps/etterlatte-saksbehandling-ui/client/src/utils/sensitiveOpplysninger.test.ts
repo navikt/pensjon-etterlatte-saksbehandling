@@ -1,9 +1,29 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, expectTypeOf, it } from 'vitest'
+import { afterEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
 import { settSkjulSensitiveOpplysninger, skjulAdresse, skjulFnr, skjulNavn } from './sensitiveOpplysninger'
 
 describe('sensitiveOpplysninger', () => {
-  afterEach(() => settSkjulSensitiveOpplysninger(false))
+  afterEach(() => {
+    vi.restoreAllMocks()
+    settSkjulSensitiveOpplysninger(false)
+  })
+
+  it('logger lesefeil hvis localStorage er utilgjengelig', async () => {
+    const feil = new DOMException('Lagring er blokkert', 'SecurityError')
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw feil
+    })
+    const loggFeil = vi.spyOn(console, 'error').mockImplementation(() => {})
+    vi.resetModules()
+
+    const { skalSkjuleSensitiveOpplysninger } = await import('./sensitiveOpplysninger')
+
+    expect(skalSkjuleSensitiveOpplysninger()).toBe(false)
+    expect(loggFeil).toHaveBeenCalledExactlyOnceWith(
+      'Kunne ikke lese innstillingen for skjuling av sensitive opplysninger',
+      feil
+    )
+  })
 
   describe.each([
     { type: 'navn', skjul: skjulNavn, tekst: 'Ola Nordmann' },

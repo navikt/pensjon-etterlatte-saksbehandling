@@ -13,8 +13,10 @@ export const SKJUL_SENSITIVE_OPPLYSNINGER_KEY = 'skjul-sensitive-opplysninger'
 
 function lesSkjulSensitiveOpplysninger(): boolean {
   try {
+    if (typeof localStorage === 'undefined') return false
     return localStorage.getItem(SKJUL_SENSITIVE_OPPLYSNINGER_KEY) === 'true'
-  } catch {
+  } catch (error) {
+    console.error('Kunne ikke lese innstillingen for skjuling av sensitive opplysninger', error)
     return false
   }
 }

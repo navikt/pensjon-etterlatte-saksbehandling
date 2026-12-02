@@ -34,10 +34,12 @@ import no.nav.etterlatte.libs.testdata.behandling.VirkningstidspunktTestData
 import no.nav.etterlatte.libs.testdata.grunnlag.AVDOED_FOEDSELSNUMMER
 import no.nav.etterlatte.libs.testdata.grunnlag.GrunnlagTestData
 import no.nav.etterlatte.modules.beregning.BeregningTestKontekst
+import no.nav.etterlatte.modules.beregning.avkorting.mockGrunnbeloepRegel
 import no.nav.etterlatte.modules.beregning.grunnbeloep.GrunnbeloepRepository
 import no.nav.etterlatte.modules.beregning.grunnlag.BeregningsGrunnlagService
 import no.nav.etterlatte.modules.beregning.regler.STANDARDSAK
 import no.nav.etterlatte.modules.beregning.regler.bruker
+import no.nav.etterlatte.modules.beregning.regler.omstillingstoenad.sats.grunnbeloep
 import no.nav.etterlatte.modules.beregning.regler.toGrunnlag
 import no.nav.etterlatte.modules.beregning.sanksjon.SanksjonService
 import no.nav.etterlatte.trygdetid.Trygdetid
@@ -91,12 +93,12 @@ internal class BeregnOmstillingsstoenadServiceTest {
                 Grunnbeloep(
                     dato = YearMonth.of(2023, 5),
                     grunnbeloep = 118620,
-                    omregningsfaktor = BigDecimal("1.045591"),
+                    omregningsfaktor = BigDecimal("1.064076"),
                 ),
                 Grunnbeloep(
                     dato = YearMonth.of(2024, 5),
                     grunnbeloep = 124028,
-                    omregningsfaktor = BigDecimal("1.064076"),
+                    omregningsfaktor = BigDecimal("1.045591"),
                 ),
                 Grunnbeloep(
                     dato = YearMonth.of(2025, 5),
@@ -104,11 +106,12 @@ internal class BeregnOmstillingsstoenadServiceTest {
                     omregningsfaktor = BigDecimal("1.049440"),
                 ),
             )
+        mockGrunnbeloepRegel(grunnbeloep, GrunnbeloepRepository.historiskeGrunnbeloep)
     }
 
     @AfterEach
     fun `unmock grunnbeloep`() {
-        unmockkObject(GrunnbeloepRepository)
+        unmockkObject(GrunnbeloepRepository, grunnbeloep)
     }
 
     @ParameterizedTest

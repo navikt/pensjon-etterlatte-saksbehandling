@@ -204,6 +204,11 @@ og beregningsappens CRUD-ruter i en Ktor-testserver. Testavhengigheten til bereg
 tar bare med klassene, slik at appenes Flyway-migreringer ikke blandes på classpath.
 Beregningsappens skjema migreres separat med appens egne SQL-skript.
 
+Begge implementasjoner bruker samme, komplette grunnbeløpshistorikk. Testen styrer
+grunnbeløpsoppslaget eksplisitt, slik at regler som tidligere tester har initialisert,
+ikke påvirker sammenligningen. De øvrige beregningsreglene og sammenligningen av
+regeltrær kjøres som før.
+
 Testene sammenligner full OMS-beregning og avkorting for to inntektsår med sanksjon,
 med både gamle og nye beregningsregler. Genererte beregnings- og periode-ID-er og
 kjøretidspunkter normaliseres. Beløp, perioder, grunnlag, regelversjoner og beregningens regeltrær sammenlignes.

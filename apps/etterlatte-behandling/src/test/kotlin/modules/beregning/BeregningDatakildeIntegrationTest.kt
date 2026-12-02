@@ -57,7 +57,6 @@ import no.nav.etterlatte.config.modules.BeregningModule
 import no.nav.etterlatte.config.modules.BeregningRepositoryModule
 import no.nav.etterlatte.config.modules.ServiceModule
 import no.nav.etterlatte.funksjonsbrytere.FeatureToggleService
-import no.nav.etterlatte.grunnbeloep.Grunnbeloep
 import no.nav.etterlatte.grunnlag.GrunnlagService
 import no.nav.etterlatte.inTransaction
 import no.nav.etterlatte.inTransactionIfNeeded
@@ -97,8 +96,10 @@ import no.nav.etterlatte.mockSaksbehandler
 import no.nav.etterlatte.modules.beregning.avkorting.AvkortingReparerAarsoppgjoeret
 import no.nav.etterlatte.modules.beregning.avkorting.AvkortingService
 import no.nav.etterlatte.modules.beregning.avkorting.mockGrunnbeloepForAvkorting
+import no.nav.etterlatte.modules.beregning.avkorting.mockGrunnbeloepRegel
 import no.nav.etterlatte.modules.beregning.avkorting.unmockGrunnbeloepForAvkorting
 import no.nav.etterlatte.modules.beregning.etteroppgjoer.EtteroppgjoerService
+import no.nav.etterlatte.modules.beregning.grunnbeloep.GrunnbeloepRepository
 import no.nav.etterlatte.modules.beregning.grunnlag.BeregningsGrunnlagService
 import no.nav.etterlatte.modules.beregning.klienter.BeregningCrudKlient
 import no.nav.etterlatte.modules.beregning.regler.avkortinggrunnlagLagreDto
@@ -130,7 +131,6 @@ import tools.jackson.databind.JsonNode
 import tools.jackson.databind.node.ArrayNode
 import tools.jackson.databind.node.ObjectNode
 import java.io.File
-import java.math.BigDecimal
 import java.net.SocketTimeoutException
 import java.sql.SQLException
 import java.time.LocalDate
@@ -152,12 +152,16 @@ import no.nav.etterlatte.beregning.BeregningToggles as EksternBeregningToggles
 import no.nav.etterlatte.beregning.beregning as eksternBeregning
 import no.nav.etterlatte.beregning.grunnlag.BeregningsGrunnlagRepository as EksternGrunnlagRepository
 import no.nav.etterlatte.beregning.grunnlag.BeregningsGrunnlagService as EksternGrunnlagService
+import no.nav.etterlatte.beregning.regler.barnepensjon.sats.grunnbeloep as eksternBpGrunnbeloep
+import no.nav.etterlatte.beregning.regler.omstillingstoenad.sats.grunnbeloep as eksternOmsGrunnbeloep
 import no.nav.etterlatte.grunnbeloep.GrunnbeloepRepository as EksternGrunnbeloepRepository
 import no.nav.etterlatte.klienter.BehandlingKlient as EksternBehandlingKlient
 import no.nav.etterlatte.klienter.GrunnlagKlient as EksternGrunnlagKlient
 import no.nav.etterlatte.klienter.TrygdetidKlient as EksternTrygdetidKlient
 import no.nav.etterlatte.klienter.VedtaksvurderingKlient as EksternVedtakKlient
 import no.nav.etterlatte.libs.common.vedtak.Periode as VedtaksPeriode
+import no.nav.etterlatte.modules.beregning.regler.barnepensjon.sats.grunnbeloep as bpGrunnbeloep
+import no.nav.etterlatte.modules.beregning.regler.omstillingstoenad.sats.grunnbeloep as omsGrunnbeloep
 import no.nav.etterlatte.sanksjon.SanksjonRepository as EksternSanksjonRepository
 import no.nav.etterlatte.sanksjon.SanksjonService as EksternSanksjonService
 
@@ -178,12 +182,7 @@ internal class BeregningDatakildeIntegrationTest(
     private val detaljerteBehandlinger = mutableMapOf<UUID, DetaljertBehandling>()
     private val opplysningsgrunnlag = GrunnlagTestData().hentOpplysningsgrunnlag()
     private val tidspunkt = Tidspunkt.now()
-    private val historiskeGrunnbeloep =
-        listOf(
-            Grunnbeloep(YearMonth.of(2023, 5), 118620, BigDecimal("1.045591")),
-            Grunnbeloep(YearMonth.of(2024, 5), 124028, BigDecimal("1.064076")),
-            Grunnbeloep(YearMonth.of(2025, 5), 130160, BigDecimal("1.049440")),
-        )
+    private val historiskeGrunnbeloep = GrunnbeloepRepository.historiskeGrunnbeloep
     private val inntekter =
         listOf(
             avkortinggrunnlagLagreDto(fom = YearMonth.of(2024, 1), aarsinntekt = 300000, fratrekkInnAar = 0),
@@ -265,11 +264,16 @@ internal class BeregningDatakildeIntegrationTest(
         mockGrunnbeloepForAvkorting(historiskeGrunnbeloep)
         mockkObject(EksternGrunnbeloepRepository)
         every { EksternGrunnbeloepRepository.historiskeGrunnbeloep } returns historiskeGrunnbeloep
+        mockGrunnbeloepRegel(bpGrunnbeloep, historiskeGrunnbeloep, "REGEL-HISTORISKE-GRUNNBELOEP")
+        mockGrunnbeloepRegel(eksternBpGrunnbeloep, historiskeGrunnbeloep, "REGEL-HISTORISKE-GRUNNBELOEP")
+        mockGrunnbeloepRegel(omsGrunnbeloep, historiskeGrunnbeloep)
+        mockGrunnbeloepRegel(eksternOmsGrunnbeloep, historiskeGrunnbeloep)
     }
 
     @AfterEach
     fun teardown() {
         Kontekst.remove()
+        unmockkObject(bpGrunnbeloep, eksternBpGrunnbeloep, omsGrunnbeloep, eksternOmsGrunnbeloep)
         unmockGrunnbeloepForAvkorting()
         unmockkObject(EksternGrunnbeloepRepository)
         oauth.shutdown()

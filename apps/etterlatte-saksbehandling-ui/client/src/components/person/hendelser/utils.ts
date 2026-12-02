@@ -132,14 +132,13 @@ export const formaterFoedselsnummerMedNavn = (
   foedselsnummer: string
 ): string => {
   const person = fnrTilNavn[foedselsnummer]
-  if (person) {
-    return `${skjulNavn(genererNavn(person))} (${skjulFnr(foedselsnummer)})`
+  const ident = skjulFnr(foedselsnummer)
+  if (!person) {
+    return ident
   }
-  return skjulFnr(foedselsnummer)
-}
 
-const genererNavn = (personInfo: PersonMedNavn) => {
-  return [personInfo.fornavn, personInfo.mellomnavn, personInfo.etternavn].join(' ')
+  const navn = [person.fornavn, person.mellomnavn, person.etternavn].join(' ')
+  return `${skjulNavn(navn)} (${ident})`
 }
 
 export const FnrTilNavnMapContext = React.createContext<Record<string, PersonMedNavn>>({})

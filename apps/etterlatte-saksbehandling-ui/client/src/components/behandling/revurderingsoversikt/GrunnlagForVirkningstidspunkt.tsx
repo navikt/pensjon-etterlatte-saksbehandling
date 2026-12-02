@@ -104,7 +104,7 @@ const AdopsjonGrunnlag = () => {
               <span>
                 {forelder !== undefined
                   ? `${formaterNavn(forelder)} (${skjulFnr(forelder.foedselsnummer)})`
-                  : forelderPeriode.forelder}
+                  : skjulFnr(forelderPeriode.forelder)}
               </span>
             </VStack>
           )

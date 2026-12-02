@@ -15,7 +15,7 @@ import { mapApiResult } from '~shared/api/apiUtils'
 import { Info } from '~components/behandling/soeknadsoversikt/Info'
 import { ILand } from '~utils/kodeverk'
 import { finnLandSomTekst } from '~components/person/personopplysninger/utils'
-import { skjulNavn } from '~utils/sensitiveOpplysninger'
+import { skjulFnr, skjulNavn } from '~utils/sensitiveOpplysninger'
 
 export function formaterKanskjeNavn(navn: Partial<PersonNavn>) {
   return [navn.fornavn, navn.mellomnavn, navn.etternavn].filter((navn) => !!navn).join(' ')
@@ -33,10 +33,7 @@ function PersonerUtenIdenterVisning(props: { saktype: SakType; personer: Array<P
         <Box background="brand-blue-soft" paddingInline="space-16" key={index}>
           <UstiletListe>
             <li>Rolle: {relativPersonrolleTekst[saktype][person.rolle]}</li>
-            <li>
-              Navn:{' '}
-              {person.person.navn ? skjulNavn(formaterKanskjeNavn(person.person.navn)) || 'Ukjent' : 'Ukjent'}{' '}
-            </li>
+            <li>Navn: {skjulNavn(person.person.navn ? formaterKanskjeNavn(person.person.navn) : '') || 'Ukjent'} </li>
             <li>Kjønn: {person.person.kjoenn ?? 'Ukjent'} </li>
             <li>Fødselsdato: {formaterKanskjeStringDatoMedFallback('Ukjent', person.person.foedselsdato)} </li>
             <li>
@@ -56,7 +53,7 @@ const formaterListeMedIdenter = (identer?: string[]): string => {
   if (!identer || identer.length === 0) {
     return 'Ingen'
   }
-  return identer.join(', ')
+  return skjulFnr(identer.join(', '))
 }
 
 const PersonUtenIdentWrapper = styled.div`
@@ -110,7 +107,7 @@ function VisSamsvarPersongalleri(props: { samsvar: PersongalleriSamsvar; saktype
               Ident i behandlingen
             </Heading>
 
-            <Info label="Søker" tekst={samsvar.persongalleri.soeker} />
+            <Info label="Søker" tekst={skjulFnr(samsvar.persongalleri.soeker)} />
             <Info
               label="Kilde"
               tekst={`${samsvar.kilde?.type.toUpperCase()} (${formaterKanskjeStringDato(samsvar.kilde?.tidspunkt)})`}
@@ -122,7 +119,7 @@ function VisSamsvarPersongalleri(props: { samsvar: PersongalleriSamsvar; saktype
               Ident i PDL
             </Heading>
 
-            <Info label="Søker" tekst={samsvar.persongalleriPdl?.soeker || 'mangler'} />
+            <Info label="Søker" tekst={skjulFnr(samsvar.persongalleriPdl?.soeker) || 'mangler'} />
             <Info
               label="Kilde"
               tekst={`${samsvar.kildePdl?.type.toUpperCase()} (${formaterKanskjeStringDato(samsvar.kildePdl?.tidspunkt)})`}

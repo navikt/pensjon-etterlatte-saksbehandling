@@ -27,20 +27,20 @@ describe('sensitiveOpplysninger', () => {
     })
   })
 
-  it('maskerer navn med første og siste bokstav i hvert navneledd', () => {
+  it('maskerer navn med bare første bokstav og fast lengde i hvert navneledd', () => {
     settSkjulSensitiveOpplysninger(true)
 
-    expect(skjulNavn('Ola Nordmann-Hansen')).toBe('O*a N******n-H****n')
-    expect(skjulNavn('Åse Øy Ø')).toBe('Å*e Ø* *')
+    expect(skjulNavn('Ola Nordmann-Hansen')).toBe('O*** N***-H***')
+    expect(skjulNavn('Åse Øy Ø')).toBe('Å*** Ø*** Ø***')
   })
 
-  it('maskerer personnummeret, men ikke andre tall', () => {
+  it('maskerer hele fødselsnummeret, men ikke andre tall', () => {
     settSkjulSensitiveOpplysninger(true)
 
-    expect(skjulFnr('01010112345')).toBe('010101*****')
-    expect(skjulFnr('010101 12345')).toBe('010101 *****')
+    expect(skjulFnr('01010112345')).toBe('***********')
+    expect(skjulFnr('010101 12345')).toBe('****** *****')
     expect(skjulFnr('Ident 01010112345 er erstattet med 02020212345')).toBe(
-      'Ident 010101***** er erstattet med 020202*****'
+      'Ident *********** er erstattet med ***********'
     )
     expect(skjulFnr('123456')).toBe('123456')
     expect(skjulFnr('123456789012')).toBe('123456789012')
@@ -49,7 +49,7 @@ describe('sensitiveOpplysninger', () => {
   it('maskerer adresselinjer', () => {
     settSkjulSensitiveOpplysninger(true)
 
-    expect(skjulAdresse('Storgata 12B')).toBe('S******a 1*B')
-    expect(skjulAdresse('  Storgata 12B,\nHus-2 / A. ')).toBe('  S******a 1*B,\nH*s-* / *. ')
+    expect(skjulAdresse('Storgata 12B')).toBe('S*** 1***')
+    expect(skjulAdresse('  Storgata 12B,\nHus-2 / A. ')).toBe('  S*** 1***,\nH***-2*** / A***. ')
   })
 })

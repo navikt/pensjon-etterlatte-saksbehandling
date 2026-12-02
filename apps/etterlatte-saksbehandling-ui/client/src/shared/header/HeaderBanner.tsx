@@ -4,7 +4,12 @@ import { Box, Dropdown, HStack, InternalHeader, Spacer, Switch, Tag } from '@nav
 import { EyeSlashIcon, LeaveIcon } from '@navikt/aksel-icons'
 import { useInnloggetSaksbehandler } from '~components/behandling/useInnloggetSaksbehandler'
 import { AppSwitcher } from '~shared/header/AppSwitcher'
-import { settSkjulSensitiveOpplysninger, skalSkjuleSensitiveOpplysninger } from '~utils/sensitiveOpplysninger'
+import {
+  settSkjulSensitiveOpplysninger,
+  SKJUL_SENSITIVE_OPPLYSNINGER_KEY,
+  skalSkjuleSensitiveOpplysninger,
+} from '~utils/sensitiveOpplysninger'
+import { useEffect } from 'react'
 
 export const HeaderBanner = () => {
   const innloggetSaksbehandler = useInnloggetSaksbehandler()
@@ -15,7 +20,19 @@ export const HeaderBanner = () => {
 
   const skjulerSensitiveOpplysninger = skalSkjuleSensitiveOpplysninger()
 
+  useEffect(() => {
+    // Andre faner må også lastes på nytt, ellers blir maskeringen blandet
+    const lastPaaNyttVedEndring = (event: StorageEvent) => {
+      if (event.key === SKJUL_SENSITIVE_OPPLYSNINGER_KEY) {
+        window.location.reload()
+      }
+    }
+    window.addEventListener('storage', lastPaaNyttVedEndring)
+    return () => window.removeEventListener('storage', lastPaaNyttVedEndring)
+  }, [])
+
   const endreSkjulSensitiveOpplysninger = (skjul: boolean) => {
+    if (!window.confirm('Siden lastes på nytt. Ulagrede endringer går tapt. Vil du fortsette?')) return
     settSkjulSensitiveOpplysninger(skjul)
     // Laster siden på nytt så all visning bruker den nye innstillingen
     window.location.reload()
@@ -75,7 +92,7 @@ export const HeaderBanner = () => {
               size="small"
               checked={skjulerSensitiveOpplysninger}
               onChange={(e) => endreSkjulSensitiveOpplysninger(e.target.checked)}
-              description="Maskerer navn, fødselsnummer og adresser"
+              description="Maskerer navn, fødselsnummer og adresser i skjermbildene. Gjelder ikke brev og dokumenter."
             >
               Skjul sensitive opplysninger
             </Switch>

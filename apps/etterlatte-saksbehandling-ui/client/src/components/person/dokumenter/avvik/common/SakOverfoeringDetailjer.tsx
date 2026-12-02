@@ -2,6 +2,7 @@ import { ISak } from '~shared/types/sak'
 import { Box, Heading, Table } from '@navikt/ds-react'
 import { formaterSakstype } from '~utils/formatering/formatering'
 import React from 'react'
+import { skjulFnr } from '~utils/sensitiveOpplysninger'
 
 export const SakOverfoeringDetailjer = ({ fra, til }: { fra: ISak; til: ISak }) => (
   <Box borderWidth="1" padding="space-16" borderRadius="4" borderColor="neutral-subtle" background="neutral-soft">
@@ -26,8 +27,8 @@ export const SakOverfoeringDetailjer = ({ fra, til }: { fra: ISak; til: ISak }) 
         </Table.Row>
         <Table.Row>
           <Table.HeaderCell>Ident</Table.HeaderCell>
-          <Table.DataCell>{fra.ident}</Table.DataCell>
-          <Table.DataCell>{til.ident}</Table.DataCell>
+          <Table.DataCell>{skjulFnr(fra.ident)}</Table.DataCell>
+          <Table.DataCell>{skjulFnr(til.ident)}</Table.DataCell>
         </Table.Row>
         <Table.Row>
           <Table.HeaderCell>Sakstype</Table.HeaderCell>

@@ -58,11 +58,11 @@ const FolkeregisterSamsvarVisning = ({ samsvar }: { samsvar: Folkeregisteridenti
     <GrunnlagSammenligningWrapper>
       <div>
         <Label>Ny folkeregisteridentifikator (PDL)</Label>
-        <KortTekst size="small">{samsvar.fraPdl}</KortTekst>
+        <KortTekst size="small">{skjulFnr(samsvar.fraPdl)}</KortTekst>
       </div>
       <div>
         <Label>Eksisterende folkeregisteridentifikator (grunnlag)</Label>
-        <KortTekst size="small">{samsvar.fraGrunnlag}</KortTekst>
+        <KortTekst size="small">{skjulFnr(samsvar.fraGrunnlag)}</KortTekst>
       </div>
     </GrunnlagSammenligningWrapper>
   )

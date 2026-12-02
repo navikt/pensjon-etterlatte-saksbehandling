@@ -196,7 +196,44 @@ til ingen gamle instanser eller pågående kall trenger dem.
 Med uendret autoritativ database og bakoverkompatible datakontrakter krever dette
 ingen datasynkronisering. Rollback av rutingen angrer ikke lagrede endringer.
 
-## Enhetstester
+## Tester
+
+`BeregningDatakildeIntegrationTest` kjører beregning og avkorting med begge verdier av
+`BRUK_EGEN_DATABASE_FOR_BEREGNING`. Testene bruker ekte repositories, separate PostgreSQL-skjemaer
+og beregningsappens CRUD-ruter i en Ktor-testserver. Testavhengigheten til beregningsappen
+tar bare med klassene, slik at appenes Flyway-migreringer ikke blandes på classpath.
+Beregningsappens skjema migreres separat med appens egne SQL-skript.
+
+Testene sammenligner full OMS-beregning og avkorting for to inntektsår med sanksjon,
+med både gamle og nye beregningsregler. Genererte beregnings- og periode-ID-er og
+kjøretidspunkter normaliseres. Beløp, perioder, grunnlag, regelversjoner og beregningens regeltrær sammenlignes.
+De dekker også bytte frem og tilbake med avstemte data, fravær av automatisk synkronisering
+og fallback, validerings- og databasefeil, HTTP-feil og timeout før og etter commit.
+Ugyldig JSON og uventet HTTP-status etter commit skal gi feil og lokal rollback.
+
+Testene sammenligner også de offentlige API-ene i den opprinnelige beregningsappen og
+den aktiverte behandlingsmodulen med begge datakilder. BP-beregning og anvendt trygdetid,
+OMS-beregning, avkorting og etteroppgjør prøves med ekte tjenester og repositories.
+Etteroppgjøret bruker faktisk inntekt og to utbetalingsperioder. Lagrede API-svar og
+referanser til avkorting og vedtak kontrolleres. Eksterne oppslag og tilgangssjekker er
+mocket; dette er ikke en test av hele produksjonsoppsettet.
+
+Feiltestene dekker også delvis kopiering av grunnlag og sanksjoner, erstatning av
+vedtaksperioder, deaktivering av overstyring og avkorting fra status `AVKORTET`.
+Samlet etteroppgjørslagring prøves med databasefeil og tapt CRUD-svar etter commit.
+Et nytt vellykket beregningsforsøk erstatter tidligere data uten dupliserte beregningsperioder.
+Anvendt trygdetid er derimot historikk og får nye rader ved nye forsøk.
+
+Testene dokumenterer gjenværende begrensninger, ikke en generell garanti for trygg
+rollback. Delvis kopiering kan ikke gjentas blindt, og `AVKORTET` kan bli stående selv
+om en skrivefeil gir et uavklart utfall. Ingen vedvarende sperre er lagt til.
+Databasene må avstemmes før databasevalget endres.
+
+Kjør testklassen fra rotmappen:
+
+```sh
+./gradlew :apps:etterlatte-behandling:test --tests "no.nav.etterlatte.modules.beregning.BeregningDatakildeIntegrationTest"
+```
 
 Noen av testene bruker https://www.testcontainers.org/ for å starte en docker-container.
 Testene fungerer med Colima som alternativ til docker desktop på mac, men vi har hatt problemer med at docker.sock

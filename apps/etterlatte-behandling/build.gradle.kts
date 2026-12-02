@@ -54,6 +54,12 @@ dependencies {
     testImplementation(testFixtures((project(":libs:etterlatte-funksjonsbrytere"))))
     testImplementation(testFixtures((project(":libs:saksbehandling-common"))))
     testImplementation(libs.test.navfelles.rapidsandriversktor)
+    testImplementation(project(":apps:etterlatte-beregning")) {
+        isTransitive = false
+        attributes {
+            attribute(LibraryElements.LIBRARY_ELEMENTS_ATTRIBUTE, objects.named(LibraryElements.CLASSES))
+        }
+    }
 }
 
 tasks {

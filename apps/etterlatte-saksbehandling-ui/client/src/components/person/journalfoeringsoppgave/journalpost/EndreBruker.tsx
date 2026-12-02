@@ -11,6 +11,7 @@ import { mapResult, mapSuccess } from '~shared/api/apiUtils'
 import Spinner from '~shared/Spinner'
 import { formaterNavn } from '~shared/types/Person'
 import { PersonSoekModal } from '~components/person/journalfoeringsoppgave/journalpost/modal/PersonSoekModal'
+import { skjulFnr } from '~utils/sensitiveOpplysninger'
 
 const formaterType = (type: BrukerIdType) => {
   switch (type) {
@@ -149,7 +150,7 @@ export const EndreBruker = ({
                   copyText={bruker.id}
                   size="small"
                   text={
-                    bruker.id +
+                    skjulFnr(bruker.id) +
                     (!!bruker?.type && bruker.type !== BrukerIdType.FNR ? ` (${formaterType(bruker.type)})` : '')
                   }
                 />

@@ -13,6 +13,7 @@ import { HaandterAvvikModal } from './avvik/HaandterAvvikModal'
 import { GosysTemaTag } from '~shared/tags/GosysTemaTag'
 import { GosysTema } from '~shared/types/Gosys'
 import { ChevronDownIcon, ExternalLinkIcon } from '@navikt/aksel-icons'
+import { skjulNavn } from '~utils/sensitiveOpplysninger'
 
 export const DokumentRad = ({
   dokument,
@@ -33,7 +34,7 @@ export const DokumentRad = ({
     <Table.ExpandableRow shadeOnHover={false} content={<JournalpostInnhold journalpost={dokument} />}>
       <Table.DataCell>{dokument.journalpostId}</Table.DataCell>
       <Table.DataCell>{dokument.tittel}</Table.DataCell>
-      <Table.DataCell>{dokument.avsenderMottaker.navn || 'Ukjent'}</Table.DataCell>
+      <Table.DataCell>{skjulNavn(dokument.avsenderMottaker.navn) || 'Ukjent'}</Table.DataCell>
       <Table.DataCell>{formaterDato(dokument.datoOpprettet)}</Table.DataCell>
       <Table.DataCell>
         {dokument?.sak ? `${dokument.sak.fagsaksystem}: ${dokument.sak.fagsakId || '-'}` : '-'}

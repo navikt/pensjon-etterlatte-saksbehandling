@@ -3,6 +3,7 @@ import { Info } from '~components/behandling/soeknadsoversikt/Info'
 import { formaterDato } from '~utils/formatering/dato'
 import { usePersonopplysninger } from '~components/person/usePersonopplysninger'
 import { formaterGrunnlagKilde } from '~components/behandling/soeknadsoversikt/utils'
+import { skjulNavn } from '~utils/sensitiveOpplysninger'
 
 export const GrunnlagForVirkningstidspunkt = () => {
   const behandling = useBehandling()
@@ -16,7 +17,7 @@ export const GrunnlagForVirkningstidspunkt = () => {
           label="Dødsdato"
           tekst={
             <>
-              {avdod.opplysning.fornavn} {avdod.opplysning.etternavn}
+              {skjulNavn(`${avdod.opplysning.fornavn} ${avdod.opplysning.etternavn}`)}
               <br />
               {avdod.opplysning.doedsdato ? formaterDato(avdod?.opplysning.doedsdato) : 'Ikke registrert'}
             </>

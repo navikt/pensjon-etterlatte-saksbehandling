@@ -1,6 +1,7 @@
 import { Adressevisning } from '~components/behandling/felles/Adressevisning'
 import { IAdresse } from '~shared/types/IAdresse'
 import { Box, Label, ReadMore, VStack } from '@navikt/ds-react'
+import { skjulAdresse } from '~utils/sensitiveOpplysninger'
 
 type Props = {
   adresser: Readonly<IAdresse[]> | undefined
@@ -27,7 +28,8 @@ export const PersonInfoAdresse = (props: Props) => {
       <Label as="p">{props.adresseDoedstidspunkt ? 'Bostedadresse dødsfallstidspunkt' : 'Bostedadresse'}</Label>
       {sisteEllerAktivAdresse ? (
         <span>
-          {sisteEllerAktivAdresse.adresseLinje1}, {sisteEllerAktivAdresse.postnr} {sisteEllerAktivAdresse.poststed}
+          {skjulAdresse(sisteEllerAktivAdresse.adresseLinje1)}, {sisteEllerAktivAdresse.postnr}{' '}
+          {sisteEllerAktivAdresse.poststed}
         </span>
       ) : (
         <span>Ingen bostedadresse</span>

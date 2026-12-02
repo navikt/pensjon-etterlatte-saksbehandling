@@ -16,6 +16,7 @@ import { mapApiResult } from '~shared/api/apiUtils'
 import { SakType } from '~shared/types/sak'
 import { formaterGrunnlagKilde } from '~components/behandling/soeknadsoversikt/utils'
 import { addYears, isBefore } from 'date-fns'
+import { skjulFnr } from '~utils/sensitiveOpplysninger'
 
 const SoekerDoedsdatoGrunnlag = () => {
   const soeker = usePersonopplysninger()?.soeker?.opplysning
@@ -102,8 +103,8 @@ const AdopsjonGrunnlag = () => {
               </Box>
               <span>
                 {forelder !== undefined
-                  ? `${formaterNavn(forelder)} (${forelder.foedselsnummer})`
-                  : forelderPeriode.forelder}
+                  ? `${formaterNavn(forelder)} (${skjulFnr(forelder.foedselsnummer)})`
+                  : skjulFnr(forelderPeriode.forelder)}
               </span>
             </VStack>
           )

@@ -6,6 +6,7 @@ import { AlderTag } from '~components/person/personopplysninger/components/Alder
 import { DoedsdatoTag } from '~shared/tags/DoedsdatoTag'
 import { KopierbarVerdi } from '~shared/statusbar/KopierbarVerdi'
 import { BostedsadresseDataCell } from '~components/person/personopplysninger/components/BostedsadresseDataCell'
+import { skjulNavn } from '~utils/sensitiveOpplysninger'
 
 export const AvdoedesBarnExpansionCard = ({ avdoede }: { avdoede?: Familiemedlem[] }) => {
   // Filtrerer bort duplikate søsken
@@ -37,9 +38,7 @@ export const AvdoedesBarnExpansionCard = ({ avdoede }: { avdoede?: Familiemedlem
                   <Table.Row key={index}>
                     <Table.DataCell>
                       <HStack gap="space-8" justify="start" align="center" wrap={false}>
-                        <BodyShort>
-                          {barn.fornavn} {barn.etternavn}
-                        </BodyShort>
+                        <BodyShort>{skjulNavn(`${barn.fornavn} ${barn.etternavn}`)}</BodyShort>
                         {!!barn.foedselsdato && <AlderTag foedselsdato={barn.foedselsdato} />}
                         <DoedsdatoTag doedsdato={barn.doedsdato} />
                       </HStack>

@@ -1,10 +1,12 @@
 package no.nav.etterlatte.modules.beregning
 
+import com.typesafe.config.ConfigFactory
 import com.zaxxer.hikari.HikariConfig
 import com.zaxxer.hikari.HikariDataSource
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
+import io.kotest.matchers.types.shouldBeInstanceOf
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.engine.mock.MockEngine
@@ -29,6 +31,7 @@ import io.ktor.server.routing.Route
 import io.ktor.server.testing.testApplication
 import io.mockk.coEvery
 import io.mockk.every
+import io.mockk.isMockKMock
 import io.mockk.justRun
 import io.mockk.mockk
 import io.mockk.mockkObject
@@ -55,6 +58,7 @@ import no.nav.etterlatte.common.Enheter
 import no.nav.etterlatte.config.modules.BeregningDatabaseKey.BRUK_EGEN_DATABASE_FOR_BEREGNING
 import no.nav.etterlatte.config.modules.BeregningModule
 import no.nav.etterlatte.config.modules.BeregningRepositoryModule
+import no.nav.etterlatte.config.modules.KlientModule
 import no.nav.etterlatte.config.modules.ServiceModule
 import no.nav.etterlatte.funksjonsbrytere.FeatureToggleService
 import no.nav.etterlatte.grunnlag.GrunnlagService
@@ -75,10 +79,14 @@ import no.nav.etterlatte.libs.common.beregning.AvkortingFrontendDto
 import no.nav.etterlatte.libs.common.beregning.AvkortingGrunnlagFlereInntekterDto
 import no.nav.etterlatte.libs.common.beregning.BeregnetEtteroppgjoerResultatDto
 import no.nav.etterlatte.libs.common.beregning.BeregningDTO
+import no.nav.etterlatte.libs.common.beregning.BeregningOgAvkortingDto
 import no.nav.etterlatte.libs.common.beregning.BeregningsMetode
 import no.nav.etterlatte.libs.common.beregning.Beregningstype
 import no.nav.etterlatte.libs.common.beregning.EtteroppgjoerBeregnFaktiskInntektRequest
+import no.nav.etterlatte.libs.common.beregning.EtteroppgjoerBeregnetAvkorting
+import no.nav.etterlatte.libs.common.beregning.EtteroppgjoerBeregnetAvkortingRequest
 import no.nav.etterlatte.libs.common.beregning.EtteroppgjoerHentBeregnetResultatRequest
+import no.nav.etterlatte.libs.common.beregning.FaktiskInntektDto
 import no.nav.etterlatte.libs.common.beregning.ForventetInntektDto
 import no.nav.etterlatte.libs.common.beregning.OverstyrtBeregningKategori
 import no.nav.etterlatte.libs.common.feilhaandtering.InternfeilException
@@ -91,6 +99,7 @@ import no.nav.etterlatte.libs.common.tidspunkt.Tidspunkt
 import no.nav.etterlatte.libs.common.vedtak.VedtakEtteroppgjoerDto
 import no.nav.etterlatte.libs.common.vedtak.VedtakEtteroppgjoerPeriode
 import no.nav.etterlatte.libs.database.transaction
+import no.nav.etterlatte.libs.ktor.token.HardkodaSystembruker
 import no.nav.etterlatte.libs.testdata.grunnlag.GrunnlagTestData
 import no.nav.etterlatte.mockSaksbehandler
 import no.nav.etterlatte.modules.beregning.avkorting.AvkortingReparerAarsoppgjoeret
@@ -121,7 +130,9 @@ import no.nav.security.mock.oauth2.MockOAuth2Server
 import org.flywaydb.core.Flyway
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.TestInfo
 import org.junit.jupiter.api.assertThrows
 import org.junit.jupiter.api.extension.ExtendWith
 import org.junit.jupiter.params.ParameterizedTest
@@ -143,6 +154,7 @@ import no.nav.etterlatte.avkorting.AvkortingService as EksternAvkortingService
 import no.nav.etterlatte.avkorting.avkorting as eksternAvkorting
 import no.nav.etterlatte.avkorting.etteroppgjoer.EtteroppgjoerRepository as EksternEtteroppgjoerRepository
 import no.nav.etterlatte.avkorting.etteroppgjoer.EtteroppgjoerService as EksternEtteroppgjoerService
+import no.nav.etterlatte.avkorting.regler.grunnbeloep as eksternAvkortingGrunnbeloep
 import no.nav.etterlatte.beregning.AnvendtTrygdetidRepository as EksternTrygdetidRepository
 import no.nav.etterlatte.beregning.BeregnBarnepensjonService as EksternBeregnBarnepensjonService
 import no.nav.etterlatte.beregning.BeregnOmstillingsstoenadService as EksternBeregnOmstillingsstoenadService
@@ -160,10 +172,13 @@ import no.nav.etterlatte.klienter.GrunnlagKlient as EksternGrunnlagKlient
 import no.nav.etterlatte.klienter.TrygdetidKlient as EksternTrygdetidKlient
 import no.nav.etterlatte.klienter.VedtaksvurderingKlient as EksternVedtakKlient
 import no.nav.etterlatte.libs.common.vedtak.Periode as VedtaksPeriode
+import no.nav.etterlatte.modules.beregning.avkorting.regler.grunnbeloep as avkortingGrunnbeloep
 import no.nav.etterlatte.modules.beregning.regler.barnepensjon.sats.grunnbeloep as bpGrunnbeloep
 import no.nav.etterlatte.modules.beregning.regler.omstillingstoenad.sats.grunnbeloep as omsGrunnbeloep
 import no.nav.etterlatte.sanksjon.SanksjonRepository as EksternSanksjonRepository
 import no.nav.etterlatte.sanksjon.SanksjonService as EksternSanksjonService
+import no.nav.etterlatte.ytelseMedGrunnlag.BeregningOgAvkortingBrevService as EksternBrevService
+import no.nav.etterlatte.ytelseMedGrunnlag.ytelseMedGrunnlag as eksternYtelseMedGrunnlag
 
 @ExtendWith(DatabaseExtension::class)
 internal class BeregningDatakildeIntegrationTest(
@@ -179,6 +194,7 @@ internal class BeregningDatakildeIntegrationTest(
     private lateinit var beregningsgrunnlag: BeregningsGrunnlag
     private lateinit var behandlingId: UUID
     private lateinit var apiToken: String
+    private val apiBruker = HardkodaSystembruker.testdata
     private val detaljerteBehandlinger = mutableMapOf<UUID, DetaljertBehandling>()
     private val opplysningsgrunnlag = GrunnlagTestData().hentOpplysningsgrunnlag()
     private val tidspunkt = Tidspunkt.now()
@@ -203,9 +219,9 @@ internal class BeregningDatakildeIntegrationTest(
     private var feil: FeilendeKall? = null
 
     @BeforeEach
-    fun setup() {
+    fun setup(testInfo: TestInfo) {
         oauth.start()
-        apiToken = oauth.issueSystembrukerToken()
+        apiToken = oauth.issueSystembrukerToken(apiBruker.ident())
         val lokalPool = dataSource.unwrap(HikariDataSource::class.java)
         eksternDatabase =
             HikariDataSource(
@@ -261,21 +277,38 @@ internal class BeregningDatakildeIntegrationTest(
                 kilde = Grunnlagsopplysning.Saksbehandler.create(bruker.ident()),
                 beregningsMetode = BeregningsMetode.NASJONAL.toGrunnlag(),
             )
-        mockGrunnbeloepForAvkorting(historiskeGrunnbeloep)
-        mockkObject(EksternGrunnbeloepRepository)
-        every { EksternGrunnbeloepRepository.historiskeGrunnbeloep } returns historiskeGrunnbeloep
-        mockGrunnbeloepRegel(bpGrunnbeloep, historiskeGrunnbeloep, "REGEL-HISTORISKE-GRUNNBELOEP")
-        mockGrunnbeloepRegel(eksternBpGrunnbeloep, historiskeGrunnbeloep, "REGEL-HISTORISKE-GRUNNBELOEP")
-        mockGrunnbeloepRegel(omsGrunnbeloep, historiskeGrunnbeloep)
-        mockGrunnbeloepRegel(eksternOmsGrunnbeloep, historiskeGrunnbeloep)
+        if ("beregning-produksjonsregler" in testInfo.tags) {
+            listOf(
+                GrunnbeloepRepository,
+                EksternGrunnbeloepRepository,
+                bpGrunnbeloep,
+                eksternBpGrunnbeloep,
+                omsGrunnbeloep,
+                eksternOmsGrunnbeloep,
+                avkortingGrunnbeloep,
+                eksternAvkortingGrunnbeloep,
+            ).forEach { isMockKMock(it) shouldBe false }
+            File("../etterlatte-beregning/src/main/resources/grunnbelop.json").readText() shouldBe
+                requireNotNull(GrunnbeloepRepository::class.java.getResource("/grunnbelop.json")).readText()
+        } else {
+            mockGrunnbeloepForAvkorting(historiskeGrunnbeloep)
+            mockkObject(EksternGrunnbeloepRepository)
+            every { EksternGrunnbeloepRepository.historiskeGrunnbeloep } returns historiskeGrunnbeloep
+            mockGrunnbeloepRegel(bpGrunnbeloep, historiskeGrunnbeloep, "REGEL-HISTORISKE-GRUNNBELOEP")
+            mockGrunnbeloepRegel(eksternBpGrunnbeloep, historiskeGrunnbeloep, "REGEL-HISTORISKE-GRUNNBELOEP")
+            mockGrunnbeloepRegel(omsGrunnbeloep, historiskeGrunnbeloep)
+            mockGrunnbeloepRegel(eksternOmsGrunnbeloep, historiskeGrunnbeloep)
+        }
     }
 
     @AfterEach
-    fun teardown() {
+    fun teardown(testInfo: TestInfo) {
         Kontekst.remove()
-        unmockkObject(bpGrunnbeloep, eksternBpGrunnbeloep, omsGrunnbeloep, eksternOmsGrunnbeloep)
-        unmockGrunnbeloepForAvkorting()
-        unmockkObject(EksternGrunnbeloepRepository)
+        if ("beregning-produksjonsregler" !in testInfo.tags) {
+            unmockkObject(bpGrunnbeloep, eksternBpGrunnbeloep, omsGrunnbeloep, eksternOmsGrunnbeloep)
+            unmockGrunnbeloepForAvkorting()
+            unmockkObject(EksternGrunnbeloepRepository)
+        }
         oauth.shutdown()
         if (::eksternDatabase.isInitialized) eksternDatabase.close()
         dataSource.connection.use { connection ->
@@ -824,55 +857,129 @@ internal class BeregningDatakildeIntegrationTest(
 
     @ParameterizedTest
     @ValueSource(booleans = [false, true])
-    fun `offentlig OMS API gir samme beregning avkorting og etteroppgjoer som beregningsappen`(nyeRegler: Boolean) {
+    @Tag("beregning-produksjonsregler")
+    fun `OMS gir samme resultat fra tom tilstand via API og intern klient med produksjonsregler`(nyeRegler: Boolean) {
         medCrud { crud ->
-            val forbehandlingId = UUID.randomUUID()
-            val resultater = mutableListOf<Triple<BeregningDTO, AvkortingDto, BeregnetEtteroppgjoerResultatDto>>()
-            listOf(false to false, true to false, true to true).forEach { (aktivert, lokal) ->
-                tjenester(lokal, crud).repositories.beregningsGrunnlagRepository.lagreBeregningsGrunnlag(beregningsgrunnlag)
-                medOffentligApi(aktivert, lokal, crud, nyeRegler) { api ->
-                    val beregning = api.post("/api/beregning/$behandlingId")
-                    beregning.status shouldBe HttpStatusCode.OK
-                    val beregnet = beregning.body<BeregningDTO>()
+            val sakId = beregningsgrunnlagSak()
+            val resultater = mutableListOf<OmsResultat>()
+            Beregningsflyt.entries.forEach { flyt ->
+                behandlingId = opprettTestBehandling(sakId = sakId).id
+                beregningsgrunnlag = beregningsgrunnlag.copy(behandlingId = behandlingId)
+                val forbehandlingId = UUID.randomUUID()
+                val nyeInntekter = inntekter.map { it.copy(id = UUID.randomUUID()) }
+                listOf(false, true).forEach { lokal ->
+                    val repositories = tjenester(lokal, crud).repositories
+                    repositories.beregningsGrunnlagRepository.finnBeregningsGrunnlag(behandlingId) shouldBe null
+                    repositories.beregningRepository.hent(behandlingId) shouldBe null
+                    repositories.avkortingRepository.hentAvkorting(behandlingId) shouldBe null
+                    repositories.avkortingRepository.hentAvkorting(forbehandlingId) shouldBe null
+                    repositories.etteroppgjoerRepository.hentEtteroppgjoerResultat(2024, forbehandlingId, behandlingId) shouldBe null
+                }
+                val repositories = tjenester(flyt.lokal, crud).repositories
+                repositories.beregningsGrunnlagRepository.lagreBeregningsGrunnlag(beregningsgrunnlag) shouldBe true
+                medOffentligApi(flyt.aktivert, flyt.lokal, crud, nyeRegler) { api, klientModule ->
+                    val klient =
+                        if (flyt.internKlient) {
+                            klientModule.beregningKlient.shouldBeInstanceOf<BeregningKlientIntern>()
+                        } else {
+                            null
+                        }
+                    val beregnet =
+                        if (klient != null) {
+                            klient.beregnBehandling(behandlingId, apiBruker)
+                            requireNotNull(klient.hentBeregning(behandlingId, apiBruker))
+                        } else {
+                            val response = api.post("/api/beregning/$behandlingId")
+                            response.status shouldBe HttpStatusCode.OK
+                            response.body<BeregningDTO>()
+                        }
+                    beregnet.behandlingId shouldBe behandlingId
+                    beregnet.beregningsperioder.isNotEmpty() shouldBe true
+                    beregnet.beregningsperioder.all { it.regelResultat != null && it.regelVersjon != null } shouldBe true
                     status() shouldBe BehandlingStatus.BEREGNET
                     val avkorting =
                         api.post("/api/beregning/avkorting/$behandlingId/liste") {
                             contentType(ContentType.Application.Json)
-                            setBody(AvkortingGrunnlagFlereInntekterDto(inntekter))
+                            setBody(AvkortingGrunnlagFlereInntekterDto(nyeInntekter))
                         }
                     avkorting.status shouldBe HttpStatusCode.OK
                     avkorting.body<AvkortingFrontendDto>().avkortingGrunnlag shouldHaveSize 2
                     status() shouldBe BehandlingStatus.AVKORTET
                     val lagretBeregning = api.get("/api/beregning/$behandlingId")
                     lagretBeregning.status shouldBe HttpStatusCode.OK
+                    lagretBeregning.body<BeregningDTO>().beregningId shouldBe beregnet.beregningId
                     lagretBeregning.body<BeregningDTO>().normalisert() shouldBe beregnet.normalisert()
                     val ferdigAvkorting = api.get("/api/beregning/avkorting/$behandlingId/ferdig")
                     ferdigAvkorting.status shouldBe HttpStatusCode.OK
-                    val etteroppgjoer =
-                        api.post("/api/beregning/avkorting/etteroppgjoer/beregn-faktisk-inntekt") {
-                            contentType(ContentType.Application.Json)
-                            setBody(etteroppgjoerRequest(forbehandlingId))
+                    val avkortingDto = ferdigAvkorting.body<AvkortingDto>()
+                    avkortingDto.avkortingGrunnlag.map { it.id } shouldBe nyeInntekter.map { it.id }
+                    avkortingDto.avkortingGrunnlag.map { it.fom.year } shouldBe listOf(2024, 2025)
+                    avkortingDto.avkortetYtelse.any { it.avkortingsbeloep > 0 } shouldBe true
+                    val brev = api.get("/api/beregning/ytelse-med-grunnlag/$behandlingId")
+                    brev.status shouldBe HttpStatusCode.OK
+                    val brevdata = brev.body<BeregningOgAvkortingDto>()
+                    brevdata.perioder.isNotEmpty() shouldBe true
+                    val hentResultat = EtteroppgjoerHentBeregnetResultatRequest(2024, forbehandlingId, behandlingId)
+                    if (klient != null) {
+                        requireNotNull(klient.hentAvkorting(behandlingId, apiBruker)).normalisert() shouldBe avkortingDto.normalisert()
+                        klient.hentBeregningOgAvkorting(behandlingId, apiBruker) shouldBe brevdata
+                        klient.hentBeregnetEtteroppgjoerResultat(hentResultat, apiBruker) shouldBe null
+                    }
+                    val beregnetEtteroppgjoer =
+                        if (klient != null) {
+                            klient.beregnAvkortingFaktiskInntekt(etteroppgjoerRequest(forbehandlingId), apiBruker)
+                        } else {
+                            val response =
+                                api.post("/api/beregning/avkorting/etteroppgjoer/beregn-faktisk-inntekt") {
+                                    contentType(ContentType.Application.Json)
+                                    setBody(etteroppgjoerRequest(forbehandlingId))
+                                }
+                            response.status shouldBe HttpStatusCode.OK
+                            response.body<BeregnetEtteroppgjoerResultatDto>()
                         }
-                    etteroppgjoer.status shouldBe HttpStatusCode.OK
-                    val beregnetEtteroppgjoer = etteroppgjoer.body<BeregnetEtteroppgjoerResultatDto>()
+                    beregnetEtteroppgjoer.forbehandlingId shouldBe forbehandlingId
+                    beregnetEtteroppgjoer.sisteIverksatteBehandlingId shouldBe behandlingId
                     beregnetEtteroppgjoer.utbetaltStoenad shouldBe 120000
                     beregnetEtteroppgjoer.vedtakReferanse shouldBe listOf(42L)
                     val lagretEtteroppgjoer =
                         api.post("/api/beregning/avkorting/etteroppgjoer/hent-beregnet-resultat") {
                             contentType(ContentType.Application.Json)
-                            setBody(EtteroppgjoerHentBeregnetResultatRequest(2024, forbehandlingId, behandlingId))
+                            setBody(hentResultat)
                         }
                     lagretEtteroppgjoer.status shouldBe HttpStatusCode.OK
+                    lagretEtteroppgjoer.body<BeregnetEtteroppgjoerResultatDto>().id shouldBe beregnetEtteroppgjoer.id
                     lagretEtteroppgjoer.body<BeregnetEtteroppgjoerResultatDto>().normalisert() shouldBe
                         beregnetEtteroppgjoer.normalisert()
+                    val hentAvkorting = EtteroppgjoerBeregnetAvkortingRequest(forbehandlingId, behandlingId, 2024, sakId)
+                    val avkortingEtteroppgjoer =
+                        api.post("/api/beregning/avkorting/etteroppgjoer/hent") {
+                            contentType(ContentType.Application.Json)
+                            setBody(hentAvkorting)
+                        }
+                    avkortingEtteroppgjoer.status shouldBe HttpStatusCode.OK
+                    val etteroppgjoerAvkorting = avkortingEtteroppgjoer.body<EtteroppgjoerBeregnetAvkorting>()
+                    requireNotNull(etteroppgjoerAvkorting.avkortingMedFaktiskInntekt)
+                        .avkortingGrunnlag
+                        .single()
+                        .shouldBeInstanceOf<FaktiskInntektDto>()
+                    if (klient != null) {
+                        requireNotNull(klient.hentBeregnetEtteroppgjoerResultat(hentResultat, apiBruker)).normalisert() shouldBe
+                            beregnetEtteroppgjoer.normalisert()
+                        klient.hentAvkortingForForbehandlingEtteroppgjoer(hentAvkorting, apiBruker).normalisert() shouldBe
+                            etteroppgjoerAvkorting.normalisert()
+                    }
                     resultater +=
-                        Triple(
-                            beregnet.normalisert(),
-                            ferdigAvkorting.body<AvkortingDto>().normalisert(),
-                            beregnetEtteroppgjoer.normalisert(),
+                        OmsResultat(
+                            beregnet.normalisert().copy(behandlingId = UUID(0, 0)),
+                            avkortingDto.normalisertForParitet(),
+                            beregnetEtteroppgjoer.normalisert().copy(
+                                forbehandlingId = UUID(0, 0),
+                                sisteIverksatteBehandlingId = UUID(0, 0),
+                            ),
+                            brevdata,
+                            etteroppgjoerAvkorting.normalisertForParitet(),
                         )
                 }
-                val repositories = tjenester(lokal, crud).repositories
                 val lagretAvkorting = requireNotNull(repositories.avkortingRepository.hentAvkorting(forbehandlingId))
                 val lagretResultat =
                     requireNotNull(
@@ -880,11 +987,66 @@ internal class BeregningDatakildeIntegrationTest(
                     )
                 lagretResultat.referanseAvkorting.avkortingForbehandling shouldBe lagretAvkorting.aarsoppgjoer.single().id
                 lagretResultat.referanseAvkorting.vedtakReferanse shouldBe listOf(42L)
+                val ubrukt = tjenester(!flyt.lokal, crud).repositories
+                ubrukt.beregningsGrunnlagRepository.finnBeregningsGrunnlag(behandlingId) shouldBe null
+                ubrukt.beregningRepository.hent(behandlingId) shouldBe null
+                ubrukt.avkortingRepository.hentAvkorting(behandlingId) shouldBe null
+                ubrukt.avkortingRepository.hentAvkorting(forbehandlingId) shouldBe null
+                ubrukt.etteroppgjoerRepository.hentEtteroppgjoerResultat(2024, forbehandlingId, behandlingId) shouldBe null
             }
 
-            resultater.map { it.first }.distinct() shouldHaveSize 1
-            resultater.map { it.second }.distinct() shouldHaveSize 1
-            resultater.map { it.third }.distinct() shouldHaveSize 1
+            resultater.distinct() shouldHaveSize 1
+        }
+    }
+
+    @Test
+    @Tag("beregning-produksjonsregler")
+    fun `BP gir samme resultat fra tom tilstand via API og intern klient med produksjonsregler`() {
+        val sakId = opprettTestBehandling(sakType = SakType.BARNEPENSJON).sak
+        medCrud { crud ->
+            val resultater = mutableListOf<BeregningDTO>()
+            Beregningsflyt.entries.forEach { flyt ->
+                behandlingId = opprettTestBehandling(sakType = SakType.BARNEPENSJON, sakId = sakId).id
+                beregningsgrunnlag = beregningsgrunnlag.copy(behandlingId = behandlingId)
+                listOf(false, true).forEach { lokal ->
+                    val repositories = tjenester(lokal, crud).repositories
+                    repositories.beregningsGrunnlagRepository.finnBeregningsGrunnlag(behandlingId) shouldBe null
+                    repositories.beregningRepository.hent(behandlingId) shouldBe null
+                    antallRader(lokal, "anvendt_trygdetid", behandlingId) shouldBe 0
+                }
+                tjenester(flyt.lokal, crud)
+                    .repositories.beregningsGrunnlagRepository
+                    .lagreBeregningsGrunnlag(beregningsgrunnlag) shouldBe true
+                medOffentligApi(flyt.aktivert, flyt.lokal, crud) { api, klientModule ->
+                    val beregnet =
+                        if (flyt.internKlient) {
+                            val klient = klientModule.beregningKlient.shouldBeInstanceOf<BeregningKlientIntern>()
+                            klient.beregnBehandling(behandlingId, apiBruker)
+                            requireNotNull(klient.hentBeregning(behandlingId, apiBruker))
+                        } else {
+                            val response = api.post("/api/beregning/$behandlingId")
+                            response.status shouldBe HttpStatusCode.OK
+                            response.body<BeregningDTO>()
+                        }
+                    beregnet.behandlingId shouldBe behandlingId
+                    beregnet.type shouldBe Beregningstype.BP
+                    beregnet.beregningsperioder.isNotEmpty() shouldBe true
+                    beregnet.beregningsperioder.all { it.regelResultat != null && it.regelVersjon != null } shouldBe true
+                    status() shouldBe BehandlingStatus.BEREGNET
+                    val lagret = api.get("/api/beregning/$behandlingId")
+                    lagret.status shouldBe HttpStatusCode.OK
+                    lagret.body<BeregningDTO>().beregningId shouldBe beregnet.beregningId
+                    lagret.body<BeregningDTO>().normalisert() shouldBe beregnet.normalisert()
+                    resultater += beregnet.normalisert().copy(behandlingId = UUID(0, 0))
+                }
+                (antallRader(flyt.lokal, "anvendt_trygdetid", behandlingId) > 0) shouldBe true
+                antallRader(!flyt.lokal, "anvendt_trygdetid", behandlingId) shouldBe 0
+                val ubrukt = tjenester(!flyt.lokal, crud).repositories
+                ubrukt.beregningsGrunnlagRepository.finnBeregningsGrunnlag(behandlingId) shouldBe null
+                ubrukt.beregningRepository.hent(behandlingId) shouldBe null
+            }
+
+            resultater.distinct() shouldHaveSize 1
         }
     }
 
@@ -897,7 +1059,7 @@ internal class BeregningDatakildeIntegrationTest(
             val resultater = mutableListOf<BeregningDTO>()
             listOf(false, true, false, true).forEach { aktivert ->
                 tjenester(aktivert && lokal, crud).repositories.beregningsGrunnlagRepository.lagreBeregningsGrunnlag(beregningsgrunnlag)
-                medOffentligApi(aktivert, lokal, crud) { api ->
+                medOffentligApi(aktivert, lokal, crud) { api, _ ->
                     val response = api.post("/api/beregning/$behandlingId")
                     response.status shouldBe HttpStatusCode.OK
                     val beregning = response.body<BeregningDTO>()
@@ -1039,7 +1201,7 @@ internal class BeregningDatakildeIntegrationTest(
         lokal: Boolean,
         crud: BeregningCrudKlient,
         nyeRegler: Boolean = false,
-        test: suspend (HttpClient) -> Unit,
+        test: suspend (HttpClient, KlientModule) -> Unit,
     ) {
         val kontekst = Kontekst.get()
         val antallKall = kall.size
@@ -1057,6 +1219,13 @@ internal class BeregningDatakildeIntegrationTest(
                 serviceModule(),
                 toggles(nyeRegler),
             )
+        val klientModule =
+            KlientModule(
+                config = ConfigFactory.empty(),
+                env = env,
+                featureToggleService = toggles(nyeRegler),
+                beregningKlientIntern = { modul.beregningKlient },
+            )
         testApplication {
             val api =
                 runServer(oauth) {
@@ -1069,7 +1238,7 @@ internal class BeregningDatakildeIntegrationTest(
                     expectSuccess = false
                     defaultRequest { bearerAuth(apiToken) }
                 }.use { autentisert ->
-                    withContext(Kontekst.asContextElement(kontekst)) { test(autentisert) }
+                    withContext(Kontekst.asContextElement(kontekst)) { test(autentisert, klientModule) }
                 }
         }
         if (!aktivert || lokal) kall.size shouldBe antallKall else (kall.size > antallKall) shouldBe true
@@ -1166,6 +1335,7 @@ internal class BeregningDatakildeIntegrationTest(
             )
         eksternBeregning(beregning, behandlingKlient)
         eksternAvkorting(avkorting, behandlingKlient, mockk(), mockk(), mockk(), etteroppgjoer)
+        eksternYtelseMedGrunnlag(EksternBrevService(beregningRepository, avkorting, grunnlag, behandlingKlient), behandlingKlient)
     }
 
     private fun opprettTestBehandling(
@@ -1399,11 +1569,63 @@ internal class BeregningDatakildeIntegrationTest(
         copy(
             avkortingGrunnlag =
                 avkortingGrunnlag.map {
-                    require(it is ForventetInntektDto)
-                    it.copy(kilde = it.kilde.copy(tidspunkt = tidspunkt.toString()))
+                    when (it) {
+                        is ForventetInntektDto -> {
+                            it.copy(kilde = it.kilde.copy(tidspunkt = tidspunkt.toString()))
+                        }
+
+                        is FaktiskInntektDto -> {
+                            it.copy(kilde = it.kilde.copy(tidspunkt = tidspunkt.toString()))
+                        }
+                    }
                 },
             avkortetYtelse = avkortetYtelse.map { it.copy(id = null) },
         )
+
+    private fun EtteroppgjoerBeregnetAvkorting.normalisert() =
+        copy(
+            avkortingMedForventaInntekt = avkortingMedForventaInntekt.normalisert(),
+            avkortingMedFaktiskInntekt = avkortingMedFaktiskInntekt?.normalisert(),
+        )
+
+    private fun AvkortingDto.normalisertForParitet(): AvkortingDto {
+        val normalisert = normalisert()
+        return normalisert.copy(
+            avkortingGrunnlag =
+                normalisert.avkortingGrunnlag.map {
+                    when (it) {
+                        is ForventetInntektDto -> it.copy(id = UUID(0, 0))
+                        is FaktiskInntektDto -> it.copy(id = UUID(0, 0))
+                    }
+                },
+        )
+    }
+
+    private fun EtteroppgjoerBeregnetAvkorting.normalisertForParitet() =
+        copy(
+            avkortingMedForventaInntekt = avkortingMedForventaInntekt.normalisertForParitet(),
+            avkortingMedFaktiskInntekt = avkortingMedFaktiskInntekt?.normalisertForParitet(),
+        )
+
+    private data class OmsResultat(
+        val beregning: BeregningDTO,
+        val avkorting: AvkortingDto,
+        val etteroppgjoer: BeregnetEtteroppgjoerResultatDto,
+        val brevdata: BeregningOgAvkortingDto,
+        val etteroppgjoerAvkorting: EtteroppgjoerBeregnetAvkorting,
+    )
+
+    private enum class Beregningsflyt(
+        val aktivert: Boolean,
+        val lokal: Boolean,
+        val internKlient: Boolean = false,
+    ) {
+        OPPRINNELIG_API(false, false),
+        INTERN_API_CRUD(true, false),
+        INTERN_API_JDBC(true, true),
+        INTERN_KLIENT_CRUD(true, false, true),
+        INTERN_KLIENT_JDBC(true, true, true),
+    }
 
     private data class Tjenester(
         val repositories: BeregningRepositoryModule,

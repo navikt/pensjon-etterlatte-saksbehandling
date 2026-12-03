@@ -67,4 +67,28 @@ tasks {
         useJUnitPlatform()
         maxParallelForks = 1
     }
+
+    register<Test>("beregningProduksjonsreglerTest") {
+        description = "Sammenligner beregningsflytene med uendrede produksjonsregler i en egen JVM"
+        group = "verification"
+        testClassesDirs =
+            sourceSets.test
+                .get()
+                .output.classesDirs
+        classpath = sourceSets.test.get().runtimeClasspath
+        environment("TEST_RUNNER", "true")
+        filter {
+            includeTestsMatching("no.nav.etterlatte.modules.beregning.BeregningDatakildeIntegrationTest")
+        }
+        useJUnitPlatform {
+            includeTags("beregning-produksjonsregler")
+        }
+    }
+
+    test {
+        dependsOn("beregningProduksjonsreglerTest")
+        useJUnitPlatform {
+            excludeTags("beregning-produksjonsregler")
+        }
+    }
 }

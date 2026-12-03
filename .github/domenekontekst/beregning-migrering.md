@@ -395,6 +395,21 @@ etteroppgjør med faktisk inntekt og utbetalingsperioder sammenlignes. Lagrede A
 og referanser til avkorting og vedtak kontrolleres. Oppslag i andre fagområder og
 tilgangssjekker er mocket; testene erstatter ikke kontroll av deployet oppsett.
 
+Paritetstestene med taggen `beregning-produksjonsregler` kjører i en egen JVM gjennom
+`beregningProduksjonsreglerTest`, som er en avhengighet til den vanlige `test`-tasken.
+De bruker uendrede produksjonsregler og grunnbeløpsoppslag i begge implementasjoner.
+Database- og feiltestene beholder eksplisitte grunnbeløpsoppslag i sin separate JVM.
+Grunnbeløpsfilen på classpath kontrolleres mot beregningsappens fil.
+
+Hver paritetsflyt får nye behandlings-, forbehandlings- og inntekts-ID-er.
+Bare tilsvarende inngangsdata lagres før kjøring, og begge datakilder kontrolleres
+for fravær av tidligere resultater. Dette er separat fra testene som gjenbruker data
+for å prøve bytte frem og tilbake.
+I tillegg til begge offentlige API-er prøves `KlientModule` → `BeregningKlientIntern`
+med ekte beregningstjenester og repositories og begge databasevalg. Dette dekker
+beregning, avkorting til vedtak, beregning og gjenlesing av etteroppgjør og samlede
+brevdata. Det er ikke en test av hele vedtaks- eller brevflyten.
+
 Feiltestene dekker delvis kopiering av grunnlag og sanksjoner, erstatning av
 vedtaksperioder, deaktivering av overstyring og reberegning fra `AVKORTET`.
 Samlet etteroppgjørslagring prøves med både databasefeil og HTTP-feil eller timeout
@@ -408,7 +423,7 @@ CRUD-endepunktet har tilhørende støtte i `BeregningCrudKlient`. Det er ingen n
 beregningsregler, delte bibliotekendringer eller Flyway-skript i beregningsappen
 i dette intervallet som må overføres. Testarbeidet endrer ingen brytere eller produksjonsdata.
 
-En ny kontroll av `f541fc298..e9478b230` fant ingen endringer i `apps/etterlatte-beregning`
+En ny kontroll 3. desember 2026 av `f541fc298..a2258281c` fant ingen endringer i `apps/etterlatte-beregning`
 eller `libs/`. Det er derfor ingen nye kildeendringer å overføre fra dette intervallet.
 
 ## Gjenstående steg

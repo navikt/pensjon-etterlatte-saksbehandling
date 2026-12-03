@@ -15,8 +15,8 @@ Så lenge begge implementasjoner finnes, skal hver migreringsendring og -gjennom
 ## Dokumentert status
 
 Kildehistorikk og manifestverdier ble sist kontrollert 3. desember 2026 mot oppdatert `origin/main` på
-[`a2258281c`](https://github.com/navikt/pensjon-etterlatte-saksbehandling/commit/a2258281c).
-Ingen nye endringer i beregningsappen eller delte biblioteker siden forrige avstemming på `a7f7cf066`.
+[`489904107`](https://github.com/navikt/pensjon-etterlatte-saksbehandling/commit/489904107).
+Ingen nye endringer i beregningsappen eller delte biblioteker siden forrige avstemming på `e9478b230`.
 Sikrere CRUD-skriving er merget i [#9083](https://github.com/navikt/pensjon-etterlatte-saksbehandling/pull/9083), ikke lenger en arbeidsgren.
 Se [avstemmingshistorikken](beregning-migrering-historikk.md#1-desember) for kontrollert endringssett og bevisste forskjeller.
 Kjørende miljøer og Unleash er ikke kontrollert.
@@ -115,6 +115,17 @@ Ikke slett data eller endre status manuelt for å komme videre.
 Gammel status garanterer ikke sperre, særlig hvis behandlingen allerede var avkortet.
 Endringen innfører ingen kontroll av samsvar mellom grunnlag, beregning og avkorting før vedtak, ingen kompensasjon og ingen vedvarende migreringssperre. Slik kontroll er et separat tiltak.
 
+Integrasjonstestene viser dette også når avkortingen starter fra `AVKORTET`:
+statusen blir stående selv om inntektsendringen feiler, og dataene kan være committet
+før et CRUD-svar går tapt. Statusen alene avklarer ikke skriveutfallet.
+
+Ved feil under kopiering av sanksjoner kan grunnlag og vedtaksperioder allerede være
+kopiert. Et nytt forsøk på hele kopieringen avvises fordi målgrunnlaget finnes.
+Erstatning av vedtaksperioder kan slette gamle perioder før innsettingen feiler.
+Deaktivering av overstyring kan lagre flagget før sletting av overstyrt grunnlag feiler.
+Avklar slike delvise utfall før arbeidet fortsetter. Anvendt trygdetid lagres som
+historikk, så et nytt beregningsforsøk legger til rader i stedet for å erstatte dem.
+
 ### Flyter uten felles rollback
 
 | Flyt                                                                            | Gjenstående transaksjonsgrense                                                                                                                                                         |
@@ -128,6 +139,50 @@ Endringen innfører ingen kontroll av samsvar mellom grunnlag, beregning og avko
 Full atomisitet krever én transaksjon for hele flyten, ikke bare flytting av et metodekall.
 Avbrutte flertrinnsflyter må avklares før gjenopptakelse.
 Beregning må deployes med det samlede etteroppgjørsendepunktet før behandling bruker det.
+
+## Integrasjonstester for databasevalget
+
+`BeregningDatakildeIntegrationTest` sammenligner en full OMS-beregning og avkorting
+med lokal JDBC og med `BeregningCrudKlient` mot beregningsappens faktiske CRUD-ruter.
+Begge datakilder bruker PostgreSQL, med separate skjemaer og appenes egne migreringer.
+To inntektsår og sanksjon prøves med både gamle og nye beregningsregler.
+Genererte beregnings- og periode-ID-er og kjøretidspunkter holdes utenfor sammenligningen.
+
+Testene oppretter nye repository- og tjenesteinstanser for hvert databasevalg og
+prøver bytte frem og tilbake etter at testdataene er avstemt. De viser også at
+databasevalget verken kopierer data eller gir fallback. Feilscenariene dekker
+validering, databasefeil under reberegning, HTTP-feil, timeout før og etter commit,
+ugyldig JSON og uventet HTTP-status etter commit. Lokal status, lagrede data og
+et nytt forsøk uten duplikater kontrolleres.
+
+De offentlige API-ene prøves med `BRUK_INTERN_BEREGNING` av og på, med den opprinnelige
+beregningsappens ruter som sammenligningsgrunnlag. Når modulen er aktivert, prøves begge
+databasevalg. BP-beregning og anvendt trygdetid, full OMS-beregning og avkorting samt
+etteroppgjør med faktisk inntekt og utbetalingsperioder sammenlignes. Lagrede API-svar
+og referanser til avkorting og vedtak kontrolleres. Oppslag i andre fagområder og
+tilgangssjekker er mocket; testene erstatter ikke kontroll av deployet oppsett.
+
+Paritetstestene med taggen `beregning-produksjonsregler` kjører i en egen JVM gjennom
+`beregningProduksjonsreglerTest`, som er en avhengighet til den vanlige `test`-tasken.
+De bruker uendrede produksjonsregler og grunnbeløpsoppslag i begge implementasjoner.
+Database- og feiltestene beholder eksplisitte grunnbeløpsoppslag i sin separate JVM.
+Grunnbeløpsfilen på classpath kontrolleres mot beregningsappens fil.
+
+Hver paritetsflyt får nye behandlings-, forbehandlings- og inntekts-ID-er.
+Bare tilsvarende inngangsdata lagres før kjøring, og begge datakilder kontrolleres
+for fravær av tidligere resultater. Dette er separat fra testene som gjenbruker data
+for å prøve bytte frem og tilbake.
+I tillegg til begge offentlige API-er prøves `KlientModule` → `BeregningKlientIntern`
+med ekte beregningstjenester og repositories og begge databasevalg. Dette dekker
+beregning, avkorting til vedtak, beregning og gjenlesing av etteroppgjør og samlede
+brevdata. Det er ikke en test av hele vedtaks- eller brevflyten.
+
+Feiltestene dekker delvis kopiering av grunnlag og sanksjoner, erstatning av
+vedtaksperioder, deaktivering av overstyring og reberegning fra `AVKORTET`.
+Samlet etteroppgjørslagring prøves med både databasefeil og HTTP-feil eller timeout
+før og etter commit. Testene kontrollerer at referansene stemmer etter et nytt forsøk.
+De dokumenterer også flytene som fortsatt krever særskilt avklaring, uten å innføre
+en vedvarende sperre.
 
 ## Gjenstående steg
 

@@ -10,6 +10,7 @@ import { isPending, mapResult } from '~shared/api/apiUtils'
 import Spinner from '~shared/Spinner'
 import { ApiErrorAlert } from '~ErrorBoundary'
 import { Toast } from '~shared/alerts/Toast'
+import { skjulFnr } from '~utils/sensitiveOpplysninger'
 
 export const TrygdetidManueltOverstyrt = ({
   trygdetidId,
@@ -106,7 +107,9 @@ const TrygdetidUkjentAvdoed = ({
         </Box>
       ) : (
         !identErIGrunnlag &&
-        !tidligereFamiliepleier && <Alert variant="error">Fant ikke avdød ident {ident} i behandlingsgrunnlaget</Alert>
+        !tidligereFamiliepleier && (
+          <Alert variant="error">Fant ikke avdød ident {skjulFnr(ident)} i behandlingsgrunnlaget</Alert>
+        )
       )}
     </>
   )

@@ -2,6 +2,7 @@ import { Personopplysning } from '~shared/types/grunnlag'
 import { IAdresse } from '~shared/types/IAdresse'
 import { VergemaalEllerFremtidsfullmakt } from '~components/person/typer'
 import { SakType } from '~shared/types/sak'
+import { skjulAdresse, skjulNavn } from '~utils/sensitiveOpplysninger'
 
 export interface Familieforhold {
   soeker: Personopplysning | undefined
@@ -143,11 +144,11 @@ export const formaterSivilstatusTilLesbarStreng = (sivilstatus: Sivilstatus | un
 }
 
 export function formaterNavn(person: PersonNavn): string {
-  return [person.fornavn, person.mellomnavn, person.etternavn].filter((navn) => !!navn).join(' ')
+  return skjulNavn([person.fornavn, person.mellomnavn, person.etternavn].filter((navn) => !!navn).join(' '))
 }
 
 export const formaterAdresse = (adresse: IAdresse): string => {
-  return `${adresse.adresseLinje1 ?? '-'}, ${adresse.postnr ?? '-'} ${adresse.poststed ?? '-'}`
+  return `${skjulAdresse(adresse.adresseLinje1) ?? '-'}, ${adresse.postnr ?? '-'} ${adresse.poststed ?? '-'}`
 }
 
 export interface Persongalleri {

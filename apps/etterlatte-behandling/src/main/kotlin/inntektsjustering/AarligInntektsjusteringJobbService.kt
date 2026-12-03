@@ -18,6 +18,7 @@ import no.nav.etterlatte.grunnlag.aldersovergang.AldersovergangService
 import no.nav.etterlatte.inTransaction
 import no.nav.etterlatte.inntektsjustering.AarligInntektsjusteringAarsakManuell.AAPEN_BEHANDLING
 import no.nav.etterlatte.inntektsjustering.AarligInntektsjusteringAarsakManuell.ALDERSOVERGANG_67
+import no.nav.etterlatte.inntektsjustering.AarligInntektsjusteringAarsakManuell.ANNEN
 import no.nav.etterlatte.inntektsjustering.AarligInntektsjusteringAarsakManuell.HAR_OPPHOER_FOM
 import no.nav.etterlatte.inntektsjustering.AarligInntektsjusteringAarsakManuell.HAR_OVERSTYRT_BEREGNING
 import no.nav.etterlatte.inntektsjustering.AarligInntektsjusteringAarsakManuell.HAR_SANKSJON
@@ -37,6 +38,7 @@ import no.nav.etterlatte.libs.common.beregning.InntektsjusteringAvkortingInfoRes
 import no.nav.etterlatte.libs.common.feilhaandtering.InternfeilException
 import no.nav.etterlatte.libs.common.feilhaandtering.UgyldigForespoerselException
 import no.nav.etterlatte.libs.common.feilhaandtering.krevIkkeNull
+import no.nav.etterlatte.libs.common.feilhaandtering.sjekk
 import no.nav.etterlatte.libs.common.logging.getCorrelationId
 import no.nav.etterlatte.libs.common.logging.sikkerlogger
 import no.nav.etterlatte.libs.common.oppgave.OppgaveKilde
@@ -96,7 +98,13 @@ class AarligInntektsjusteringJobbService(
         oppgaveId: UUID,
         saksbehandler: Saksbehandler,
     ): Revurdering {
-        val harAapenBehandlingOppgave = oppgaveService.harSakAapenBehandlingOppgave(sakId)
+        val oppgave = oppgaveService.hentOppgave(oppgaveId)
+        sjekk(oppgave.sakId == sakId) { "Oppgaven tilhører ikke saken!" }
+
+        val harAapenBehandlingOppgave =
+            oppgaveService
+                .aapneBehandlingOppgaver(sakId)
+                .any { it.id != oppgaveId }
 
         if (harAapenBehandlingOppgave) {
             logger.info("Sak har åpne behandlinger, kan ikke opprette revurdering")
@@ -174,6 +182,10 @@ class AarligInntektsjusteringJobbService(
 
         val aapneOppgaver = oppgaveService.harSakAapenBehandlingOppgave(sakId)
 
+        if (sak.id.sakId == 28226L) {
+            nyOppgaveOgOppdaterKjoering(sakId, forrigeBehandling.id, kjoering, ANNEN)
+            return true
+        }
         if (aapneOppgaver) {
             nyOppgaveOgOppdaterKjoering(sakId, forrigeBehandling.id, kjoering, AAPEN_BEHANDLING)
             return true
@@ -464,6 +476,7 @@ enum class AarligInntektsjusteringAarsakManuell {
     HAR_OPPHOER_FOM,
     ALDERSOVERGANG_67,
     HAR_OVERSTYRT_BEREGNING,
+    ANNEN,
 }
 
 enum class ManuellBehandlingToggle(

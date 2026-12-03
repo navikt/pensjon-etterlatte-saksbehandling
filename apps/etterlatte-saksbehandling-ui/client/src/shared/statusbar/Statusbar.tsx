@@ -21,6 +21,7 @@ import { hentSakMedBehandlnger } from '~shared/api/sak'
 import { AdressebeskyttelseGraderingTag } from '~shared/tags/AdressebeskyttelseGraderingTag'
 import { FalskIdentitetAlert } from '~shared/alerts/FalskIdentitetAlert'
 import { ApiError } from '~shared/api/apiClient'
+import { skjulFnr, skjulNavn } from '~utils/sensitiveOpplysninger'
 
 export const StatusBar = ({
   ident,
@@ -92,7 +93,7 @@ export const StatusBar = ({
             <KopierbarVerdi value={person.foedselsnummer} />
             {ident !== person.foedselsnummer && person.historiskeFoedselsnummer.includes(ident!) && (
               <Alert variant="warning" size="small">
-                Bruker har historisk ident {ident}
+                Bruker har historisk ident {skjulFnr(ident)}
               </Alert>
             )}
 
@@ -156,5 +157,5 @@ const PersonSkeleton = () => (
 )
 
 const genererNavn = (personInfo: IPersonResult) => {
-  return [personInfo.fornavn, personInfo.mellomnavn, personInfo.etternavn].join(' ')
+  return skjulNavn([personInfo.fornavn, personInfo.mellomnavn, personInfo.etternavn].join(' '))
 }

@@ -8,6 +8,7 @@ import { useNavigate } from 'react-router'
 import { isPending, isSuccess, mapFailure } from '~shared/api/apiUtils'
 import { OppgaveDTO } from '~shared/types/oppgave'
 import { SakTypeTag } from '~shared/tags/SakTypeTag'
+import { skjulFnr } from '~utils/sensitiveOpplysninger'
 
 interface ModalProps {
   oppgave: OppgaveDTO
@@ -54,7 +55,7 @@ export default function FullfoerOppgaveModal({ oppgave, behandlingBehov }: Modal
 
           {isSuccess(opprettBehandlingStatus) && isSuccess(ferdigstillOppgaveStatus) ? (
             <>
-              <Alert variant="success">Behandling opprettet for bruker med fødselsnummer {oppgave.fnr}</Alert>
+              <Alert variant="success">Behandling opprettet for bruker med fødselsnummer {skjulFnr(oppgave.fnr)}</Alert>
 
               <br />
 

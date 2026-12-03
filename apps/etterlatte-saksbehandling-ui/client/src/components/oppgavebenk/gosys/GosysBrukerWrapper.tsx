@@ -1,6 +1,7 @@
 import { GosysBrukerType, GosysOppgaveBruker } from '~shared/types/Gosys'
 import React from 'react'
 import { PersonLink } from '~components/person/lenker/PersonLink'
+import { skjulFnr } from '~utils/sensitiveOpplysninger'
 
 export const GosysBrukerWrapper = ({ bruker }: { bruker?: GosysOppgaveBruker }) => {
   if (!bruker?.type || !bruker?.ident) return '-'
@@ -13,6 +14,6 @@ export const GosysBrukerWrapper = ({ bruker }: { bruker?: GosysOppgaveBruker }) 
     case GosysBrukerType.SAMHANDLER:
       return `${bruker.ident} (samhandler)`
     default:
-      return `${bruker?.ident} (ukjent type)`
+      return `${skjulFnr(bruker?.ident)} (ukjent type)`
   }
 }

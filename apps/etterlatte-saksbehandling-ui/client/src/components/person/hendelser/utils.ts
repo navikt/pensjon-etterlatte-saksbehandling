@@ -13,6 +13,7 @@ import { Revurderingaarsak } from '~shared/types/Revurderingaarsak'
 import { SakType } from '~shared/types/sak'
 import { IBehandlingStatus, IBehandlingsType } from '~shared/types/IDetaljertBehandling'
 import { behandlingErIverksatt, enhetErSkrivbar, erFerdigBehandlet } from '~components/behandling/felles/utils'
+import { skjulFnr, skjulNavn } from '~utils/sensitiveOpplysninger'
 
 export const grunnlagsendringsTittel: Record<GrunnlagendringshendelseSamsvarType, string> = {
   GRUNNBELOEP: 'Regulering feilet',
@@ -131,14 +132,13 @@ export const formaterFoedselsnummerMedNavn = (
   foedselsnummer: string
 ): string => {
   const person = fnrTilNavn[foedselsnummer]
-  if (person) {
-    return `${genererNavn(person)} (${foedselsnummer})`
+  const ident = skjulFnr(foedselsnummer)
+  if (!person) {
+    return ident
   }
-  return `${foedselsnummer}`
-}
 
-const genererNavn = (personInfo: PersonMedNavn) => {
-  return [personInfo.fornavn, personInfo.mellomnavn, personInfo.etternavn].join(' ')
+  const navn = [person.fornavn, person.mellomnavn, person.etternavn].join(' ')
+  return `${skjulNavn(navn)} (${ident})`
 }
 
 export const FnrTilNavnMapContext = React.createContext<Record<string, PersonMedNavn>>({})

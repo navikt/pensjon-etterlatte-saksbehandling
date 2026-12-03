@@ -3,6 +3,7 @@ import { BodyShort, Box, Label, VStack } from '@navikt/ds-react'
 import { JaNei, JaNeiRec } from '~shared/types/ISvar'
 import { formaterDatoMedFallback } from '~utils/formatering/dato'
 import { ITidligereFamiliepleier } from '~shared/types/IDetaljertBehandling'
+import { skjulFnr } from '~utils/sensitiveOpplysninger'
 
 const TidligereFamiliepleierVisning = (props: { tidligereFamiliepleier: ITidligereFamiliepleier | null }) => {
   const { tidligereFamiliepleier } = props
@@ -14,7 +15,7 @@ const TidligereFamiliepleierVisning = (props: { tidligereFamiliepleier: ITidlige
             <BodyShort size="small">{JaNeiRec[tidligereFamiliepleier.svar ? JaNei.JA : JaNei.NEI]}</BodyShort>
             <div>
               <Label>Fødselsnummer for forpleiede</Label>
-              <BodyShort size="small">{tidligereFamiliepleier.foedselsnummer}</BodyShort>
+              <BodyShort size="small">{skjulFnr(tidligereFamiliepleier.foedselsnummer)}</BodyShort>
             </div>
             <div>
               <Label>Pleieforholdet startet</Label>

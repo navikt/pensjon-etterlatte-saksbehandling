@@ -2,6 +2,7 @@ import { Info } from '../../Info'
 import { Personopplysning } from '~shared/types/grunnlag'
 import { IPdlPerson } from '~shared/types/Person'
 import { KopierbarVerdi } from '~shared/statusbar/KopierbarVerdi'
+import { skjulNavn } from '~utils/sensitiveOpplysninger'
 
 interface Props {
   gjenlevendeGrunnlag: Personopplysning | undefined
@@ -20,7 +21,7 @@ export const Foreldreansvar = ({ gjenlevendeGrunnlag, soekerGrunnlag, harKildePe
   const gjenlevende = gjenlevendeGrunnlag?.opplysning
   const ansvarligeForeldre = soekerGrunnlag?.opplysning?.familieRelasjon?.ansvarligeForeldre || []
   const oppfylt = !!innsender && ansvarligeForeldre.includes(innsender)
-  const tekst = settTekst(oppfylt)
+  const tekst = oppfylt ? '' : 'Innsender har ikke foreldreansvar'
 
   const levendeMedAnsvar = ansvarligeForeldre.filter((it) => !avdoed?.includes(it))
 
@@ -35,18 +36,9 @@ export const Foreldreansvar = ({ gjenlevendeGrunnlag, soekerGrunnlag, harKildePe
     </>
   )
 
-  function settTekst(oppfylt: boolean): string {
-    switch (oppfylt) {
-      case true:
-        return ''
-      case false:
-        return 'Innsender har ikke foreldreansvar'
-    }
+  function fulltNavn(person: IPdlPerson | undefined): string {
+    return person ? skjulNavn([person.fornavn, person.mellomnavn, person.etternavn].join(' ')) : 'Ukjent'
   }
 
-  function fulltNavn(person: IPdlPerson | undefined) {
-    return person ? [person?.fornavn, person?.mellomnavn, person?.etternavn].join(' ') : 'Ukjent'
-  }
-
-  return <Info tekst={foreldreansvar ?? 'Ukjent'} undertekst={tekst} label={label} />
+  return <Info tekst={foreldreansvar} undertekst={tekst} label={label} />
 }

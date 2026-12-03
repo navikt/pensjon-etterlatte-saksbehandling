@@ -29,6 +29,7 @@ import { BodyShort, Label, VStack } from '@navikt/ds-react'
 import { Adressevisning } from '~components/behandling/felles/Adressevisning'
 import { SakType } from '~shared/types/sak'
 import { institusjonstype } from '~shared/types/Institusjonsopphold'
+import { skjulFnr, skjulNavn } from '~utils/sensitiveOpplysninger'
 
 const VisAnsvarligeForeldreSamsvar = ({ samsvar }: { samsvar: AnsvarligeForeldreSamsvar }) => {
   const navneMap = useContext(FnrTilNavnMapContext)
@@ -57,11 +58,11 @@ const FolkeregisterSamsvarVisning = ({ samsvar }: { samsvar: Folkeregisteridenti
     <GrunnlagSammenligningWrapper>
       <div>
         <Label>Ny folkeregisteridentifikator (PDL)</Label>
-        <KortTekst size="small">{samsvar.fraPdl}</KortTekst>
+        <KortTekst size="small">{skjulFnr(samsvar.fraPdl)}</KortTekst>
       </div>
       <div>
         <Label>Eksisterende folkeregisteridentifikator (grunnlag)</Label>
-        <KortTekst size="small">{samsvar.fraGrunnlag}</KortTekst>
+        <KortTekst size="small">{skjulFnr(samsvar.fraGrunnlag)}</KortTekst>
       </div>
     </GrunnlagSammenligningWrapper>
   )
@@ -151,7 +152,7 @@ const GrunnlagVergemaal = ({ vergemaal }: { vergemaal: VergemaalEllerFremtidsful
         {omfangetErInnenPersonligOmraade ? 'Er innenfor personlig område' : 'Er ikke innenfor personlig område'}
       </KortTekst>
       <KortTekst size="small">
-        Verge: {navn ?? 'ikke angitt'} ({motpartsPersonident})
+        Verge: {skjulNavn(navn) ?? 'ikke angitt'} ({skjulFnr(motpartsPersonident)})
       </KortTekst>
     </>
   )

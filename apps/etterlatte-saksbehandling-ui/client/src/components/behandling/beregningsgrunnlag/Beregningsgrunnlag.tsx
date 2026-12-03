@@ -20,6 +20,7 @@ import { IBehandlingReducer } from '~store/reducers/BehandlingReducer'
 import { formaterNavn } from '~shared/types/Person'
 import { Personopplysninger } from '~shared/types/grunnlag'
 import { FeatureToggle, useFeaturetoggle } from '~useUnleash'
+import { skjulFnr } from '~utils/sensitiveOpplysninger'
 
 const Beregningsgrunnlag = (props: { behandling: IDetaljertBehandling }) => {
   const { behandling } = props
@@ -115,7 +116,7 @@ export const mapNavn = (fnr: string, personopplysninger: Personopplysninger | nu
   )?.opplysning
 
   if (!opplysning) {
-    return fnr === 'UKJENT_AVDOED' ? 'Ukjent avdød' : fnr
+    return fnr === 'UKJENT_AVDOED' ? 'Ukjent avdød' : skjulFnr(fnr)
   }
-  return `${formaterNavn(opplysning)} (${fnr})`
+  return `${formaterNavn(opplysning)} (${skjulFnr(fnr)})`
 }

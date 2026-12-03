@@ -559,10 +559,14 @@ class OppgaveService(
         type: OppgaveType,
     ): List<OppgaveIntern> = oppgaveDao.hentOppgaverForSakMedType(sakId, listOf(type))
 
-    fun harSakAapenBehandlingOppgave(sakId: SakId) =
+    fun harSakAapenBehandlingOppgave(sakId: SakId): Boolean =
+        aapneBehandlingOppgaver(sakId)
+            .isNotEmpty()
+
+    fun aapneBehandlingOppgaver(sakId: SakId): List<OppgaveIntern> =
         hentOppgaverForSak(sakId)
             .filter { it.kilde == OppgaveKilde.BEHANDLING }
-            .any { it.erIkkeAvsluttet() }
+            .filter { it.erIkkeAvsluttet() }
 
     fun oppgaveMedTypeFinnes(
         sakId: SakId,

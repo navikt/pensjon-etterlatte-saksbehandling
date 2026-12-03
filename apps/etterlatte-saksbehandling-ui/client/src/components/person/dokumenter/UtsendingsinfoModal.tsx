@@ -8,6 +8,7 @@ import { mapApiResult } from '~shared/api/apiUtils'
 import Spinner from '~shared/Spinner'
 import { ApiErrorAlert } from '~ErrorBoundary'
 import { Info } from '~components/behandling/soeknadsoversikt/Info'
+import { skjulAdresse } from '~utils/sensitiveOpplysninger'
 
 export const UtsendingsinfoModal = ({ journalpost }: { journalpost: Journalpost }) => {
   const [isOpen, setIsOpen] = useState(false)
@@ -50,7 +51,7 @@ export const UtsendingsinfoModal = ({ journalpost }: { journalpost: Journalpost 
                     label="Adressetekst konvolutt"
                     tekst={
                       <div style={{ whiteSpace: 'pre-wrap' }}>
-                        {result.utsendingsinfo?.fysiskpostSendt?.adressetekstKonvolutt}
+                        {skjulAdresse(result.utsendingsinfo?.fysiskpostSendt?.adressetekstKonvolutt)}
                       </div>
                     }
                   />
@@ -60,7 +61,9 @@ export const UtsendingsinfoModal = ({ journalpost }: { journalpost: Journalpost 
                   <Info
                     label="Adressetekst konvolutt"
                     tekst={
-                      <div style={{ whiteSpace: 'pre-wrap' }}>{result.utsendingsinfo?.digitalpostSendt?.adresse}</div>
+                      <div style={{ whiteSpace: 'pre-wrap' }}>
+                        {skjulAdresse(result.utsendingsinfo?.digitalpostSendt?.adresse)}
+                      </div>
                     }
                   />
                 )}

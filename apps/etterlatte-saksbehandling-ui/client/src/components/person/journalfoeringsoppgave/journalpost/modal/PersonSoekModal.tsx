@@ -12,6 +12,7 @@ import { formaterKanskjeNavn } from '~components/behandling/soeknadsoversikt/fam
 import { BrukerIdType, SoekPersonValg } from '~shared/types/Journalpost'
 import { MagnifyingGlassIcon } from '@navikt/aksel-icons'
 import { IPdlPersonSoekResponse } from '~shared/types/Person'
+import { skjulFnr, skjulNavn } from '~utils/sensitiveOpplysninger'
 
 export interface PersonSoekCriteria {
   navn?: string
@@ -95,8 +96,8 @@ export const PersonSoekModal = ({ velgPerson }: { velgPerson: (bruker: SoekPerso
                     <Table.Body>
                       {personer.map((person, i) => (
                         <Table.Row key={i + person.foedselsnummer}>
-                          <Table.HeaderCell>{formaterKanskjeNavn(person)}</Table.HeaderCell>
-                          <Table.DataCell>{person.foedselsnummer}</Table.DataCell>
+                          <Table.HeaderCell>{skjulNavn(formaterKanskjeNavn(person))}</Table.HeaderCell>
+                          <Table.DataCell>{skjulFnr(person.foedselsnummer)}</Table.DataCell>
                           <Table.DataCell>
                             {person.bostedsadresse ? (
                               <Adressevisning adresser={person.bostedsadresse} />

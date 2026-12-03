@@ -23,6 +23,7 @@ import no.nav.etterlatte.funksjonsbrytere.FeatureToggleService
 import no.nav.etterlatte.grunnlag.GrunnlagService
 import no.nav.etterlatte.grunnlag.aldersovergang.AldersovergangService
 import no.nav.etterlatte.kafka.KafkaProdusent
+import no.nav.etterlatte.lagNyOppgave
 import no.nav.etterlatte.libs.common.Enhetsnummer
 import no.nav.etterlatte.libs.common.behandling.Persongalleri
 import no.nav.etterlatte.libs.common.behandling.SakType
@@ -45,6 +46,7 @@ import no.nav.etterlatte.libs.common.vedtak.LoependeYtelseDTO
 import no.nav.etterlatte.libs.inntektsjustering.AarligInntektsjusteringRequest
 import no.nav.etterlatte.nyKontekstMedBruker
 import no.nav.etterlatte.oppgave.OppgaveService
+import no.nav.etterlatte.sak
 import no.nav.etterlatte.sak.SakService
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.BeforeEach
@@ -185,13 +187,15 @@ class AarligInntektsjusteringJobbServiceTest {
 
     @Test
     fun `skal ikke opprette manuell inntektsjustering hvis aapne oppgaver`() {
-        val oppgaveId = UUID.randomUUID()
-        val sakId = SakId(123L)
-        every { oppgaveService.harSakAapenBehandlingOppgave(sakId) } returns true
+        val sak = sak(sakType = SakType.OMSTILLINGSSTOENAD)
+        val oppgave = lagNyOppgave(sak)
+        val annenOppgave = lagNyOppgave(sak)
+        every { oppgaveService.hentOppgave(oppgave.id) } returns oppgave
+        every { oppgaveService.aapneBehandlingOppgaver(sak.id) } returns listOf(annenOppgave)
 
         val exception =
             assertThrows<UgyldigForespoerselException> {
-                service.opprettRevurderingForAarligInntektsjustering(sakId, oppgaveId, mockk())
+                service.opprettRevurderingForAarligInntektsjustering(sak.id, oppgave.id, mockk())
             }
         exception.code shouldBe "KAN_IKKE_OPPRETTE_REVURDERING_PGA_AAPNE_BEHANDLINGER"
         verify { revurderingService wasNot Called }
@@ -201,43 +205,18 @@ class AarligInntektsjusteringJobbServiceTest {
     }
 
     @Test
-    fun `aapen forbehandling blokkerer manuell inntektsjustering uten aapen behandling`() {
-        val sakId = SakId(123L)
-        every { oppgaveService.harSakAapenBehandlingOppgave(sakId) } answers { callOriginal() }
-        every { oppgaveService.hentOppgaverForSak(sakId) } returns
-            listOf(
-                mockk<OppgaveIntern> {
-                    every { kilde } returns OppgaveKilde.BEHANDLING
-                    every { type } returns OppgaveType.ETTEROPPGJOER
-                    every { erIkkeAvsluttet() } returns true
-                },
-            )
-        every { behandlingService.hentAapneBehandlingerForSak(sakId) } returns emptyList()
-
-        val exception =
-            assertThrows<UgyldigForespoerselException> {
-                service.opprettRevurderingForAarligInntektsjustering(sakId, UUID.randomUUID(), mockk())
-            }
-
-        exception.code shouldBe "KAN_IKKE_OPPRETTE_REVURDERING_PGA_AAPNE_BEHANDLINGER"
-        verify { revurderingService wasNot Called }
-        verify(exactly = 0) { oppgaveService.ferdigstillOppgave(any(), any()) }
-    }
-
-    @Test
     fun `skal opprette manuell inntektsjustering og slette oppgave`() {
-        val oppgaveId = UUID.randomUUID()
-        val sakId = SakId(123L)
+        val sak = sak(sakType = SakType.OMSTILLINGSSTOENAD)
+        val oppgave = lagNyOppgave(sak)
 
-        val oppgave = mockk<OppgaveIntern>(relaxed = true)
-        every { oppgave.merknad } returns "merknad"
+        every { oppgaveService.aapneBehandlingOppgaver(sak.id) } returns listOf(oppgave)
+        every { oppgaveService.ferdigstillOppgave(oppgave.id, any()) } returns mockk()
+        every { oppgaveService.hentOppgave(oppgave.id) } returns oppgave
 
-        coEvery { oppgaveService.ferdigstillOppgave(oppgaveId, any()) } returns mockk()
-        coEvery { oppgaveService.hentOppgave(oppgaveId) } returns oppgave
-        val revurdering = service.opprettRevurderingForAarligInntektsjustering(sakId, oppgaveId, mockk())
+        val revurdering = service.opprettRevurderingForAarligInntektsjustering(sak.id, oppgave.id, mockk())
         verify {
             revurderingService.opprettRevurdering(
-                sakId = sakId,
+                sakId = sak.id,
                 persongalleri = any(),
                 forrigeBehandling = any(),
                 mottattDato = any(),
@@ -253,7 +232,7 @@ class AarligInntektsjusteringJobbServiceTest {
                 opprinnelse = any(),
             )
 
-            oppgaveService.ferdigstillOppgave(oppgaveId, any())
+            oppgaveService.ferdigstillOppgave(oppgave.id, any())
         }
 
         revurdering shouldNotBe null
@@ -425,41 +404,41 @@ class AarligInntektsjusteringJobbServiceTest {
         runBlocking {
             service.startAarligInntektsjusteringJobb(request)
         }
+    }
 
-        @Test
-        fun `aapen forbehandling blokkerer automatisk aarlig inntektsjustering`() {
-            val sakId = SakId(123L)
-            every { oppgaveService.harSakAapenBehandlingOppgave(sakId) } answers { callOriginal() }
-            every { oppgaveService.hentOppgaverForSak(sakId) } returns
-                listOf(
-                    mockk<OppgaveIntern> {
-                        every { kilde } returns OppgaveKilde.BEHANDLING
-                        every { type } returns OppgaveType.ETTEROPPGJOER
-                        every { erIkkeAvsluttet() } returns true
-                    },
-                )
-            every { behandlingService.hentAapneBehandlingerForSak(sakId) } returns emptyList()
-            every { oppgaveService.opprettOppgave(any(), any(), any(), any(), any()) } returns mockk()
-
-            service.startAarligInntektsjusteringJobb(
-                AarligInntektsjusteringRequest(
-                    kjoering = "kjoering",
-                    loependeFom = YearMonth.of(2025, 1),
-                    saker = listOf(sakId),
-                ),
+    @Test
+    fun `aapen forbehandling blokkerer automatisk aarlig inntektsjustering`() {
+        val sakId = SakId(123L)
+        every { oppgaveService.harSakAapenBehandlingOppgave(sakId) } answers { callOriginal() }
+        every { oppgaveService.hentOppgaverForSak(sakId) } returns
+            listOf(
+                mockk<OppgaveIntern> {
+                    every { kilde } returns OppgaveKilde.BEHANDLING
+                    every { type } returns OppgaveType.ETTEROPPGJOER
+                    every { erIkkeAvsluttet() } returns true
+                },
             )
+        every { behandlingService.hentAapneBehandlingerForSak(sakId) } returns emptyList()
+        every { oppgaveService.opprettOppgave(any(), any(), any(), any(), any()) } returns mockk()
 
-            verify(exactly = 1) {
-                omregningService.oppdaterKjoering(
-                    withArg {
-                        it.status shouldBe KjoeringStatus.TIL_MANUELL
-                        it.begrunnelse shouldBe AarligInntektsjusteringAarsakManuell.AAPEN_BEHANDLING.name
-                    },
-                )
-            }
-            verify { rapid wasNot Called }
-            verify { revurderingService wasNot Called }
+        service.startAarligInntektsjusteringJobb(
+            AarligInntektsjusteringRequest(
+                kjoering = "kjoering",
+                loependeFom = YearMonth.of(2025, 1),
+                saker = listOf(sakId),
+            ),
+        )
+
+        verify(exactly = 1) {
+            omregningService.oppdaterKjoering(
+                withArg {
+                    it.status shouldBe KjoeringStatus.TIL_MANUELL
+                    it.begrunnelse shouldBe AarligInntektsjusteringAarsakManuell.AAPEN_BEHANDLING.name
+                },
+            )
         }
+        verify { rapid wasNot Called }
+        verify { revurderingService wasNot Called }
 
         // TODO verifer opprettelse rev
         verify {

@@ -28,6 +28,7 @@ import { SakType } from '~shared/types/sak'
 import { EtteroppgjoerForbehandlingTabell } from '~components/person/sakOgBehandling/EtteroppgjoerForbehandlingTabell'
 import { OpprettEtteroppgjoerForbehandlingIDev } from '~components/etteroppgjoer/components/utils/OpprettEtteroppgjoerForbehandlingIDev'
 import { ApiError } from '~shared/api/apiClient'
+import { skjulFnr } from '~utils/sensitiveOpplysninger'
 
 export enum OppgaveValg {
   AKTIVE = 'AKTIVE',
@@ -118,9 +119,11 @@ export const SakOversikt = ({
                       Nytt identnummer på bruker
                     </Heading>
                     <BodyShort>
-                      {fnr !== person!.foedselsnummer
-                        ? `Identitetsnummer du søkte på “${fnr}” er blitt ersattet med “${person!.foedselsnummer}”. Du må oppdatere til ny ident.`
-                        : `Identitetsnummer er blitt ersattet med “${person!.foedselsnummer}” men sak har fortsatt ident ${sak.ident}. Du må oppdatere til ny ident.`}
+                      {skjulFnr(
+                        fnr !== person!.foedselsnummer
+                          ? `Identitetsnummer du søkte på “${fnr}” er blitt ersattet med “${person!.foedselsnummer}”. Du må oppdatere til ny ident.`
+                          : `Identitetsnummer er blitt ersattet med “${person!.foedselsnummer}” men sak har fortsatt ident ${sak.ident}. Du må oppdatere til ny ident.`
+                      )}
                     </BodyShort>
                     <Box paddingBlock="space-24 space-8">
                       <OppdaterIdentModal sak={sak} hendelse={null} />

@@ -9,6 +9,7 @@ import { Verger } from '~components/behandling/soeknadsoversikt/gyldigFramsattSo
 import { useInnloggetSaksbehandler } from '~components/behandling/useInnloggetSaksbehandler'
 import { Box, HStack } from '@navikt/ds-react'
 import { GyldigFramsattVurdering } from '~components/behandling/soeknadsoversikt/gyldigFramsattSoeknad/GyldigFramsattVurdering'
+import { skjulNavn } from '~utils/sensitiveOpplysninger'
 
 export const GyldigFramsattOmstillingsstoenad = ({
   behandling,
@@ -25,7 +26,7 @@ export const GyldigFramsattOmstillingsstoenad = ({
     behandling.sakEnhetId,
     innloggetSaksbehandler.skriveEnheter
   )
-  const navn = innsender ? `${innsender.opplysning.fornavn} ${innsender.opplysning.etternavn}` : 'Ukjent'
+  const navn = innsender ? skjulNavn(`${innsender.opplysning.fornavn} ${innsender.opplysning.etternavn}`) : 'Ukjent'
   const undertekst = formaterGrunnlagKilde(innsender?.kilde)
 
   return (

@@ -37,6 +37,7 @@ export const oppdaterSendeBrev = createAction<ISendBrev>('behandling/sendBrev')
 export const oppdaterBeregning = createAction<Beregning>('behandling/beregning')
 export const oppdaterAvkorting = createAction<IAvkorting>('behandling/avkorting')
 export const resetAvkorting = createAction('behandling/avkorting/reset')
+export const oppdaterManglendeInntektsaar = createAction<number[]>('behandling/avkorting/manglende-inntektsaar')
 
 export const oppdaterBehandlingsstatus = createAction<IBehandlingStatus>('behandling/status')
 export const oppdaterUtlandstilknytning = createAction<IUtlandstilknytning>('behandling/utlandstilknytning')
@@ -61,6 +62,7 @@ export interface IBehandlingReducer extends IDetaljertBehandling {
   vilkaarsvurdering?: IVilkaarsvurdering
   brevutfallOgEtterbetaling?: BrevutfallOgEtterbetaling
   avkorting?: IAvkorting
+  manglendeInntektsaar?: number[]
 }
 
 const initialState: { behandling: IBehandlingReducer | null } = {
@@ -160,6 +162,12 @@ export const behandlingReducer = createReducer(initialState, (builder) => {
   builder.addCase(resetAvkorting, (state) => {
     if (state.behandling) {
       state.behandling.avkorting = undefined
+      state.behandling.manglendeInntektsaar = undefined
+    }
+  })
+  builder.addCase(oppdaterManglendeInntektsaar, (state, action) => {
+    if (state.behandling) {
+      state.behandling.manglendeInntektsaar = action.payload
     }
   })
   builder.addCase(resetViderefoertOpphoer, (state) => {

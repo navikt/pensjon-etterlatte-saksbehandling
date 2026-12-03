@@ -178,6 +178,14 @@ class BeregningKlientIntern(
         return avkortingService.hentFullfoertAvkorting(behandlingId, brukerTokenInfo)
     }
 
+    override suspend fun hentManglendeInntektsaar(
+        behandlingId: UUID,
+        brukerTokenInfo: BrukerTokenInfo,
+    ): List<Int> {
+        sjekkTilgang(behandlingId, brukerTokenInfo)
+        return avkortingService.manglendeInntektsaar(behandlingId = behandlingId, brukerTokenInfo = brukerTokenInfo)
+    }
+
     override suspend fun harAvkortingMedSanksjonGamleRegler(
         behandlingId: UUID,
         inntektsaar: Int,

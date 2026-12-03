@@ -97,7 +97,7 @@ export const SimulerUtbetaling = (props: { behandling: IBehandlingReducer }) => 
                 )}
               </>
             ),
-          error: () => <ApiErrorAlert>Feil ved simulering</ApiErrorAlert>,
+          error: (e) => <ApiErrorAlert>Feil ved simulering: {e.detail}</ApiErrorAlert>,
         })}
       </Box>
     </>

@@ -8,6 +8,7 @@ import { Personopplysning } from '~shared/types/grunnlag'
 import { IAdresse } from '~shared/types/IAdresse'
 import { Box, HStack } from '@navikt/ds-react'
 import { Foreldreansvar } from '~components/behandling/soeknadsoversikt/gyldigFramsattSoeknad/barnepensjon/Foreldreansvar'
+import { skjulAdresse } from '~utils/sensitiveOpplysninger'
 
 interface AdresseProps {
   label: string
@@ -16,7 +17,7 @@ interface AdresseProps {
 }
 
 const AdresseKort = (props: AdresseProps) => {
-  const adresse = `${props.adresse.adresseLinje1}, ${props.adresse.postnr} ${props.adresse.poststed || ''}`
+  const adresse = `${skjulAdresse(props.adresse.adresseLinje1)}, ${props.adresse.postnr} ${props.adresse.poststed || ''}`
   return <Info label={props.label} tekst={adresse} undertekst={props.kilde} />
 }
 

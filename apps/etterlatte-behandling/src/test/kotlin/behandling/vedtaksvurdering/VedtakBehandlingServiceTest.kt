@@ -30,6 +30,7 @@ import no.nav.etterlatte.behandling.sakId1
 import no.nav.etterlatte.behandling.vedtaksvurdering.klienter.SamordningsKlient
 import no.nav.etterlatte.behandling.vedtaksvurdering.routes.UnderkjennVedtakDto
 import no.nav.etterlatte.behandling.vedtaksvurdering.service.KanskjeAlleredeUtfoertOppdatering
+import no.nav.etterlatte.behandling.vedtaksvurdering.service.ManglerInntektForPaakrevdeAar
 import no.nav.etterlatte.behandling.vedtaksvurdering.service.VedtakBehandlingService
 import no.nav.etterlatte.behandling.vedtaksvurdering.service.VirkningstidspunktEtterOpphoerException
 import no.nav.etterlatte.behandling.vedtaksvurdering.service.VirkningstidspunktOgOpphoerFomPaaSammeDatoException
@@ -79,6 +80,7 @@ import no.nav.etterlatte.vilkaarsvurdering.service.VilkaarsvurderingService
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.BeforeAll
+import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestInstance
 import org.junit.jupiter.api.assertDoesNotThrow
@@ -131,9 +133,108 @@ internal class VedtakBehandlingServiceTest(
             )
     }
 
+    @BeforeEach
+    fun beforeEach() {
+        coEvery { beregningKlientMock.hentManglendeInntektsaar(any(), any()) } returns emptyList()
+    }
+
     @AfterEach
     fun afterEach() {
         clearAllMocks()
+    }
+
+    @Test
+    fun `skal ikke opprette vedtak for OMS naar det mangler inntekt for paakrevde aar`() {
+        val behandlingId = randomUUID()
+        val fom = YearMonth.of(2027, 1)
+        coEvery { behandlingService.hentDetaljertBehandling(any(), any()) } returns
+            mockBehandling(
+                virk = fom,
+                behandlingId = behandlingId,
+                saktype = SakType.OMSTILLINGSSTOENAD,
+                revurderingAarsak = Revurderingaarsak.INNTEKTSENDRING,
+            )
+        every { sakLesDao.hentSak(any()) } returns
+            mockk {
+                every { sakType } returns SakType.OMSTILLINGSSTOENAD
+            }
+        every { vilkaarsvurderingService.hentVilkaarsvurderingDto(any()) } returns mockVilkaarsvurdering()
+        coEvery { beregningKlientMock.hentBeregning(any(), any()) } returns
+            mockBeregning(fom, behandlingId, Beregningstype.OMS)
+        coEvery { beregningKlientMock.hentAvkorting(any(), any()) } returns mockAvkorting(fom)
+        coEvery { beregningKlientMock.hentManglendeInntektsaar(behandlingId, any()) } returns listOf(2027)
+        coEvery { trygdetidKlientMock.hentTrygdetid(any(), any()) } returns trygdetidDtoUtenDiff()
+
+        val feil =
+            assertThrows<ManglerInntektForPaakrevdeAar> {
+                service.opprettEllerOppdaterVedtak(behandlingId, saksbehandler)
+            }
+
+        feil.code shouldBe "VEDTAKSVURDERING_MANGLER_INNTEKTSAAR"
+        feil.detail shouldBe
+            "Det mangler forventet inntekt for 2027. " +
+            "Legg inn forventet inntekt i inntektsavkortingen før vedtaket kan opprettes."
+        repository.hentVedtak(behandlingId) shouldBe null
+    }
+
+    @Test
+    fun `skal ikke fatte vedtak for OMS naar det mangler inntekt for paakrevde aar`() {
+        val behandlingId = randomUUID()
+        val virkningstidspunkt = VIRKNINGSTIDSPUNKT_JAN_2023
+        coEvery { behandlingStatusService.sjekkOmKanFatteVedtak(any()) } just runs
+        every { sakLesDao.hentSak(any()) } returns
+            mockk {
+                every { sakType } returns SakType.OMSTILLINGSSTOENAD
+            }
+        coEvery { behandlingService.hentDetaljertBehandling(any(), any()) } returns
+            mockBehandling(
+                virk = virkningstidspunkt,
+                behandlingId = behandlingId,
+                saktype = SakType.OMSTILLINGSSTOENAD,
+            )
+        every { vilkaarsvurderingService.hentVilkaarsvurderingDto(any()) } returns mockVilkaarsvurdering()
+        coEvery { beregningKlientMock.hentBeregning(any(), any()) } returns
+            mockBeregning(virkningstidspunkt, behandlingId, Beregningstype.OMS)
+        coEvery { beregningKlientMock.hentAvkorting(any(), any()) } returns mockAvkorting(virkningstidspunkt)
+        coEvery { beregningKlientMock.hentManglendeInntektsaar(behandlingId, any()) } returns listOf(2023, 2024)
+        coEvery { trygdetidKlientMock.hentTrygdetid(any(), any()) } returns trygdetidDtoUtenDiff()
+
+        runBlocking {
+            repository.opprettVedtak(
+                opprettVedtak(virkningstidspunkt = virkningstidspunkt, behandlingId = behandlingId),
+            )
+            shouldThrow<ManglerInntektForPaakrevdeAar> {
+                service.fattVedtak(behandlingId, saksbehandler)
+            }
+        }
+
+        coVerify(exactly = 0) { behandlingStatusService.settFattetVedtak(any(), any(), any()) }
+        repository.hentVedtak(behandlingId)!!.status shouldBe VedtakStatus.OPPRETTET
+    }
+
+    @Test
+    fun `sjekker ikke manglende inntektsaar for barnepensjon`() {
+        val behandlingId = randomUUID()
+        val virkningstidspunkt = VIRKNINGSTIDSPUNKT_JAN_2023
+        coEvery { behandlingService.hentDetaljertBehandling(any(), any()) } returns
+            mockBehandling(virkningstidspunkt, behandlingId)
+        coEvery { sakLesDao.hentSak(any()) } returns
+            Sak(
+                ident = SAKSBEHANDLER_1,
+                sakType = SakType.BARNEPENSJON,
+                id = sakId1,
+                enhet = ENHET_1,
+                adressebeskyttelse = null,
+                erSkjermet = null,
+            )
+        coEvery { vilkaarsvurderingService.hentVilkaarsvurderingDto(any()) } returns mockVilkaarsvurdering()
+        coEvery { beregningKlientMock.hentBeregning(any(), any()) } returns
+            mockBeregning(virkningstidspunkt, behandlingId, Beregningstype.BP)
+        coEvery { trygdetidKlientMock.hentTrygdetid(any(), any()) } returns trygdetidDtoUtenDiff()
+
+        service.opprettEllerOppdaterVedtak(behandlingId, saksbehandler)
+
+        coVerify(exactly = 0) { beregningKlientMock.hentManglendeInntektsaar(any(), any()) }
     }
 
     @Test

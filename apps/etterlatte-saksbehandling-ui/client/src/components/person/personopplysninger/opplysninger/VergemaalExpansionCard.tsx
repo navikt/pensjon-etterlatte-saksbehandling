@@ -5,6 +5,7 @@ import { KopierbarVerdi } from '~shared/statusbar/KopierbarVerdi'
 import { lowerCase, upperFirst } from 'lodash'
 import React from 'react'
 import { formaterKanskjeStringDatoMedFallback } from '~utils/formatering/dato'
+import { skjulNavn } from '~utils/sensitiveOpplysninger'
 
 export const VergemaalExpansionCard = ({ vergemaal }: { vergemaal?: VergemaalEllerFremtidsfullmakt[] }) => {
   return (
@@ -32,7 +33,7 @@ export const VergemaalExpansionCard = ({ vergemaal }: { vergemaal?: VergemaalEll
               vergemaal.map((verge, index) => (
                 <Table.Row key={index}>
                   <Table.DataCell>
-                    {verge.vergeEllerFullmektig.motpartsPersonident && verge.vergeEllerFullmektig.navn}
+                    {verge.vergeEllerFullmektig.motpartsPersonident && skjulNavn(verge.vergeEllerFullmektig.navn)}
                   </Table.DataCell>
                   <Table.DataCell>
                     {!!verge.vergeEllerFullmektig.motpartsPersonident && (

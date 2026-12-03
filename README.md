@@ -2,6 +2,8 @@
 
 ### Ny saksbehandlingsløsning for ytelser til etterlatte
 
+Se [domenekonteksten](.github/domenekontekst/README.md) for saksgang, arkitektur og fagområder i Gjenny.
+
 Monorepoet bruker `husky` for pre-commit-hooks. Denne kjører `Prettier` for frontend og `ktlint` for backend.
 Før man starter å kode er det derfor viktig å kjøre `bash get-started.sh` fra Root. Da vil alle de tre overnevnte bli
 installert.

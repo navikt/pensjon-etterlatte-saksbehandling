@@ -2,11 +2,12 @@ import React from 'react'
 import { Datotype, Journalpost, Journalposttype } from '~shared/types/Journalpost'
 import { formaterDato } from '~utils/formatering/dato'
 import { Detail } from '@navikt/ds-react'
+import { skjulNavn } from '~utils/sensitiveOpplysninger'
 
 const detaljTekst = (dokument: Journalpost) => {
   const datoRegistrert = dokument.relevanteDatoer.find((dato) => dato.datotype === Datotype.DATO_REGISTRERT)?.dato
   const datoEkspedert = dokument.relevanteDatoer.find((dato) => dato.datotype === Datotype.DATO_EKSPEDERT)?.dato
-  const navn = dokument.avsenderMottaker.navn || 'Ukjent'
+  const navn = skjulNavn(dokument.avsenderMottaker.navn) || 'Ukjent'
   const opprettet = `Opprettet: ${formaterDato(dokument.datoOpprettet)}`
 
   if (dokument.journalposttype === Journalposttype.I) {

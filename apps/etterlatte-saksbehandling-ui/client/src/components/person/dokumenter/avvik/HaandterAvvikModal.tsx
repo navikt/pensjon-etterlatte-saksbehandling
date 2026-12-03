@@ -12,6 +12,7 @@ import { kanEndreJournalpost } from '~components/person/journalfoeringsoppgave/j
 import { KnyttTilAnnenBruker } from './KnyttTilAnnenBruker'
 import { OpprettJournalfoeringsoppgave } from './OpprettJournalfoeringsoppgave'
 import { SettStatusAvbryt } from '~components/person/dokumenter/avvik/SettStatusAvbryt'
+import { skjulFnr } from '~utils/sensitiveOpplysninger'
 
 enum AvvikHandling {
   AVBRYT = 'AVBRYT',
@@ -57,7 +58,7 @@ export const HaandterAvvikModal = ({
 
             <VStack gap="space-16">
               <Info label="Journalpost ID" tekst={journalpost.journalpostId} />
-              <Info label="Bruker" tekst={`${journalpost.bruker?.id || '-'} (${journalpost.bruker?.type})`} />
+              <Info label="Bruker" tekst={`${skjulFnr(journalpost.bruker?.id) || '-'} (${journalpost.bruker?.type})`} />
               <Info label="Sakstype" tekst={journalpost.sak?.sakstype || '-'} />
               <Info label="FagsakId" tekst={journalpost.sak?.fagsakId || '-'} />
               <Info label="Fagsaksystem" tekst={journalpost.sak?.fagsaksystem || '-'} />

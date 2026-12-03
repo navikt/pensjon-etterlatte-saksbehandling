@@ -61,7 +61,7 @@ spec:
     - name: ETTERLATTE_BEHANDLING_URL
       value: http://etterlatte-behandling
     - name: BRUK_INTERN_BEREGNING
-      value: "false"
+      value: "true"
     - name: ETTERLATTE_BREV_API_CLIENT_ID
       value: dev-gcp.etterlatte.etterlatte-brev-api
   accessPolicy:

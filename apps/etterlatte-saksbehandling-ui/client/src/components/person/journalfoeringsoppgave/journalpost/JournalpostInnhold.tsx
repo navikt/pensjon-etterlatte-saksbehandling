@@ -6,6 +6,7 @@ import { KopierbarVerdi } from '~shared/statusbar/KopierbarVerdi'
 import { temaTilhoererGjenny } from '~components/person/journalfoeringsoppgave/journalpost/validering'
 import { formaterDato } from '~utils/formatering/dato'
 import { formaterJournalpostSakstype, formaterJournalpostStatus } from '~utils/formatering/formatering'
+import { skjulNavn } from '~utils/sensitiveOpplysninger'
 
 const TemaTag = ({ journalpost }: { journalpost: Journalpost }) => {
   if (temaTilhoererGjenny(journalpost)) return <Tag variant="success">{journalpost.tema}</Tag>
@@ -59,7 +60,7 @@ export const JournalpostInnhold = ({ journalpost }: { journalpost: Journalpost }
           label="Avsender/mottaker"
           tekst={
             <HStack gap="space-16" align="center">
-              <span>{journalpost.avsenderMottaker.navn || '-'}</span>
+              <span>{skjulNavn(journalpost.avsenderMottaker.navn) || '-'}</span>
               {journalpost.avsenderMottaker.id && <KopierbarVerdi value={journalpost.avsenderMottaker?.id} />}
             </HStack>
           }

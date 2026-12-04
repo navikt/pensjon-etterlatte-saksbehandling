@@ -23,6 +23,7 @@ import { OppdatertGrunnlagAlert } from '~components/behandling/trygdetid/Grunnla
 import { formaterSakstype } from '~utils/formatering/formatering'
 import { NesteOgTilbake } from '~components/behandling/handlinger/NesteOgTilbake'
 import { Revurderingaarsak } from '~shared/types/Revurderingaarsak'
+import { requireNotNull } from '~components/behandling/felles/utils'
 
 type Props = {
   virkningstidspunktDato: string | undefined
@@ -119,7 +120,7 @@ export const Resultat = (props: Props) => {
                   <BodyShort textColor="subtle">
                     {!erRevurdering &&
                       `${formaterSakstype(sakstype)} er innvilget f.o.m ${formaterDato(
-                        vilkaarsvurdering.virkningstidspunkt
+                        requireNotNull(vilkaarsvurdering.virkningstidspunkt, 'Innvilgelse må ha virkningstidspunkt')
                       )}`}
                   </BodyShort>
                 )}

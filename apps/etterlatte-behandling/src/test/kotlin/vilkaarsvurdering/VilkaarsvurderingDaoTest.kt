@@ -19,6 +19,7 @@ import no.nav.etterlatte.libs.testdata.behandling.VirkningstidspunktTestData
 import no.nav.etterlatte.vilkaarsvurdering.dao.DelvilkaarDao
 import no.nav.etterlatte.vilkaarsvurdering.dao.VilkaarsvurderingDao
 import no.nav.etterlatte.vilkaarsvurdering.vilkaar.BarnepensjonVilkaar1967
+import no.nav.etterlatte.vilkaarsvurdering.vilkaar.OmstillingstoenadVilkaar
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestInstance
@@ -33,12 +34,13 @@ internal class VilkaarsvurderingDaoTest(
     companion object {
         @RegisterExtension
         val dbExtension = DatabaseExtension()
+        val virkningstidspunkt = VirkningstidspunktTestData.virkningstidsunkt().dato
 
         val vilkaarsvurdering =
             Vilkaarsvurdering(
                 behandlingId = UUID.randomUUID(),
                 grunnlagVersjon = 1L,
-                virkningstidspunkt = VirkningstidspunktTestData.virkningstidsunkt().dato,
+                virkningstidspunkt = virkningstidspunkt,
                 vilkaar =
                     BarnepensjonVilkaar1967.inngangsvilkaar(),
             )
@@ -64,6 +66,65 @@ internal class VilkaarsvurderingDaoTest(
         val opprettetVilkaarsvurdering = vilkaarsvurderingDao.opprettVilkaarsvurdering(vilkaarsvurdering)
 
         opprettetVilkaarsvurdering shouldNotBe null
+        opprettetVilkaarsvurdering.virkningstidspunkt shouldBe virkningstidspunkt
+    }
+
+    @Test
+    fun `skal lagre og hente vilkaarsvurdering uten virkningstidspunkt`() {
+        val utenVirkningstidspunkt =
+            vilkaarsvurdering.copy(
+                virkningstidspunkt = null,
+                vilkaar = OmstillingstoenadVilkaar.forlengetOmsVilkaar(),
+            )
+
+        val opprettet = vilkaarsvurderingDao.opprettVilkaarsvurdering(utenVirkningstidspunkt)
+
+        opprettet.virkningstidspunkt shouldBe null
+        vilkaarsvurderingDao.hent(opprettet.behandlingId) shouldBe utenVirkningstidspunkt
+
+        val avslag = vilkaarsvurderingResultat.copy(utfall = VilkaarsvurderingUtfall.IKKE_OPPFYLT)
+        val vurdert =
+            vilkaarsvurderingDao.lagreVilkaarsvurderingResultat(
+                opprettet.behandlingId,
+                opprettet.id,
+                null,
+                avslag,
+            )
+
+        vurdert.virkningstidspunkt shouldBe null
+        vurdert.resultat shouldBe avslag
+        vilkaarsvurderingDao.hent(opprettet.behandlingId) shouldBe vurdert
+    }
+
+    @Test
+    fun `skal kopiere vilkaarsvurdering med avslag uten virkningstidspunkt`() {
+        val opprinnelig =
+            vilkaarsvurderingDao.opprettVilkaarsvurdering(
+                vilkaarsvurdering.copy(
+                    virkningstidspunkt = null,
+                    vilkaar = OmstillingstoenadVilkaar.forlengetOmsVilkaar(),
+                ),
+            )
+        val vurdert =
+            vilkaarsvurderingDao.lagreVilkaarsvurderingResultat(
+                opprinnelig.behandlingId,
+                opprinnelig.id,
+                null,
+                vilkaarsvurderingResultat.copy(utfall = VilkaarsvurderingUtfall.IKKE_OPPFYLT),
+            )
+        val nyVilkaarsvurdering =
+            vurdert.copy(
+                id = UUID.randomUUID(),
+                behandlingId = UUID.randomUUID(),
+                vilkaar = vurdert.vilkaar.map { it.copy(id = UUID.randomUUID()) },
+            )
+
+        val kopiert = vilkaarsvurderingDao.kopierVilkaarsvurdering(nyVilkaarsvurdering, vurdert.id)
+
+        kopiert.virkningstidspunkt shouldBe null
+        kopiert.resultat shouldBe vurdert.resultat
+        vilkaarsvurderingDao.hent(kopiert.behandlingId) shouldBe nyVilkaarsvurdering
+        vilkaarsvurderingDao.hent(vurdert.behandlingId) shouldBe vurdert
     }
 
     @Test
@@ -73,7 +134,7 @@ internal class VilkaarsvurderingDaoTest(
             vilkaarsvurderingDao.lagreVilkaarsvurderingResultat(
                 opprettetVilkaarsvurdering.behandlingId,
                 opprettetVilkaarsvurdering.id,
-                vilkaarsvurdering.virkningstidspunkt.atDay(1),
+                virkningstidspunkt.atDay(1),
                 vilkaarsvurderingResultat,
             )
 
@@ -107,7 +168,7 @@ internal class VilkaarsvurderingDaoTest(
     @Test
     fun `skal oppdatere virkningstidspunkt og sette resultat paa vilkaarsvurdering`() {
         val opprettetVilkaarsvurdering = vilkaarsvurderingDao.opprettVilkaarsvurdering(vilkaarsvurdering)
-        val nyttVirkningstidspunkt = opprettetVilkaarsvurdering.virkningstidspunkt.minusYears(1)
+        val nyttVirkningstidspunkt = requireNotNull(opprettetVilkaarsvurdering.virkningstidspunkt).minusYears(1)
 
         val oppdatertVilkaarsvurdering =
             vilkaarsvurderingDao.lagreVilkaarsvurderingResultat(
@@ -133,7 +194,7 @@ internal class VilkaarsvurderingDaoTest(
         vilkaarsvurderingDao.lagreVilkaarsvurderingResultat(
             opprettetVilkaarsvurdering.behandlingId,
             opprettetVilkaarsvurdering.id,
-            vilkaarsvurdering.virkningstidspunkt.atDay(1),
+            virkningstidspunkt.atDay(1),
             vilkaarsvurderingResultat,
         )
         val oppdatertVilkaarsvurdering =

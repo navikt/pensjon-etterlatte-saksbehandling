@@ -1,7 +1,6 @@
-import { GosysTema } from '~shared/types/Gosys'
 import { Tag } from '@navikt/ds-react'
 
-export const GosysTemaTag = ({ tema }: { tema: GosysTema }) => {
+export const GosysTemaTag = ({ tema }: { tema: string }) => {
   switch (tema) {
     case 'EYO':
       return <Tag variant="alt2-moderate">Omstillingsstønad</Tag>
@@ -10,6 +9,10 @@ export const GosysTemaTag = ({ tema }: { tema: GosysTema }) => {
     case 'PEN':
       return <Tag variant="info-filled">Pensjon</Tag>
     default:
-      return <Tag variant="error-filled">Ukjent tema</Tag>
+      return (
+        <Tag variant="moderate" data-color="neutral">
+          {tema || 'Ukjent tema'}
+        </Tag>
+      )
   }
 }

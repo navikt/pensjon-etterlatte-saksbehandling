@@ -1,4 +1,4 @@
-import { Alert, Box, Button, Dropdown, Heading, HStack, Modal } from '@navikt/ds-react'
+import { Button, Dropdown, Heading, HStack, Modal } from '@navikt/ds-react'
 import React, { useState } from 'react'
 import { hentDokumentPDF } from '~shared/api/dokument'
 import Spinner from '~shared/Spinner'
@@ -8,7 +8,7 @@ import styled from 'styled-components'
 import { useApiCall } from '~shared/hooks/useApiCall'
 import { mapApiResult } from '~shared/api/apiUtils'
 import { ApiErrorAlert } from '~ErrorBoundary'
-import { ChevronDownIcon, EyeIcon } from '@navikt/aksel-icons'
+import { ChevronDownIcon, EyeIcon, PadlockLockedIcon } from '@navikt/aksel-icons'
 
 export default function DokumentModal({ journalpost }: { journalpost: Journalpost }) {
   const { tittel, journalpostId, dokumenter } = journalpost
@@ -17,6 +17,9 @@ export default function DokumentModal({ journalpost }: { journalpost: Journalpos
   const [isOpen, setIsOpen] = useState<boolean>(false)
 
   const [pdfStatus, hentPdf] = useApiCall(hentDokumentPDF)
+  const harTilgangTilDokumenter = dokumenter.some((dok) =>
+    dok.dokumentvarianter.some((variant) => variant.saksbehandlerHarTilgang)
+  )
 
   const open = async (dokumentInfoId: string) => {
     setIsOpen(true)
@@ -34,7 +37,7 @@ export default function DokumentModal({ journalpost }: { journalpost: Journalpos
 
   return (
     <>
-      {dokumenter.length > 1 ? (
+      {dokumenter.length > 1 && harTilgangTilDokumenter ? (
         <Dropdown>
           <Button icon={<ChevronDownIcon aria-hidden />} size="small" as={Dropdown.Toggle}>
             Vis
@@ -45,19 +48,17 @@ export default function DokumentModal({ journalpost }: { journalpost: Journalpos
               <Dropdown.Menu.Divider />
               {dokumenter.map((dok, index) => (
                 <HStack key={index} gap="space-16">
-                  <Dropdown.Menu.GroupedList.Item
-                    key={dok.dokumentInfoId}
-                    onClick={() => open(dok.dokumentInfoId)}
-                    disabled={!dok.dokumentvarianter[0]?.saksbehandlerHarTilgang}
-                  >
-                    {dok.tittel}
-                  </Dropdown.Menu.GroupedList.Item>
-                  {!dok.dokumentvarianter[0]?.saksbehandlerHarTilgang && (
-                    <Box padding="space-16">
-                      <Alert variant="warning" size="small">
-                        Ikke Tilgang
-                      </Alert>
-                    </Box>
+                  {dok.dokumentvarianter.some((variant) => variant.saksbehandlerHarTilgang) ? (
+                    <Dropdown.Menu.GroupedList.Item key={dok.dokumentInfoId} onClick={() => open(dok.dokumentInfoId)}>
+                      {dok.tittel}
+                    </Dropdown.Menu.GroupedList.Item>
+                  ) : (
+                    <Dropdown.Menu.GroupedList.Item key={dok.dokumentInfoId} disabled>
+                      <HStack gap="space-8" align="center">
+                        <PadlockLockedIcon aria-hidden />
+                        <span>{dok.tittel}</span>
+                      </HStack>
+                    </Dropdown.Menu.GroupedList.Item>
                   )}
                 </HStack>
               ))}
@@ -74,9 +75,10 @@ export default function DokumentModal({ journalpost }: { journalpost: Journalpos
           Vis
         </Button>
       ) : (
-        <Alert variant="warning" size="small">
-          Ingen tilgang
-        </Alert>
+        <HStack gap="space-8" align="center">
+          <PadlockLockedIcon aria-label="Mangler tilgang til dokument" title="Mangler tilgang til dokument" />
+          <span>Ingen tilgang</span>
+        </HStack>
       )}
       <DokumentVisningModal open={isOpen} onClose={() => setIsOpen(false)} aria-label={tittel}>
         <Modal.Header>

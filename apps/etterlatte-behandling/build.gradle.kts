@@ -54,11 +54,41 @@ dependencies {
     testImplementation(testFixtures((project(":libs:etterlatte-funksjonsbrytere"))))
     testImplementation(testFixtures((project(":libs:saksbehandling-common"))))
     testImplementation(libs.test.navfelles.rapidsandriversktor)
+    testImplementation(project(":apps:etterlatte-beregning")) {
+        isTransitive = false
+        attributes {
+            attribute(LibraryElements.LIBRARY_ELEMENTS_ATTRIBUTE, objects.named(LibraryElements.CLASSES))
+        }
+    }
 }
 
 tasks {
     withType<Test> {
         useJUnitPlatform()
         maxParallelForks = 1
+    }
+
+    register<Test>("beregningProduksjonsreglerTest") {
+        description = "Sammenligner beregningsflytene med uendrede produksjonsregler i en egen JVM"
+        group = "verification"
+        testClassesDirs =
+            sourceSets.test
+                .get()
+                .output.classesDirs
+        classpath = sourceSets.test.get().runtimeClasspath
+        environment("TEST_RUNNER", "true")
+        filter {
+            includeTestsMatching("no.nav.etterlatte.modules.beregning.BeregningDatakildeIntegrationTest")
+        }
+        useJUnitPlatform {
+            includeTags("beregning-produksjonsregler")
+        }
+    }
+
+    test {
+        dependsOn("beregningProduksjonsreglerTest")
+        useJUnitPlatform {
+            excludeTags("beregning-produksjonsregler")
+        }
     }
 }

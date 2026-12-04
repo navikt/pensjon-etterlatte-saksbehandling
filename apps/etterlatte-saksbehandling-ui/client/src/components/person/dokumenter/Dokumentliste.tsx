@@ -1,6 +1,6 @@
 import { Box, Button, Detail, Heading, HStack, Table, VStack } from '@navikt/ds-react'
 import Spinner from '~shared/Spinner'
-import { Journalpost, SideInfo, Tema } from '~shared/types/Journalpost'
+import { Journalpost, SideInfo } from '~shared/types/Journalpost'
 import { ApiErrorAlert } from '~ErrorBoundary'
 import { isPending, mapResult, mapSuccess, Result } from '~shared/api/apiUtils'
 import React, { useEffect, useState } from 'react'
@@ -15,7 +15,7 @@ import { OpprettOppgaveTilJournalpost } from '~components/person/dokumenter/Oppr
 
 export const Dokumentliste = ({ fnr, sakResult }: { fnr: string; sakResult: Result<SakMedBehandlinger> }) => {
   const [filter, setFilter] = useState<DokumentFilter>({
-    tema: [Tema.EYO, Tema.EYB],
+    tema: ['EYB', 'EYO', 'PEN'],
     type: [],
     status: [],
   })

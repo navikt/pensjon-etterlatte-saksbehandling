@@ -1,12 +1,9 @@
 import { HStack, UNSAFE_Combobox } from '@navikt/ds-react'
-import { Journalposttype, Journalstatus, Tema } from '~shared/types/Journalpost'
-import { Dispatch, SetStateAction } from 'react'
-
-const TEMA_FILTER: Record<Tema, string> = {
-  EYB: 'Barnepensjon',
-  EYO: 'Omstillingsstønad',
-  PEN: 'Pensjon',
-} as const
+import { Journalposttype, Journalstatus } from '~shared/types/Journalpost'
+import { Dispatch, SetStateAction, useEffect } from 'react'
+import { hentKodeverkArkivtemaer } from '~shared/api/kodeverk'
+import { useApiCall } from '~shared/hooks/useApiCall'
+import { isFailure, isPendingOrInitial, mapSuccess } from '~shared/api/apiUtils'
 
 const TYPE_FILTER: Record<Journalposttype, string> = {
   I: 'Inngående',
@@ -30,7 +27,7 @@ const STATUS_FILTER: Record<Journalstatus, string> = {
 } as const
 
 export interface DokumentFilter {
-  tema: Tema[]
+  tema: string[]
   type: Journalposttype[]
   status: Journalstatus[]
   foerste?: number
@@ -43,51 +40,66 @@ export const DokumentFilter = ({
 }: {
   filter: DokumentFilter
   setFilter: Dispatch<SetStateAction<DokumentFilter>>
-}) => (
-  <HStack gap="space-16">
-    <UNSAFE_Combobox
-      label="Tema"
-      options={Object.entries(TEMA_FILTER).map(([, tema]) => tema)}
-      selectedOptions={filter.tema.map((key) => TEMA_FILTER[key])}
-      onToggleSelected={(option, isSelected) => {
-        const tema = Object.keys(TEMA_FILTER).find((key) => TEMA_FILTER[key as Tema] === option)
-        if (isSelected) {
-          setFilter({ ...filter, tema: [...filter.tema, tema as Tema] })
-        } else {
-          setFilter({ ...filter, tema: filter.tema.filter((t) => t !== tema) })
-        }
-      }}
-      isMultiSelect
-    />
+}) => {
+  const [temaStatus, hentTemaer] = useApiCall(hentKodeverkArkivtemaer)
 
-    <UNSAFE_Combobox
-      label="Type"
-      options={Object.entries(TYPE_FILTER).map(([, value]) => value)}
-      selectedOptions={filter.type.map((key) => TYPE_FILTER[key])}
-      onToggleSelected={(option, isSelected) => {
-        const type = Object.keys(TYPE_FILTER).find((key) => TYPE_FILTER[key as Journalposttype] === option)
-        if (isSelected) {
-          setFilter({ ...filter, type: [...filter.type, type as Journalposttype] })
-        } else {
-          setFilter({ ...filter, type: filter.type.filter((t) => t !== type) })
-        }
-      }}
-      isMultiSelect
-    />
+  useEffect(() => {
+    hentTemaer(undefined)
+  }, [])
 
-    <UNSAFE_Combobox
-      label="Status"
-      options={Object.entries(STATUS_FILTER).map(([, value]) => value)}
-      selectedOptions={filter.status.map((key) => STATUS_FILTER[key])}
-      onToggleSelected={(option, isSelected) => {
-        const status = Object.keys(STATUS_FILTER).find((key) => STATUS_FILTER[key as Journalstatus] === option)
-        if (isSelected) {
-          setFilter({ ...filter, status: [...filter.status, status as Journalstatus] })
-        } else {
-          setFilter({ ...filter, status: filter.status.filter((t) => t !== status) })
+  const temavalg =
+    mapSuccess(temaStatus, (temaer) =>
+      temaer
+        .map((tema) => ({ value: tema.term, label: tema.tekst }))
+        .sort((a, b) => a.label.localeCompare(b.label, 'nb'))
+    ) ?? []
+
+  return (
+    <HStack gap="space-16">
+      <UNSAFE_Combobox
+        label="Tema"
+        options={temavalg}
+        selectedOptions={temavalg.filter((tema) => filter.tema.includes(tema.value))}
+        isLoading={isPendingOrInitial(temaStatus)}
+        error={isFailure(temaStatus) ? 'Kunne ikke hente temaer. Last siden på nytt.' : undefined}
+        onToggleSelected={(tema, isSelected) =>
+          setFilter((filter) => ({
+            ...filter,
+            tema: isSelected ? [...filter.tema, tema] : filter.tema.filter((t) => t !== tema),
+          }))
         }
-      }}
-      isMultiSelect
-    />
-  </HStack>
-)
+        isMultiSelect
+      />
+
+      <UNSAFE_Combobox
+        label="Type"
+        options={Object.entries(TYPE_FILTER).map(([, value]) => value)}
+        selectedOptions={filter.type.map((key) => TYPE_FILTER[key])}
+        onToggleSelected={(option, isSelected) => {
+          const type = Object.keys(TYPE_FILTER).find((key) => TYPE_FILTER[key as Journalposttype] === option)
+          if (isSelected) {
+            setFilter({ ...filter, type: [...filter.type, type as Journalposttype] })
+          } else {
+            setFilter({ ...filter, type: filter.type.filter((t) => t !== type) })
+          }
+        }}
+        isMultiSelect
+      />
+
+      <UNSAFE_Combobox
+        label="Status"
+        options={Object.entries(STATUS_FILTER).map(([, value]) => value)}
+        selectedOptions={filter.status.map((key) => STATUS_FILTER[key])}
+        onToggleSelected={(option, isSelected) => {
+          const status = Object.keys(STATUS_FILTER).find((key) => STATUS_FILTER[key as Journalstatus] === option)
+          if (isSelected) {
+            setFilter({ ...filter, status: [...filter.status, status as Journalstatus] })
+          } else {
+            setFilter({ ...filter, status: filter.status.filter((t) => t !== status) })
+          }
+        }}
+        isMultiSelect
+      />
+    </HStack>
+  )
+}

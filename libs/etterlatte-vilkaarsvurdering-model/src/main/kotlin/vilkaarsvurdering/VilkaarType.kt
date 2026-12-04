@@ -144,6 +144,7 @@ enum class VilkaarType(
     OMS_OEVRIGE_VILKAAR(105, "Øvrige vilkår for ytelser"),
     OMS_OVERLAPPENDE_YTELSER(110, "Rett til omstillingsstønad utfra § 17-11 første ledd?"),
     OMS_SIVILSTAND(120, "Rett til omstillingsstønad igjen etter § 17-11 andre ledd?"),
+    OMS_DAGENS_SIVILSTAND(130, "Situasjonen til bruker i dag"),
     OMS_YRKESSKADE(200, "Dødsfall som skyldes yrkesskade eller yrkessykdom"),
     OMS_AVDOEDES_MEDLEMSKAP(300, "Avdødes forutgående medlemskap - Folketrygden"),
     OMS_AVDOEDES_MEDLEMSKAP_UNNTAK_UNDER_26(301, "Ja, avdøde var medlem av trygden ved dødsfallet og ikke fylt 26 år"),

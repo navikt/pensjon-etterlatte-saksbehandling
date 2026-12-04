@@ -602,25 +602,10 @@ internal class VilkaarsvurderingServiceTest(
             )
 
         vilkaarsvurdering.vilkaar.map { it.hovedvilkaar.type } shouldContainExactlyInAnyOrder
-            OmstillingstoenadVilkaar
-                .loependevilkaar()
-                .map { it.hovedvilkaar.type }
-                .filterNot {
-                    it in
-                        listOf(
-                            VilkaarType.OMS_ETTERLATTE_LEVER,
-                            VilkaarType.OMS_DOEDSFALL,
-                            VilkaarType.OMS_OEVRIGE_VILKAAR,
-                            VilkaarType.OMS_OVERLAPPENDE_YTELSER,
-                            VilkaarType.OMS_YRKESSKADE,
-                            VilkaarType.OMS_AVDOEDES_MEDLEMSKAP,
-                            VilkaarType.OMS_AVDOEDES_MEDLEMSKAP_EOES,
-                            VilkaarType.OMS_VURDERING_AV_EKSPORT,
-                            VilkaarType.OMS_RETT_UTEN_TIDSBEGRENSNING,
-                            VilkaarType.OMS_AKTIVITETSPLIKT,
-                            VilkaarType.OMS_SIVILSTAND,
-                        )
-                }
+            listOf(
+                VilkaarType.OMS_DAGENS_SIVILSTAND,
+                VilkaarType.OMS_GJENLEVENDES_MEDLEMSKAP,
+            )
     }
 
     @Test
@@ -643,6 +628,7 @@ internal class VilkaarsvurderingServiceTest(
 
         vilkaarsvurdering.vilkaar.map { it.hovedvilkaar.type } shouldContainExactlyInAnyOrder
             OmstillingstoenadVilkaar.loependevilkaar().map { it.hovedvilkaar.type }
+        vilkaarsvurdering.vilkaar.map { it.hovedvilkaar.type } shouldNotContain VilkaarType.OMS_DAGENS_SIVILSTAND
     }
 
     @Test
@@ -689,8 +675,17 @@ internal class VilkaarsvurderingServiceTest(
                         VilkaarType.OMS_SIVILSTAND,
                     )
             }
-        kopiert.vilkaar.map { it.hovedvilkaar.type } shouldContainExactly beholdteVilkaar.map { it.hovedvilkaar.type }
-        kopiert.vilkaar.map { it.vurdering } shouldBe beholdteVilkaar.map { it.vurdering }
+        kopiert.vilkaar.map { it.hovedvilkaar.type } shouldContainExactlyInAnyOrder
+            listOf(
+                VilkaarType.OMS_DAGENS_SIVILSTAND,
+                VilkaarType.OMS_GJENLEVENDES_MEDLEMSKAP,
+            )
+        kopiert.vilkaar
+            .filter { it.hovedvilkaar.type == VilkaarType.OMS_GJENLEVENDES_MEDLEMSKAP }
+            .map { it.vurdering } shouldBe beholdteVilkaar.map { it.vurdering }
+        val dagensSivilstand = kopiert.vilkaar.single { it.hovedvilkaar.type == VilkaarType.OMS_DAGENS_SIVILSTAND }
+        dagensSivilstand.vurdering shouldBe null
+        dagensSivilstand.hovedvilkaar.resultat shouldBe null
         repository.hent(opprinneligBehandlingId) shouldBe vilkaar
         verify(exactly = 0) { behandlingStatus.settVilkaarsvurdert(nyBehandlingId, brukerTokenInfo, false) }
     }

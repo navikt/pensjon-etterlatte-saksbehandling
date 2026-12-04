@@ -2,6 +2,7 @@ package no.nav.etterlatte.testdata.dolly
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties
 import no.nav.etterlatte.testdata.features.dolly.alderVoksenRandom
+import java.time.LocalDate
 
 @JsonIgnoreProperties(ignoreUnknown = true)
 data class Bruker(
@@ -108,4 +109,5 @@ data class BestillingRequest(
     val antallDagerSidenDoedsfall: Int = 7,
     val gjenlevendeAlder: Int = alderVoksenRandom(),
     val avdoedAlder: Int = alderVoksenRandom(),
+    val doedsdato: LocalDate? = null,
 )

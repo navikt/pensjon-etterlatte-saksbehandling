@@ -478,7 +478,11 @@ internal class VilkaarsvurderingServiceTest(
                 every { revurderingsaarsak() } returns Revurderingaarsak.REGULERING
             }
 
-        every { behandlingService.hentSisteIverksatteBehandling(any()) } returns foerstegangsbehandling(behandlingId, sakId1)
+        every { behandlingService.hentSisteIverksatteBehandling(any()) } returns
+            foerstegangsbehandling(
+                behandlingId,
+                sakId1,
+            )
 
         val foerstegangsvilkaar =
             runBlocking {
@@ -538,7 +542,11 @@ internal class VilkaarsvurderingServiceTest(
                 every { revurderingsaarsak() } returns Revurderingaarsak.REGULERING
             }
 
-        every { behandlingService.hentSisteIverksatteBehandling(any()) } returns foerstegangsbehandling(behandlingId, sakId1)
+        every { behandlingService.hentSisteIverksatteBehandling(any()) } returns
+            foerstegangsbehandling(
+                behandlingId,
+                sakId1,
+            )
 
         runBlocking {
             vilkaarsvurderingServiceImpl.opprettVilkaarsvurdering(behandlingId, brukerTokenInfo)
@@ -603,8 +611,8 @@ internal class VilkaarsvurderingServiceTest(
 
         vilkaarsvurdering.vilkaar.map { it.hovedvilkaar.type } shouldContainExactlyInAnyOrder
             listOf(
-                VilkaarType.OMS_DAGENS_SIVILSTAND,
                 VilkaarType.OMS_GJENLEVENDES_MEDLEMSKAP,
+                VilkaarType.OMS_DAGENS_SIVILSTAND,
             )
     }
 
@@ -940,10 +948,12 @@ internal class VilkaarsvurderingServiceTest(
         val vilkaarsvurderingSak1 = runBlocking { opprettVilkaarsvurderingOgFyllUtAlleVurderinger(behandling1.id) }
 
         // Oppretter så en vilkårsvurdering i sak 2 (ingen vilkår er behandlet forløpig på denne)
-        val vilkaarsvurderingSak2 = runBlocking { vilkaarsvurderingServiceImpl.opprettVilkaarsvurdering(behandling2.id, brukerTokenInfo) }
+        val vilkaarsvurderingSak2 =
+            runBlocking { vilkaarsvurderingServiceImpl.opprettVilkaarsvurdering(behandling2.id, brukerTokenInfo) }
 
         // Sjekker om det finnes behandling hvor det er felles avdød
-        val behandlingMedFellesAvdoed = vilkaarsvurderingServiceImpl.finnBehandlingMedVilkaarsvurderingForSammeAvdoede(behandling2.id)
+        val behandlingMedFellesAvdoed =
+            vilkaarsvurderingServiceImpl.finnBehandlingMedVilkaarsvurderingForSammeAvdoede(behandling2.id)
 
         vilkaarsvurderingSak1.vilkaarsvurdering.behandlingId shouldBe behandling1.id
 
@@ -991,7 +1001,8 @@ internal class VilkaarsvurderingServiceTest(
         val vilkaarsvurderingSak1 = runBlocking { opprettVilkaarsvurderingOgFyllUtAlleVurderinger(behandling1.id) }
 
         // Oppretter så en vilkårsvurdering i sak 2 (ingen vilkår er behandlet forløpig på denne)
-        val vilkaarsvurderingSak2 = runBlocking { vilkaarsvurderingServiceImpl.opprettVilkaarsvurdering(behandling2.id, brukerTokenInfo) }
+        val vilkaarsvurderingSak2 =
+            runBlocking { vilkaarsvurderingServiceImpl.opprettVilkaarsvurdering(behandling2.id, brukerTokenInfo) }
 
         vilkaarsvurderingSak1.vilkaarsvurdering.behandlingId shouldBe behandling1.id
 
@@ -1048,7 +1059,8 @@ internal class VilkaarsvurderingServiceTest(
         runBlocking { vilkaarsvurderingServiceImpl.opprettVilkaarsvurdering(behandling2.id, brukerTokenInfo) }
 
         // Sjekker om det finnes behandling hvor det er felles avdød
-        val behandlingMedFellesAvdoed = vilkaarsvurderingServiceImpl.finnBehandlingMedVilkaarsvurderingForSammeAvdoede(behandling2.id)
+        val behandlingMedFellesAvdoed =
+            vilkaarsvurderingServiceImpl.finnBehandlingMedVilkaarsvurderingForSammeAvdoede(behandling2.id)
 
         behandlingMedFellesAvdoed shouldBe behandling1.id
     }
@@ -1096,7 +1108,8 @@ internal class VilkaarsvurderingServiceTest(
         runBlocking { vilkaarsvurderingServiceImpl.opprettVilkaarsvurdering(behandling2.id, brukerTokenInfo) }
 
         // Sjekker om det finnes behandling hvor det er felles avdød
-        val behandlingMedFellesAvdoed = vilkaarsvurderingServiceImpl.finnBehandlingMedVilkaarsvurderingForSammeAvdoede(behandling2.id)
+        val behandlingMedFellesAvdoed =
+            vilkaarsvurderingServiceImpl.finnBehandlingMedVilkaarsvurderingForSammeAvdoede(behandling2.id)
 
         behandlingMedFellesAvdoed shouldBe null
     }

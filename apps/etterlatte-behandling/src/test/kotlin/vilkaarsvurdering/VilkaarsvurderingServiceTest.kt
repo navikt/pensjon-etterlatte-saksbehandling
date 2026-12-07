@@ -72,10 +72,12 @@ import no.nav.etterlatte.nyKontekstMedBrukerOgDatabase
 import no.nav.etterlatte.revurdering
 import no.nav.etterlatte.vilkaarsvurdering.dao.DelvilkaarDao
 import no.nav.etterlatte.vilkaarsvurdering.dao.VilkaarsvurderingDao
+import no.nav.etterlatte.vilkaarsvurdering.service.BehandlingVirkningstidspunktIkkeFastsatt
 import no.nav.etterlatte.vilkaarsvurdering.service.BehandlingstilstandException
 import no.nav.etterlatte.vilkaarsvurdering.service.KanIkkeKopiereVilkaarForSammeAvdoedeFraBehandling
 import no.nav.etterlatte.vilkaarsvurdering.service.VilkaarsvurderingManglerResultat
 import no.nav.etterlatte.vilkaarsvurdering.service.VilkaarsvurderingService
+import no.nav.etterlatte.vilkaarsvurdering.service.VirkningstidspunktIkkeSattException
 import no.nav.etterlatte.vilkaarsvurdering.service.VirkningstidspunktSamsvarerIkke
 import no.nav.etterlatte.vilkaarsvurdering.vilkaar.BarnepensjonVilkaar2024
 import no.nav.etterlatte.vilkaarsvurdering.vilkaar.OmstillingstoenadVilkaar
@@ -87,6 +89,9 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestInstance
 import org.junit.jupiter.api.assertThrows
 import org.junit.jupiter.api.extension.RegisterExtension
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.Arguments
+import org.junit.jupiter.params.provider.MethodSource
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.Month
@@ -696,6 +701,159 @@ internal class VilkaarsvurderingServiceTest(
     }
 
     @Test
+    fun `forlenget OMS kan vilkaarsvurderes og avslaas uten virkningstidspunkt, men ikke innvilges`() {
+        val behandling = revurderingUtenVirkningstidspunkt(SakType.OMSTILLINGSSTOENAD, Revurderingaarsak.FORLENGET_OMS)
+        every { behandlingService.hentBehandling(behandling.id) } returns behandling
+        every { behandlingStatus.settVilkaarsvurdert(any(), any(), any()) } just Runs
+
+        val (opprettet) =
+            vilkaarsvurderingServiceImpl.opprettVilkaarsvurdering(behandling.id, brukerTokenInfo, kopierVedRevurdering = false)
+        opprettet.virkningstidspunkt shouldBe null
+
+        assertThrows<BehandlingVirkningstidspunktIkkeFastsatt> {
+            vilkaarsvurderingServiceImpl.oppdaterTotalVurdering(
+                behandling.id,
+                brukerTokenInfo,
+                vilkaarsvurderingResultat(VilkaarsvurderingUtfall.OPPFYLT),
+            )
+        }
+        repository.hent(behandling.id)!!.resultat shouldBe null
+
+        val (avslag) =
+            vilkaarsvurderingServiceImpl.oppdaterTotalVurdering(
+                behandling.id,
+                brukerTokenInfo,
+                vilkaarsvurderingResultat(VilkaarsvurderingUtfall.IKKE_OPPFYLT),
+            )
+        avslag.virkningstidspunkt shouldBe null
+        avslag.resultat?.utfall shouldBe VilkaarsvurderingUtfall.IKKE_OPPFYLT
+        vilkaarsvurderingServiceImpl.sjekkGyldighetOgOppdaterBehandlingStatus(behandling.id, brukerTokenInfo) shouldBe true
+    }
+
+    @Test
+    fun `forlenget OMS kan kopiere vilkaarsvurdering uten virkningstidspunkt`() {
+        val opprinneligBehandlingId = randomUUID()
+        opprettVilkaarsvurderingMedVurderingOgResultat(opprinneligBehandlingId, OmstillingstoenadVilkaar.loependevilkaar())
+        val behandling = revurderingUtenVirkningstidspunkt(SakType.OMSTILLINGSSTOENAD, Revurderingaarsak.FORLENGET_OMS)
+        every { behandlingService.hentBehandling(behandling.id) } returns behandling
+
+        val (kopiert) =
+            vilkaarsvurderingServiceImpl.kopierVilkaarsvurdering(behandling.id, opprinneligBehandlingId, brukerTokenInfo)
+
+        kopiert.virkningstidspunkt shouldBe null
+        kopiert.resultat shouldBe null
+    }
+
+    @Test
+    fun `innvilget forlenget OMS uten virkningstidspunkt er ikke gyldig`() {
+        val behandling = revurderingUtenVirkningstidspunkt(SakType.OMSTILLINGSSTOENAD, Revurderingaarsak.FORLENGET_OMS)
+        every { behandlingService.hentBehandling(behandling.id) } returns behandling
+        lagreVilkaarsvurderingUtenVirkningstidspunkt(
+            behandling.id,
+            OmstillingstoenadVilkaar.forlengetOmsVilkaar(),
+            VilkaarsvurderingUtfall.OPPFYLT,
+        )
+
+        assertThrows<BehandlingVirkningstidspunktIkkeFastsatt> {
+            vilkaarsvurderingServiceImpl.sjekkGyldighetOgOppdaterBehandlingStatus(behandling.id, brukerTokenInfo)
+        }
+    }
+
+    private fun behandlingerSomMaaHaVirkningstidspunkt() =
+        listOf(
+            Arguments.of(
+                "førstegangsbehandling barnepensjon",
+                foerstegangsbehandling(id = randomUUID(), sakId = sakId1, virkningstidspunkt = null),
+            ),
+            Arguments.of(
+                "førstegangsbehandling omstillingsstønad",
+                foerstegangsbehandling(
+                    id = randomUUID(),
+                    sakId = sakId1,
+                    sakType = SakType.OMSTILLINGSSTOENAD,
+                    virkningstidspunkt = null,
+                ),
+            ),
+            Arguments.of(
+                "revurdering barnepensjon",
+                revurderingUtenVirkningstidspunkt(SakType.BARNEPENSJON, Revurderingaarsak.ANNEN),
+            ),
+            Arguments.of(
+                "revurdering barnepensjon med årsak forlenget OMS",
+                revurderingUtenVirkningstidspunkt(SakType.BARNEPENSJON, Revurderingaarsak.FORLENGET_OMS),
+            ),
+            Arguments.of(
+                "automatisk regulering omstillingsstønad",
+                revurderingUtenVirkningstidspunkt(
+                    SakType.OMSTILLINGSSTOENAD,
+                    Revurderingaarsak.REGULERING,
+                    Prosesstype.AUTOMATISK,
+                ),
+            ),
+        ) +
+            listOf(
+                Revurderingaarsak.ETTEROPPGJOER,
+                Revurderingaarsak.INNTEKTSENDRING,
+                Revurderingaarsak.AKTIVITETSPLIKT,
+                Revurderingaarsak.ANNEN,
+            ).map { aarsak ->
+                Arguments.of(
+                    "revurdering omstillingsstønad med årsak $aarsak",
+                    revurderingUtenVirkningstidspunkt(SakType.OMSTILLINGSSTOENAD, aarsak),
+                )
+            }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("behandlingerSomMaaHaVirkningstidspunkt")
+    fun `vilkaarsvurdering krever virkningstidspunkt for alle andre behandlinger enn forlenget OMS`(
+        beskrivelse: String,
+        behandling: Behandling,
+    ) {
+        val opprinneligBehandlingId = randomUUID()
+        repository.opprettVilkaarsvurdering(
+            Vilkaarsvurdering(
+                behandlingId = opprinneligBehandlingId,
+                grunnlagVersjon = 1L,
+                virkningstidspunkt = YearMonth.of(2024, Month.JANUARY),
+                vilkaar = OmstillingstoenadVilkaar.loependevilkaar(),
+            ),
+        )
+        every { behandlingService.hentBehandling(behandling.id) } returns behandling
+        every { behandlingStatus.settVilkaarsvurdert(any(), any(), any()) } just Runs
+
+        assertThrows<VirkningstidspunktIkkeSattException> {
+            vilkaarsvurderingServiceImpl.opprettVilkaarsvurdering(behandling.id, brukerTokenInfo)
+        }
+        assertThrows<VirkningstidspunktIkkeSattException> {
+            vilkaarsvurderingServiceImpl.kopierVilkaarsvurdering(behandling.id, opprinneligBehandlingId, brukerTokenInfo)
+        }
+        repository.hent(behandling.id) shouldBe null
+
+        repository.opprettVilkaarsvurdering(
+            Vilkaarsvurdering(
+                behandlingId = behandling.id,
+                grunnlagVersjon = 1L,
+                virkningstidspunkt = YearMonth.of(2024, Month.JANUARY),
+                vilkaar = OmstillingstoenadVilkaar.loependevilkaar(),
+            ),
+        )
+        VilkaarsvurderingUtfall.entries.forEach { utfall ->
+            assertThrows<BehandlingVirkningstidspunktIkkeFastsatt> {
+                vilkaarsvurderingServiceImpl.oppdaterTotalVurdering(
+                    behandling.id,
+                    brukerTokenInfo,
+                    vilkaarsvurderingResultat(utfall),
+                )
+            }
+        }
+        assertThrows<BehandlingVirkningstidspunktIkkeFastsatt> {
+            vilkaarsvurderingServiceImpl.sjekkGyldighetOgOppdaterBehandlingStatus(behandling.id, brukerTokenInfo)
+        }
+        repository.hent(behandling.id)!!.resultat shouldBe null
+        verify(exactly = 0) { behandlingStatus.settVilkaarsvurdert(behandling.id, brukerTokenInfo, false) }
+    }
+
+    @Test
     fun `kopier vilkaarsvurdering gir NullpointerException hvis det ikke finnes tidligere vilkaarsvurdering`() {
         assertThrows<NullPointerException> {
             vilkaarsvurderingServiceImpl.kopierVilkaarsvurdering(
@@ -1198,6 +1356,55 @@ internal class VilkaarsvurderingServiceTest(
                 vilkaarsvurderingServiceImpl.sjekkGyldighetOgOppdaterBehandlingStatus(behandlingId, brukerTokenInfo)
             }
         }
+    }
+
+    @Test
+    fun `skal feile ved sjekking av gyldighet dersom vilkaarsvurdering mangler virk og behandlingen ikke er forlenget OMS`() {
+        coEvery { grunnlagService.hentOpplysningsgrunnlag(any()) } returns grunnlag()
+        coEvery { behandlingService.hentBehandling(any()) } returns behandling()
+        lagreVilkaarsvurderingUtenVirkningstidspunkt(
+            behandlingId,
+            BarnepensjonVilkaar2024.inngangsvilkaar(),
+            VilkaarsvurderingUtfall.OPPFYLT,
+        )
+
+        assertThrows<VirkningstidspunktSamsvarerIkke> {
+            vilkaarsvurderingServiceImpl.sjekkGyldighetOgOppdaterBehandlingStatus(behandlingId, brukerTokenInfo)
+        }
+    }
+
+    private fun revurderingUtenVirkningstidspunkt(
+        sakType: SakType,
+        revurderingsaarsak: Revurderingaarsak,
+        prosesstype: Prosesstype = Prosesstype.MANUELL,
+    ) = revurdering(
+        sakId = sakId1,
+        sakType = sakType,
+        revurderingAarsak = revurderingsaarsak,
+        virkningstidspunkt = null,
+        prosesstype = prosesstype,
+    )
+
+    private fun lagreVilkaarsvurderingUtenVirkningstidspunkt(
+        behandlingId: UUID,
+        vilkaar: List<Vilkaar>,
+        utfall: VilkaarsvurderingUtfall,
+    ) {
+        val vilkaarsvurdering =
+            repository.opprettVilkaarsvurdering(
+                Vilkaarsvurdering(
+                    behandlingId = behandlingId,
+                    grunnlagVersjon = 1L,
+                    virkningstidspunkt = null,
+                    vilkaar = vilkaar,
+                ),
+            )
+        repository.lagreVilkaarsvurderingResultat(
+            behandlingId = behandlingId,
+            vilkaarsvurderingId = vilkaarsvurdering.id,
+            virkningstidspunkt = null,
+            resultat = vilkaarsvurderingResultat(utfall),
+        )
     }
 
     private fun opprettVilkaarsvurderingMedVurderingOgResultat(

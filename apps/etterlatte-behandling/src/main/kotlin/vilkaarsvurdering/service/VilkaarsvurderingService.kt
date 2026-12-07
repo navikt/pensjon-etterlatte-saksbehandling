@@ -4,6 +4,7 @@ import no.nav.etterlatte.behandling.BehandlingService
 import no.nav.etterlatte.behandling.BehandlingStatusService
 import no.nav.etterlatte.behandling.domain.Behandling
 import no.nav.etterlatte.behandling.revurdering.RevurderingToggle
+import no.nav.etterlatte.behandling.revurdering.kanMangleVirkningstidspunkt
 import no.nav.etterlatte.behandling.revurdering.validerForlengetOmsPeriode
 import no.nav.etterlatte.funksjonsbrytere.FeatureToggleService
 import no.nav.etterlatte.grunnlag.GrunnlagService
@@ -102,9 +103,10 @@ class VilkaarsvurderingService(
                 behandling.validerForlengetOmsPeriode()
             }
             val vilkaarsvurdering = hentVilkaarsvurdering(behandlingId) ?: throw VilkaarsvurderingIkkeFunnet()
-            val virkningstidspunkt =
-                behandling.virkningstidspunkt?.dato?.atDay(1)
-                    ?: throw IllegalStateException("Virkningstidspunkt må være satt for å sette en vurdering")
+            val virkningstidspunkt = behandling.virkningstidspunkt?.dato?.atDay(1)
+            if (virkningstidspunkt == null && !behandling.kanVilkaarsvurderesUtenVirkningstidspunkt(resultat.utfall)) {
+                throw BehandlingVirkningstidspunktIkkeFastsatt()
+            }
             val oppdatertVilkaarsvurdering =
                 repository.lagreVilkaarsvurderingResultat(
                     behandlingId = behandlingId,
@@ -196,8 +198,7 @@ class VilkaarsvurderingService(
                 repository.hent(kopierFraBehandling)
                     ?: throw NullPointerException("Fant ikke vilkårsvurdering fra behandling $kopierFraBehandling")
 
-            val virkningstidspunkt =
-                behandling.virkningstidspunkt ?: throw VirkningstidspunktIkkeSattException(behandlingId)
+            val virkningstidspunkt = virkningstidspunktForVilkaarsvurdering(behandlingId, behandling)
 
             validerTidligereVilkaarsvurdering(tidligereVilkaarsvurdering)
 
@@ -222,7 +223,7 @@ class VilkaarsvurderingService(
                         Vilkaarsvurdering(
                             behandlingId = behandlingId,
                             grunnlagVersjon = grunnlag.metadata.versjon,
-                            virkningstidspunkt = virkningstidspunkt.dato,
+                            virkningstidspunkt = virkningstidspunkt?.dato,
                             vilkaar = vilkaar,
                             resultat = tidligereVilkaarsvurdering.resultat,
                         ),
@@ -262,7 +263,7 @@ class VilkaarsvurderingService(
     private fun oppdaterVilkaar(
         kopierteVilkaar: List<Vilkaar>,
         behandling: Behandling,
-        virkningstidspunkt: Virkningstidspunkt,
+        virkningstidspunkt: Virkningstidspunkt?,
     ): List<Vilkaar> {
         val gjeldendeVilkaarForVirkningstidspunkt =
             finnVilkaarForNyVilkaarsvurdering(
@@ -301,9 +302,7 @@ class VilkaarsvurderingService(
 
             val (behandling, grunnlag) = hentDataForVilkaarsvurdering(behandlingId)
 
-            val virkningstidspunkt =
-                behandling.virkningstidspunkt
-                    ?: throw VirkningstidspunktIkkeSattException(behandlingId)
+            val virkningstidspunkt = virkningstidspunktForVilkaarsvurdering(behandlingId, behandling)
 
             logger.info(
                 "Oppretter vilkårsvurdering for behandling ($behandlingId) med sakType ${behandling.sak.sakType} og " +
@@ -354,7 +353,7 @@ class VilkaarsvurderingService(
 
     private fun opprettNyVilkaarsvurdering(
         grunnlag: Grunnlag,
-        virkningstidspunkt: Virkningstidspunkt,
+        virkningstidspunkt: Virkningstidspunkt?,
         behandling: Behandling,
         behandlingId: UUID,
     ): Vilkaarsvurdering {
@@ -370,14 +369,14 @@ class VilkaarsvurderingService(
             Vilkaarsvurdering(
                 behandlingId = behandlingId,
                 vilkaar = vilkaar,
-                virkningstidspunkt = virkningstidspunkt.dato,
+                virkningstidspunkt = virkningstidspunkt?.dato,
                 grunnlagVersjon = grunnlag.metadata.versjon,
             ),
         )
     }
 
     private fun finnVilkaarForNyVilkaarsvurdering(
-        virkningstidspunkt: Virkningstidspunkt,
+        virkningstidspunkt: Virkningstidspunkt?,
         behandlingType: BehandlingType,
         sakType: SakType,
         revurderingsaarsak: Revurderingaarsak?,
@@ -388,7 +387,9 @@ class VilkaarsvurderingService(
                     BehandlingType.FØRSTEGANGSBEHANDLING,
                     BehandlingType.REVURDERING,
                     -> {
-                        if (virkningstidspunkt.erPaaNyttRegelverk()) {
+                        val virkningstidspunktBarnepensjon =
+                            krevIkkeNull(virkningstidspunkt) { "Barnepensjon må ha virkningstidspunkt for å finne vilkår" }
+                        if (virkningstidspunktBarnepensjon.erPaaNyttRegelverk()) {
                             BarnepensjonVilkaar2024.inngangsvilkaar()
                         } else {
                             BarnepensjonVilkaar1967.inngangsvilkaar()
@@ -424,9 +425,12 @@ class VilkaarsvurderingService(
                 repository.hent(behandlingId)
                     ?: throw VilkaarsvurderingIkkeFunnet()
 
-            val virkningstidspunktFraBehandling =
-                behandling.virkningstidspunkt?.dato
-                    ?: throw BehandlingVirkningstidspunktIkkeFastsatt()
+            val virkningstidspunktFraBehandling = behandling.virkningstidspunkt?.dato
+            if (virkningstidspunktFraBehandling == null &&
+                !behandling.kanVilkaarsvurderesUtenVirkningstidspunkt(vilkaarsvurdering.resultat?.utfall)
+            ) {
+                throw BehandlingVirkningstidspunktIkkeFastsatt()
+            }
 
             if (vilkaarsvurdering.resultat == null) {
                 throw VilkaarsvurderingManglerResultat()
@@ -473,6 +477,21 @@ class VilkaarsvurderingService(
         val grunnlag = grunnlagService.hentOpplysningsgrunnlag(behandlingId)!!
         return Pair(behandling, grunnlag)
     }
+
+    private fun virkningstidspunktForVilkaarsvurdering(
+        behandlingId: UUID,
+        behandling: Behandling,
+    ): Virkningstidspunkt? {
+        val virkningstidspunkt = behandling.virkningstidspunkt
+        if (virkningstidspunkt == null && !behandling.kanMangleVirkningstidspunkt()) {
+            throw VirkningstidspunktIkkeSattException(behandlingId)
+        }
+        return virkningstidspunkt
+    }
+
+    // Avslag på forlenget OMS kan stå uten virkningstidspunkt, men en innvilgelse må alltid ha det.
+    private fun Behandling.kanVilkaarsvurderesUtenVirkningstidspunkt(utfall: VilkaarsvurderingUtfall?): Boolean =
+        kanMangleVirkningstidspunkt() && utfall != VilkaarsvurderingUtfall.OPPFYLT
 
     fun hentVilkaartyper(behandlingId: UUID) =
         finnRelevanteTyper(behandlingId)

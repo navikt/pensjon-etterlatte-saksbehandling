@@ -28,7 +28,52 @@ TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE=/var/run/docker.sock
 
 # Lokal utvikling
 
-## Hvordan kjøre en eller flere apper 
+## Kjør apper lokalt mot dev-gcp (`gjenny-lokal`)
+
+`./gjenny-lokal` starter valgte backend-apper og saksbehandling-ui på egen maskin. Backend-appene kaller de samme
+tjenestene som i dev-gcp, for eksempel PDL, oppgave og Dolly-data. Konfigurasjon og secrets hentes fra deploymenten i
+dev-gcp og holdes bare i minnet.
+
+**Forutsetninger:** naisdevice er tilkoblet, `nais auth login` er kjørt, kube-konteksten `dev-gcp` finnes (`nais kubeconfig`), Docker kjører,
+og `java` på PATH er JDK 25.
+
+```shell
+./gjenny-lokal                                   # velg apper med fzf
+./gjenny-lokal etterlatte-behandling             # behandling + ui, ui går mot lokal behandling
+./gjenny-lokal --klon-db etterlatte-behandling   # som over, med fersk kopi av dev-databasen
+./gjenny-lokal --kun-ui                          # bare ui, mot appene i dev-gcp
+./gjenny-lokal --hjelp
+```
+
+Skriptet gjør dette:
+
+1. Sjekker verktøy, naisdevice og tilgang til secrets i `dev-gcp/etterlatte`.
+2. Bygger appene med Gradle (`:apps:<app>:jar`) før secrets er hentet.
+3. Leser `env` og `envFrom` fra deploymenten i dev-gcp. Klusterspesifikke verdier som `NAIS_CLUSTER_NAME`, `ELECTOR_*`,
+   `KAFKA_*`, `DB_*` og `OTEL_*` fjernes. Interne adresser som `http://etterlatte-pdltjenester` byttes til ingress i dev
+   eller til den lokale appen.
+4. Starter lokal Postgres fra appens `docker-compose.yml`. Med `--klon-db` kopieres dev-databasen inn via
+   `nais cloudsql proxy`, uten at dumpen lagres på disk.
+5. Starter appen med `java -jar` og debug-port. Koble til med run-configen `<app>.lokal-debug` i IntelliJ.
+6. Starter frackend og Wonderwall med Docker Compose og vite med `yarn dev`. Åpne http://localhost:3000.
+
+Ctrl+C stopper alt og fjerner ui-containerne. Lokal Postgres fortsetter å kjøre.
+
+**Sperre mot prod:** Skriptet bruker alltid `--context dev-gcp`. Det stopper hvis deploymenten ikke har
+`NAIS_CLUSTER_NAME=dev-gcp`, hvis en verdi inneholder `prod-gcp` eller `prod-fss`, hvis Azure-tenanten ikke er
+trygdeetaten.no, eller hvis databasen ikke ligger på localhost.
+
+**Dette må du vite:**
+
+- Lokalt sendes ingenting på Kafka (`TestProdusent`), så flyter som går via Kafka stopper der. Ikke kjør `*-kafka`-apper
+  mot dev, siden de deler consumer group med podene i dev.
+- Lokalt regnes appen alltid som leder, så jobber kjører og kan opprette for eksempel oppgaver i dev.
+- Første gang du bruker `--klon-db`, må du gi deg selv tilgang med `nais cloudsql grant <app>` og
+  `nais cloudsql prepare <app>` (også med `--schema vilkaarsvurdering` for behandling).
+- Én app støttes når den har `apps/<app>/lokal.properties`. Der står porter og eventuelle overstyringer, men aldri
+  secrets. Skriptet advarer om adresser som bare finnes inne i klusteret.
+
+## Hvordan kjøre en eller flere apper (manuelt)
 
 Forutsetning: Man må installere pluginen [EnvFile](https://plugins.jetbrains.com/plugin/7861-envfile) i IntelliJ.
 

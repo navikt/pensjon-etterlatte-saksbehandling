@@ -217,6 +217,7 @@ sjekk_verktoy() {
   krev_kommando kubectl "Installer med: brew install kubectl"
   krev_kommando jq "Installer med: brew install jq"
   krev_kommando docker "Installer Docker Desktop eller Colima."
+  krev_kommando curl "Installer med: brew install curl"
   if [ ${#VALGTE_APPER[@]} -gt 0 ]; then
     krev_kommando java "Installer JDK 25, f.eks. med: brew install openjdk@25"
     local versjon
@@ -378,10 +379,12 @@ prefiks_logg() {
   awk -v p="$1" '{ print p $0; fflush() }'
 }
 
+# installDist synkroniserer hele runtime-classpathen til build/install/<app>/lib. build/libs brukes ikke, fordi
+# jar-tasken der bare kopierer avhengigheter som mangler, slik at endrede interne libs blir liggende i gammel versjon.
 bygg_apper() {
   local app oppgaver=()
   for app in "${VALGTE_APPER[@]}"; do
-    oppgaver+=(":apps:$app:jar")
+    oppgaver+=(":apps:$app:installDist" -x ":apps:$app:startScripts")
   done
   info "Bygger ${VALGTE_APPER[*]} (uten secrets i miljøet)"
   (cd "$ROOT_DIR" && ./gradlew --quiet "${oppgaver[@]}") || feil "Bygget feilet."
@@ -418,12 +421,63 @@ start_backend() {
     cd "$ROOT_DIR/apps/$app" || exit 1
     for par in "${MILJOE[@]}"; do export "$par"; done
     exec java "-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=127.0.0.1:$debug_port" \
-      -jar build/libs/app.jar
+      -cp "$(lokal_classpath "$app")" no.nav.etterlatte.ApplicationKt
   ) > >(prefiks_logg "[$app] ") 2>&1 &
   pid=$!
   BAKGRUNNSPROSESSER+=("$pid")
+  overvaak "$app" "$pid"
   MILJOE=()
-  info "$app: startet på http://localhost:$http_port (debug-port $debug_port, pid $pid)"
+  info "$app: starter på http://localhost:$http_port (debug-port $debug_port, pid $pid)"
+  vent_paa_klar "$app" "$pid" "$http_port"
+}
+
+# Samme oppsett som IntelliJ: klasser og ressurser fra byggmappene, avhengigheter fra build/install/<app>/lib.
+# app.jar utelates. Utenfor GCP leser migreringsvalideringen db/ som en mappe, og Flyway ville ellers funnet
+# hver migrering både i mappen og i jar-en.
+lokal_classpath() {
+  local app_dir="$ROOT_DIR/apps/$1" cp="" mappe jar
+  for mappe in build/classes/kotlin/main build/classes/java/main build/resources/main; do
+    [ -d "$app_dir/$mappe" ] && cp="$cp:$app_dir/$mappe"
+  done
+  for jar in "$app_dir/build/install/$1/lib/"*.jar; do
+    [ "$(basename "$jar")" = "app.jar" ] || cp="$cp:$jar"
+  done
+  printf '%s' "${cp#:}"
+}
+
+# Venter til appen svarer på /health/isready, slik at ui ikke starter mot en app som har krasjet.
+vent_paa_klar() {
+  local app="$1" pid="$2" port="$3" sekunder=0 maks=300
+  until curl -sf -o /dev/null "http://localhost:$port/health/isready"; do
+    kill -0 "$pid" 2>/dev/null || feil "$app stoppet under oppstart. Se loggen over (linjer med [$app])."
+    [ "$sekunder" -lt "$maks" ] || feil "$app ble ikke klar på $maks sekunder."
+    [ $((sekunder % 20)) -eq 0 ] && [ "$sekunder" -gt 0 ] && info "$app: venter fortsatt på oppstart ($sekunder s)"
+    sleep 2
+    sekunder=$((sekunder + 2))
+  done
+  info "$app: klar på http://localhost:$port"
+}
+
+OVERVAAKET_PID=()
+OVERVAAKET_NAVN=()
+
+overvaak() {
+  OVERVAAKET_NAVN+=("$1")
+  OVERVAAKET_PID+=("$2")
+}
+
+# Bash 3.2 mangler "wait -n", så vi sjekker jevnlig om noe har stoppet.
+vent_til_noe_stopper() {
+  local i
+  while true; do
+    for i in "${!OVERVAAKET_PID[@]}"; do
+      if ! kill -0 "${OVERVAAKET_PID[$i]}" 2>/dev/null; then
+        advarsel "${OVERVAAKET_NAVN[$i]} har stoppet. Se loggen over. Stopper resten."
+        return 1
+      fi
+    done
+    sleep 2
+  done
 }
 
 start_ui() {
@@ -466,10 +520,12 @@ start_ui() {
     exec docker compose -f docker-compose.yml -f - up --build --remove-orphans <<<"$UI_COMPOSE_OVERRIDE"
   ) > >(prefiks_logg "[frackend/wonderwall] ") 2>&1 &
   BAKGRUNNSPROSESSER+=("$!")
+  overvaak "frackend/wonderwall" "$!"
   MILJOE=()
 
   (cd "$ui_dir/client" && exec yarn dev) > >(prefiks_logg "[vite] ") 2>&1 &
   BAKGRUNNSPROSESSER+=("$!")
+  overvaak "vite" "$!"
   info "$UI_APP: starter på http://localhost:3000"
 }
 
@@ -547,4 +603,4 @@ done
 [ "$MED_UI" = "true" ] && start_ui
 
 info "Alt er startet. Trykk Ctrl+C for å stoppe."
-wait
+vent_til_noe_stopper || exit 1

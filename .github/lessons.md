@@ -33,10 +33,10 @@ Datoene viser erfaringene som er samlet i hvert punkt, ikke når koden sist ble 
 - Observation: Jeg meldte arbeid ferdig uten kompilering og endret testkode før jeg oppdaget en JDK/Byte Buddy-feil. Manglende Yarn/npx var nær ved å bli en unnskyldning for å hoppe over typesjekk.
 - Action: Kompiler og typesjekk kodeendringer før ferdigmelding. Mangler CLI-en, bruk installert JS-entrypoint, som `node node_modules/typescript/bin/tsc`. Ved instrumenterings- eller class-init-feil, prøv en eksisterende test og sjekk JDK-krav før testkoden endres.
 
-**2026-04-30 / 2026-06-03 / 2026-12-01 — Bekreft premisset**
+**2026-04-30 / 2026-06-03 / 2026-12-01 / 2026-12-07 — Bekreft premisset**
 
-- Observation: Jeg antok symmetriske tilstandsoverganger i et bibliotek, at historiske felt var utfylt og at en feilinjeksjon traff riktig CLI-argument.
-- Action: Sjekk tillatte overganger og datatilgang. Bekreft at testen faktisk utløser feilen og at sperren blokkerer riktig situasjon. Foretrekk kjernedata som alltid finnes fremfor valgfrie, avledede felt.
+- Observation: Jeg antok symmetriske tilstandsoverganger i et bibliotek, at historiske felt var utfylt og at en feilinjeksjon traff riktig CLI-argument. Jeg leste også at jar-tasken bare kopierer avhengigheter som mangler, men regnet likevel med at `build/libs` var en fersk classpath. Etter rettingen sjekket jeg bare at klassen fantes, ikke at oppstarten fungerte. Migreringsvalideringen krever `db/` som mappe utenfor GCP.
+- Action: Sjekk tillatte overganger og datatilgang. Bekreft at testen faktisk utløser feilen og at sperren blokkerer riktig situasjon. Foretrekk kjernedata som alltid finnes fremfor valgfrie, avledede felt. Før et byggartefakt brukes til kjøring, sjekk hvordan det oppdateres og hvilke kodestier som oppfører seg ulikt lokalt og i GCP (`appIsInGCP()`). Kjør den faktiske oppstartsstien lokalt, ikke bare en klassesjekk.
 
 **2026-05-04 / 2026-05-29 / 2026-06-11 / 2026-06-12 — Testkontrakter**
 

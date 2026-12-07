@@ -48,16 +48,19 @@ og `java` på PATH er JDK 25.
 Skriptet gjør dette:
 
 1. Sjekker verktøy, naisdevice og tilgang til secrets i `dev-gcp/etterlatte`.
-2. Bygger appene med Gradle (`:apps:<app>:jar`) før secrets er hentet.
+2. Bygger appene med Gradle (`:apps:<app>:installDist`) før secrets er hentet. Appen startes som i IntelliJ, med
+   `build/classes` og `build/resources` og avhengigheter fra `build/install/<app>/lib`, uten `app.jar`.
+   `build/libs` brukes ikke, fordi endrede interne libs kan ligge igjen der i gammel versjon.
 3. Leser `env` og `envFrom` fra deploymenten i dev-gcp. Klusterspesifikke verdier som `NAIS_CLUSTER_NAME`, `ELECTOR_*`,
    `KAFKA_*`, `DB_*` og `OTEL_*` fjernes. Interne adresser som `http://etterlatte-pdltjenester` byttes til ingress i dev
    eller til den lokale appen.
 4. Starter lokal Postgres fra appens `docker-compose.yml`. Med `--klon-db` kopieres dev-databasen inn via
    `nais cloudsql proxy`, uten at dumpen lagres på disk.
-5. Starter appen med `java -jar` og debug-port. Koble til med run-configen `<app>.lokal-debug` i IntelliJ.
+5. Starter appen med debug-port og venter til `/health/isready` svarer. Koble til med run-configen `<app>.lokal-debug` i IntelliJ.
 6. Starter frackend og Wonderwall med Docker Compose og vite med `yarn dev`. Åpne http://localhost:3000.
 
-Ctrl+C stopper alt og fjerner ui-containerne. Lokal Postgres fortsetter å kjøre.
+Ctrl+C stopper alt og fjerner ui-containerne. Stopper en av prosessene, stopper skriptet resten og sier fra.
+Lokal Postgres fortsetter å kjøre.
 
 **Sperre mot prod:** Skriptet bruker alltid `--context dev-gcp`. Det stopper hvis deploymenten ikke har
 `NAIS_CLUSTER_NAME=dev-gcp`, hvis en verdi inneholder `prod-gcp` eller `prod-fss`, hvis Azure-tenanten ikke er

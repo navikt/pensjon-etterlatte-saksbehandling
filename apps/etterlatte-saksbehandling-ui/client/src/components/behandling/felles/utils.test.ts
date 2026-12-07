@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { soeknadsoversiktErFerdigUtfylt } from '~components/behandling/felles/utils'
+import { kanMangleVirkningstidspunkt, soeknadsoversiktErFerdigUtfylt } from '~components/behandling/felles/utils'
 import {
   IBehandlingStatus,
   IBehandlingsType,
@@ -15,6 +15,7 @@ import { SakType } from '~shared/types/sak'
 import { VurderingsResultat } from '~shared/types/VurderingsResultat'
 import { JaNei } from '~shared/types/ISvar'
 import { KildeType } from '~shared/types/kilde'
+import { Revurderingaarsak } from '~shared/types/Revurderingaarsak'
 
 describe('BARNEPENSJON: utfylt søknad er gyldig', () => {
   it('barnepensjon gyldig utfylt', () => {
@@ -157,6 +158,29 @@ describe('OMSTILLINGSSTOENAD: utfylt søknad er gyldig', () => {
     const utfylt = soeknadsoversiktErFerdigUtfylt(behandling)
 
     expect(utfylt).toBeFalsy()
+  })
+})
+
+describe('Virkningstidspunkt kan bare mangle for forlenget OMS', () => {
+  type Behandlingsart = Pick<IDetaljertBehandling, 'sakType' | 'behandlingType' | 'revurderingsaarsak'>
+
+  it('kun revurdering av omstillingsstønad med årsak forlenget OMS kan mangle virkningstidspunkt', () => {
+    const alleBehandlinger = Object.values(SakType).flatMap((sakType): Behandlingsart[] => [
+      { sakType, behandlingType: IBehandlingsType.FØRSTEGANGSBEHANDLING, revurderingsaarsak: null },
+      ...Object.values(Revurderingaarsak).map((revurderingsaarsak) => ({
+        sakType,
+        behandlingType: IBehandlingsType.REVURDERING,
+        revurderingsaarsak,
+      })),
+    ])
+
+    expect(alleBehandlinger.filter(kanMangleVirkningstidspunkt)).toEqual([
+      {
+        sakType: SakType.OMSTILLINGSSTOENAD,
+        behandlingType: IBehandlingsType.REVURDERING,
+        revurderingsaarsak: Revurderingaarsak.FORLENGET_OMS,
+      },
+    ])
   })
 })
 

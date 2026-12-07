@@ -95,6 +95,12 @@ describe('Revurderingsflyt', () => {
     expect(html).toContain('<output>true</output>')
   })
 
+  it('forlenget OMS har tilgjengelig vilkårsvurdering uten virkningstidspunkt', () => {
+    store.dispatch(setBehandling({ ...behandling, virkningstidspunkt: null }))
+
+    expect(renderStegOgUtfall()).toContain('<output>true</output>')
+  })
+
   it('oppfylte vilkår gir innvilgelse for forlenget OMS', () => {
     settUtfall(VilkaarsvurderingResultat.OPPFYLT)
 

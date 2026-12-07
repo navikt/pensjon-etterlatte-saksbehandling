@@ -107,6 +107,10 @@ test_api_og_dekodingsfeil_stoppes() {
   kubectl_dev() { printf '%s' '{"data":{}}'; }
   skal_feile les_inn_ressurs secret felles "" MANGLER TOKEN
   les_inn_ressurs secret felles "" MANGLER TOKEN true
+
+  kubectl_dev() { return 0; }
+  skal_feile les_inn_ressurs secret felles
+  les_inn_ressurs secret felles "" "" "" true
 }
 
 test_feil_cluster_stoppes() {
@@ -145,6 +149,18 @@ test_arvet_konfigurasjon_fjernes() {
   lik localhost "$DB_HOST"
   lik lokal "$GJENNY_TEST_LOKAL"
   [ -n "$PATH" ] && [ -n "$HOME" ] || feil "PATH og HOME må beholdes."
+}
+
+test_ui_override_inneholder_ikke_secrets() {
+  MILJOE=("AZURE_APP_CLIENT_ID=syntetisk-client-id" "AZURE_APP_JWK=syntetisk-secret")
+  lag_ui_compose_override
+  case "$UI_COMPOSE_OVERRIDE" in
+    *syntetisk*) feil "Override-filen må bare inneholde miljøvariabelnavn." ;;
+  esac
+  case "$UI_COMPOSE_OVERRIDE" in
+    *"env_file: !reset []"*"AZURE_APP_JWK"*) ;;
+    *) feil "UI må hente miljøvariabler uten env-filer." ;;
+  esac
 }
 
 klon_fixture() {
@@ -203,6 +219,9 @@ test_ugyldige_valg_stoppes() {
   skal_feile main --kun-ui --klon-db
   skal_feile main --kun-ui etterlatte-behandling
   skal_feile main --uten-ui ../etterlatte-behandling
+  krev_kommando() { :; }
+  velg_apper_med_fzf() { :; }
+  skal_feile main --klon-db
 }
 
 for test in \
@@ -213,6 +232,7 @@ for test in \
   test_feil_cluster_stoppes \
   test_prod_sperre \
   test_arvet_konfigurasjon_fjernes \
+  test_ui_override_inneholder_ikke_secrets \
   test_kloning_byttes_bare_etter_suksess \
   test_ugyldig_port_stoppes \
   test_ugyldige_valg_stoppes; do

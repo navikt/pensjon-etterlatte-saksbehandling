@@ -548,8 +548,18 @@ vent_til_noe_stopper() {
   done
 }
 
+lag_ui_compose_override() {
+  local noekkel par tjeneste noekler=()
+  for par in "${MILJOE[@]}"; do noekler+=("${par%%=*}"); done
+  UI_COMPOSE_OVERRIDE="services:"
+  for tjeneste in frackend-dev-gcp wonderwall-dev-gcp; do
+    UI_COMPOSE_OVERRIDE+=$'\n'"  $tjeneste:"$'\n'"    container_name: $UI_COMPOSE_PROSJEKT-$tjeneste"$'\n'"    env_file: !reset []"$'\n'"    environment:"
+    for noekkel in "${noekler[@]}"; do UI_COMPOSE_OVERRIDE+=$'\n'"      - $noekkel"; done
+  done
+}
+
 start_ui() {
-  local ui_dir="$ROOT_DIR/apps/$UI_APP" azure_secret app frackend_var port noekkel noekler=() par tjeneste
+  local ui_dir="$ROOT_DIR/apps/$UI_APP" azure_secret app frackend_var port
 
   for port in 3000 8080 5173; do krev_ledig_port "$port"; done
   azure_secret="$(grep -E '^[[:space:]]*secretName:' "$ui_dir/.nais/azuread-$UI_APP-lokal.yaml" | awk '{print $2}')"
@@ -572,12 +582,7 @@ start_ui() {
 
   vakt_mot_prod "$UI_APP"
 
-  for par in "${MILJOE[@]}"; do noekler+=("${par%%=*}"); done
-  UI_COMPOSE_OVERRIDE="services:"
-  for tjeneste in frackend-dev-gcp wonderwall-dev-gcp; do
-    UI_COMPOSE_OVERRIDE+=$'\n'"  $tjeneste:"$'\n'"    container_name: $UI_COMPOSE_PROSJEKT-$tjeneste"$'\n'"    env_file: !reset []"$'\n'"    environment:"
-    for noekkel in "${noekler[@]}"; do UI_COMPOSE_OVERRIDE+=$'\n'"      - $noekkel"; done
-  done
+  lag_ui_compose_override
 
   [ -d "$ui_dir/client/node_modules" ] || (cd "$ui_dir/client" && yarn install) || feil "yarn install feilet."
 
@@ -627,6 +632,7 @@ velg_apper_med_fzf() {
 # Hovedprogram
 # ---------------------------------------------------------------------------
 main() {
+  local app
   KLON_DB="false"
   MED_UI="true"
   KUN_UI="false"
@@ -670,6 +676,8 @@ main() {
       feil "$app støttes ikke ennå. Opprett apps/$app/lokal.properties (se etterlatte-behandling)."
   done
 
+  [ "$KLON_DB" = "false" ] || [ ${#VALGTE_APPER[@]} -gt 0 ] ||
+    feil "--klon-db krever at du velger en backend-app."
   [ ${#VALGTE_APPER[@]} -gt 0 ] || [ "$MED_UI" = "true" ] || feil "Ingenting å starte."
 
   sjekk_verktoy

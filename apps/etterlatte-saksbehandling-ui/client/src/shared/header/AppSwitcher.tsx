@@ -48,22 +48,21 @@ export const AppSwitcher = () => {
 const AInntektLenke = ({ fnr, menyAapen }: { fnr?: string; menyAapen: boolean }) => {
   const configContext = useContext(ConfigContext)
   const [inntektsoversiktUrlResult, hentInntektsoversiktUrl] = useApiCall(hentUrlForInntektOversikt)
-  const inntektsoversiktUrl = fnr
-    ? mapSuccess(inntektsoversiktUrlResult, ({ url }) => url)
-    : configContext['aInntektUrl']
+  const inntektsoversiktDyplenke = mapSuccess(inntektsoversiktUrlResult, ({ url }) => url)
+  const inntektsoversiktUrl = inntektsoversiktDyplenke || configContext['aInntektUrl']
 
   useEffect(() => {
-    if (fnr && menyAapen && !inntektsoversiktUrl && !isPending(inntektsoversiktUrlResult)) {
+    if (fnr && menyAapen && !inntektsoversiktDyplenke && !isPending(inntektsoversiktUrlResult)) {
       hentInntektsoversiktUrl(fnr)
     }
   }, [fnr, menyAapen])
 
   const henterLenke = !!fnr && isPendingOrInitial(inntektsoversiktUrlResult)
 
-  if (!inntektsoversiktUrl) {
+  if (henterLenke || !inntektsoversiktUrl) {
     return (
       <Dropdown.Menu.GroupedList.Item disabled aria-busy={henterLenke}>
-        {henterLenke ? 'A-inntekt (henter lenke...)' : 'A-inntekt (kunne ikke hente lenke)'}
+        {henterLenke ? 'A-inntekt (henter lenke...)' : 'A-inntekt'}
       </Dropdown.Menu.GroupedList.Item>
     )
   }

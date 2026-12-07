@@ -496,6 +496,7 @@ start_backend() {
   overvaak "$app" "$pid"
   MILJOE=()
   info "$app: starter på http://localhost:$http_port (debug-port $debug_port, pid $pid)"
+  info "$app: velg '$app.lokal-debug' i IntelliJ og trykk Debug (Attach til 127.0.0.1:$debug_port)."
   vent_paa_klar "$app" "$pid" "$http_port"
 }
 

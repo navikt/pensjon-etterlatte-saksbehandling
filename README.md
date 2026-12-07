@@ -99,6 +99,48 @@ Regresjonstestene for skriptet bruker syntetiske data og krever bare Bash og `jq
 /bin/bash tests/gjenny-lokal-test.sh
 ```
 
+### Debug i IntelliJ
+
+`gjenny-lokal` åpner debug-porten automatisk. Du trenger ikke et eget debug-valg eller EnvFile-pluginen.
+Skriptet starter backend, mens IntelliJ kobler debuggeren til den kjørende prosessen.
+
+1. Start backend i terminalen:
+
+   ```shell
+   ./gjenny-lokal etterlatte-behandling
+   ```
+
+2. Se etter `Listening for transport dt_socket at address: 5005` i loggen.
+3. Velg `etterlatte-behandling.lokal-debug` i IntelliJs liste over run-configs og trykk **Debug** (insektikonet).
+   Den delte [run-configen](apps/etterlatte-behandling/.run/etterlatte-behandling.lokal-debug.run.xml) ligger i repoet.
+   Ikke start en ny backend fra IntelliJ.
+4. Sett et breakpoint og utfør handlingen i UI-et som treffer koden.
+
+Du trenger normalt bare å trykke **Debug** i IntelliJ etter at du har startet skriptet. Skriptet kobler ikke
+IntelliJ til prosessen automatisk. Etter at backend er stoppet og startet på nytt, starter du debug-konfigurasjonen igjen.
+
+Hvis den delte run-configen ikke vises, opprett den én gang under **Run → Edit Configurations → + → Remote JVM Debug**:
+
+| Innstilling | Verdi |
+| --- | --- |
+| Name | `etterlatte-behandling.lokal-debug` |
+| Debugger mode | Attach to remote JVM |
+| Transport | Socket |
+| Host | `127.0.0.1` |
+| Port | `5005` |
+
+Bruk `127.0.0.1`, ikke `localhost`, siden JVM-en lytter på IPv4. Porten må samsvare med `LOKAL_DEBUG_PORT` i
+appens `lokal.properties`.
+
+Hvis tilkoblingen feiler eller breakpointet ikke treffes:
+
+- `Connection refused` betyr vanligvis at backend ikke kjører eller ikke har åpnet debug-porten ennå.
+  Sjekk loggen og eventuelt `lsof -nP -iTCP:5005 -sTCP:LISTEN`.
+- `--kun-ui` starter ingen lokal backend. Da går kallene til dev-gcp og treffer ikke lokale breakpoints.
+- Appen starter med `suspend=n` og venter ikke på debuggeren. Oppstartskode kan derfor være kjørt før du kobler til.
+- Et breakpoint som stopper alle tråder, stopper også appens health-endepunkt. Koble til etter at appen er klar hvis du
+  ikke skal debugge selve oppstarten, ellers kan skriptets oppstartssjekk få timeout mens du undersøker koden.
+
 ## Hvordan kjøre en eller flere apper (manuelt)
 
 Forutsetning: Man må installere pluginen [EnvFile](https://plugins.jetbrains.com/plugin/7861-envfile) i IntelliJ.

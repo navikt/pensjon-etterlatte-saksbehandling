@@ -2,8 +2,10 @@ package no.nav.etterlatte.behandling.revurdering
 
 import no.nav.etterlatte.behandling.domain.Behandling
 import no.nav.etterlatte.behandling.domain.Revurdering
+import no.nav.etterlatte.libs.common.behandling.BehandlingType
 import no.nav.etterlatte.libs.common.behandling.RevurderingInfo
 import no.nav.etterlatte.libs.common.behandling.Revurderingaarsak
+import no.nav.etterlatte.libs.common.behandling.SakType
 import no.nav.etterlatte.libs.common.feilhaandtering.UgyldigForespoerselException
 
 class ForlengetOmsUnderUtvikling :
@@ -11,6 +13,15 @@ class ForlengetOmsUnderUtvikling :
         "FORLENGET_OMS_UNDER_UTVIKLING",
         "Forlenget OMS kan ikke ferdigstilles før nye aktivitets- og vilkårsregler og vedtaksbrev er på plass.",
     )
+
+/**
+ * Forlenget OMS er den eneste behandlingen der vilkårsvurderingen kan mangle virkningstidspunkt.
+ * Virkningstidspunkt kreves først ved innvilgelse. Ved avslag kan det forbli tomt.
+ */
+fun Behandling.kanMangleVirkningstidspunkt(): Boolean =
+    sak.sakType == SakType.OMSTILLINGSSTOENAD &&
+        type == BehandlingType.REVURDERING &&
+        revurderingsaarsak() == Revurderingaarsak.FORLENGET_OMS
 
 fun Behandling.validerForlengetOmsPeriode() {
     if (this !is Revurdering || revurderingsaarsak != Revurderingaarsak.FORLENGET_OMS) {

@@ -1,21 +1,23 @@
 #!/usr/bin/env bash
 #
 # Kjører valgte backend-apper (og eventuelt saksbehandling-ui) lokalt mot dev-gcp.
-# Konfigurasjon og secrets hentes fra deploymenten i dev-gcp og holdes kun i minnet.
+# Konfigurasjon og secrets hentes fra deploymenten i dev-gcp uten lokale env-filer.
 # Se README.md, seksjonen "Kjør apper lokalt mot dev-gcp".
 #
 # Skriptet skal være kompatibelt med bash 3.2 (standard på macOS).
 
 set -o pipefail
+# Secrets skal ikke havne i shell-sporing, heller ikke ved kjøring med bash -x.
+set +x
 
 # Disse verdiene skal aldri endres til et prod-miljø.
 readonly KUBE_KONTEKST="dev-gcp"
 readonly NAMESPACE="etterlatte"
-readonly NAIS_MILJOE="dev-gcp"
 # Tenant-ID for trygdeetaten.no (Azure-tenanten for dev). Prod bruker nav.no.
 readonly DEV_AZURE_TENANT_ID="966ac572-f5b7-4bbe-aa88-c76419c0f851"
 readonly CLOUDSQL_PROXY_PORT=5433
 readonly UI_APP="etterlatte-saksbehandling-ui"
+readonly UI_COMPOSE_PROSJEKT="gjenny-lokal-ui"
 
 ROOT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" &>/dev/null && pwd)"
 readonly ROOT_DIR
@@ -90,10 +92,18 @@ miljoe_sett() {
 miljoe_les_inn() {
   local par
   while IFS= read -r -d '' par; do
-    if [[ "${par%%=*}" =~ ^[A-Za-z_][A-Za-z0-9_]*$ ]]; then
-      miljoe_sett "${par%%=*}" "${par#*=}"
-    fi
+    [[ "${par%%=*}" =~ ^[A-Za-z_][A-Za-z0-9_]*$ ]] || feil "Ugyldig miljøvariabelnavn."
+    miljoe_sett "${par%%=*}" "${par#*=}"
   done
+}
+
+miljoe_les_json() {
+  # Valider før prosessubstitusjonen, som ikke viderefører feilkoden fra jq.
+  printf '%s' "$1" | jq -e 'type == "object" and all(to_entries[];
+    (.key | test("^[A-Za-z_][A-Za-z0-9_]*$")) and
+    (.value | type == "string") and (.value | contains("\u0000") | not))' \
+    >/dev/null || feil "Ugyldig miljøkonfigurasjon."
+  miljoe_les_inn < <(printf '%s' "$1" | jq -j 'to_entries[] | "\(.key)=\(.value)\u0000"')
 }
 
 # Fjerner nøkler som bare gir mening inne i klusteret.
@@ -103,7 +113,7 @@ miljoe_fjern_klusterspesifikt() {
     noekkel="${par%%=*}"
     case "$noekkel" in
       NAIS_CLUSTER_NAME | NAIS_POD_* | NAIS_DATABASE_* | ELECTOR_* | OTEL_* | DB_* | \
-        JAVA_TOOL_OPTIONS | JDK_JAVA_OPTIONS | HTTP_PROXY | HTTPS_PROXY | NO_PROXY | \
+        JAVA_TOOL_OPTIONS | JDK_JAVA_OPTIONS | _JAVA_OPTIONS | HTTP_PROXY | HTTPS_PROXY | NO_PROXY | \
         http_proxy | https_proxy | no_proxy)
         continue
         ;;
@@ -164,6 +174,8 @@ miljoe_legg_paa_overstyringer() {
   local fil="$ROOT_DIR/apps/$1/lokal.properties" linje
   while IFS= read -r linje || [ -n "$linje" ]; do
     case "$linje" in '' | '#'* | LOKAL_*) continue ;; esac
+    [[ "$linje" =~ ^[A-Za-z_][A-Za-z0-9_]*= ]] ||
+      feil "$1: ugyldig linje i lokal.properties. Bruk NØKKEL=verdi."
     miljoe_sett "${linje%%=*}" "${linje#*=}"
   done <"$fil"
 }
@@ -173,7 +185,7 @@ advar_om_klusterinterne_urler() {
   for par in ${MILJOE[@]+"${MILJOE[@]}"}; do
     verdi="${par#*=}"
     if [[ "$verdi" =~ ^https?://[a-z0-9-]+(\.[a-z0-9-]+)?(:[0-9]+)?(/.*)?$ ]] && [[ ! "$verdi" =~ ^https?://localhost ]]; then
-      advarsel "${par%%=*}=$verdi er bare tilgjengelig inne i klusteret. Legg inn en overstyring i lokal.properties hvis appen trenger den."
+      advarsel "${par%%=*} har en klusterintern adresse. Legg inn en overstyring i lokal.properties hvis appen trenger den."
     fi
   done
 }
@@ -213,7 +225,6 @@ krev_kommando() {
 }
 
 sjekk_verktoy() {
-  krev_kommando nais "Installer med: brew install nais/tap/nais"
   krev_kommando kubectl "Installer med: brew install kubectl"
   krev_kommando jq "Installer med: brew install jq"
   krev_kommando docker "Installer Docker Desktop eller Colima."
@@ -225,6 +236,7 @@ sjekk_verktoy() {
     [ "$versjon" = "25" ] || feil "java på PATH er versjon $versjon, men appene krever JDK 25."
   fi
   if [ "$KLON_DB" = "true" ]; then
+    krev_kommando nais "Installer med: brew install nais/tap/nais"
     krev_kommando pg_dump "Installer med: brew install postgresql@18"
     krev_kommando psql "Installer med: brew install postgresql@18"
     krev_kommando gcloud "Installer Google Cloud SDK."
@@ -236,16 +248,13 @@ sjekk_verktoy() {
 }
 
 sjekk_innlogging() {
-  if nais device status 2>&1 | grep -q -i "disconnected"; then
-    feil "Naisdevice er ikke tilkoblet. Kjør: nais device connect"
-  fi
-
   if ! kubectl config get-contexts "$KUBE_KONTEKST" &>/dev/null; then
     feil "Fant ikke kube-konteksten $KUBE_KONTEKST. Kjør: nais kubeconfig"
   fi
 
   local klynge
   klynge="$(kubectl config view -o jsonpath="{.contexts[?(@.name==\"$KUBE_KONTEKST\")].context.cluster}")"
+  [ -n "$klynge" ] || feil "Fant ingen klynge for konteksten $KUBE_KONTEKST."
   case "$klynge" in
     *prod*) feil "Konteksten $KUBE_KONTEKST peker mot klyngen $klynge. Avbryter." ;;
   esac
@@ -263,30 +272,30 @@ kubectl_dev() {
   kubectl --context "$KUBE_KONTEKST" -n "$NAMESPACE" "$@"
 }
 
-hent_secret() {
-  kubectl_dev get secret "$1" -o json |
-    jq -j '.data // {} | to_entries[] | "\(.key)=\(.value | @base64d)\u0000"'
-}
-
-hent_configmap() {
-  kubectl_dev get configmap "$1" -o json |
-    jq -j '.data // {} | to_entries[] | "\(.key)=\(.value)\u0000"'
-}
-
-# Feilkoden fra "< <(...)" sier ikke om kubectl lyktes, så vi sjekker at ressursen finnes først.
-les_inn_secret() {
-  kubectl_dev get secret "$1" -o name &>/dev/null || return 1
-  miljoe_les_inn < <(hent_secret "$1")
-}
-
-les_inn_configmap() {
-  kubectl_dev get configmap "$1" -o name &>/dev/null || return 1
-  miljoe_les_inn < <(hent_configmap "$1")
+# Leser én ressurs én gang. Valgfrie ressurser kan mangle, men API- og dekodingsfeil stopper oppstarten.
+les_inn_ressurs() {
+  local type="$1" navn="$2" prefiks="${3:-}" noekkel="${4:-}" maal="${5:-}" valgfri="${6:-false}" json
+  json="$(kubectl_dev get "$type" "$navn" --ignore-not-found="$valgfri" -o json)" ||
+    feil "Klarte ikke å hente $type $navn."
+  if [ -z "$json" ]; then
+    [ "$valgfri" = "true" ] || feil "Fant ikke $type $navn."
+    return 0
+  fi
+  json="$(printf '%s' "$json" | jq -ce --arg type "$type" --arg prefiks "$prefiks" --arg noekkel "$noekkel" \
+    --arg maal "$maal" --argjson valgfri "$valgfri" '
+      (.data // {}) |
+      if $type == "secret" then map_values(@base64d) else . end |
+      if $noekkel == "" then with_entries(.key = ($prefiks + .key))
+      elif has($noekkel) then {($maal): .[$noekkel]}
+      elif $valgfri then {}
+      else error("Mangler påkrevd nøkkel") end' 2>/dev/null)" ||
+    feil "Klarte ikke å lese konfigurasjon fra $type $navn."
+  miljoe_les_json "$json"
 }
 
 # Bygger MILJOE slik Kubernetes gjør: envFrom først, deretter env.
 hent_miljoe_fra_dev() {
-  local app="$1" container navn secret noekkel verdi
+  local app="$1" container kilde type ref navn prefiks noekkel maal valgfri
   MILJOE=()
 
   container="$(kubectl_dev get deployment "$app" -o json |
@@ -294,21 +303,42 @@ hent_miljoe_fra_dev() {
     feil "Fant ikke deploymenten $app i $KUBE_KONTEKST."
   [ -n "$container" ] || feil "Fant ikke containeren $app i deploymenten."
 
-  for navn in $(jq -r '.envFrom[]?.configMapRef.name // empty' <<<"$container"); do
-    les_inn_configmap "$navn" || feil "Klarte ikke å hente configmap $navn."
-  done
-  for navn in $(jq -r '.envFrom[]?.secretRef.name // empty' <<<"$container"); do
-    les_inn_secret "$navn" || feil "Klarte ikke å hente secret $navn."
-  done
+  while IFS= read -r kilde; do
+    if printf '%s' "$kilde" | jq -e '.secretRef' >/dev/null; then
+      type=secret
+      ref=secretRef
+    else
+      type=configmap
+      ref=configMapRef
+    fi
+    navn="$(printf '%s' "$kilde" | jq -er --arg ref "$ref" '.[$ref].name')" ||
+      feil "$app: envFrom har en ukjent kilde."
+    prefiks="$(printf '%s' "$kilde" | jq -r '.prefix // ""')"
+    valgfri="$(printf '%s' "$kilde" | jq -r --arg ref "$ref" '.[$ref].optional // false')"
+    les_inn_ressurs "$type" "$navn" "$prefiks" "" "" "$valgfri"
+  done < <(printf '%s' "$container" | jq -c '.envFrom[]?')
 
-  miljoe_les_inn < <(jq -j '.env[]? | select(.valueFrom == null) | "\(.name)=\(.value // "")\u0000"' <<<"$container")
-
-  while read -r noekkel secret navn; do
-    [ -n "$noekkel" ] || continue
-    verdi="$(kubectl_dev get secret "$secret" -o json | jq -r --arg k "$navn" '.data[$k] // empty | @base64d')" ||
-      feil "Klarte ikke å hente $navn fra secret $secret."
-    miljoe_sett "$noekkel" "$verdi"
-  done < <(jq -r '.env[]? | select(.valueFrom.secretKeyRef) | "\(.name) \(.valueFrom.secretKeyRef.name) \(.valueFrom.secretKeyRef.key)"' <<<"$container")
+  while IFS= read -r kilde; do
+    maal="$(printf '%s' "$kilde" | jq -r '.name')"
+    if printf '%s' "$kilde" | jq -e '.valueFrom == null' >/dev/null; then
+      miljoe_les_json "$(printf '%s' "$kilde" | jq -c '{(.name): (.value // "")}')"
+      continue
+    fi
+    case "$maal" in NAIS_POD_*) continue ;; esac
+    if printf '%s' "$kilde" | jq -e '.valueFrom.secretKeyRef' >/dev/null; then
+      type=secret
+      ref=secretKeyRef
+    elif printf '%s' "$kilde" | jq -e '.valueFrom.configMapKeyRef' >/dev/null; then
+      type=configmap
+      ref=configMapKeyRef
+    else
+      feil "$app: $maal har en valueFrom-kilde som ikke støttes lokalt."
+    fi
+    navn="$(printf '%s' "$kilde" | jq -r --arg ref "$ref" '.valueFrom[$ref].name')"
+    noekkel="$(printf '%s' "$kilde" | jq -r --arg ref "$ref" '.valueFrom[$ref].key')"
+    valgfri="$(printf '%s' "$kilde" | jq -r --arg ref "$ref" '.valueFrom[$ref].optional // false')"
+    les_inn_ressurs "$type" "$navn" "" "$noekkel" "$maal" "$valgfri"
+  done < <(printf '%s' "$container" | jq -c '.env[]?')
 
   [ "$(miljoe_hent NAIS_CLUSTER_NAME)" = "dev-gcp" ] ||
     feil "$app: Deploymenten oppgir ikke NAIS_CLUSTER_NAME=dev-gcp. Avbryter."
@@ -332,41 +362,61 @@ start_lokal_db() {
   done
 }
 
+krev_ledig_port() {
+  local port="$1"
+  [[ "$port" =~ ^[1-9][0-9]{0,4}$ ]] && [ "$port" -le 65535 ] ||
+    feil "Ugyldig port: $port."
+  if (: >/dev/tcp/localhost/"$port") 2>/dev/null; then
+    feil "Port $port er i bruk. Stopp prosessen som bruker porten før du starter gjenny-lokal."
+  fi
+}
+
 klon_dev_db() {
-  local app="$1" database bruker grunn proxy_pid forsoek=0
+  local app="$1" database bruker grunn proxy_pid i forsoek=0
   database="$(lokal_verdi "$app" LOKAL_DB_DEV_DATABASE)" || feil "$app: mangler LOKAL_DB_DEV_DATABASE."
-  bruker="$(gcloud config get-value account 2>/dev/null)"
-  [ -n "$bruker" ] || feil "Fant ikke gcloud-bruker. Kjør: nais auth login"
+  bruker="$(gcloud config get-value account 2>/dev/null)" ||
+    feil "Fant ikke gcloud-bruker. Kjør: nais auth login"
+  [[ "$bruker" == *@* ]] || feil "Fant ikke gcloud-bruker. Kjør: nais auth login"
   grunn="Lokal utvikling: kloner $database fra dev til lokal maskin"
 
-  info "$app: starter Cloud SQL-proxy mot $database i $NAIS_MILJOE"
-  nais cloudsql proxy "$app" -e "$NAIS_MILJOE" -t "$NAMESPACE" -p "$CLOUDSQL_PROXY_PORT" --reason "$grunn" >&2 &
+  krev_ledig_port "$CLOUDSQL_PROXY_PORT"
+  info "$app: starter Cloud SQL-proxy mot $database i $KUBE_KONTEKST"
+  nais cloudsql proxy "$app" -e "$KUBE_KONTEKST" -t "$NAMESPACE" -p "$CLOUDSQL_PROXY_PORT" --reason "$grunn" >&2 &
   proxy_pid=$!
   BAKGRUNNSPROSESSER+=("$proxy_pid")
 
-  until psql -w -h localhost -p "$CLOUDSQL_PROXY_PORT" -U "$bruker" -d "$database" -c 'select 1' &>/dev/null; do
+  until PGCONNECT_TIMEOUT=2 psql -X -w -h localhost -p "$CLOUDSQL_PROXY_PORT" -U "$bruker" -d "$database" -c 'select 1' &>/dev/null; do
     forsoek=$((forsoek + 1))
-    if [ "$forsoek" -ge 30 ] || ! kill -0 "$proxy_pid" 2>/dev/null; then
-      feil "$app: får ikke kontakt med dev-databasen via proxyen.\nFørste gang må du gi deg selv tilgang:\n\tnais cloudsql grant $app -e $NAIS_MILJOE -t $NAMESPACE\n\tnais cloudsql prepare $app -e $NAIS_MILJOE -t $NAMESPACE\n\tnais cloudsql prepare $app -e $NAIS_MILJOE -t $NAMESPACE --schema vilkaarsvurdering"
+    if ! kill -0 "$proxy_pid" 2>/dev/null || [ "$forsoek" -ge 30 ]; then
+      feil "$app: får ikke kontakt med dev-databasen via proxyen.\nFørste gang må du gi deg selv tilgang (oppgi også --reason):\n\tnais cloudsql grant $app -e $KUBE_KONTEKST -t $NAMESPACE\n\tnais cloudsql prepare $app -e $KUBE_KONTEKST -t $NAMESPACE\n\tnais cloudsql prepare $app -e $KUBE_KONTEKST -t $NAMESPACE --schema vilkaarsvurdering"
     fi
     sleep 2
   done
 
-  info "$app: tømmer lokal database og kopierer inn $database fra dev (dette kan ta noen minutter)"
-  compose_db "$app" exec -T postgres psql -q -U postgres -d template1 \
-    -c 'DROP DATABASE IF EXISTS postgres WITH (FORCE)' -c 'CREATE DATABASE postgres' ||
-    feil "$app: klarte ikke å gjenopprette lokal database."
+  info "$app: kopierer $database fra dev til en ny lokal database (dette kan ta noen minutter)"
+  compose_db "$app" exec -T postgres psql -X -v ON_ERROR_STOP=1 -q -U postgres -d template1 \
+    -c 'DROP DATABASE IF EXISTS gjenny_lokal_klone WITH (FORCE)' \
+    -c 'CREATE DATABASE gjenny_lokal_klone TEMPLATE template0' ||
+    feil "$app: klarte ikke å opprette en lokal database for kloning."
 
   # Dumpen strømmes rett inn i lokal Postgres, så ingen fil havner på disk.
-  if pg_dump --no-password --format=custom --no-owner --no-privileges \
+  if PGCONNECT_TIMEOUT=5 pg_dump --no-password --format=custom --no-owner --no-privileges \
     -h localhost -p "$CLOUDSQL_PROXY_PORT" -U "$bruker" -d "$database" |
-    compose_db "$app" exec -T postgres pg_restore --no-owner --no-privileges -U postgres -d postgres; then
-    info "$app: databasen er klonet."
+    compose_db "$app" exec -T postgres pg_restore --exit-on-error --single-transaction --no-owner --no-privileges -U postgres -d gjenny_lokal_klone; then
+    compose_db "$app" exec -T postgres psql -X -v ON_ERROR_STOP=1 -q -U postgres -d template1 \
+      -c 'DROP DATABASE postgres WITH (FORCE)' \
+      -c 'ALTER DATABASE gjenny_lokal_klone RENAME TO postgres' ||
+      feil "$app: klarte ikke å bytte lokal database. Den nye kopien ligger i gjenny_lokal_klone."
   else
-    advarsel "$app: pg_dump eller pg_restore meldte feil. Sjekk loggen over; advarsler om roller og utvidelser er vanlige."
+    feil "$app: kloningen feilet. Eksisterende lokal database er beholdt. Rett feilen og kjør --klon-db på nytt."
   fi
+  info "$app: databasen er klonet."
 
-  kill "$proxy_pid" 2>/dev/null
+  kill "$proxy_pid" 2>/dev/null || true
+  wait "$proxy_pid" 2>/dev/null || true
+  for i in "${!BAKGRUNNSPROSESSER[@]}"; do
+    [ "${BAKGRUNNSPROSESSER[$i]}" != "$proxy_pid" ] || unset 'BAKGRUNNSPROSESSER[i]'
+  done
 }
 
 # ---------------------------------------------------------------------------
@@ -374,9 +424,23 @@ klon_dev_db() {
 # ---------------------------------------------------------------------------
 BAKGRUNNSPROSESSER=()
 UI_COMPOSE_OVERRIDE=""
+UI_STARTET="false"
 
 prefiks_logg() {
   awk -v p="$1" '{ print p $0; fflush() }'
+}
+
+# Ikke arve klusterkonfigurasjon eller JVM-flagg fra utviklerens shell.
+eksporter_miljoe() {
+  local noekkel par
+  while IFS= read -r noekkel; do
+    case "$noekkel" in
+      PATH | HOME | USER | LOGNAME | TMPDIR | LANG | LC_* | TERM | JAVA_HOME | \
+        DOCKER_HOST | DOCKER_CONTEXT | DOCKER_CONFIG | XDG_RUNTIME_DIR) continue ;;
+    esac
+    unset "$noekkel" || feil "Klarte ikke å fjerne arvet miljøvariabel $noekkel."
+  done < <(compgen -e)
+  for par in ${MILJOE[@]+"${MILJOE[@]}"}; do export "${par%%=*}=${par#*=}"; done
 }
 
 # installDist synkroniserer hele runtime-classpathen til build/install/<app>/lib. build/libs brukes ikke, fordi
@@ -394,6 +458,8 @@ start_backend() {
   local app="$1" http_port debug_port db_port pid
   http_port="$(lokal_verdi "$app" LOKAL_HTTP_PORT)" || feil "$app: mangler LOKAL_HTTP_PORT i lokal.properties."
   debug_port="$(lokal_verdi "$app" LOKAL_DEBUG_PORT)" || feil "$app: mangler LOKAL_DEBUG_PORT i lokal.properties."
+  krev_ledig_port "$http_port"
+  krev_ledig_port "$debug_port"
 
   info "$app: henter konfigurasjon og secrets fra $KUBE_KONTEKST"
   hent_miljoe_fra_dev "$app"
@@ -414,12 +480,14 @@ start_backend() {
 
   miljoe_legg_paa_overstyringer "$app"
   vakt_mot_prod "$app"
+  [ -z "$(miljoe_hent NAIS_CLUSTER_NAME)" ] ||
+    feil "$app: NAIS_CLUSTER_NAME må være fjernet ved lokal kjøring."
   advar_om_klusterinterne_urler
 
   # Secrets eksporteres bare i subshellen som blir til JVM-en.
   (
     cd "$ROOT_DIR/apps/$app" || exit 1
-    for par in "${MILJOE[@]}"; do export "$par"; done
+    eksporter_miljoe
     exec java "-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=127.0.0.1:$debug_port" \
       -cp "$(lokal_classpath "$app")" no.nav.etterlatte.ApplicationKt
   ) > >(prefiks_logg "[$app] ") 2>&1 &
@@ -448,7 +516,7 @@ lokal_classpath() {
 # Venter til appen svarer på /health/isready, slik at ui ikke starter mot en app som har krasjet.
 vent_paa_klar() {
   local app="$1" pid="$2" port="$3" sekunder=0 maks=300
-  until curl -sf -o /dev/null "http://localhost:$port/health/isready"; do
+  until curl --noproxy '*' --connect-timeout 1 --max-time 2 -sf -o /dev/null "http://localhost:$port/health/isready"; do
     kill -0 "$pid" 2>/dev/null || feil "$app stoppet under oppstart. Se loggen over (linjer med [$app])."
     [ "$sekunder" -lt "$maks" ] || feil "$app ble ikke klar på $maks sekunder."
     [ $((sekunder % 20)) -eq 0 ] && [ "$sekunder" -gt 0 ] && info "$app: venter fortsatt på oppstart ($sekunder s)"
@@ -483,14 +551,14 @@ vent_til_noe_stopper() {
 start_ui() {
   local ui_dir="$ROOT_DIR/apps/$UI_APP" azure_secret app frackend_var port noekkel noekler=() par tjeneste
 
+  for port in 3000 8080 5173; do krev_ledig_port "$port"; done
   azure_secret="$(grep -E '^[[:space:]]*secretName:' "$ui_dir/.nais/azuread-$UI_APP-lokal.yaml" | awk '{print $2}')"
   [ -n "$azure_secret" ] || feil "Fant ikke secretName i .nais/azuread-$UI_APP-lokal.yaml."
 
   info "$UI_APP: henter secrets fra $KUBE_KONTEKST"
   MILJOE=()
-  les_inn_secret "$azure_secret" ||
-    feil "Klarte ikke å hente secret $azure_secret. Er .nais/azuread-$UI_APP-lokal.yaml applyet i dev-gcp?"
-  les_inn_secret my-application-unleash-api-token || advarsel "Fant ikke Unleash-secret. Fortsetter uten."
+  les_inn_ressurs secret "$azure_secret"
+  les_inn_ressurs secret my-application-unleash-api-token "" "" "" true
   miljoe_sett WONDERWALL_OPENID_CLIENT_ID "$(miljoe_hent AZURE_APP_CLIENT_ID)"
   miljoe_sett WONDERWALL_OPENID_CLIENT_JWK "$(miljoe_hent AZURE_APP_JWK)"
   miljoe_sett WONDERWALL_OPENID_WELL_KNOWN_URL "$(miljoe_hent AZURE_APP_WELL_KNOWN_URL)"
@@ -507,17 +575,18 @@ start_ui() {
   for par in "${MILJOE[@]}"; do noekler+=("${par%%=*}"); done
   UI_COMPOSE_OVERRIDE="services:"
   for tjeneste in frackend-dev-gcp wonderwall-dev-gcp; do
-    UI_COMPOSE_OVERRIDE+=$'\n'"  $tjeneste:"$'\n'"    env_file: !reset []"$'\n'"    environment:"
+    UI_COMPOSE_OVERRIDE+=$'\n'"  $tjeneste:"$'\n'"    container_name: $UI_COMPOSE_PROSJEKT-$tjeneste"$'\n'"    env_file: !reset []"$'\n'"    environment:"
     for noekkel in "${noekler[@]}"; do UI_COMPOSE_OVERRIDE+=$'\n'"      - $noekkel"; done
   done
 
   [ -d "$ui_dir/client/node_modules" ] || (cd "$ui_dir/client" && yarn install) || feil "yarn install feilet."
 
   # Compose får verdiene fra miljøet til subshellen. Override-filen inneholder bare nøkkelnavn.
+  UI_STARTET="true"
   (
-    cd "$ui_dir" || exit 1
-    for par in "${MILJOE[@]}"; do export "$par"; done
-    exec docker compose -f docker-compose.yml -f - up --build --remove-orphans <<<"$UI_COMPOSE_OVERRIDE"
+    eksporter_miljoe
+    exec docker compose -p "$UI_COMPOSE_PROSJEKT" -f "$ui_dir/docker-compose.yml" \
+      -f - up --build <<<"$UI_COMPOSE_OVERRIDE"
   ) > >(prefiks_logg "[frackend/wonderwall] ") 2>&1 &
   BAKGRUNNSPROSESSER+=("$!")
   overvaak "frackend/wonderwall" "$!"
@@ -529,16 +598,22 @@ start_ui() {
   info "$UI_APP: starter på http://localhost:3000"
 }
 
+compose_ui() {
+  docker compose -p "$UI_COMPOSE_PROSJEKT" -f "$ROOT_DIR/apps/$UI_APP/docker-compose.yml" \
+    -f - "$@" <<<"$UI_COMPOSE_OVERRIDE"
+}
+
 rydd_opp() {
   trap - EXIT INT TERM
   info "Stopper alt som ble startet ..."
   local pid
   for pid in ${BAKGRUNNSPROSESSER[@]+"${BAKGRUNNSPROSESSER[@]}"}; do
-    kill "$pid" 2>/dev/null
+    kill "$pid" 2>/dev/null || true
   done
-  if [ -n "$UI_COMPOSE_OVERRIDE" ]; then
+  if [ "$UI_STARTET" = "true" ]; then
     # Fjerner containerne, slik at secrets i container-konfigurasjonen forsvinner.
-    (cd "$ROOT_DIR/apps/$UI_APP" && docker compose -f docker-compose.yml -f - down <<<"$UI_COMPOSE_OVERRIDE" &>/dev/null)
+    compose_ui down >/dev/null ||
+      advarsel "Klarte ikke å fjerne UI-containerne. Kjør: docker rm -f $UI_COMPOSE_PROSJEKT-frackend-dev-gcp $UI_COMPOSE_PROSJEKT-wonderwall-dev-gcp"
   fi
   wait 2>/dev/null
   info "Ferdig. Lokal Postgres kjører fortsatt (stopp med docker compose down i app-mappen)."
@@ -551,56 +626,68 @@ velg_apper_med_fzf() {
 # ---------------------------------------------------------------------------
 # Hovedprogram
 # ---------------------------------------------------------------------------
-KLON_DB="false"
-MED_UI="true"
-KUN_UI="false"
-VALGTE_APPER=()
-
-while [ $# -gt 0 ]; do
-  case "$1" in
-    --klon-db) KLON_DB="true" ;;
-    --uten-ui) MED_UI="false" ;;
-    --kun-ui) KUN_UI="true" ;;
-    --liste)
-      stoettede_apper
-      exit 0
-      ;;
-    -h | --hjelp | --help)
-      hjelp
-      exit 0
-      ;;
-    -*) feil "Ukjent valg: $1. Se ./gjenny-lokal --hjelp" ;;
-    *) VALGTE_APPER+=("$1") ;;
-  esac
-  shift
-done
-
-if [ "$KUN_UI" = "true" ]; then
-  [ ${#VALGTE_APPER[@]} -eq 0 ] || feil "--kun-ui kan ikke kombineres med app-navn."
+main() {
+  KLON_DB="false"
   MED_UI="true"
-elif [ ${#VALGTE_APPER[@]} -eq 0 ]; then
-  krev_kommando fzf "Installer med: brew install fzf, eller oppgi app-navn som argument."
-  while IFS= read -r app; do
-    [ -n "$app" ] && VALGTE_APPER+=("$app")
-  done < <(velg_apper_med_fzf)
+  KUN_UI="false"
+  VALGTE_APPER=()
+
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      --klon-db) KLON_DB="true" ;;
+      --uten-ui) MED_UI="false" ;;
+      --kun-ui) KUN_UI="true" ;;
+      --liste)
+        stoettede_apper
+        exit 0
+        ;;
+      -h | --hjelp | --help)
+        hjelp
+        exit 0
+        ;;
+      -*) feil "Ukjent valg: $1. Se ./gjenny-lokal --hjelp" ;;
+      *) VALGTE_APPER+=("$1") ;;
+    esac
+    shift
+  done
+
+  [ "$KUN_UI" != "true" ] || [ "$MED_UI" = "true" ] ||
+    feil "--kun-ui kan ikke kombineres med --uten-ui."
+
+  if [ "$KUN_UI" = "true" ]; then
+    [ ${#VALGTE_APPER[@]} -eq 0 ] || feil "--kun-ui kan ikke kombineres med app-navn."
+    [ "$KLON_DB" = "false" ] || feil "--kun-ui kan ikke kombineres med --klon-db."
+  elif [ ${#VALGTE_APPER[@]} -eq 0 ]; then
+    krev_kommando fzf "Installer med: brew install fzf, eller oppgi app-navn som argument."
+    while IFS= read -r app; do
+      [ -n "$app" ] && VALGTE_APPER+=("$app")
+    done < <(velg_apper_med_fzf)
+  fi
+
+  for app in ${VALGTE_APPER[@]+"${VALGTE_APPER[@]}"}; do
+    [[ "$app" =~ ^etterlatte-[a-z0-9-]+$ ]] || feil "Ugyldig app-navn."
+    [ -f "$ROOT_DIR/apps/$app/lokal.properties" ] ||
+      feil "$app støttes ikke ennå. Opprett apps/$app/lokal.properties (se etterlatte-behandling)."
+  done
+
+  [ ${#VALGTE_APPER[@]} -gt 0 ] || [ "$MED_UI" = "true" ] || feil "Ingenting å starte."
+
+  sjekk_verktoy
+  sjekk_innlogging
+  trap rydd_opp EXIT
+  trap 'exit 130' INT
+  trap 'exit 143' TERM
+
+  [ ${#VALGTE_APPER[@]} -eq 0 ] || bygg_apper
+  for app in ${VALGTE_APPER[@]+"${VALGTE_APPER[@]}"}; do
+    start_backend "$app"
+  done
+  [ "$MED_UI" = "true" ] && start_ui
+
+  info "Alt er startet. Trykk Ctrl+C for å stoppe."
+  vent_til_noe_stopper || exit 1
+}
+
+if [ "${BASH_SOURCE[0]}" = "$0" ]; then
+  main "$@"
 fi
-
-for app in ${VALGTE_APPER[@]+"${VALGTE_APPER[@]}"}; do
-  [ -f "$ROOT_DIR/apps/$app/lokal.properties" ] ||
-    feil "$app støttes ikke ennå. Opprett apps/$app/lokal.properties (se etterlatte-behandling)."
-done
-
-[ ${#VALGTE_APPER[@]} -gt 0 ] || [ "$MED_UI" = "true" ] || feil "Ingenting å starte."
-
-sjekk_verktoy
-sjekk_innlogging
-trap rydd_opp EXIT INT TERM
-
-[ ${#VALGTE_APPER[@]} -eq 0 ] || bygg_apper
-for app in ${VALGTE_APPER[@]+"${VALGTE_APPER[@]}"}; do
-  start_backend "$app"
-done
-[ "$MED_UI" = "true" ] && start_ui
-
-info "Alt er startet. Trykk Ctrl+C for å stoppe."
-vent_til_noe_stopper || exit 1

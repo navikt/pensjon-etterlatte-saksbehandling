@@ -21,6 +21,10 @@ import { erBehandlingRedigerbar } from '~components/behandling/felles/utils'
 import { useApiCall } from '~shared/hooks/useApiCall'
 import { isPending, isSuccess, mapResult, Result } from '~shared/api/apiUtils'
 import { IVilkaarsvurdering, slettTotalVurdering } from '~shared/api/vilkaarsvurdering'
+import {
+  manglerPaakrevdVirkningstidspunkt,
+  virkningstidspunktSamsvarer,
+} from '~components/behandling/vilkaarsvurdering/utils'
 import { IBehandlingStatus } from '~shared/types/IDetaljertBehandling'
 import { JaNei } from '~shared/types/ISvar'
 import { ApiErrorAlert } from '~ErrorBoundary'
@@ -225,7 +229,8 @@ export const ForlengetOmsProvider = ({ behandling, children }: Props) => {
     vilkaarsvurdering,
     kanGaaVidere:
       !!vilkaarsvurdering?.resultat &&
-      vilkaarsvurdering.virkningstidspunkt === behandling.virkningstidspunkt?.dato &&
+      !manglerPaakrevdVirkningstidspunkt(behandling, vilkaarsvurdering) &&
+      virkningstidspunktSamsvarer(vilkaarsvurdering, behandling.virkningstidspunkt?.dato) &&
       !vilkaarsvurdering.isGrunnlagUtdatert &&
       !isPending(lagreStatus) &&
       !isPending(redigerStatus),

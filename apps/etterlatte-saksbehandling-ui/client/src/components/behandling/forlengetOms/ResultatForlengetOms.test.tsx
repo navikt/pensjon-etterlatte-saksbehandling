@@ -249,6 +249,31 @@ describe('Lagre vurdering av aktivitet', () => {
     expect(neste.disabled).toBe(true)
   })
 
+  it.each<{ utfall: ForlengetOmsUtfall; kanGaaVidere: boolean }>([
+    { utfall: 'AVSLAG', kanGaaVidere: true },
+    { utfall: 'INNVILGELSE', kanGaaVidere: false },
+  ])('krever virkningstidspunkt for aa gaa videre kun ved innvilgelse: %j', async ({ utfall, kanGaaVidere }) => {
+    const aktivitet: ForlengetOmsAktivitet = {
+      type: 'ARBEIDSRETTET_TILTAK',
+      tiltak: 'Tiltak',
+      omfang: 'DELTID',
+      aktivitetsplan: JaNei.NEI,
+    }
+    const lagret = response(aktivitet, utfall)
+    store.dispatch(
+      setBehandling({ ...behandling, virkningstidspunkt: null, status: IBehandlingStatus.VILKAARSVURDERT })
+    )
+    store.dispatch(updateVilkaarsvurdering({ ...lagret.vilkaarsvurdering, virkningstidspunkt: null }))
+    await renderAktivitet(lagret.vurdering)
+
+    expect(container.textContent).not.toContain('Virkningstidspunktet er endret siden vilkårene ble vurdert sist.')
+    expect(container.textContent?.includes('Innvilgelse av forlenget OMS krever virkningstidspunkt.')).toBe(
+      !kanGaaVidere
+    )
+    const neste = Array.from(container.querySelectorAll('button')).find((button) => button.textContent === 'Neste')!
+    expect(neste.disabled).toBe(!kanGaaVidere)
+  })
+
   it('beholder lagrede svar laast til backend har aapnet vurderingen for redigering', async () => {
     const lagret = response({ type: 'NEI' }, 'AVSLAG')
     lagret.vilkaarsvurdering.resultat!.kommentar = 'Kommentar fra vilkår'

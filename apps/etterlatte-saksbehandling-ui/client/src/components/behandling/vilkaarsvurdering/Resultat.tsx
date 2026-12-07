@@ -8,7 +8,12 @@ import {
   VilkaarsvurderingResultat,
 } from '~shared/api/vilkaarsvurdering'
 import { BodyShort, Box, Button, Heading, HStack, Radio, RadioGroup, Textarea, VStack } from '@navikt/ds-react'
-import { svarTilTotalResultat, totalResultatTilSvar } from './utils'
+import {
+  manglerPaakrevdVirkningstidspunkt,
+  svarTilTotalResultat,
+  totalResultatTilSvar,
+  virkningstidspunktSamsvarer,
+} from './utils'
 import { PencilWritingIcon } from '@navikt/aksel-icons'
 import { StatusIcon } from '~shared/icons/statusIcon'
 import { formaterDato } from '~utils/formatering/dato'
@@ -23,7 +28,6 @@ import { OppdatertGrunnlagAlert } from '~components/behandling/trygdetid/Grunnla
 import { formaterSakstype } from '~utils/formatering/formatering'
 import { NesteOgTilbake } from '~components/behandling/handlinger/NesteOgTilbake'
 import { Revurderingaarsak } from '~shared/types/Revurderingaarsak'
-import { requireNotNull } from '~components/behandling/felles/utils'
 
 type Props = {
   virkningstidspunktDato: string | undefined
@@ -96,7 +100,13 @@ export const Resultat = (props: Props) => {
   }
 
   const status = vilkaarsvurdering?.resultat?.utfall == VilkaarsvurderingResultat.OPPFYLT ? 'success' : 'error'
-  const virkningstidspunktSamsvarer = virkningstidspunktDato === vilkaarsvurdering.virkningstidspunkt
+  const vurdertVirkningstidspunkt = vilkaarsvurdering.virkningstidspunkt
+  const manglerVirkningstidspunkt = manglerPaakrevdVirkningstidspunkt(
+    { sakType: sakstype, behandlingType: behandlingstype, revurderingsaarsak },
+    vilkaarsvurdering
+  )
+  const virkningstidspunktErEndret =
+    !manglerVirkningstidspunkt && !virkningstidspunktSamsvarer(vilkaarsvurdering, virkningstidspunktDato)
   const erRevurdering = behandlingstype === IBehandlingsType.REVURDERING
   const nySoeknad = revurderingsaarsak === Revurderingaarsak.NY_SOEKNAD
 
@@ -119,9 +129,8 @@ export const Resultat = (props: Props) => {
                 {vilkaarsvurdering?.resultat?.utfall == VilkaarsvurderingResultat.OPPFYLT && (
                   <BodyShort textColor="subtle">
                     {!erRevurdering &&
-                      `${formaterSakstype(sakstype)} er innvilget f.o.m ${formaterDato(
-                        requireNotNull(vilkaarsvurdering.virkningstidspunkt, 'Innvilgelse må ha virkningstidspunkt')
-                      )}`}
+                      vurdertVirkningstidspunkt &&
+                      `${formaterSakstype(sakstype)} er innvilget f.o.m ${formaterDato(vurdertVirkningstidspunkt)}`}
                   </BodyShort>
                 )}
               </Box>
@@ -196,7 +205,13 @@ export const Resultat = (props: Props) => {
           )}
         </VStack>
       </Box>
-      {vilkaarsvurdering.resultat && !virkningstidspunktSamsvarer && (
+      {manglerVirkningstidspunkt && (
+        <OppdatertGrunnlagAlert variant="error">
+          Vilkårsvurderingen mangler virkningstidspunkt. Kontroller virkningstidspunktet for behandlingen og lagre
+          utfallet på nytt.
+        </OppdatertGrunnlagAlert>
+      )}
+      {vilkaarsvurdering.resultat && virkningstidspunktErEndret && (
         <OppdatertGrunnlagAlert variant="warning">
           Virkningstidspunktet er endret siden vilkårene ble vurdert sist. Du må se over vurderingene og sjekke at de
           fortsatt er riktige. Velg &quot;Rediger vurdering&quot; for å gjøre dette.

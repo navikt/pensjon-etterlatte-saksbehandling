@@ -6,6 +6,10 @@ import { NesteOgTilbake } from '~components/behandling/handlinger/NesteOgTilbake
 import { useBehandling } from '~components/behandling/useBehandling'
 import { OppdatertGrunnlagAlert } from '~components/behandling/trygdetid/Grunnlagopplysninger'
 import { VilkaarsvurderingResultat } from '~shared/api/vilkaarsvurdering'
+import {
+  manglerPaakrevdVirkningstidspunkt,
+  virkningstidspunktSamsvarer,
+} from '~components/behandling/vilkaarsvurdering/utils'
 import { isPending, mapFailure } from '~shared/api/apiUtils'
 import { ApiErrorAlert } from '~ErrorBoundary'
 import { useForlengetOms } from './ForlengetOmsContext'
@@ -32,7 +36,12 @@ export const ResultatForlengetOms = () => {
   } = useForlengetOms()
   const { next } = useContext(BehandlingRouteContext)
   const behandling = useBehandling()
-  const virkningstidspunktSamsvarer = behandling?.virkningstidspunkt?.dato === vilkaarsvurdering?.virkningstidspunkt
+  const manglerVirkningstidspunkt =
+    !!behandling && !!vilkaarsvurdering?.resultat && manglerPaakrevdVirkningstidspunkt(behandling, vilkaarsvurdering)
+  const virkningstidspunktErEndret =
+    !!vilkaarsvurdering?.resultat &&
+    !manglerVirkningstidspunkt &&
+    !virkningstidspunktSamsvarer(vilkaarsvurdering, behandling?.virkningstidspunkt?.dato)
   const [valideringsfeil, settValideringsfeil] = useState<string[]>([])
 
   const validerOgLagre = () => {
@@ -137,7 +146,12 @@ export const ResultatForlengetOms = () => {
       {mapFailure(lagreStatus, (error) => (
         <ApiErrorAlert>Kunne ikke lagre vurderingen av aktivitet: {error.detail}</ApiErrorAlert>
       ))}
-      {vilkaarsvurdering?.resultat && !virkningstidspunktSamsvarer && (
+      {manglerVirkningstidspunkt && (
+        <OppdatertGrunnlagAlert variant="error">
+          Innvilgelse av forlenget OMS krever virkningstidspunkt.
+        </OppdatertGrunnlagAlert>
+      )}
+      {virkningstidspunktErEndret && (
         <OppdatertGrunnlagAlert variant="warning">
           Virkningstidspunktet er endret siden vilkårene ble vurdert sist. Du må se over vurderingene og sjekke at de
           fortsatt er riktige. Velg &quot;Rediger vurdering&quot; for å gjøre dette.

@@ -10,6 +10,7 @@ import no.nav.etterlatte.brev.model.klage.AvvistKlageBrevInnholdDataNy
 import no.nav.etterlatte.brev.model.klage.AvvistKlageBrevRedigerbarInnholdData
 import no.nav.etterlatte.brev.model.oms.EtteroppgjoerBrevData
 import no.nav.etterlatte.brev.model.oms.OmstillingsstoenadBeregningRedigerbartVedleggData
+import no.nav.etterlatte.brev.model.oms.OmstillingsstoenadForlengetVedtakBrevData
 import no.nav.etterlatte.brev.model.oms.OmstillingsstoenadInnvilgelseVedtakBrevData
 import no.nav.etterlatte.brev.model.oms.OmstillingsstoenadRevurderingVedtakBrevData
 import no.nav.etterlatte.brev.model.tilbakekreving.TilbakekrevingBrevInnholdDataNy
@@ -99,6 +100,10 @@ data class BrevRequest(
         value = OmstillingsstoenadRevurderingVedtakBrevData.VedtakOpphoer::class,
         name = "OMSTILLINGSSTOENAD_OPPHOER",
     ),
+    JsonSubTypes.Type(
+        value = OmstillingsstoenadForlengetVedtakBrevData.Vedtak::class,
+        name = "OMSTILLINGSSTOENAD_FORLENGET_INNVILGELSE",
+    ),
 )
 abstract class BrevFastInnholdData : BrevData {
     abstract val brevKode: Brevkoder
@@ -131,6 +136,10 @@ abstract class BrevFastInnholdData : BrevData {
     JsonSubTypes.Type(
         value = OmstillingsstoenadRevurderingVedtakBrevData.VedtakInnholdOpphoer::class,
         name = "OMSTILLINGSSTOENAD_OPPHOER",
+    ),
+    JsonSubTypes.Type(
+        value = OmstillingsstoenadForlengetVedtakBrevData.VedtakInnhold::class,
+        name = "OMSTILLINGSSTOENAD_FORLENGET_INNVILGELSE_UTFALL",
     ),
 )
 abstract class BrevRedigerbarInnholdData : BrevDataRedigerbar {

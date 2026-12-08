@@ -131,6 +131,12 @@ enum class Brevkoder(
         "Varsel og utkast til vedtak inntekt nytt år",
         Brevtype.VEDTAK,
     ),
+    OMS_FORLENGET_INNVILGELSE(
+        EtterlatteBrevKode.OMSTILLINGSSTOENAD_FORLENGET_INNVILGELSE_UTFALL,
+        EtterlatteBrevKode.OMSTILLINGSSTOENAD_FORLENGET_INNVILGELSE,
+        "Vedtak om forlenget omstillingsstønad",
+        Brevtype.VEDTAK,
+    ),
 
     OMS_VARSEL(
         EtterlatteBrevKode.OMSTILLINGSSTOENAD_VARSEL_UTFALL,

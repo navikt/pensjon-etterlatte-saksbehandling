@@ -40,6 +40,6 @@ Det eksisterer to parallelle flyter for å bygge opp brevdata:
 
 **Gammel flyt:** `etterlatte-brev-api` bygger brevdata-DTO-er selv via `BrevApiKlient`. Denne flyten er kompleks og har utilsiktede endringsmuligheter. Unngå endringer her med mindre det er strengt nødvendig.
 
-**Ny flyt (strukturert brev):** Brevdata bygges opp i `etterlatte-behandling` og sendes strukturert til `etterlatte-brev-api` via `StrukturertBrevService` (route: `brev/strukturert/`). Brukes i dag for etteroppgjør, tilbakekreving og OMS innvilgelse. Alle nye brevtyper skal bruke denne flyten.
+**Ny flyt (strukturert brev):** Brevdata bygges opp i `etterlatte-behandling` og sendes strukturert til `etterlatte-brev-api` via `StrukturertBrevService` (route: `brev/strukturert/`). Brukes i dag for etteroppgjør, tilbakekreving, OMS innvilgelse og innvilgelse av forlenget OMS (`FORLENGET_OMS`). Alle nye brevtyper skal bruke denne flyten.
 
 For å se kontrasten: sammenlign OMS innvilgelse (ny flyt via `VedtaksbrevService` i behandling) med OMS avslag (gammel flyt via `BrevApiKlient` → `brev-api`).

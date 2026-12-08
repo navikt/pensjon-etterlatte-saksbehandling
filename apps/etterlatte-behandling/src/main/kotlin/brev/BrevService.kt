@@ -105,10 +105,13 @@ class BrevService(
         brukerTokenInfo: BrukerTokenInfo,
     ): Boolean {
         val behandling = behandlingService.hentBehandling(behandlingId)
+        val vedtak = vedtakInternalService.hentVedtak(behandlingId, brukerTokenInfo)
         if (behandling?.revurderingsaarsak() == Revurderingaarsak.FORLENGET_OMS) {
+            if (vedtak?.type == VedtakType.INNVILGELSE) {
+                return true
+            }
             throw ForlengetOmsUnderUtvikling()
         }
-        val vedtak = vedtakInternalService.hentVedtak(behandlingId, brukerTokenInfo)
         if (behandling?.sak?.sakType != SakType.OMSTILLINGSSTOENAD) {
             return false
         }

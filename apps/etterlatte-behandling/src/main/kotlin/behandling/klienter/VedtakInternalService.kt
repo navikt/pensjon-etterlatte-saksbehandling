@@ -1,11 +1,5 @@
 package no.nav.etterlatte.behandling.klienter
 
-import no.nav.etterlatte.behandling.vedtaksvurdering.InnvilgetPeriode
-import no.nav.etterlatte.behandling.vedtaksvurdering.LoependeYtelse
-import no.nav.etterlatte.behandling.vedtaksvurdering.service.VedtakKlageService
-import no.nav.etterlatte.behandling.vedtaksvurdering.service.VedtakTilbakekrevingService
-import no.nav.etterlatte.behandling.vedtaksvurdering.service.VedtaksvurderingService
-import no.nav.etterlatte.behandling.vedtaksvurdering.toVedtakSammendragDto
 import no.nav.etterlatte.libs.common.Enhetsnummer
 import no.nav.etterlatte.libs.common.behandling.Klage
 import no.nav.etterlatte.libs.common.person.Folkeregisteridentifikator
@@ -20,6 +14,12 @@ import no.nav.etterlatte.libs.common.vedtak.VedtakDto
 import no.nav.etterlatte.libs.common.vedtak.VedtakSammendragDto
 import no.nav.etterlatte.libs.ktor.token.BrukerTokenInfo
 import no.nav.etterlatte.libs.ktor.token.Saksbehandler
+import no.nav.etterlatte.modules.vedtaksvurdering.InnvilgetPeriode
+import no.nav.etterlatte.modules.vedtaksvurdering.LoependeYtelse
+import no.nav.etterlatte.modules.vedtaksvurdering.service.VedtakKlageService
+import no.nav.etterlatte.modules.vedtaksvurdering.service.VedtakTilbakekrevingService
+import no.nav.etterlatte.modules.vedtaksvurdering.service.VedtaksvurderingService
+import no.nav.etterlatte.modules.vedtaksvurdering.toVedtakSammendragDto
 import org.slf4j.LoggerFactory
 import java.time.LocalDate
 import java.util.UUID

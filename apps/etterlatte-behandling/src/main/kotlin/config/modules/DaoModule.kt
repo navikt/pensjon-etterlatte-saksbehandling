@@ -22,8 +22,6 @@ import no.nav.etterlatte.behandling.revurdering.RevurderingDao
 import no.nav.etterlatte.behandling.sjekkliste.SjekklisteDao
 import no.nav.etterlatte.behandling.tilbakekreving.TilbakekrevingDao
 import no.nav.etterlatte.behandling.vedtaksbehandling.BehandlingMedBrevDao
-import no.nav.etterlatte.behandling.vedtaksvurdering.VedtaksvurderingRepository
-import no.nav.etterlatte.behandling.vedtaksvurdering.outbox.OutboxRepository
 import no.nav.etterlatte.common.ConnectionAutoclosing
 import no.nav.etterlatte.grunnlag.OpplysningDao
 import no.nav.etterlatte.grunnlag.aldersovergang.AldersovergangDao
@@ -36,6 +34,8 @@ import no.nav.etterlatte.metrics.GjenopprettingMetrikkerDao
 import no.nav.etterlatte.metrics.OppgaveMetrikkerDao
 import no.nav.etterlatte.modules.trygdetid.TrygdetidRepository
 import no.nav.etterlatte.modules.trygdetid.avtale.AvtaleRepository
+import no.nav.etterlatte.modules.vedtaksvurdering.VedtaksvurderingRepository
+import no.nav.etterlatte.modules.vedtaksvurdering.outbox.OutboxRepository
 import no.nav.etterlatte.modules.vilkaarsvurdering.dao.DelvilkaarDao
 import no.nav.etterlatte.modules.vilkaarsvurdering.dao.VilkaarsvurderingDao
 import no.nav.etterlatte.oppgave.OppgaveDaoImpl

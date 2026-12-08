@@ -27,13 +27,6 @@ import no.nav.etterlatte.behandling.revurdering.ManuellRevurderingService
 import no.nav.etterlatte.behandling.revurdering.RevurderingService
 import no.nav.etterlatte.behandling.sjekkliste.SjekklisteService
 import no.nav.etterlatte.behandling.vedtaksbehandling.BehandlingMedBrevService
-import no.nav.etterlatte.behandling.vedtaksvurdering.outbox.OutboxService
-import no.nav.etterlatte.behandling.vedtaksvurdering.service.VedtakEtteroppgjoerService
-import no.nav.etterlatte.behandling.vedtaksvurdering.service.VedtakKlageService
-import no.nav.etterlatte.behandling.vedtaksvurdering.service.VedtakSamordningService
-import no.nav.etterlatte.behandling.vedtaksvurdering.service.VedtakTilbakekrevingService
-import no.nav.etterlatte.behandling.vedtaksvurdering.service.VedtaksvurderingRapidService
-import no.nav.etterlatte.behandling.vedtaksvurdering.service.VedtaksvurderingService
 import no.nav.etterlatte.funksjonsbrytere.FeatureToggleService
 import no.nav.etterlatte.grunnlag.GrunnlagHenter
 import no.nav.etterlatte.grunnlag.GrunnlagService
@@ -51,6 +44,13 @@ import no.nav.etterlatte.modules.trygdetid.TrygdetidService
 import no.nav.etterlatte.modules.trygdetid.TrygdetidServiceImpl
 import no.nav.etterlatte.modules.trygdetid.avtale.AvtaleService
 import no.nav.etterlatte.modules.trygdetid.klienter.VedtaksvurderingKlientAdapter
+import no.nav.etterlatte.modules.vedtaksvurdering.outbox.OutboxService
+import no.nav.etterlatte.modules.vedtaksvurdering.service.VedtakEtteroppgjoerService
+import no.nav.etterlatte.modules.vedtaksvurdering.service.VedtakKlageService
+import no.nav.etterlatte.modules.vedtaksvurdering.service.VedtakSamordningService
+import no.nav.etterlatte.modules.vedtaksvurdering.service.VedtakTilbakekrevingService
+import no.nav.etterlatte.modules.vedtaksvurdering.service.VedtaksvurderingRapidService
+import no.nav.etterlatte.modules.vedtaksvurdering.service.VedtaksvurderingService
 import no.nav.etterlatte.modules.vilkaarsvurdering.service.VilkaarsvurderingService
 import no.nav.etterlatte.oppgave.OppgaveService
 import no.nav.etterlatte.oppgave.kommentar.OppgaveKommentarService

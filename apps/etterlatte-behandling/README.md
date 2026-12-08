@@ -86,7 +86,7 @@ Oppdateringer av ACL skjer ikke automatisk ved merge. Kjør GitHub Actions-workf
 | vedtaksdato | yyyy-mm-dd | Dato vedtaket ble fattet                                                |
 | virkningFom | yyyy-mm-dd | Dato vedtaket gjelder fra                                               |
 
-- Se [Vedtakshendelse](./src/main/kotlin/behandling/vedtaksvurdering/outbox/OutboxService.kt) for implementasjon.
+- Se [Vedtakshendelse](./src/main/kotlin/modules/vedtaksvurdering/outbox/OutboxService.kt) for implementasjon.
 - Dette er designet til å gå i tospann med denne [vedtaksinformasjonstjenesten](../etterlatte-api/README.md), dersom en trenger informasjon om utbetalt ytelse.
 - **NB:** _REGULERING_ er en spesifikk variant av _ENDRING_. Spesialhåndtert da det vil komme et større volum av denne under den årlige reguleringen.
 

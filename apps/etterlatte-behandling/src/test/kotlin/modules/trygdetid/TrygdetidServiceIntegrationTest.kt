@@ -12,6 +12,8 @@ import io.mockk.justRun
 import io.mockk.mockk
 import io.mockk.verify
 import kotlinx.coroutines.runBlocking
+import no.nav.etterlatte.Kontekst
+import no.nav.etterlatte.Self
 import no.nav.etterlatte.behandling.BehandlingService
 import no.nav.etterlatte.behandling.BehandlingStatusService
 import no.nav.etterlatte.behandling.randomSakId
@@ -44,8 +46,10 @@ import no.nav.etterlatte.logger
 import no.nav.etterlatte.modules.trygdetid.avtale.AvtaleService
 import no.nav.etterlatte.modules.trygdetid.klienter.PesysKlient
 import no.nav.etterlatte.modules.trygdetid.klienter.VedtaksvurderingKlient
+import no.nav.etterlatte.nyKontekstMedBruker
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeAll
+import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestInstance
 import org.junit.jupiter.api.extension.RegisterExtension
@@ -95,8 +99,14 @@ internal class TrygdetidServiceIntegrationTest(
             )
     }
 
+    @BeforeEach
+    fun beforeEach() {
+        nyKontekstMedBruker(Self("trygdetid-test"))
+    }
+
     @AfterEach
     fun afterEach() {
+        Kontekst.remove()
         dbExtension.resetDb()
     }
 

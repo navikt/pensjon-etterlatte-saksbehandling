@@ -1,11 +1,11 @@
 package no.nav.etterlatte.grunnlag
 
-import no.nav.etterlatte.behandling.vedtaksvurdering.BeregningOgAvkorting
 import no.nav.etterlatte.libs.common.behandling.DetaljertBehandling
 import no.nav.etterlatte.libs.common.feilhaandtering.UgyldigForespoerselException
 import no.nav.etterlatte.libs.common.trygdetid.TrygdetidDto
 import no.nav.etterlatte.libs.common.vilkaarsvurdering.VilkaarsvurderingDto
 import no.nav.etterlatte.libs.common.vilkaarsvurdering.VilkaarsvurderingUtfall
+import no.nav.etterlatte.modules.vedtaksvurdering.BeregningOgAvkorting
 import org.slf4j.LoggerFactory
 
 object GrunnlagVersjonValidering {

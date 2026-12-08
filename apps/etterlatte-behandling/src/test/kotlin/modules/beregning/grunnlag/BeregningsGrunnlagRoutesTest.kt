@@ -28,8 +28,6 @@ import no.nav.etterlatte.behandling.domain.Behandling.BehandlingStoetterIkkeStat
 import no.nav.etterlatte.behandling.domain.TilstandException
 import no.nav.etterlatte.behandling.randomSakId
 import no.nav.etterlatte.behandling.sakId1
-import no.nav.etterlatte.behandling.vedtaksvurdering.service.VedtaksvurderingService
-import no.nav.etterlatte.behandling.vedtaksvurdering.vedtak
 import no.nav.etterlatte.beregning.grunnlag.BeregningsGrunnlag
 import no.nav.etterlatte.beregning.grunnlag.GrunnlagMedPeriode
 import no.nav.etterlatte.beregning.grunnlag.LagreBeregningsGrunnlag
@@ -68,6 +66,8 @@ import no.nav.etterlatte.modules.beregning.OverstyrBeregning
 import no.nav.etterlatte.modules.beregning.OverstyrBeregningStatus
 import no.nav.etterlatte.modules.beregning.regler.toGrunnlag
 import no.nav.etterlatte.modules.beregning.sanksjon.SanksjonService
+import no.nav.etterlatte.modules.vedtaksvurdering.service.VedtaksvurderingService
+import no.nav.etterlatte.modules.vedtaksvurdering.vedtak
 import no.nav.security.mock.oauth2.MockOAuth2Server
 import org.junit.jupiter.api.AfterAll
 import org.junit.jupiter.api.BeforeAll

@@ -17,6 +17,8 @@ import io.mockk.slot
 import io.mockk.spyk
 import io.mockk.verify
 import kotlinx.coroutines.runBlocking
+import no.nav.etterlatte.Kontekst
+import no.nav.etterlatte.Self
 import no.nav.etterlatte.behandling.BehandlingService
 import no.nav.etterlatte.behandling.BehandlingStatusService
 import no.nav.etterlatte.behandling.randomSakId
@@ -63,6 +65,7 @@ import no.nav.etterlatte.modules.trygdetid.avtale.AvtaleService
 import no.nav.etterlatte.modules.trygdetid.klienter.PesysKlient
 import no.nav.etterlatte.modules.trygdetid.klienter.TrygdetidsgrunnlagUfoeretrygdOgAlderspensjon
 import no.nav.etterlatte.modules.trygdetid.klienter.VedtaksvurderingKlient
+import no.nav.etterlatte.nyKontekstMedBruker
 import no.nav.etterlatte.trygdetid.TrygdetidType
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -118,6 +121,7 @@ internal class TrygdetidServiceTest {
     @BeforeEach
     fun beforeEach() {
         clearAllMocks()
+        nyKontekstMedBruker(Self("trygdetid-test"))
         every { behandlingsStatusService.settTrygdetidOppdatert(any(), any(), dryRun = true) } just Runs
         every { grunnlagService.hentOpplysningsgrunnlag(any()) } returns GrunnlagTestData().hentOpplysningsgrunnlag()
         coEvery { pesysklient.hentTrygdetidsgrunnlag(any(), any()) } returns TrygdetidsgrunnlagUfoeretrygdOgAlderspensjon(null, null)
@@ -125,6 +129,7 @@ internal class TrygdetidServiceTest {
 
     @AfterEach
     fun afterEach() {
+        Kontekst.remove()
         confirmVerified()
     }
 

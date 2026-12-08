@@ -46,6 +46,7 @@ import no.nav.etterlatte.inntektsjustering.selvbetjening.InntektsjusteringSelvbe
 import no.nav.etterlatte.kafka.KafkaProdusent
 import no.nav.etterlatte.kodeverk.KodeverkService
 import no.nav.etterlatte.libs.common.Miljoevariabler
+import no.nav.etterlatte.modules.vilkaarsvurdering.service.VilkaarsvurderingService
 import no.nav.etterlatte.oppgave.OppgaveService
 import no.nav.etterlatte.oppgave.kommentar.OppgaveKommentarService
 import no.nav.etterlatte.sak.SakServiceImpl
@@ -60,7 +61,6 @@ import no.nav.etterlatte.trygdetid.TrygdetidService
 import no.nav.etterlatte.trygdetid.TrygdetidServiceImpl
 import no.nav.etterlatte.trygdetid.avtale.AvtaleService
 import no.nav.etterlatte.trygdetid.klienter.VedtaksvurderingKlientAdapter
-import no.nav.etterlatte.vilkaarsvurdering.service.VilkaarsvurderingService
 
 class ServiceModule(
     private val daoModule: DaoModule,
@@ -296,7 +296,7 @@ class ServiceModule(
 
     val aldersovergangService by lazy {
         // TOOD: Se på denne importen.
-        no.nav.etterlatte.vilkaarsvurdering.service
+        no.nav.etterlatte.modules.vilkaarsvurdering.service
             .AldersovergangService(vilkaarsvurderingService)
     }
 

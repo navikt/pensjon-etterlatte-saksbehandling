@@ -1,4 +1,4 @@
-package no.nav.etterlatte.vilkaarsvurdering
+package no.nav.etterlatte.modules.vilkaarsvurdering
 
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
@@ -16,9 +16,9 @@ import no.nav.etterlatte.libs.common.vilkaarsvurdering.VilkaarsvurderingResultat
 import no.nav.etterlatte.libs.common.vilkaarsvurdering.VilkaarsvurderingUtfall
 import no.nav.etterlatte.libs.common.vilkaarsvurdering.VurdertVilkaar
 import no.nav.etterlatte.libs.testdata.behandling.VirkningstidspunktTestData
-import no.nav.etterlatte.vilkaarsvurdering.dao.DelvilkaarDao
-import no.nav.etterlatte.vilkaarsvurdering.dao.VilkaarsvurderingDao
-import no.nav.etterlatte.vilkaarsvurdering.vilkaar.BarnepensjonVilkaar1967
+import no.nav.etterlatte.modules.vilkaarsvurdering.dao.DelvilkaarDao
+import no.nav.etterlatte.modules.vilkaarsvurdering.dao.VilkaarsvurderingDao
+import no.nav.etterlatte.modules.vilkaarsvurdering.vilkaar.BarnepensjonVilkaar1967
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestInstance

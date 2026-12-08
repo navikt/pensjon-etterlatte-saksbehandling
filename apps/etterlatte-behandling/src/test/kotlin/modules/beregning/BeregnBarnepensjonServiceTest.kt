@@ -60,10 +60,10 @@ import no.nav.etterlatte.modules.beregning.regler.MAKS_TRYGDETID
 import no.nav.etterlatte.modules.beregning.regler.barnepensjon.BP_2024_DATO
 import no.nav.etterlatte.modules.beregning.regler.bruker
 import no.nav.etterlatte.modules.beregning.regler.toGrunnlag
+import no.nav.etterlatte.modules.vilkaarsvurdering.service.VilkaarsvurderingService
 import no.nav.etterlatte.trygdetid.DetaljertBeregnetTrygdetid
 import no.nav.etterlatte.trygdetid.Trygdetid
 import no.nav.etterlatte.trygdetid.TrygdetidService
-import no.nav.etterlatte.vilkaarsvurdering.service.VilkaarsvurderingService
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertDoesNotThrow

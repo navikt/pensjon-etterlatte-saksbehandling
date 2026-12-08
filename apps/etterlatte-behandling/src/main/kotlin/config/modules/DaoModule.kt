@@ -34,6 +34,8 @@ import no.nav.etterlatte.institusjonsopphold.InstitusjonsoppholdDao
 import no.nav.etterlatte.metrics.BehandlingMetrikkerDao
 import no.nav.etterlatte.metrics.GjenopprettingMetrikkerDao
 import no.nav.etterlatte.metrics.OppgaveMetrikkerDao
+import no.nav.etterlatte.modules.vilkaarsvurdering.dao.DelvilkaarDao
+import no.nav.etterlatte.modules.vilkaarsvurdering.dao.VilkaarsvurderingDao
 import no.nav.etterlatte.oppgave.OppgaveDaoImpl
 import no.nav.etterlatte.oppgave.OppgaveDaoMedEndringssporingImpl
 import no.nav.etterlatte.oppgave.kommentar.OppgaveKommentarDaoImpl
@@ -44,8 +46,6 @@ import no.nav.etterlatte.sak.SakendringerDao
 import no.nav.etterlatte.saksbehandler.SaksbehandlerInfoDao
 import no.nav.etterlatte.trygdetid.TrygdetidRepository
 import no.nav.etterlatte.trygdetid.avtale.AvtaleRepository
-import no.nav.etterlatte.vilkaarsvurdering.dao.DelvilkaarDao
-import no.nav.etterlatte.vilkaarsvurdering.dao.VilkaarsvurderingDao
 import javax.sql.DataSource
 
 class DaoModule(

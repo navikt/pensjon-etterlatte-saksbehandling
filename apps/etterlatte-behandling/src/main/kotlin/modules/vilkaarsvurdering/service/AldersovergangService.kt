@@ -1,4 +1,4 @@
-package no.nav.etterlatte.vilkaarsvurdering.service
+package no.nav.etterlatte.modules.vilkaarsvurdering.service
 
 import no.nav.etterlatte.libs.common.vilkaarsvurdering.Utfall
 import no.nav.etterlatte.libs.common.vilkaarsvurdering.VilkaarType

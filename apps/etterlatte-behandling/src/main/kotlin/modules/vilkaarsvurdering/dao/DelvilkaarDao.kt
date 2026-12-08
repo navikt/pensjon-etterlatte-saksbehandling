@@ -1,4 +1,4 @@
-package no.nav.etterlatte.vilkaarsvurdering.dao
+package no.nav.etterlatte.modules.vilkaarsvurdering.dao
 
 import kotliquery.Row
 import kotliquery.Session

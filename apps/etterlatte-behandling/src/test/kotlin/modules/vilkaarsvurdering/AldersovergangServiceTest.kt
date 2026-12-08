@@ -1,4 +1,4 @@
-package no.nav.etterlatte.vilkaarsvurdering
+package no.nav.etterlatte.modules.vilkaarsvurdering
 
 import io.kotest.matchers.shouldBe
 import io.mockk.coEvery
@@ -18,8 +18,8 @@ import no.nav.etterlatte.libs.common.vilkaarsvurdering.VilkaarsvurderingUtfall
 import no.nav.etterlatte.libs.common.vilkaarsvurdering.VurdertVilkaar
 import no.nav.etterlatte.libs.ktor.token.BrukerTokenInfo
 import no.nav.etterlatte.libs.ktor.token.Fagsaksystem
-import no.nav.etterlatte.vilkaarsvurdering.service.AldersovergangService
-import no.nav.etterlatte.vilkaarsvurdering.service.VilkaarsvurderingService
+import no.nav.etterlatte.modules.vilkaarsvurdering.service.AldersovergangService
+import no.nav.etterlatte.modules.vilkaarsvurdering.service.VilkaarsvurderingService
 import org.junit.jupiter.api.Test
 import java.time.LocalDateTime
 import java.time.Month

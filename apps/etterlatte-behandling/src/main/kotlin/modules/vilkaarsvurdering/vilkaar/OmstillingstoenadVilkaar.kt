@@ -1,4 +1,4 @@
-package no.nav.etterlatte.vilkaarsvurdering.vilkaar
+package no.nav.etterlatte.modules.vilkaarsvurdering.vilkaar
 
 import no.nav.etterlatte.libs.common.vilkaarsvurdering.Delvilkaar
 import no.nav.etterlatte.libs.common.vilkaarsvurdering.Lovreferanse

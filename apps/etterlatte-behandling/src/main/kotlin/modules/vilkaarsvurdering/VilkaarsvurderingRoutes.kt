@@ -1,4 +1,4 @@
-package no.nav.etterlatte.vilkaarsvurdering
+package no.nav.etterlatte.modules.vilkaarsvurdering
 
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.request.receive
@@ -25,11 +25,13 @@ import no.nav.etterlatte.libs.ktor.route.behandlingId
 import no.nav.etterlatte.libs.ktor.route.withUuidParam
 import no.nav.etterlatte.libs.ktor.token.brukerTokenInfo
 import no.nav.etterlatte.libs.vilkaarsvurdering.VurdertVilkaarsvurderingResultatDto
+import no.nav.etterlatte.modules.vilkaarsvurdering.service.BehandlingstilstandException
+import no.nav.etterlatte.modules.vilkaarsvurdering.service.VilkaarsvurderingService
+import no.nav.etterlatte.modules.vilkaarsvurdering.service.VirkningstidspunktIkkeSattException
 import no.nav.etterlatte.tilgangsstyring.kunSaksbehandlerMedSkrivetilgang
 import no.nav.etterlatte.tilgangsstyring.kunSkrivetilgang
-import no.nav.etterlatte.vilkaarsvurdering.service.BehandlingstilstandException
-import no.nav.etterlatte.vilkaarsvurdering.service.VilkaarsvurderingService
-import no.nav.etterlatte.vilkaarsvurdering.service.VirkningstidspunktIkkeSattException
+import no.nav.etterlatte.vilkaarsvurdering.MigrertYrkesskadefordel
+import no.nav.etterlatte.vilkaarsvurdering.OpprettVilkaarsvurderingMotBehandling
 import org.slf4j.LoggerFactory
 import java.util.UUID
 

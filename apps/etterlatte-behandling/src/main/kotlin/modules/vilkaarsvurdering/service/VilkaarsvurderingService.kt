@@ -1,4 +1,4 @@
-package no.nav.etterlatte.vilkaarsvurdering.service
+package no.nav.etterlatte.modules.vilkaarsvurdering.service
 
 import no.nav.etterlatte.behandling.BehandlingService
 import no.nav.etterlatte.behandling.BehandlingStatusService
@@ -32,11 +32,11 @@ import no.nav.etterlatte.libs.common.vilkaarsvurdering.VilkaarsvurderingUtfall
 import no.nav.etterlatte.libs.common.vilkaarsvurdering.VurdertVilkaar
 import no.nav.etterlatte.libs.common.vilkaarsvurdering.kopier
 import no.nav.etterlatte.libs.ktor.token.BrukerTokenInfo
-import no.nav.etterlatte.vilkaarsvurdering.VilkaartypePair
-import no.nav.etterlatte.vilkaarsvurdering.dao.VilkaarsvurderingDao
-import no.nav.etterlatte.vilkaarsvurdering.vilkaar.BarnepensjonVilkaar1967
-import no.nav.etterlatte.vilkaarsvurdering.vilkaar.BarnepensjonVilkaar2024
-import no.nav.etterlatte.vilkaarsvurdering.vilkaar.OmstillingstoenadVilkaar
+import no.nav.etterlatte.modules.vilkaarsvurdering.VilkaartypePair
+import no.nav.etterlatte.modules.vilkaarsvurdering.dao.VilkaarsvurderingDao
+import no.nav.etterlatte.modules.vilkaarsvurdering.vilkaar.BarnepensjonVilkaar1967
+import no.nav.etterlatte.modules.vilkaarsvurdering.vilkaar.BarnepensjonVilkaar2024
+import no.nav.etterlatte.modules.vilkaarsvurdering.vilkaar.OmstillingstoenadVilkaar
 import org.slf4j.LoggerFactory
 import java.util.UUID
 

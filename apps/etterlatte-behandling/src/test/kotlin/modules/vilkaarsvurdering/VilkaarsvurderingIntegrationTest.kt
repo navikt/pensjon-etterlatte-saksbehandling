@@ -1,4 +1,4 @@
-package no.nav.etterlatte.vilkaarsvurdering
+package no.nav.etterlatte.modules.vilkaarsvurdering
 
 import io.ktor.client.request.delete
 import io.ktor.client.request.get
@@ -48,12 +48,12 @@ import no.nav.etterlatte.libs.common.vilkaarsvurdering.VilkaarsvurderingResultat
 import no.nav.etterlatte.libs.common.vilkaarsvurdering.VilkaarsvurderingUtfall
 import no.nav.etterlatte.libs.vilkaarsvurdering.VurdertVilkaarsvurderingResultatDto
 import no.nav.etterlatte.mockSaksbehandler
+import no.nav.etterlatte.modules.vilkaarsvurdering.dao.DelvilkaarDao
+import no.nav.etterlatte.modules.vilkaarsvurdering.dao.VilkaarsvurderingDao
+import no.nav.etterlatte.modules.vilkaarsvurdering.service.VilkaarsvurderingService
 import no.nav.etterlatte.nyKontekstMedBrukerOgDatabase
 import no.nav.etterlatte.opprettBehandling
 import no.nav.etterlatte.saksbehandler.SaksbehandlerService
-import no.nav.etterlatte.vilkaarsvurdering.dao.DelvilkaarDao
-import no.nav.etterlatte.vilkaarsvurdering.dao.VilkaarsvurderingDao
-import no.nav.etterlatte.vilkaarsvurdering.service.VilkaarsvurderingService
 import org.junit.jupiter.api.AfterAll
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals

@@ -46,9 +46,9 @@ import no.nav.etterlatte.modules.beregning.regler.omstillingstoenad.sats.grunnbe
 import no.nav.etterlatte.modules.beregning.regler.omstillingstoenad.trygdetidsfaktor.trygdetidBruktRegel
 import no.nav.etterlatte.modules.beregning.regler.toSamlet
 import no.nav.etterlatte.modules.beregning.sanksjon.SanksjonService
+import no.nav.etterlatte.modules.vilkaarsvurdering.service.VilkaarsvurderingService
 import no.nav.etterlatte.trygdetid.TrygdetidService
 import no.nav.etterlatte.trygdetid.toDto
-import no.nav.etterlatte.vilkaarsvurdering.service.VilkaarsvurderingService
 import org.slf4j.LoggerFactory
 import java.time.LocalDate
 import java.time.YearMonth

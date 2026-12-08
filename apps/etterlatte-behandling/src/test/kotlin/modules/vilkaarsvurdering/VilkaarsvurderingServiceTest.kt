@@ -1,4 +1,4 @@
-package no.nav.etterlatte.vilkaarsvurdering
+package no.nav.etterlatte.modules.vilkaarsvurdering
 
 import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.collections.shouldContainAll
@@ -68,17 +68,17 @@ import no.nav.etterlatte.libs.testdata.grunnlag.GrunnlagTestData
 import no.nav.etterlatte.libs.testdata.grunnlag.SOEKER_FOEDSELSNUMMER
 import no.nav.etterlatte.libs.testdata.grunnlag.kilde
 import no.nav.etterlatte.mockSaksbehandler
+import no.nav.etterlatte.modules.vilkaarsvurdering.dao.DelvilkaarDao
+import no.nav.etterlatte.modules.vilkaarsvurdering.dao.VilkaarsvurderingDao
+import no.nav.etterlatte.modules.vilkaarsvurdering.service.BehandlingstilstandException
+import no.nav.etterlatte.modules.vilkaarsvurdering.service.KanIkkeKopiereVilkaarForSammeAvdoedeFraBehandling
+import no.nav.etterlatte.modules.vilkaarsvurdering.service.VilkaarsvurderingManglerResultat
+import no.nav.etterlatte.modules.vilkaarsvurdering.service.VilkaarsvurderingService
+import no.nav.etterlatte.modules.vilkaarsvurdering.service.VirkningstidspunktSamsvarerIkke
+import no.nav.etterlatte.modules.vilkaarsvurdering.vilkaar.BarnepensjonVilkaar2024
+import no.nav.etterlatte.modules.vilkaarsvurdering.vilkaar.OmstillingstoenadVilkaar
 import no.nav.etterlatte.nyKontekstMedBrukerOgDatabase
 import no.nav.etterlatte.revurdering
-import no.nav.etterlatte.vilkaarsvurdering.dao.DelvilkaarDao
-import no.nav.etterlatte.vilkaarsvurdering.dao.VilkaarsvurderingDao
-import no.nav.etterlatte.vilkaarsvurdering.service.BehandlingstilstandException
-import no.nav.etterlatte.vilkaarsvurdering.service.KanIkkeKopiereVilkaarForSammeAvdoedeFraBehandling
-import no.nav.etterlatte.vilkaarsvurdering.service.VilkaarsvurderingManglerResultat
-import no.nav.etterlatte.vilkaarsvurdering.service.VilkaarsvurderingService
-import no.nav.etterlatte.vilkaarsvurdering.service.VirkningstidspunktSamsvarerIkke
-import no.nav.etterlatte.vilkaarsvurdering.vilkaar.BarnepensjonVilkaar2024
-import no.nav.etterlatte.vilkaarsvurdering.vilkaar.OmstillingstoenadVilkaar
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.BeforeAll

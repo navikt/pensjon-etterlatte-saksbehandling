@@ -1,4 +1,4 @@
-package no.nav.etterlatte.vilkaarsvurdering
+package no.nav.etterlatte.modules.vilkaarsvurdering
 
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.call
@@ -10,8 +10,8 @@ import no.nav.etterlatte.inTransaction
 import no.nav.etterlatte.libs.ktor.route.BEHANDLINGID_CALL_PARAMETER
 import no.nav.etterlatte.libs.ktor.route.behandlingId
 import no.nav.etterlatte.libs.ktor.token.brukerTokenInfo
+import no.nav.etterlatte.modules.vilkaarsvurdering.service.AldersovergangService
 import no.nav.etterlatte.tilgangsstyring.kunSkrivetilgang
-import no.nav.etterlatte.vilkaarsvurdering.service.AldersovergangService
 import org.slf4j.LoggerFactory
 import java.util.UUID
 

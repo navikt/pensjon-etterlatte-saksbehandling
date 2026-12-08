@@ -299,7 +299,7 @@ class RevurderingService(
                                 referanse = it.id.toString(),
                                 sakId = sakId,
                                 kilde = OppgaveKilde.BEHANDLING,
-                                type = OppgaveType.REVURDERING,
+                                type = OppgaveType.fra(BehandlingType.REVURDERING, revurderingAarsak),
                                 merknad =
                                     begrunnelse ?: revurderingAarsak.lesbar(),
                                 frist = frist,
@@ -323,7 +323,7 @@ class RevurderingService(
         val revurderingsOppgave =
             oppgaveService
                 .hentOppgaverForReferanse(revurdering.id.toString())
-                .find { it.type == OppgaveType.REVURDERING }
+                .find { it.type == OppgaveType.fra(revurdering.type, revurdering.revurderingsaarsak) }
 
         if (revurderingsOppgave != null) {
             oppgaveService.fjernSaksbehandler(revurderingsOppgave.id)

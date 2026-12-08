@@ -242,6 +242,7 @@ class OppgaveService(
             when (oppgave.type) {
                 OppgaveType.FOERSTEGANGSBEHANDLING,
                 OppgaveType.REVURDERING,
+                OppgaveType.FORLENGET_OMS,
                 OppgaveType.TILBAKEKREVING,
                 OppgaveType.KLAGE,
                 -> {
@@ -836,6 +837,7 @@ private fun OppgaveType.skalTilbakestillesUnderAttestering(): Boolean =
     when (this) {
         OppgaveType.FOERSTEGANGSBEHANDLING,
         OppgaveType.REVURDERING,
+        OppgaveType.FORLENGET_OMS,
         OppgaveType.TILBAKEKREVING,
         -> true
 

@@ -26,6 +26,7 @@ import { EnigUenigTilbakemelding } from '~shared/tilbakemelding/EnigUenigTilbake
 import { velgTilbakemeldingClickEventForUtlandsbehandling } from '~utils/analytics'
 import { SkalSendeBrev } from '~components/behandling/brevutfall/SkalSendeBrev'
 import { useInnloggetSaksbehandler } from '~components/behandling/useInnloggetSaksbehandler'
+import { skjulFnr } from '~utils/sensitiveOpplysninger'
 
 interface Props {
   redigerbar: boolean
@@ -69,10 +70,10 @@ export const Trygdetid = ({ redigerbar, behandling, vedtaksresultat, virkningsti
     )?.opplysning
 
     if (!opplysning) {
-      return fnr
+      return skjulFnr(fnr)
     }
 
-    return `${formaterNavn(opplysning)} ${visFnr ? ` (${fnr})` : ''}`
+    return `${formaterNavn(opplysning)} ${visFnr ? ` (${skjulFnr(fnr)})` : ''}`
   }
 
   const oppdaterTrygdetider = (trygdetid: ITrygdetid[]) => {

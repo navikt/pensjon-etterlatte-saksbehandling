@@ -23,6 +23,30 @@ object OmstillingstoenadVilkaar {
 
     fun loependevilkaar() = inngangsvilkaar() + sivilstand()
 
+    fun forlengetOmsVilkaar() =
+        listOf(
+            gjenlevendesMedlemskap(),
+            dagensSivilstand(),
+        )
+
+    private fun dagensSivilstand() =
+        Vilkaar(
+            hovedvilkaar =
+                Delvilkaar(
+                    type = VilkaarType.OMS_DAGENS_SIVILSTAND,
+                    beskrivelse =
+                        """
+                        De har ikke rett til omstillingsstønad hvis de er samboer med en person de har eller har hatt felles barn med, eller med en person de tidligere har vært gift med.
+                        """.trimIndent(),
+                    spoersmaal = "Er vilkåret oppfylt?",
+                    lovreferanse =
+                        Lovreferanse(
+                            paragraf = "§ 17-11",
+                            lenke = "https://lovdata.no/pro/#document/NL/lov/1997-02-28-19/%C2%A717-11",
+                        ),
+                ),
+        )
+
     private fun etterlatteLever() =
         Vilkaar(
             hovedvilkaar =

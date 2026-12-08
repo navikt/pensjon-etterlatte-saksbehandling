@@ -1,6 +1,7 @@
 import { IBrev } from '~shared/types/Brev'
 import { BodyShort, Box, Heading, Label } from '@navikt/ds-react'
 import BrevStatusTag from '~components/person/brev/BrevStatusTag'
+import { skjulFnr } from '~utils/sensitiveOpplysninger'
 
 export default function BrevStatusPanel({ brev }: { brev: IBrev }) {
   return (
@@ -16,7 +17,7 @@ export default function BrevStatusPanel({ brev }: { brev: IBrev }) {
       <BodyShort spacing size="small">
         <Label>Søker fnr:</Label>
         <br />
-        {brev.soekerFnr}
+        {skjulFnr(brev.soekerFnr)}
       </BodyShort>
       <BodyShort spacing size="small">
         <Label>Status:</Label>

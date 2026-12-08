@@ -28,6 +28,7 @@ import no.nav.etterlatte.inTransaction
 import no.nav.etterlatte.libs.common.Regelverk
 import no.nav.etterlatte.libs.common.behandling.BehandlingType
 import no.nav.etterlatte.libs.common.behandling.DetaljertBehandling
+import no.nav.etterlatte.libs.common.behandling.Prosesstype
 import no.nav.etterlatte.libs.common.behandling.Revurderingaarsak
 import no.nav.etterlatte.libs.common.behandling.SakType
 import no.nav.etterlatte.libs.common.behandling.virkningstidspunkt
@@ -126,7 +127,9 @@ class VedtakBehandlingService(
 
         val (behandling, vilkaarsvurdering, beregningOgAvkorting, _, trygdetider, etteroppgjoerResultat) =
             runBlocking {
-                hentDataForVedtak(behandlingId, brukerTokenInfo, eksterneVedtaksdata)
+                hentDataForVedtak(behandlingId, brukerTokenInfo, eksterneVedtaksdata).also {
+                    validerIngenManglendeInntektsaar(it, brukerTokenInfo)
+                }
             }
         validerVersjon(vilkaarsvurdering, beregningOgAvkorting, trygdetider, behandling)
 
@@ -180,7 +183,7 @@ class VedtakBehandlingService(
             hentDataForVedtak(
                 behandlingId,
                 brukerTokenInfo,
-            )
+            ).also { validerIngenManglendeInntektsaar(it, brukerTokenInfo) }
         validerVersjon(vilkaarsvurdering, beregningOgAvkorting, trygdetider, behandling)
 
         val virkningstidspunkt = behandling.virkningstidspunkt().dato
@@ -913,6 +916,30 @@ class VedtakBehandlingService(
     private fun vilkaarsvurderingUtfallNonNull(vilkaarsvurderingUtfall: VilkaarsvurderingUtfall?) =
         krevIkkeNull(vilkaarsvurderingUtfall) { "Behandling mangler utfall på vilkårsvurdering" }
 
+    // Etteroppgjør-revurderinger og automatiske behandlinger unntas, siden saksbehandler ikke kan legge inn inntekt der
+    private suspend fun validerIngenManglendeInntektsaar(
+        vedtakData: VedtakData,
+        brukerTokenInfo: BrukerTokenInfo,
+    ) {
+        val behandling = vedtakData.detaljertBehandling
+        val skalSjekkes =
+            vedtakData.sak.sakType == SakType.OMSTILLINGSSTOENAD &&
+                behandling.prosesstype == Prosesstype.MANUELL &&
+                behandling.revurderingsaarsak != Revurderingaarsak.ETTEROPPGJOER &&
+                vedtakData.vilkaarsvurdering?.resultat?.utfall == VilkaarsvurderingUtfall.OPPFYLT
+        if (!skalSjekkes) {
+            return
+        }
+        val manglendeInntektsaar = beregningKlient.hentManglendeInntektsaar(behandling.id, brukerTokenInfo)
+        if (manglendeInntektsaar.isNotEmpty()) {
+            logger.warn(
+                "Behandling ${behandling.id} i sak ${behandling.sak} mangler inntekt for år $manglendeInntektsaar. " +
+                    "Vedtak kan ikke opprettes eller fattes.",
+            )
+            throw ManglerInntektForPaakrevdeAar(manglendeInntektsaar)
+        }
+    }
+
     fun tilbakestillIkkeIverksatteVedtak(behandlingId: UUID): Vedtak? =
         vedtaksvurderingRepository.tilbakestillIkkeIverksatteVedtak(behandlingId)
 
@@ -940,6 +967,15 @@ class ManglerAvkortetYtelse :
         code = "VEDTAKSVURDERING_MANGLER_AVKORTET_YTELSE",
         detail =
             "Det må legges til inntektsavkorting selv om mottaker ikke har inntekt. Legg inn \"0\" kr i alle felter.",
+    )
+
+class ManglerInntektForPaakrevdeAar(
+    manglendeInntektsaar: List<Int>,
+) : UgyldigForespoerselException(
+        code = "VEDTAKSVURDERING_MANGLER_INNTEKTSAAR",
+        detail =
+            "Det mangler forventet inntekt for ${manglendeInntektsaar.joinToString(", ")}. " +
+                "Legg inn forventet inntekt i inntektsavkortingen før vedtaket kan opprettes.",
     )
 
 class ManglerBeregningsperioder :

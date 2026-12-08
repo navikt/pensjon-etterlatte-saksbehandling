@@ -1,6 +1,6 @@
 import { useApiCall } from '~shared/hooks/useApiCall'
 import { hentAvkorting } from '~shared/api/avkorting'
-import React, { useEffect } from 'react'
+import React, { useEffect, useState } from 'react'
 import Spinner from '~shared/Spinner'
 import { ApiErrorAlert } from '~ErrorBoundary'
 import { YtelseEtterAvkorting } from '~components/behandling/avkorting/YtelseEtterAvkorting'
@@ -30,6 +30,7 @@ export const Avkorting = () => {
   const [, hentBehandlingstatusRequest] = useApiCall(hentBehandlingstatus)
   const innloggetSaksbehandler = useInnloggetSaksbehandler()
   const brukNyeBeregningsregler = useFeaturetoggle(FeatureToggle.beregning_bruk_nye_beregningsregler)
+  const [avkortingErHentet, setAvkortingErHentet] = useState(!!avkorting)
 
   if (!behandling) {
     return null
@@ -46,6 +47,7 @@ export const Avkorting = () => {
         hentBehandlingstatusRequest(behandling.id, (status) => {
           dispatch(oppdaterBehandlingsstatus(status))
           dispatch(oppdaterAvkorting(avkorting))
+          setAvkortingErHentet(true)
         })
       })
     }
@@ -84,7 +86,7 @@ export const Avkorting = () => {
           error: (e) => <ApiErrorAlert>En feil har oppstått: {e.detail}</ApiErrorAlert>,
         })}
 
-        <AvkortingInntekt redigerbar={redigerbar} />
+        {avkortingErHentet && <AvkortingInntekt redigerbar={redigerbar} />}
 
         {!brukNyeBeregningsregler && (
           <Sanksjon behandling={behandling} manglerInntektVirkAar={!avkortingGrunnlagInnevaerendeAar()} />

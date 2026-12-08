@@ -3,6 +3,7 @@ package no.nav.etterlatte.vilkaarsvurdering
 import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.collections.shouldContainAll
 import io.kotest.matchers.collections.shouldContainExactly
+import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.collections.shouldNotContain
 import io.kotest.matchers.shouldBe
@@ -254,6 +255,8 @@ internal class VilkaarsvurderingServiceTest(
         vilkaarsvurdering shouldNotBe null
         vilkaarsvurdering.behandlingId shouldBe behandlingId
         vilkaarsvurdering.vilkaar shouldHaveSize OmstillingstoenadVilkaar.inngangsvilkaar().size
+        vilkaarsvurdering.vilkaar.map { it.hovedvilkaar.type } shouldContain VilkaarType.OMS_ETTERLATTE_LEVER
+        vilkaarsvurdering.vilkaar.map { it.hovedvilkaar.type } shouldContain VilkaarType.OMS_DOEDSFALL
     }
 
     @Test
@@ -475,7 +478,11 @@ internal class VilkaarsvurderingServiceTest(
                 every { revurderingsaarsak() } returns Revurderingaarsak.REGULERING
             }
 
-        every { behandlingService.hentSisteIverksatteBehandling(any()) } returns foerstegangsbehandling(behandlingId, sakId1)
+        every { behandlingService.hentSisteIverksatteBehandling(any()) } returns
+            foerstegangsbehandling(
+                behandlingId,
+                sakId1,
+            )
 
         val foerstegangsvilkaar =
             runBlocking {
@@ -535,7 +542,11 @@ internal class VilkaarsvurderingServiceTest(
                 every { revurderingsaarsak() } returns Revurderingaarsak.REGULERING
             }
 
-        every { behandlingService.hentSisteIverksatteBehandling(any()) } returns foerstegangsbehandling(behandlingId, sakId1)
+        every { behandlingService.hentSisteIverksatteBehandling(any()) } returns
+            foerstegangsbehandling(
+                behandlingId,
+                sakId1,
+            )
 
         runBlocking {
             vilkaarsvurderingServiceImpl.opprettVilkaarsvurdering(behandlingId, brukerTokenInfo)
@@ -581,7 +592,55 @@ internal class VilkaarsvurderingServiceTest(
     }
 
     @Test
-    fun `forlenget OMS kopierer vilkaar men krever et nytt eksplisitt utfall`() {
+    fun `forlenget OMS oppretter kun gjeldende vilkaar`() {
+        every { behandlingService.hentBehandling(behandlingId) } returns
+            revurdering(
+                id = behandlingId,
+                sakId = sakId1,
+                sakType = SakType.OMSTILLINGSSTOENAD,
+                revurderingAarsak = Revurderingaarsak.FORLENGET_OMS,
+                virkningstidspunkt = VirkningstidspunktTestData.virkningstidsunkt(YearMonth.of(2027, 1)),
+            )
+
+        val (vilkaarsvurdering) =
+            vilkaarsvurderingServiceImpl.opprettVilkaarsvurdering(
+                behandlingId,
+                brukerTokenInfo,
+                kopierVedRevurdering = false,
+            )
+
+        vilkaarsvurdering.vilkaar.map { it.hovedvilkaar.type } shouldContainExactlyInAnyOrder
+            listOf(
+                VilkaarType.OMS_GJENLEVENDES_MEDLEMSKAP,
+                VilkaarType.OMS_DAGENS_SIVILSTAND,
+            )
+    }
+
+    @Test
+    fun `annen OMS revurdering beholder alle loepende vilkaar`() {
+        every { behandlingService.hentBehandling(behandlingId) } returns
+            revurdering(
+                id = behandlingId,
+                sakId = sakId1,
+                sakType = SakType.OMSTILLINGSSTOENAD,
+                revurderingAarsak = Revurderingaarsak.ANNEN,
+                virkningstidspunkt = VirkningstidspunktTestData.virkningstidsunkt(YearMonth.of(2027, 1)),
+            )
+
+        val (vilkaarsvurdering) =
+            vilkaarsvurderingServiceImpl.opprettVilkaarsvurdering(
+                behandlingId,
+                brukerTokenInfo,
+                kopierVedRevurdering = false,
+            )
+
+        vilkaarsvurdering.vilkaar.map { it.hovedvilkaar.type } shouldContainExactlyInAnyOrder
+            OmstillingstoenadVilkaar.loependevilkaar().map { it.hovedvilkaar.type }
+        vilkaarsvurdering.vilkaar.map { it.hovedvilkaar.type } shouldNotContain VilkaarType.OMS_DAGENS_SIVILSTAND
+    }
+
+    @Test
+    fun `forlenget OMS kopierer kun gjeldende vilkaar men krever et nytt eksplisitt utfall`() {
         val opprinneligBehandlingId = randomUUID()
         val nyBehandlingId = randomUUID()
         val vilkaar =
@@ -607,7 +666,35 @@ internal class VilkaarsvurderingServiceTest(
             )
 
         kopiert.resultat shouldBe null
-        kopiert.vilkaar.map { it.vurdering } shouldBe vilkaar.vilkaar.map { it.vurdering }
+        val beholdteVilkaar =
+            vilkaar.vilkaar.filterNot {
+                it.hovedvilkaar.type in
+                    listOf(
+                        VilkaarType.OMS_ETTERLATTE_LEVER,
+                        VilkaarType.OMS_DOEDSFALL,
+                        VilkaarType.OMS_OEVRIGE_VILKAAR,
+                        VilkaarType.OMS_OVERLAPPENDE_YTELSER,
+                        VilkaarType.OMS_YRKESSKADE,
+                        VilkaarType.OMS_AVDOEDES_MEDLEMSKAP,
+                        VilkaarType.OMS_AVDOEDES_MEDLEMSKAP_EOES,
+                        VilkaarType.OMS_VURDERING_AV_EKSPORT,
+                        VilkaarType.OMS_RETT_UTEN_TIDSBEGRENSNING,
+                        VilkaarType.OMS_AKTIVITETSPLIKT,
+                        VilkaarType.OMS_SIVILSTAND,
+                    )
+            }
+        kopiert.vilkaar.map { it.hovedvilkaar.type } shouldContainExactlyInAnyOrder
+            listOf(
+                VilkaarType.OMS_DAGENS_SIVILSTAND,
+                VilkaarType.OMS_GJENLEVENDES_MEDLEMSKAP,
+            )
+        kopiert.vilkaar
+            .filter { it.hovedvilkaar.type == VilkaarType.OMS_GJENLEVENDES_MEDLEMSKAP }
+            .map { it.vurdering } shouldBe beholdteVilkaar.map { it.vurdering }
+        val dagensSivilstand = kopiert.vilkaar.single { it.hovedvilkaar.type == VilkaarType.OMS_DAGENS_SIVILSTAND }
+        dagensSivilstand.vurdering shouldBe null
+        dagensSivilstand.hovedvilkaar.resultat shouldBe null
+        repository.hent(opprinneligBehandlingId) shouldBe vilkaar
         verify(exactly = 0) { behandlingStatus.settVilkaarsvurdert(nyBehandlingId, brukerTokenInfo, false) }
     }
 
@@ -861,10 +948,12 @@ internal class VilkaarsvurderingServiceTest(
         val vilkaarsvurderingSak1 = runBlocking { opprettVilkaarsvurderingOgFyllUtAlleVurderinger(behandling1.id) }
 
         // Oppretter så en vilkårsvurdering i sak 2 (ingen vilkår er behandlet forløpig på denne)
-        val vilkaarsvurderingSak2 = runBlocking { vilkaarsvurderingServiceImpl.opprettVilkaarsvurdering(behandling2.id, brukerTokenInfo) }
+        val vilkaarsvurderingSak2 =
+            runBlocking { vilkaarsvurderingServiceImpl.opprettVilkaarsvurdering(behandling2.id, brukerTokenInfo) }
 
         // Sjekker om det finnes behandling hvor det er felles avdød
-        val behandlingMedFellesAvdoed = vilkaarsvurderingServiceImpl.finnBehandlingMedVilkaarsvurderingForSammeAvdoede(behandling2.id)
+        val behandlingMedFellesAvdoed =
+            vilkaarsvurderingServiceImpl.finnBehandlingMedVilkaarsvurderingForSammeAvdoede(behandling2.id)
 
         vilkaarsvurderingSak1.vilkaarsvurdering.behandlingId shouldBe behandling1.id
 
@@ -912,7 +1001,8 @@ internal class VilkaarsvurderingServiceTest(
         val vilkaarsvurderingSak1 = runBlocking { opprettVilkaarsvurderingOgFyllUtAlleVurderinger(behandling1.id) }
 
         // Oppretter så en vilkårsvurdering i sak 2 (ingen vilkår er behandlet forløpig på denne)
-        val vilkaarsvurderingSak2 = runBlocking { vilkaarsvurderingServiceImpl.opprettVilkaarsvurdering(behandling2.id, brukerTokenInfo) }
+        val vilkaarsvurderingSak2 =
+            runBlocking { vilkaarsvurderingServiceImpl.opprettVilkaarsvurdering(behandling2.id, brukerTokenInfo) }
 
         vilkaarsvurderingSak1.vilkaarsvurdering.behandlingId shouldBe behandling1.id
 
@@ -969,7 +1059,8 @@ internal class VilkaarsvurderingServiceTest(
         runBlocking { vilkaarsvurderingServiceImpl.opprettVilkaarsvurdering(behandling2.id, brukerTokenInfo) }
 
         // Sjekker om det finnes behandling hvor det er felles avdød
-        val behandlingMedFellesAvdoed = vilkaarsvurderingServiceImpl.finnBehandlingMedVilkaarsvurderingForSammeAvdoede(behandling2.id)
+        val behandlingMedFellesAvdoed =
+            vilkaarsvurderingServiceImpl.finnBehandlingMedVilkaarsvurderingForSammeAvdoede(behandling2.id)
 
         behandlingMedFellesAvdoed shouldBe behandling1.id
     }
@@ -1017,7 +1108,8 @@ internal class VilkaarsvurderingServiceTest(
         runBlocking { vilkaarsvurderingServiceImpl.opprettVilkaarsvurdering(behandling2.id, brukerTokenInfo) }
 
         // Sjekker om det finnes behandling hvor det er felles avdød
-        val behandlingMedFellesAvdoed = vilkaarsvurderingServiceImpl.finnBehandlingMedVilkaarsvurderingForSammeAvdoede(behandling2.id)
+        val behandlingMedFellesAvdoed =
+            vilkaarsvurderingServiceImpl.finnBehandlingMedVilkaarsvurderingForSammeAvdoede(behandling2.id)
 
         behandlingMedFellesAvdoed shouldBe null
     }

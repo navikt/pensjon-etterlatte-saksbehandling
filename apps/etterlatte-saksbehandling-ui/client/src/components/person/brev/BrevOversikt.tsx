@@ -16,10 +16,11 @@ import { formaterDatoMedKlokkeslett } from '~utils/formatering/dato'
 import { SlettBrev } from '~components/person/brev/handlinger/SlettBrev'
 import { BrevUtgaar } from '~components/person/brev/handlinger/BrevUtgaar'
 import { ApiError } from '~shared/api/apiClient'
+import { skjulAdresse, skjulNavn } from '~utils/sensitiveOpplysninger'
 
 const mapAdresse = (mottaker: Mottaker) => {
   const adr = mottaker.adresse
-  const adresselinje = [adr?.adresselinje1, adr?.adresselinje2, adr?.adresselinje3].join(' ')
+  const adresselinje = skjulAdresse([adr?.adresselinje1, adr?.adresselinje2, adr?.adresselinje3].join(' '))
   const postlinje = [adr?.postnummer, adr?.poststed, adr?.land].join(' ')
 
   return `${adresselinje}, ${postlinje}`
@@ -140,7 +141,7 @@ export default function BrevOversikt({ sakResult }: { sakResult: Result<SakMedBe
                   <Table.DataCell>
                     {b.mottakere.map((mottaker) => (
                       <BodyShort key={mottaker.id}>
-                        {mottaker.navn}
+                        {skjulNavn(mottaker.navn)}
                         <br />
                         {mapAdresse(mottaker)}
                       </BodyShort>

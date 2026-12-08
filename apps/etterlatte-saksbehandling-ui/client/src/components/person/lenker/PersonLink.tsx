@@ -3,6 +3,7 @@ import { PersonOversiktFane } from '~components/person/Person'
 import { lagrePersonLocationState } from '~components/person/lenker/usePersonLocationState'
 import { Link, LinkProps } from '@navikt/ds-react'
 import { ClickEvent, trackClick } from '~utils/analytics'
+import { skjulFnr } from '~utils/sensitiveOpplysninger'
 
 interface PersonLinkProps extends Omit<LinkProps, 'href' | 'onClick'> {
   fane?: PersonOversiktFane
@@ -16,7 +17,7 @@ interface PersonLinkProps extends Omit<LinkProps, 'href' | 'onClick'> {
  *
  * Helt alminnelig lenke i tilfeller hvor man ønsker det (vanlig lenke med blå skrift)
  **/
-export const PersonLink = ({ fane, fnr, clickEvent, ...rest }: PersonLinkProps) => {
+export const PersonLink = ({ fane, fnr, clickEvent, children, ...rest }: PersonLinkProps) => {
   const key = window.crypto.randomUUID()
 
   const params = new URLSearchParams({
@@ -35,6 +36,8 @@ export const PersonLink = ({ fane, fnr, clickEvent, ...rest }: PersonLinkProps) 
       }}
       to={`/person?${params}`}
       state={{ fnr }}
-    />
+    >
+      {typeof children === 'string' ? skjulFnr(children) : children}
+    </Link>
   )
 }

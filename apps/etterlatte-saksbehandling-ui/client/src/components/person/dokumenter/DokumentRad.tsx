@@ -2,7 +2,7 @@ import { Journalpost, Journalposttype, Journalstatus } from '~shared/types/Journ
 import { Result } from '~shared/api/apiUtils'
 import { SakMedBehandlinger } from '~components/person/typer'
 import React, { useState } from 'react'
-import { Alert, Box, Button, Dropdown, HStack, Link, Table } from '@navikt/ds-react'
+import { Button, Dropdown, HStack, Link, Table } from '@navikt/ds-react'
 import { JournalpostInnhold } from '~components/person/journalfoeringsoppgave/journalpost/JournalpostInnhold'
 import { formaterJournalpostStatus, formaterJournalpostType } from '~utils/formatering/formatering'
 import { formaterDato } from '~utils/formatering/dato'
@@ -11,8 +11,8 @@ import { OppgaveFraJournalpostModal } from '~components/person/dokumenter/Oppgav
 import DokumentModal from '~components/person/dokumenter/DokumentModal'
 import { HaandterAvvikModal } from './avvik/HaandterAvvikModal'
 import { GosysTemaTag } from '~shared/tags/GosysTemaTag'
-import { GosysTema } from '~shared/types/Gosys'
-import { ChevronDownIcon, ExternalLinkIcon } from '@navikt/aksel-icons'
+import { ChevronDownIcon, ExternalLinkIcon, PadlockLockedIcon } from '@navikt/aksel-icons'
+import { skjulNavn } from '~utils/sensitiveOpplysninger'
 
 export const DokumentRad = ({
   dokument,
@@ -28,19 +28,29 @@ export const DokumentRad = ({
     [Journalstatus.FERDIGSTILT, Journalstatus.JOURNALFOERT].includes(dokument.journalstatus)
 
   const kanRedigeres = [Journalstatus.MOTTATT, Journalstatus.UNDER_ARBEID].includes(dokument.journalstatus)
+  const harTilgangTilDokumenter = dokument.dokumenter.some((dok) =>
+    dok.dokumentvarianter.some((variant) => variant.saksbehandlerHarTilgang)
+  )
 
   return (
     <Table.ExpandableRow shadeOnHover={false} content={<JournalpostInnhold journalpost={dokument} />}>
       <Table.DataCell>{dokument.journalpostId}</Table.DataCell>
-      <Table.DataCell>{dokument.tittel}</Table.DataCell>
-      <Table.DataCell>{dokument.avsenderMottaker.navn || 'Ukjent'}</Table.DataCell>
+      <Table.DataCell>
+        <HStack gap="space-8" align="center">
+          {!harTilgangTilDokumenter && (
+            <PadlockLockedIcon aria-label="Mangler tilgang til dokument" title="Mangler tilgang til dokument" />
+          )}
+          <span>{dokument.tittel}</span>
+        </HStack>
+      </Table.DataCell>
+      <Table.DataCell>{skjulNavn(dokument.avsenderMottaker.navn) || 'Ukjent'}</Table.DataCell>
       <Table.DataCell>{formaterDato(dokument.datoOpprettet)}</Table.DataCell>
       <Table.DataCell>
         {dokument?.sak ? `${dokument.sak.fagsaksystem}: ${dokument.sak.fagsakId || '-'}` : '-'}
       </Table.DataCell>
       <Table.DataCell>{formaterJournalpostStatus(dokument.journalstatus)}</Table.DataCell>
       <Table.DataCell title={`Tema ${dokument.tema}`}>
-        <GosysTemaTag tema={dokument.tema as GosysTema} />
+        <GosysTemaTag tema={dokument.tema} />
       </Table.DataCell>
       <Table.DataCell>{formaterJournalpostType(dokument.journalposttype)}</Table.DataCell>
       <Table.DataCell>
@@ -58,7 +68,7 @@ export const DokumentRad = ({
 
           <HaandterAvvikModal journalpost={dokument} sakStatus={sakStatus} />
 
-          {dokument.dokumenter.length > 1 ? (
+          {dokument.dokumenter.length > 1 && harTilgangTilDokumenter ? (
             <Dropdown>
               <Button icon={<ChevronDownIcon aria-hidden />} size="small" as={Dropdown.Toggle} variant="secondary">
                 Åpne
@@ -69,33 +79,31 @@ export const DokumentRad = ({
                   <Dropdown.Menu.Divider />
                   {dokument.dokumenter.map((dok, index) => (
                     <HStack key={index} gap="space-16">
-                      <Dropdown.Menu.GroupedList.Item
-                        key={dok.dokumentInfoId}
-                        disabled={!dok.dokumentvarianter[0]?.saksbehandlerHarTilgang}
-                      >
-                        <Link
-                          href={`/api/dokumenter/${dokument.journalpostId}/${dok.dokumentInfoId}`}
-                          target="_blank"
-                          rel="noreferrer noopener"
-                        >
-                          {dok.tittel}
-                          <ExternalLinkIcon aria-hidden title={dokument.tittel} />
-                        </Link>
-                      </Dropdown.Menu.GroupedList.Item>
-
-                      {!dok.dokumentvarianter[0]?.saksbehandlerHarTilgang && (
-                        <Box padding="space-16">
-                          <Alert variant="warning" size="small">
-                            Ikke Tilgang
-                          </Alert>
-                        </Box>
+                      {dok.dokumentvarianter.some((variant) => variant.saksbehandlerHarTilgang) ? (
+                        <Dropdown.Menu.GroupedList.Item key={dok.dokumentInfoId}>
+                          <Link
+                            href={`/api/dokumenter/${dokument.journalpostId}/${dok.dokumentInfoId}`}
+                            target="_blank"
+                            rel="noreferrer noopener"
+                          >
+                            {dok.tittel}
+                            <ExternalLinkIcon aria-hidden title={dokument.tittel} />
+                          </Link>
+                        </Dropdown.Menu.GroupedList.Item>
+                      ) : (
+                        <Dropdown.Menu.GroupedList.Item key={dok.dokumentInfoId} disabled>
+                          <HStack gap="space-8" align="center">
+                            <PadlockLockedIcon aria-hidden />
+                            <span>{dok.tittel}</span>
+                          </HStack>
+                        </Dropdown.Menu.GroupedList.Item>
                       )}
                     </HStack>
                   ))}
                 </Dropdown.Menu.GroupedList>
               </Dropdown.Menu>
             </Dropdown>
-          ) : (
+          ) : dokument.dokumenter[0].dokumentvarianter.some((variant) => variant.saksbehandlerHarTilgang) ? (
             <Button
               as="a"
               href={`/api/dokumenter/${dokument.journalpostId}/${dokument.dokumenter[0].dokumentInfoId}`}
@@ -108,7 +116,7 @@ export const DokumentRad = ({
             >
               Åpne
             </Button>
-          )}
+          ) : null}
 
           <DokumentModal journalpost={dokument} />
         </HStack>

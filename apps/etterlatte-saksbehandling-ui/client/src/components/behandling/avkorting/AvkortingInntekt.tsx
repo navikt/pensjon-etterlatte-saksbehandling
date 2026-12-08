@@ -21,7 +21,7 @@ import { mapResult, mapSuccess } from '~shared/api/apiUtils'
 import Spinner from '~shared/Spinner'
 import { AvkortingInntektForm } from '~components/behandling/avkorting/AvkortingInntektForm'
 import { ogSeparertListe } from '../felles/utils'
-import { oppdaterBehandlingsstatus } from '~store/reducers/BehandlingReducer'
+import { oppdaterBehandlingsstatus, oppdaterManglendeInntektsaar } from '~store/reducers/BehandlingReducer'
 
 function tomInntektForRedigering(aar: number, virkAar: number, virk: Virkningstidspunkt): IAvkortingGrunnlagLagre {
   return {
@@ -75,6 +75,7 @@ export const AvkortingInntekt = ({ redigerbar }: { redigerbar: boolean }) => {
 
   useEffect(() => {
     fetchHentManglendeInntektsaar(behandling.id, (paakrevdeAar) => {
+      dispatch(oppdaterManglendeInntektsaar(paakrevdeAar))
       setInntekterForRedigering(
         inntekterForRedigeringMedManglendeAar(
           redigerbareInntekterForAvkorting(avkorting),
@@ -87,7 +88,7 @@ export const AvkortingInntekt = ({ redigerbar }: { redigerbar: boolean }) => {
   }, [avkorting])
 
   function vedLagring() {
-    fetchHentManglendeInntektsaar(behandling.id)
+    fetchHentManglendeInntektsaar(behandling.id, (paakrevdeAar) => dispatch(oppdaterManglendeInntektsaar(paakrevdeAar)))
     setInntekterForRedigering([])
     dispatch(oppdaterBehandlingsstatus(IBehandlingStatus.AVKORTET))
   }

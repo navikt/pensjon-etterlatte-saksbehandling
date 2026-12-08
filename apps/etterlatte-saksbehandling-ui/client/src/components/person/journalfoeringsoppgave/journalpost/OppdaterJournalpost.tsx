@@ -22,6 +22,7 @@ import { mapResult } from '~shared/api/apiUtils'
 import Spinner from '~shared/Spinner'
 import { ISak } from '~shared/types/sak'
 import { fnrHarGyldigFormat } from '~utils/fnr'
+import { skjulFnr } from '~utils/sensitiveOpplysninger'
 
 interface Props {
   initialJournalpost: Journalpost
@@ -95,8 +96,8 @@ export const OppdaterJournalpost = ({ initialJournalpost, sak, oppgaveId }: Prop
           pending: <Spinner label="Laster sak..." />,
           error: (
             <Alert variant="error" size="small">
-              Kunne ikke hente sak for {journalpost.bruker?.id}, sjekk at dette er et gyldig fødselsnummer. Du kan endre
-              mottaker og laste saker på nytt.
+              Kunne ikke hente sak for {skjulFnr(journalpost.bruker?.id)}, sjekk at dette er et gyldig fødselsnummer. Du
+              kan endre mottaker og laste saker på nytt.
             </Alert>
           ),
           success: (sakMedBehandling) => (

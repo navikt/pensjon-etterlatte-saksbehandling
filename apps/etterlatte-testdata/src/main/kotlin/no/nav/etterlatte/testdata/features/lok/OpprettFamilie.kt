@@ -20,6 +20,7 @@ import no.nav.etterlatte.testdata.dolly.ForenkletFamilieModell
 import no.nav.etterlatte.testdata.features.dolly.NySoeknadRequest
 import no.nav.etterlatte.testdata.features.dolly.alderVoksenRandom
 import no.nav.etterlatte.testdata.features.dolly.generererBestilling
+import java.time.LocalDate
 
 class OpprettFamilie(
     private val dollyService: DollyInterface,
@@ -80,6 +81,7 @@ class OpprettFamilie(
             post("opprett") {
                 try {
                     val params = call.receiveParameters()
+                    val doedsdato = params["doedsdato"]?.takeIf { it.isNotBlank() }?.let { LocalDate.parse(it) }
                     val gjenlevendeAlder =
                         params["gjenlevendeAlder"]?.toInt() ?: throw Exception("Må ha gjenlevendeAlder")
                     val barnOver18 = params["barnOver18"]?.toBoolean() ?: false
@@ -107,6 +109,7 @@ class OpprettFamilie(
                             halvsoeskenAvdoed = halvSoesken,
                             gruppeId = gruppeId,
                             antall = 1,
+                            doedsdato = doedsdato,
                         )
 
                     val bestilling =

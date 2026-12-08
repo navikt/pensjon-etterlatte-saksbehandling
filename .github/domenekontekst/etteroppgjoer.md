@@ -1,75 +1,67 @@
 # Etteroppgjør (OMS)
 
-Årlig etterskuddsvis kontroll av om bruker fikk riktig omstillingsstønad i det foregående inntektsåret. Gjelder kun OMS – ikke BP.
+Årlig kontroll av om bruker fikk riktig omstillingsstønad i foregående inntektsår, ikke BP.
+Prosessen har to steg: forbehandling med brev, deretter revurdering med vedtak.
+Se [saksgangen](saksgangen.md#flyt-4--etteroppgjør-kun-oms) for plasseringen i saksløpet og [beregning](beregning.md) for beregningsmodellene.
 
-> **Overordnet flyt:** Se [saksgangen.md](saksgangen.md) "Flyt 4 – Etteroppgjør" for prosessen fra skatteoppgjør til ferdigstilt vedtak.
+## Begreper og inntektskilder
 
-## Ansvarsområder
+| Begrep                       | Betydning                                                                                                                      |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `inntektsaar`                | Året som gjøres opp, f.eks. 2024. Behandles påfølgende år                                                                      |
+| `Etteroppgjoer`              | Statussporing per sak og inntektsår, ikke beregningsmodellens variant av `Aarsoppgjoer`                                        |
+| `EtteroppgjoerForbehandling` | Arbeidsobjektet for behandling og lagring av etteroppgjørsdata                                                                 |
+| PGI fra Sigrun               | Aggregerte årsbeløp per inntektstype etter skatteloven, juridisk grunnlag for beregningen                                      |
+| A-inntekt fra A-ordningen    | Enkeltutbetalinger med dato, arbeidsgiver og metadata. Bredere enn PGI, også ikke-pensjonsgivende poster. Kun referansevisning |
 
-- Motta skatteoppgjørhendelser fra Sigrun og opprette etteroppgjør per sak
-- Forbehandling: hente PGI og A-inntekt, beregne avvik, sende forhåndsvarsel
-- Håndtere svarfrist, brukers tilbakemelding og omgjøring
-- Opprette revurdering når det er nødvendig
+Begge inntektskildene er referanser, ikke fasit. Saksbehandler fastsetter faktisk inntekt.
+PGI er det juridisk korrekte inntektsgrunnlaget; A-inntekt brukes ikke i beregningen, og kildene er ikke direkte sammenlignbare.
 
-## Sentrale begreper
+Tekniske Sigrun-feil stopper opprettelse av forbehandling.
+PGI-404 godtas bare for `BOSATT_UTLAND` når PGI ikke er hentet tidligere. Da kan forbehandlingen kopieres til revurdering uten PGI-rad; ingen anslått verdi settes inn.
 
-| Begrep | Forklaring |
-|---|---|
-| `inntektsaar` | Året vi gjør opp (f.eks. 2024). Etteroppgjøret behandles påfølgende år. |
-| `Etteroppgjoer` | Overordnet statussporingsobjekt – ett per sak per inntektsår. |
-| `EtteroppgjoerForbehandling` | Arbeidsobjektet der saksbehandler behandler etteroppgjøret og der etteroppgjørsdata lagres. |
-| Forhåndsvarsel | Brev til bruker med beregnet avvik og faktisk inntekt. Svarfrist 1 måned. |
-| PGI | Pensjonsgivende inntekt fra Sigrun – eneste juridisk korrekte grunnlag for beregningen. |
-| A-inntekt | Detaljert inntektsdata fra A-ordningen – vises til saksbehandler som referanse, brukes IKKE i beregningen. |
+## Trigger og forbehandling
 
-## Trigger
+Skatteoppgjørhendelser fra Skatteetaten hentes via feature-togglet, cursor-basert Sigrun-polling (`LesSkatteoppgjoerHendelserJobService`).
+En desemberjobb setter `MANGLER_SKATTEOPPGJOER` og oppretter oppgave med `mottattSkatteoppgjoer = false` for saker uten oppgjør.
 
-Skatteoppgjørhendelser fra Skatteetaten (via Sigrun) mottas gjennom polling (feature-togglet). Saker som ikke har mottatt skatteoppgjør innen desember fanges opp av en jobb som setter status `MANGLER_SKATTEOPPGJOER` og oppretter oppgave med flagg `mottattSkatteoppgjoer = false`.
+1. Forbehandlingen henter PGI og A-inntekt.
+2. Saksbehandler fastsetter inntekt via `EtteroppgjoerForbehandlingService.lagreOgBeregnFaktiskInntekt`, som kaller `beregningKlient.beregnAvkortingFaktiskInntekt`.
+3. Beregningen returnerer `BeregnetEtteroppgjoerResultat`, som lagres på forbehandlingen.
+4. Bruker får informasjonsbrev uten avvik, ellers forhåndsvarsel med avvik og faktisk inntekt. Ferdigstilling setter `VENTER_PAA_SVAR`.
 
-## Inntektskilder – PGI vs. A-inntekt
+Forbehandlingen viser forventet vedtaksutfall til saksbehandler og bruker, men er ikke selv et vedtak.
+Svarfristen i prod er én måned (`EN_MND`): tre lovfestede uker og postgang. Test bruker `ETT_MINUTT`/`FEM_MINUTT`.
+Avbrutt forbehandling setter etteroppgjøret tilbake til `MOTTATT_SKATTEOPPGJOER` og kan ikke gjenopptas; ny må opprettes.
 
-Data hentes fra to kilder, men begge er referansepunkter – **ingen er fasit**. Saksbehandler fastsetter faktisk inntekt.
+## Revurdering og tilbakemelding
 
-**PGI (Sigrun)** – aggregerte årsbeløp per inntektstype etter skatteloven. Eneste juridisk korrekte grunnlag for beregningen.
+`EtteroppgjoerRevurderingService.opprettEtteroppgjoerRevurdering` kopierer ferdigstilt forbehandling med `kopierOgLagreNyForbehandling`.
+Revurderingens `relatertBehandlingId` peker på kopien. `kopierFaktiskInntekt` kopierer inntekten og utløser beregning.
+Kopien (`kopiertFra != null`) er datakontainer uten egen oppgave og ferdigstilles automatisk ved iverksetting.
 
-Ved opprettelse av forbehandling stopper tekniske feil fra Sigrun opprettelsen. Manglende PGI (404) godtas bare når saken er `BOSATT_UTLAND` og PGI ikke er hentet tidligere. Slike forbehandlinger kan kopieres til revurdering uten PGI-rad; det settes ikke inn en anslått verdi.
+Saksbehandler korrigerer inntekt etter brukers svar via `lagreOgBeregnFaktiskInntekt` på den tilknyttede forbehandlingen, ikke direkte på revurderingen.
+Ved `endringErTilUgunstForBruker = JA` avsluttes revurderingen, og en ny forbehandling opprettes fra bunnen. Nytt forhåndsvarsel med oppdaterte tall er et lovkrav.
 
-**A-ordningen** – detaljerte enkeltutbetalinger med dato, arbeidsgiver og metadata. Bredere inntektsbegrep, inkl. ikke-pensjonsgivende poster. Kun visning for saksbehandler.
+Vedtaket fastsetter etterbetaling, tilbakekreving eller ingen endring og følger vanlig flyt: fatte, attestere, iverksette.
+`EtteroppgjoerGrense` bestemmer utfallet, ikke om revurdering opprettes.
 
-Disse kildene er ikke direkte sammenlignbare – PGI er pensjonsgivende inntekt per skatteloven, A-inntekt dekker et videre spekter av utbetalinger.
+## Dødsfall
 
-## Forbehandling vs. revurdering
+| Tidspunkt          | Håndtering                                                                                                                     |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
+| I inntektsåret     | Ingen etteroppgjør; ferdigstilles uten brev                                                                                    |
+| Etter inntektsåret | Normalt oppgjør, men tilbakekreving overstyres til `INGEN_ENDRING` etter Navs policy om dødsbo. Etterbetaling går til dødsboet |
 
-Forbehandlingen er et *preview* av det endelige vedtaket – den viser saksbehandler og bruker hva utfallet vil bli, men er ikke et vedtak i seg selv.
+## Innganger i koden
 
-Når revurdering opprettes, kopieres den ferdigstilte forbehandlingen (`kopiertFra != null`). Kopien er datakontainer for revurderingen, har ingen oppgave, og ferdigstilles automatisk ved iverksettelse.
+| Klasse i `etterlatte-behandling`    | Ansvar                                             |
+| ----------------------------------- | -------------------------------------------------- |
+| `EtteroppgjoerService`              | Opprettelse, oppdatering og statusoverganger       |
+| `EtteroppgjoerForbehandlingService` | Opprette, beregne og ferdigstille forbehandling    |
+| `EtteroppgjoerRevurderingService`   | Opprette revurdering fra ferdigstilt forbehandling |
+| `PensjonsgivendeInntektService`     | PGI fra Sigrun                                     |
+| `InntektskomponentService`          | A-inntekt fra Inntektskomponenten                  |
 
-**Endring til ugunst**: Hvis saksbehandler registrerer at brukers svar gir endring til ugunst (`endringErTilUgunstForBruker = JA`) → revurderingen avsluttes og ny forbehandling opprettes fra bunnen. Bruker må få nytt forhåndsvarsel med oppdaterte tall (lovkrav).
-
-**Avbrutt forbehandling**: Tilbakestiller etteroppgjøret til `MOTTATT_SKATTEOPPGJOER`. Kan ikke gjenopptas – saksbehandler må opprette ny.
-
-## Spesialtilfeller
-
-**Dødsfall i inntektsåret** – ingen etteroppgjør, ferdigstilles uten brev.
-
-**Dødsfall etter inntektsåret** – etteroppgjøret gjennomføres normalt, men tilbakekreving overstyres til `INGEN_ENDRING` (NAV-policy: uhensiktsmessig å kreve fra dødsbo). Etterbetaling utbetales til dødsboet.
-
-**Svarfrist** – produksjon: 1 måned (`EN_MND`) = 3 uker lovfestet + postgang. Test: `ETT_MINUTT`/`FEM_MINUTT`.
-
-## Nøkkelklasser
-
-- `EtteroppgjoerService` (`etterlatte-behandling`) – oppretter og oppdaterer etteroppgjør, koordinerer statusoverganger
-- `EtteroppgjoerForbehandlingService` (`etterlatte-behandling`) – oppretter, beregner og ferdigstiller forbehandlinger
-- `EtteroppgjoerRevurderingService` (`etterlatte-behandling`) – oppretter revurdering basert på ferdigstilt forbehandling
-- `PensjonsgivendeInntektService` (`etterlatte-behandling`) – henter PGI fra Sigrun
-- `InntektskomponentService` (`etterlatte-behandling`) – henter A-inntekt fra A-ordningen
-- `EtteroppgjoerService` (`etterlatte-beregning`) – beregner avvik mellom faktisk og utbetalt (se [beregning.md](beregning.md))
-
-## Avhengigheter
-
-**Kaller:**
-- `etterlatte-beregning` – `beregnAvkortingForbehandling`, se [beregning.md](beregning.md)
-- Sigrun – PGI via polling (`LesSkatteoppgjoerHendelserJobService`, cursor-basert)
-- Inntektskomponenten – A-inntekt
-
-**Lytter på:** Skatteoppgjørhendelser via polling (feature-togglet)
+`EtteroppgjoerService` i beregningsdomenet beregner avvik mellom faktisk og utbetalt stønad via `beregnAvkortingForbehandling`.
+Kallene går til `etterlatte-beregning` i manifestoppsettet; se [migreringsstatus](beregning-migrering.md) før du antar at kopiert kode er aktiv.

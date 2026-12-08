@@ -239,7 +239,7 @@ class BehandlingStatusServiceImpl(
 
         oppgaveService.tilAttestering(
             referanse = vedtak.sakIdOgReferanse.referanse,
-            type = OppgaveType.fra(behandling.type),
+            type = OppgaveType.fra(behandling.type, behandling.revurderingsaarsak()),
             merknad = merknad,
         )
     }
@@ -290,7 +290,7 @@ class BehandlingStatusServiceImpl(
 
         oppgaveService.ferdigstillOppgaveUnderBehandling(
             referanse = vedtak.sakIdOgReferanse.referanse,
-            type = OppgaveType.fra(behandling.type),
+            type = OppgaveType.fra(behandling.type, behandling.revurderingsaarsak()),
             saksbehandler = brukerTokenInfo,
             merknad = "${vedtak.vedtakType.tilLesbarString()}: ${vedtak.vedtakHendelse.kommentar ?: ""}. Attestant: ${
                 hentSaksbehandlerNavn(
@@ -316,7 +316,7 @@ class BehandlingStatusServiceImpl(
 
         oppgaveService.tilUnderkjent(
             referanse = vedtak.sakIdOgReferanse.referanse,
-            type = OppgaveType.fra(behandling.type),
+            type = OppgaveType.fra(behandling.type, behandling.revurderingsaarsak()),
             merknad =
                 vedtak.vedtakHendelse.let {
                     listOfNotNull(it.valgtBegrunnelse, it.kommentar).joinToString(separator = ": ")

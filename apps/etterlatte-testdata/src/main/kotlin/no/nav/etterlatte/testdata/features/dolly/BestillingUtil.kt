@@ -33,7 +33,8 @@ fun generererBestilling(bestilling: BestillingRequest): String {
         bestilling.antall,
     ) + barnListe +
         bestillingTemplateEnd(
-            LocalDateTime.now().minusDays(bestilling.antallDagerSidenDoedsfall.toLong()),
+            bestilling.doedsdato?.atStartOfDay()
+                ?: LocalDateTime.now().minusDays(bestilling.antallDagerSidenDoedsfall.toLong()),
             bestilling.gjenlevendeAlder,
         )
 }

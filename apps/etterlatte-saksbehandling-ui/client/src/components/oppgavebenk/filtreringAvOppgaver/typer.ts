@@ -53,6 +53,7 @@ export const OPPGAVETYPEFILTER: Record<OppgavetypeFilterKeys, string> = {
   visAlle: 'Vis alle',
   FOERSTEGANGSBEHANDLING: 'Førstegangsbehandling',
   REVURDERING: 'Revurdering',
+  FORLENGET_OMS: 'Forlenget omstillingsstønad',
   VURDER_KONSEKVENS: 'Hendelse',
   MANGLER_SOEKNAD: 'Mangler søknad',
   KRAVPAKKE_UTLAND: 'Kravpakke utland',

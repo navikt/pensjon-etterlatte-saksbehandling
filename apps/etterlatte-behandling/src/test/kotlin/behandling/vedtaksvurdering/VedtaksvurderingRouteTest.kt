@@ -22,6 +22,7 @@ import io.mockk.every
 import io.mockk.just
 import io.mockk.mockk
 import io.mockk.runs
+import io.mockk.verify
 import kotlinx.coroutines.asContextElement
 import no.nav.etterlatte.Context
 import no.nav.etterlatte.DatabaseExtension
@@ -34,6 +35,7 @@ import no.nav.etterlatte.behandling.vedtaksvurdering.routes.klagevedtakRoute
 import no.nav.etterlatte.behandling.vedtaksvurdering.routes.vedtaksvurderingRoute
 import no.nav.etterlatte.behandling.vedtaksvurdering.service.VedtakBehandlingService
 import no.nav.etterlatte.behandling.vedtaksvurdering.service.VedtakKlageService
+import no.nav.etterlatte.behandling.vedtaksvurdering.service.VedtaksdataEndretUnderveis
 import no.nav.etterlatte.behandling.vedtaksvurdering.service.VedtaksvurderingRapidService
 import no.nav.etterlatte.behandling.vedtaksvurdering.service.VedtaksvurderingService
 import no.nav.etterlatte.brev.BrevService
@@ -62,6 +64,7 @@ import no.nav.etterlatte.libs.common.vedtak.VedtakFattet
 import no.nav.etterlatte.libs.common.vedtak.VedtakInnholdDto
 import no.nav.etterlatte.libs.common.vedtak.VedtakSammendragDto
 import no.nav.etterlatte.libs.common.vedtak.VedtakStatus
+import no.nav.etterlatte.libs.common.vilkaarsvurdering.VilkaarsvurderingUtfall
 import no.nav.etterlatte.nyKontekstMedBrukerOgDatabase
 import no.nav.etterlatte.vedtaksvurdering.VedtakOgRapid
 import no.nav.security.mock.oauth2.MockOAuth2Server
@@ -72,6 +75,10 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestInstance
 import org.junit.jupiter.api.extension.ExtendWith
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.ValueSource
+import org.postgresql.util.PSQLException
+import org.postgresql.util.PSQLState
 import tools.jackson.module.kotlin.readValue
 import java.math.BigDecimal
 import java.time.LocalDate
@@ -90,6 +97,13 @@ internal class VedtaksvurderingRouteTest(
     private val rapidService: VedtaksvurderingRapidService = mockk()
     private val brevService: BrevService = mockk(relaxed = true)
     private val mockOAuth2Server = MockOAuth2Server()
+    private val eksterneVedtaksdata =
+        EksterneVedtaksdata(
+            vilkaarsvurderingUtfall = VilkaarsvurderingUtfall.OPPFYLT,
+            beregningOgAvkorting = null,
+            etteroppgjoerResultat = null,
+            behandlingsopplysninger = mockk(),
+        )
 
     private val user: SaksbehandlerMedEnheterOgRoller = mockk()
     private lateinit var context: Context
@@ -380,7 +394,8 @@ internal class VedtaksvurderingRouteTest(
     @Test
     fun `skal opprette eller oppdatere vedtak`() {
         val opprettetVedtak = vedtak()
-        coEvery { vedtakBehandlingService.opprettEllerOppdaterVedtak(any(), any()) } returns opprettetVedtak
+        coEvery { vedtakBehandlingService.hentEksterneVedtaksdata(any(), any()) } returns eksterneVedtaksdata
+        coEvery { vedtakBehandlingService.opprettEllerOppdaterVedtak(any(), any(), any()) } returns opprettetVedtak
 
         withTestApplication(context) { client ->
 
@@ -418,8 +433,72 @@ internal class VedtaksvurderingRouteTest(
             }
 
             coVerify(exactly = 1) {
-                vedtakBehandlingService.opprettEllerOppdaterVedtak(any(), match { it.ident() == SAKSBEHANDLER_1 })
+                vedtakBehandlingService.hentEksterneVedtaksdata(any(), match { it.ident() == SAKSBEHANDLER_1 })
+                vedtakBehandlingService.opprettEllerOppdaterVedtak(
+                    any(),
+                    match { it.ident() == SAKSBEHANDLER_1 },
+                    eksterneVedtaksdata,
+                )
             }
+        }
+    }
+
+    @Test
+    fun `skal proeve paa nytt ved serialiseringsfeil naar vedtak opprettes for simulering`() {
+        val behandlingId = UUID.randomUUID()
+        val opprettetVedtak = vedtak(behandlingId = behandlingId)
+        every { vedtaksvurderingService.hentVedtakMedBehandlingId(behandlingId) } returns null
+        coEvery { vedtakBehandlingService.hentEksterneVedtaksdata(behandlingId, any()) } returns eksterneVedtaksdata
+        every { vedtakBehandlingService.opprettEllerOppdaterVedtak(behandlingId, any(), eksterneVedtaksdata) } throws
+            PSQLException("could not serialize access", PSQLState.SERIALIZATION_FAILURE) andThen opprettetVedtak
+
+        withTestApplication(context) { client ->
+            val vedtak =
+                client
+                    .post("/api/vedtak/$behandlingId/simulering") {
+                        header(HttpHeaders.ContentType, ContentType.Application.Json.toString())
+                        header(HttpHeaders.Authorization, "Bearer $saksbehandlerToken")
+                    }.let {
+                        it.status shouldBe HttpStatusCode.OK
+                        deserialize<VedtakDto>(it.bodyAsText())
+                    }
+
+            vedtak.id shouldBe opprettetVedtak.id
+            verify(exactly = 1) { vedtaksvurderingService.hentVedtakMedBehandlingId(behandlingId) }
+            coVerify(exactly = 1) { vedtakBehandlingService.hentEksterneVedtaksdata(behandlingId, any()) }
+            verify(exactly = 2) {
+                vedtakBehandlingService.opprettEllerOppdaterVedtak(behandlingId, any(), eksterneVedtaksdata)
+            }
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = ["simulering", "upsert"])
+    fun `skal be saksbehandler proeve igjen naar vedtaksdata endres`(endpoint: String) {
+        val behandlingId = UUID.randomUUID()
+        if (endpoint == "simulering") {
+            every { vedtaksvurderingService.hentVedtakMedBehandlingId(behandlingId) } returns null
+        }
+        coEvery { vedtakBehandlingService.hentEksterneVedtaksdata(behandlingId, any()) } returns eksterneVedtaksdata
+        every { vedtakBehandlingService.opprettEllerOppdaterVedtak(behandlingId, any(), eksterneVedtaksdata) } throws
+            VedtaksdataEndretUnderveis()
+
+        withTestApplication(context) { client ->
+            val response =
+                client.post("/api/vedtak/$behandlingId/$endpoint") {
+                    header(HttpHeaders.Authorization, "Bearer $saksbehandlerToken")
+                }
+            response.status shouldBe HttpStatusCode.BadRequest
+            val feil = objectMapper.readTree(response.bodyAsText())
+            feil["code"].asText() shouldBe "VEDTAKSDATA_ENDRET_UNDERVEIS"
+            feil["detail"].asText() shouldBe VedtaksdataEndretUnderveis().detail
+        }
+        if (endpoint == "simulering") {
+            verify(exactly = 1) { vedtaksvurderingService.hentVedtakMedBehandlingId(behandlingId) }
+        }
+        coVerify(exactly = 1) { vedtakBehandlingService.hentEksterneVedtaksdata(behandlingId, any()) }
+        verify(exactly = 1) {
+            vedtakBehandlingService.opprettEllerOppdaterVedtak(behandlingId, any(), eksterneVedtaksdata)
         }
     }
 

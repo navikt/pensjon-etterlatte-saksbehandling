@@ -80,7 +80,7 @@ internal class VilkaarsvurderingDaoTest(
         val opprettet = vilkaarsvurderingDao.opprettVilkaarsvurdering(utenVirkningstidspunkt)
 
         opprettet.virkningstidspunkt shouldBe null
-        vilkaarsvurderingDao.hent(opprettet.behandlingId) shouldBe utenVirkningstidspunkt
+        vilkaarsvurderingDao.hent(opprettet.behandlingId) shouldBe opprettet
 
         val avslag = vilkaarsvurderingResultat.copy(utfall = VilkaarsvurderingUtfall.IKKE_OPPFYLT)
         val vurdert =

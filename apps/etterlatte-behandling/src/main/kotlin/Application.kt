@@ -61,6 +61,8 @@ import no.nav.etterlatte.libs.ktor.initialisering.initEmbeddedServer
 import no.nav.etterlatte.libs.ktor.initialisering.runEngine
 import no.nav.etterlatte.libs.ktor.restModule
 import no.nav.etterlatte.libs.ktor.token.brukerTokenInfo
+import no.nav.etterlatte.modules.trygdetid.avtale.avtale
+import no.nav.etterlatte.modules.trygdetid.trygdetid
 import no.nav.etterlatte.modules.vilkaarsvurdering.aldersovergang
 import no.nav.etterlatte.modules.vilkaarsvurdering.vilkaarsvurdering
 import no.nav.etterlatte.oppgave.oppgaveRoutes
@@ -74,8 +76,6 @@ import no.nav.etterlatte.sak.sakWebRoutes
 import no.nav.etterlatte.saksbehandler.saksbehandlerRoutes
 import no.nav.etterlatte.tilgangsstyring.PluginConfiguration
 import no.nav.etterlatte.tilgangsstyring.SpesialTilgangPlugin
-import no.nav.etterlatte.trygdetid.avtale.avtale
-import no.nav.etterlatte.trygdetid.trygdetid
 import org.slf4j.Logger
 import javax.sql.DataSource
 

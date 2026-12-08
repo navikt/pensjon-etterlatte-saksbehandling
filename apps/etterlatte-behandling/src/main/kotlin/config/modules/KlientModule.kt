@@ -48,8 +48,8 @@ import no.nav.etterlatte.libs.ktor.httpClientClientCredentials
 import no.nav.etterlatte.modules.beregning.klienter.BeregningCrudKlient
 import no.nav.etterlatte.oppgaveGosys.GosysOppgaveKlient
 import no.nav.etterlatte.oppgaveGosys.GosysOppgaveKlientImpl
-import no.nav.etterlatte.trygdetid.klienter.PesysKlient as TrygdetidPesysKlient
-import no.nav.etterlatte.trygdetid.klienter.PesysKlientImpl as TrygdetidPesysKlientImpl
+import no.nav.etterlatte.modules.trygdetid.klienter.PesysKlient as TrygdetidPesysKlient
+import no.nav.etterlatte.modules.trygdetid.klienter.PesysKlientImpl as TrygdetidPesysKlientImpl
 
 class KlientModule(
     private val config: Config,

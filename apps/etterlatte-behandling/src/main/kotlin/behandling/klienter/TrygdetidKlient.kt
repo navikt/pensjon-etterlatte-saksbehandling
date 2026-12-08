@@ -2,8 +2,8 @@ package no.nav.etterlatte.behandling.klienter
 
 import no.nav.etterlatte.libs.common.trygdetid.TrygdetidDto
 import no.nav.etterlatte.libs.ktor.token.BrukerTokenInfo
-import no.nav.etterlatte.trygdetid.TrygdetidService
-import no.nav.etterlatte.trygdetid.toDto
+import no.nav.etterlatte.modules.trygdetid.TrygdetidService
+import no.nav.etterlatte.modules.trygdetid.toDto
 import java.util.UUID
 
 interface TrygdetidKlient {

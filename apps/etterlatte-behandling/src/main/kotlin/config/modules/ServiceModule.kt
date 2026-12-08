@@ -46,6 +46,11 @@ import no.nav.etterlatte.inntektsjustering.selvbetjening.InntektsjusteringSelvbe
 import no.nav.etterlatte.kafka.KafkaProdusent
 import no.nav.etterlatte.kodeverk.KodeverkService
 import no.nav.etterlatte.libs.common.Miljoevariabler
+import no.nav.etterlatte.modules.trygdetid.TrygdetidBeregningService
+import no.nav.etterlatte.modules.trygdetid.TrygdetidService
+import no.nav.etterlatte.modules.trygdetid.TrygdetidServiceImpl
+import no.nav.etterlatte.modules.trygdetid.avtale.AvtaleService
+import no.nav.etterlatte.modules.trygdetid.klienter.VedtaksvurderingKlientAdapter
 import no.nav.etterlatte.modules.vilkaarsvurdering.service.VilkaarsvurderingService
 import no.nav.etterlatte.oppgave.OppgaveService
 import no.nav.etterlatte.oppgave.kommentar.OppgaveKommentarService
@@ -56,11 +61,6 @@ import no.nav.etterlatte.sak.TilgangServiceSjekkerImpl
 import no.nav.etterlatte.saksbehandler.SaksbehandlerService
 import no.nav.etterlatte.saksbehandler.SaksbehandlerServiceImpl
 import no.nav.etterlatte.tilgangsstyring.OppdaterTilgangService
-import no.nav.etterlatte.trygdetid.TrygdetidBeregningService
-import no.nav.etterlatte.trygdetid.TrygdetidService
-import no.nav.etterlatte.trygdetid.TrygdetidServiceImpl
-import no.nav.etterlatte.trygdetid.avtale.AvtaleService
-import no.nav.etterlatte.trygdetid.klienter.VedtaksvurderingKlientAdapter
 
 class ServiceModule(
     private val daoModule: DaoModule,

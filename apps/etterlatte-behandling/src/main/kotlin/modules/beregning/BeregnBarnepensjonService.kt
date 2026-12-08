@@ -47,9 +47,9 @@ import no.nav.etterlatte.modules.beregning.regler.finnAnvendtRegelverkBarnepensj
 import no.nav.etterlatte.modules.beregning.regler.finnAnvendtTrygdetid
 import no.nav.etterlatte.modules.beregning.regler.finnAvdodeForeldre
 import no.nav.etterlatte.modules.beregning.regler.finnHarForeldreloessats
+import no.nav.etterlatte.modules.trygdetid.TrygdetidService
+import no.nav.etterlatte.modules.trygdetid.toDto
 import no.nav.etterlatte.modules.vilkaarsvurdering.service.VilkaarsvurderingService
-import no.nav.etterlatte.trygdetid.TrygdetidService
-import no.nav.etterlatte.trygdetid.toDto
 import org.slf4j.LoggerFactory
 import java.time.LocalDate
 import java.time.Month

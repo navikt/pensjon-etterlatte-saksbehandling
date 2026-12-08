@@ -2,6 +2,7 @@ package no.nav.etterlatte.libs.common.oppgave
 
 import no.nav.etterlatte.libs.common.Enhetsnummer
 import no.nav.etterlatte.libs.common.behandling.BehandlingType
+import no.nav.etterlatte.libs.common.behandling.Revurderingaarsak
 import no.nav.etterlatte.libs.common.behandling.SakType
 import no.nav.etterlatte.libs.common.sak.Sak
 import no.nav.etterlatte.libs.common.sak.SakId
@@ -51,6 +52,7 @@ data class OppgaveIntern(
             listOf(
                 OppgaveType.FOERSTEGANGSBEHANDLING,
                 OppgaveType.REVURDERING,
+                OppgaveType.FORLENGET_OMS,
                 OppgaveType.KRAVPAKKE_UTLAND,
                 OppgaveType.TILBAKEKREVING,
                 OppgaveType.KLAGE,
@@ -108,6 +110,7 @@ enum class OppgaveKilde {
 enum class OppgaveType {
     FOERSTEGANGSBEHANDLING,
     REVURDERING,
+    FORLENGET_OMS,
     VURDER_KONSEKVENS,
     GOSYS,
     KRAVPAKKE_UTLAND,
@@ -134,17 +137,25 @@ enum class OppgaveType {
     ;
 
     companion object {
-        fun fra(behandlingType: BehandlingType) =
-            when (behandlingType) {
-                BehandlingType.FØRSTEGANGSBEHANDLING -> FOERSTEGANGSBEHANDLING
-                BehandlingType.REVURDERING -> REVURDERING
+        fun fra(
+            behandlingType: BehandlingType,
+            revurderingsaarsak: Revurderingaarsak? = null,
+        ) = when (behandlingType) {
+            BehandlingType.FØRSTEGANGSBEHANDLING -> {
+                FOERSTEGANGSBEHANDLING
             }
+
+            BehandlingType.REVURDERING -> {
+                if (revurderingsaarsak == Revurderingaarsak.FORLENGET_OMS) FORLENGET_OMS else REVURDERING
+            }
+        }
     }
 
     fun senderStatistikk(): Boolean =
         when (this) {
             FOERSTEGANGSBEHANDLING,
             REVURDERING,
+            FORLENGET_OMS,
             KLAGE,
             TILBAKEKREVING,
             -> true

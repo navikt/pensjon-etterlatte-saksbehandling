@@ -29,7 +29,7 @@ Oversetter iverksatte vedtak til utbetalinger i Oppdragssystemet (OS), håndtere
 - `UtbetalingService` – kjernetjeneste for livssyklushåndtering av utbetalinger
 - `KvitteringMottaker` – poller MQ-kø for kvitteringer fra Oppdrag
 - `GrensesnittsavstemmingService` – daglig avstemmingsjobb
-- `SimuleringOsService` – simulerer utbetaling mot Oppdrag
+- `SimuleringOsService` – simulerer utbetaling mot Oppdrag. Simuleringen kaller `POST /api/vedtak/{id}/simulering` i `etterlatte-behandling`, som oppretter eller oppdaterer vedtaket mens behandlingen er under arbeid. Den kan derfor kollidere med `upsert` fra «Neste»-knappen. Begge rutene henter dataene fra beregning (`hentEksterneVedtaksdata`) før skrivetransaksjonen åpnes, og bruker `withSerializableRetry` rundt den korte skrivingen.
 - `KonsistensavstemmingServic` - månedlig avstemmingsjobb
 
 ## Avhengigheter

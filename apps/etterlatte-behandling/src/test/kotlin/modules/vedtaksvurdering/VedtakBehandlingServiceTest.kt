@@ -16,10 +16,15 @@ import io.mockk.runs
 import io.mockk.slot
 import io.mockk.spyk
 import io.mockk.verify
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.asContextElement
+import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
 import kotliquery.queryOf
 import no.nav.etterlatte.ConnectionAutoclosingTest
 import no.nav.etterlatte.DatabaseExtension
+import no.nav.etterlatte.Kontekst
+import no.nav.etterlatte.Self
 import no.nav.etterlatte.behandling.BehandlingService
 import no.nav.etterlatte.behandling.BehandlingStatusService
 import no.nav.etterlatte.behandling.domain.Behandling
@@ -27,7 +32,12 @@ import no.nav.etterlatte.behandling.etteroppgjoer.revurdering.EtteroppgjoerRevur
 import no.nav.etterlatte.behandling.klienter.BeregningKlient
 import no.nav.etterlatte.behandling.klienter.TrygdetidKlient
 import no.nav.etterlatte.behandling.sakId1
+import no.nav.etterlatte.common.ConnectionAutoclosingImpl
+import no.nav.etterlatte.common.DatabaseContext
 import no.nav.etterlatte.grunnbeloep.Grunnbeloep
+import no.nav.etterlatte.grunnlag.UlikVersjonGrunnlag
+import no.nav.etterlatte.inTransaction
+import no.nav.etterlatte.lagContext
 import no.nav.etterlatte.libs.common.Regelverk
 import no.nav.etterlatte.libs.common.Vedtaksloesning
 import no.nav.etterlatte.libs.common.behandling.BehandlingOpprinnelse
@@ -56,6 +66,7 @@ import no.nav.etterlatte.libs.common.tidspunkt.Tidspunkt
 import no.nav.etterlatte.libs.common.trygdetid.GrunnlagOpplysningerDto
 import no.nav.etterlatte.libs.common.trygdetid.OpplysningerDifferanse
 import no.nav.etterlatte.libs.common.trygdetid.TrygdetidDto
+import no.nav.etterlatte.libs.common.vedtak.Attestasjon
 import no.nav.etterlatte.libs.common.vedtak.UtbetalingsperiodeType
 import no.nav.etterlatte.libs.common.vedtak.VedtakFattet
 import no.nav.etterlatte.libs.common.vedtak.VedtakInnholdDto
@@ -69,9 +80,12 @@ import no.nav.etterlatte.libs.testdata.grunnlag.GJENLEVENDE_FOEDSELSNUMMER
 import no.nav.etterlatte.libs.testdata.grunnlag.SOEKER_FOEDSELSNUMMER
 import no.nav.etterlatte.modules.vedtaksvurdering.klienter.SamordningsKlient
 import no.nav.etterlatte.modules.vedtaksvurdering.routes.UnderkjennVedtakDto
+import no.nav.etterlatte.modules.vedtaksvurdering.routes.withSerializableRetry
 import no.nav.etterlatte.modules.vedtaksvurdering.service.KanskjeAlleredeUtfoertOppdatering
 import no.nav.etterlatte.modules.vedtaksvurdering.service.ManglerInntektForPaakrevdeAar
 import no.nav.etterlatte.modules.vedtaksvurdering.service.VedtakBehandlingService
+import no.nav.etterlatte.modules.vedtaksvurdering.service.VedtaksdataEndretUnderveis
+import no.nav.etterlatte.modules.vedtaksvurdering.service.VilkaarsvurderingEndretUnderveis
 import no.nav.etterlatte.modules.vedtaksvurdering.service.VirkningstidspunktEtterOpphoerException
 import no.nav.etterlatte.modules.vedtaksvurdering.service.VirkningstidspunktOgOpphoerFomPaaSammeDatoException
 import no.nav.etterlatte.modules.vilkaarsvurdering.service.BehandlingstilstandException
@@ -88,11 +102,15 @@ import org.junit.jupiter.api.assertThrows
 import org.junit.jupiter.api.extension.ExtendWith
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.EnumSource
+import org.junit.jupiter.params.provider.ValueSource
 import java.math.BigDecimal
 import java.time.Month
 import java.time.YearMonth
 import java.util.UUID
 import java.util.UUID.randomUUID
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicInteger
 import javax.sql.DataSource
 
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
@@ -119,19 +137,21 @@ internal class VedtakBehandlingServiceTest(
         coEvery { trygdetidKlientMock.hentTrygdetid(any(), any()) } returns trygdetidDtoUtenDiff()
 
         repository = spyk(VedtaksvurderingRepository(ConnectionAutoclosingTest(dataSource)))
-        service =
-            VedtakBehandlingService(
-                vedtaksvurderingRepository = repository,
-                beregningKlient = beregningKlientMock,
-                samordningsKlient = samordningsKlientMock,
-                trygdetidKlient = trygdetidKlientMock,
-                etteroppgjorRevurderingService = etteroppgjoerRevurderingService,
-                sakLesDao = sakLesDao,
-                vilkaarsvurderingService = vilkaarsvurderingService,
-                behandlingStatusService = behandlingStatusService,
-                behandlingService = behandlingService,
-            )
+        service = opprettService(repository)
     }
+
+    private fun opprettService(repository: VedtaksvurderingRepository) =
+        VedtakBehandlingService(
+            vedtaksvurderingRepository = repository,
+            beregningKlient = beregningKlientMock,
+            samordningsKlient = samordningsKlientMock,
+            trygdetidKlient = trygdetidKlientMock,
+            etteroppgjorRevurderingService = etteroppgjoerRevurderingService,
+            sakLesDao = sakLesDao,
+            vilkaarsvurderingService = vilkaarsvurderingService,
+            behandlingStatusService = behandlingStatusService,
+            behandlingService = behandlingService,
+        )
 
     @BeforeEach
     fun beforeEach() {
@@ -335,6 +355,255 @@ internal class VedtakBehandlingServiceTest(
         vedtak shouldNotBe null
         vedtak.status shouldBe VedtakStatus.OPPRETTET
     }
+
+    @Test
+    fun `skal bruke forhaandshentede vedtaksdata uten aa kalle beregning paa nytt`() {
+        val behandlingId = randomUUID()
+        val virkningstidspunkt = VIRKNINGSTIDSPUNKT_JAN_2023
+        mockDatabasedataForVedtak(behandlingId, virkningstidspunkt, VilkaarsvurderingUtfall.OPPFYLT)
+        val eksterneVedtaksdata =
+            EksterneVedtaksdata(
+                vilkaarsvurderingUtfall = VilkaarsvurderingUtfall.OPPFYLT,
+                beregningOgAvkorting =
+                    BeregningOgAvkorting(
+                        beregning = mockBeregning(virkningstidspunkt, behandlingId, Beregningstype.BP),
+                    ),
+                etteroppgjoerResultat = null,
+                behandlingsopplysninger = BehandlingsopplysningerForVedtak.fra(mockBehandling(virkningstidspunkt, behandlingId)),
+            )
+
+        val vedtak = service.opprettEllerOppdaterVedtak(behandlingId, saksbehandler, eksterneVedtaksdata)
+
+        vedtak.status shouldBe VedtakStatus.OPPRETTET
+        (vedtak.innhold as VedtakInnhold.Behandling).beregning shouldNotBe null
+        coVerify(exactly = 0) { beregningKlientMock.hentBeregning(any(), any()) }
+    }
+
+    @Test
+    fun `skal ikke skrive vedtak hvis vilkaarsvurderingen er endret etter at vedtaksdata ble hentet`() {
+        val behandlingId = randomUUID()
+        mockDatabasedataForVedtak(behandlingId, VIRKNINGSTIDSPUNKT_JAN_2023, VilkaarsvurderingUtfall.IKKE_OPPFYLT)
+        val eksterneVedtaksdata =
+            EksterneVedtaksdata(
+                vilkaarsvurderingUtfall = VilkaarsvurderingUtfall.OPPFYLT,
+                beregningOgAvkorting =
+                    BeregningOgAvkorting(
+                        beregning = mockBeregning(VIRKNINGSTIDSPUNKT_JAN_2023, behandlingId, Beregningstype.BP),
+                    ),
+                etteroppgjoerResultat = null,
+                behandlingsopplysninger =
+                    BehandlingsopplysningerForVedtak.fra(mockBehandling(VIRKNINGSTIDSPUNKT_JAN_2023, behandlingId)),
+            )
+
+        shouldThrow<VilkaarsvurderingEndretUnderveis> {
+            service.opprettEllerOppdaterVedtak(behandlingId, saksbehandler, eksterneVedtaksdata)
+        }
+        repository.hentVedtak(behandlingId) shouldBe null
+    }
+
+    private fun mockDatabasedataForVedtak(
+        behandlingId: UUID,
+        virkningstidspunkt: YearMonth,
+        vilkaarsvurderingUtfall: VilkaarsvurderingUtfall,
+    ) {
+        coEvery { behandlingService.hentDetaljertBehandling(any(), any()) } returns
+            mockBehandling(virkningstidspunkt, behandlingId)
+        every { sakLesDao.hentSak(any()) } returns
+            Sak(
+                ident = SAKSBEHANDLER_1,
+                sakType = SakType.BARNEPENSJON,
+                id = sakId1,
+                enhet = ENHET_1,
+                adressebeskyttelse = null,
+                erSkjermet = null,
+            )
+        every { vilkaarsvurderingService.hentVilkaarsvurderingDto(any()) } returns
+            mockVilkaarsvurdering(vilkaarsvurderingUtfall)
+        coEvery { trygdetidKlientMock.hentTrygdetid(any(), any()) } returns trygdetidDtoUtenDiff()
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = ["virkningstidspunkt", "opphoerFraOgMed", "revurderingInfo", "revurderingsaarsak", "relatertBehandlingId"])
+    fun `skal avvise gamle vedtaksdata naar behandlingsopplysninger endres`(felt: String) =
+        runBlocking<Unit>(Kontekst.asContextElement(lagContext(Self("vedtakstest"), DatabaseContext(dataSource)))) {
+            val behandlingId = randomUUID()
+            val fom = VIRKNINGSTIDSPUNKT_JAN_2024
+            mockDatabasedataForVedtak(behandlingId, fom, VilkaarsvurderingUtfall.OPPFYLT)
+            val behandling = mockBehandling(fom, behandlingId, opphoerFom = fom.plusMonths(12))
+            coEvery { behandlingService.hentDetaljertBehandling(any(), any()) } returns behandling
+            coEvery { beregningKlientMock.hentBeregning(any(), any()) } returns
+                mockBeregning(fom, behandlingId, beregningsperioder = listOf(mockBeregningsperiode(fom, fom.plusMonths(11))))
+            val skrivetjeneste = opprettService(VedtaksvurderingRepository(ConnectionAutoclosingImpl(dataSource)))
+            val eksterneData = skrivetjeneste.hentEksterneVedtaksdata(behandlingId, saksbehandler)
+
+            coEvery { behandlingService.hentDetaljertBehandling(any(), any()) } returns
+                when (felt) {
+                    "virkningstidspunkt" -> {
+                        behandling.copy(virkningstidspunkt = behandling.virkningstidspunkt!!.copy(dato = fom.plusMonths(1)))
+                    }
+
+                    "opphoerFraOgMed" -> {
+                        behandling.copy(opphoerFraOgMed = fom.plusMonths(6))
+                    }
+
+                    "revurderingInfo" -> {
+                        behandling.copy(revurderingInfo = RevurderingInfo.ForlengetOms(fom, fom.plusMonths(5)))
+                    }
+
+                    "revurderingsaarsak" -> {
+                        behandling.copy(revurderingsaarsak = Revurderingaarsak.ETTEROPPGJOER)
+                    }
+
+                    else -> {
+                        behandling.copy(relatertBehandlingId = randomUUID())
+                    }
+                }
+
+            shouldThrow<VedtaksdataEndretUnderveis> {
+                inTransaction { skrivetjeneste.opprettEllerOppdaterVedtak(behandlingId, saksbehandler, eksterneData) }
+            }
+            inTransaction { repository.hentVedtak(behandlingId) } shouldBe null
+            coVerify(exactly = 1) { beregningKlientMock.hentBeregning(any(), any()) }
+        }
+
+    @ParameterizedTest
+    @ValueSource(strings = ["beregning", "avkorting"])
+    fun `skal ikke overskrive et nyere vedtak med gamle eksterne data`(felt: String) =
+        runBlocking<Unit>(Kontekst.asContextElement(lagContext(Self("vedtakstest"), DatabaseContext(dataSource)))) {
+            val behandlingId = randomUUID()
+            val fom = VIRKNINGSTIDSPUNKT_JAN_2024
+            mockDatabasedataForVedtak(behandlingId, fom, VilkaarsvurderingUtfall.OPPFYLT)
+            coEvery { behandlingService.hentDetaljertBehandling(any(), any()) } returns
+                mockBehandling(fom, behandlingId, saktype = SakType.OMSTILLINGSSTOENAD)
+            every { sakLesDao.hentSak(any()) } returns mockk { every { sakType } returns SakType.OMSTILLINGSSTOENAD }
+            val beregning = mockBeregning(fom, behandlingId, Beregningstype.OMS)
+            coEvery { beregningKlientMock.hentBeregning(any(), any()) } returns beregning
+            coEvery { beregningKlientMock.hentAvkorting(any(), any()) } returns mockAvkorting(fom)
+            val skrivetjeneste = opprettService(VedtaksvurderingRepository(ConnectionAutoclosingImpl(dataSource)))
+            val eldreData = skrivetjeneste.hentEksterneVedtaksdata(behandlingId, saksbehandler)
+
+            if (felt == "beregning") {
+                coEvery { beregningKlientMock.hentBeregning(any(), any()) } returns
+                    mockBeregning(fom, behandlingId, Beregningstype.OMS)
+            } else {
+                coEvery { beregningKlientMock.hentAvkorting(any(), any()) } returns mockAvkorting(fom, ytelseEtterAvkorting = 75)
+            }
+            val nyereData = skrivetjeneste.hentEksterneVedtaksdata(behandlingId, saksbehandler)
+            val nyereVedtak =
+                inTransaction { skrivetjeneste.opprettEllerOppdaterVedtak(behandlingId, saksbehandler, nyereData) }
+
+            shouldThrow<VedtaksdataEndretUnderveis> {
+                inTransaction { skrivetjeneste.opprettEllerOppdaterVedtak(behandlingId, saksbehandler, eldreData) }
+            }
+            inTransaction { repository.hentVedtak(behandlingId) } shouldBe nyereVedtak
+        }
+
+    @ParameterizedTest
+    @ValueSource(booleans = [false, true])
+    fun `skal kontrollere vedtaksdata paa nytt etter en reell serialiseringskonflikt`(endretBeregning: Boolean) =
+        runBlocking<Unit>(Kontekst.asContextElement(lagContext(Self("vedtakstest"), DatabaseContext(dataSource)))) {
+            val behandlingId = randomUUID()
+            val fom = VIRKNINGSTIDSPUNKT_JAN_2024
+            mockDatabasedataForVedtak(behandlingId, fom, VilkaarsvurderingUtfall.OPPFYLT)
+            val behandling = mockBehandling(fom, behandlingId)
+            coEvery { behandlingService.hentDetaljertBehandling(any(), any()) } returns behandling
+            coEvery { beregningKlientMock.hentBeregning(any(), any()) } returns mockBeregning(fom, behandlingId)
+            val skriverepository = VedtaksvurderingRepository(ConnectionAutoclosingImpl(dataSource))
+            val skrivetjeneste = opprettService(skriverepository)
+            val opprinneligeData = skrivetjeneste.hentEksterneVedtaksdata(behandlingId, saksbehandler)
+            inTransaction { skrivetjeneste.opprettEllerOppdaterVedtak(behandlingId, saksbehandler, opprinneligeData) }
+            val eldreData = skrivetjeneste.hentEksterneVedtaksdata(behandlingId, saksbehandler)
+            coEvery { behandlingService.hentDetaljertBehandling(any(), any()) } returns behandling.copy(status = BehandlingStatus.BEREGNET)
+            if (endretBeregning) {
+                coEvery { beregningKlientMock.hentBeregning(any(), any()) } returns mockBeregning(fom, behandlingId)
+            }
+            val nyereData = skrivetjeneste.hentEksterneVedtaksdata(behandlingId, saksbehandler)
+            val eldreHarLest = CountDownLatch(1)
+            val nyereHarSkrevet = CountDownLatch(1)
+            val forsoek = AtomicInteger()
+
+            val eldreSkriving =
+                async(
+                    Dispatchers.IO +
+                        Kontekst.asContextElement(lagContext(Self("eldre-vedtakstest"), DatabaseContext(dataSource))),
+                ) {
+                    val skriv = {
+                        withSerializableRetry {
+                            inTransaction {
+                                if (forsoek.incrementAndGet() == 1) {
+                                    skriverepository.hentVedtak(behandlingId)
+                                    eldreHarLest.countDown()
+                                    nyereHarSkrevet.await(10, TimeUnit.SECONDS) shouldBe true
+                                }
+                                skrivetjeneste.opprettEllerOppdaterVedtak(behandlingId, saksbehandler, eldreData)
+                            }
+                        }
+                    }
+                    if (endretBeregning) {
+                        shouldThrow<VedtaksdataEndretUnderveis> { skriv() }
+                    } else {
+                        skriv()
+                    }
+                }
+
+            val nyereVedtak =
+                try {
+                    eldreHarLest.await(10, TimeUnit.SECONDS) shouldBe true
+                    inTransaction { skrivetjeneste.opprettEllerOppdaterVedtak(behandlingId, saksbehandler, nyereData) }
+                } finally {
+                    nyereHarSkrevet.countDown()
+                }
+            eldreSkriving.await()
+
+            forsoek.get() shouldBe 2
+            val innhold = inTransaction { skriverepository.hentVedtak(behandlingId) }!!.innhold as VedtakInnhold.Behandling
+            val nyereInnhold = nyereVedtak.innhold as VedtakInnhold.Behandling
+            innhold.beregning shouldBe nyereInnhold.beregning
+            innhold.utbetalingsperioder.map { it.copy(id = null) } shouldBe
+                nyereInnhold.utbetalingsperioder.map { it.copy(id = null) }
+            coVerify(exactly = 3) { beregningKlientMock.hentBeregning(any(), any()) }
+        }
+
+    @ParameterizedTest
+    @ValueSource(strings = ["grunnlagVersjon", "FATTET_VEDTAK", "ATTESTERT"])
+    fun `eksisterende kontroller skal stoppe ugyldig skriving med forhaandshentede data`(endring: String) =
+        runBlocking<Unit>(Kontekst.asContextElement(lagContext(Self("vedtakstest"), DatabaseContext(dataSource)))) {
+            val behandlingId = randomUUID()
+            val fom = VIRKNINGSTIDSPUNKT_JAN_2024
+            mockDatabasedataForVedtak(behandlingId, fom, VilkaarsvurderingUtfall.OPPFYLT)
+            coEvery { beregningKlientMock.hentBeregning(any(), any()) } returns mockBeregning(fom, behandlingId)
+            val skriverepository = VedtaksvurderingRepository(ConnectionAutoclosingImpl(dataSource))
+            val skrivetjeneste = opprettService(skriverepository)
+            val opprinneligeData = skrivetjeneste.hentEksterneVedtaksdata(behandlingId, saksbehandler)
+            inTransaction { skrivetjeneste.opprettEllerOppdaterVedtak(behandlingId, saksbehandler, opprinneligeData) }
+            val eksterneData = skrivetjeneste.hentEksterneVedtaksdata(behandlingId, saksbehandler)
+
+            if (endring == "grunnlagVersjon") {
+                val vilkaarsvurdering = mockVilkaarsvurdering()
+                every { vilkaarsvurdering.grunnlagVersjon } returns fellesGrunnlagVersjon + 1
+                every { vilkaarsvurderingService.hentVilkaarsvurderingDto(any()) } returns vilkaarsvurdering
+                shouldThrow<UlikVersjonGrunnlag> {
+                    inTransaction { skrivetjeneste.opprettEllerOppdaterVedtak(behandlingId, saksbehandler, eksterneData) }
+                }
+            } else {
+                val ferdigVedtak =
+                    inTransaction {
+                        val fattet = skriverepository.fattVedtak(behandlingId, VedtakFattet(SAKSBEHANDLER_1, ENHET_1, Tidspunkt.now()))
+                        if (endring == "ATTESTERT") {
+                            skriverepository.attesterVedtak(
+                                behandlingId,
+                                Attestasjon(SAKSBEHANDLER_2, ENHET_1, Tidspunkt.now()),
+                            )
+                        } else {
+                            fattet
+                        }
+                    }
+                shouldThrow<InternfeilException> {
+                    inTransaction { skrivetjeneste.opprettEllerOppdaterVedtak(behandlingId, saksbehandler, eksterneData) }
+                }
+                inTransaction { skriverepository.hentVedtak(behandlingId) } shouldBe ferdigVedtak
+            }
+        }
 
     @Test
     fun `vedtak for opphoer skal legge til opphor fra og med`() {

@@ -118,6 +118,7 @@ export const HandlingerForOppgave = ({
         )
       )
     case Oppgavetype.REVURDERING:
+    case Oppgavetype.FORLENGET_OMS:
       return (
         <>
           {erInnloggetSaksbehandlerOppgave && referanse && (

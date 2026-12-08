@@ -22,9 +22,11 @@ import no.nav.etterlatte.libs.ktor.route.BEHANDLINGID_CALL_PARAMETER
 import no.nav.etterlatte.libs.ktor.route.SAKID_CALL_PARAMETER
 import no.nav.etterlatte.libs.ktor.route.behandlingId
 import no.nav.etterlatte.libs.ktor.route.sakId
+import no.nav.etterlatte.libs.ktor.token.BrukerTokenInfo
 import no.nav.etterlatte.libs.ktor.token.brukerTokenInfo
 import no.nav.etterlatte.modules.vedtaksvurdering.InnvilgetPeriode
 import no.nav.etterlatte.modules.vedtaksvurdering.OppdaterSamordningsmelding
+import no.nav.etterlatte.modules.vedtaksvurdering.Vedtak
 import no.nav.etterlatte.modules.vedtaksvurdering.service.KanskjeAlleredeUtfoertOppdatering
 import no.nav.etterlatte.modules.vedtaksvurdering.service.VedtakBehandlingService
 import no.nav.etterlatte.modules.vedtaksvurdering.service.VedtaksvurderingRapidService
@@ -34,6 +36,7 @@ import no.nav.etterlatte.tilgangsstyring.kunAttestant
 import no.nav.etterlatte.tilgangsstyring.kunSkrivetilgang
 import org.slf4j.LoggerFactory
 import java.time.LocalDate
+import java.util.UUID
 
 fun Route.vedtaksvurderingRoute(
     vedtakService: VedtaksvurderingService,
@@ -163,8 +166,7 @@ fun Route.vedtaksvurderingRoute(
                     }
                 }
 
-                val vedtak =
-                    inTransaction { vedtakBehandlingService.opprettEllerOppdaterVedtak(behandlingId, brukerTokenInfo) }
+                val vedtak = opprettEllerOppdaterVedtak(vedtakBehandlingService, behandlingId, brukerTokenInfo)
                 call.respond(vedtak.toDto())
             }
         }
@@ -172,8 +174,7 @@ fun Route.vedtaksvurderingRoute(
         post("/{$BEHANDLINGID_CALL_PARAMETER}/upsert") {
             kunSkrivetilgang {
                 logger.info("Oppretter eller oppdaterer vedtak for behandling $behandlingId")
-                val nyttVedtak =
-                    inTransaction { vedtakBehandlingService.opprettEllerOppdaterVedtak(behandlingId, brukerTokenInfo) }
+                val nyttVedtak = opprettEllerOppdaterVedtak(vedtakBehandlingService, behandlingId, brukerTokenInfo)
                 call.respond(nyttVedtak.toDto())
             }
         }
@@ -364,6 +365,19 @@ fun Route.vedtaksvurderingRoute(
                         call.respond(HttpStatusCode.OK, sv.rapidInfo1.vedtak)
                     } ?: call.respond(vedtak.toDto())
             }
+        }
+    }
+}
+
+private suspend fun opprettEllerOppdaterVedtak(
+    vedtakBehandlingService: VedtakBehandlingService,
+    behandlingId: UUID,
+    brukerTokenInfo: BrukerTokenInfo,
+): Vedtak {
+    val eksterneVedtaksdata = vedtakBehandlingService.hentEksterneVedtaksdata(behandlingId, brukerTokenInfo)
+    return withSerializableRetry {
+        inTransaction {
+            vedtakBehandlingService.opprettEllerOppdaterVedtak(behandlingId, brukerTokenInfo, eksterneVedtaksdata)
         }
     }
 }

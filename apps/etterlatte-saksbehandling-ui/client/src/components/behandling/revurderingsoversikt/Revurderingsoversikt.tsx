@@ -139,7 +139,9 @@ export const Revurderingsoversikt = (props: { behandling: IDetaljertBehandling }
         <Familieforhold behandling={behandling} redigerbar={redigerbar} personopplysninger={personopplysninger} />
       </Box>
       <VStack paddingBlock="space-32" paddingInline="space-64 space-32" gap="space-32">
-        <Utlandstilknytning behandling={behandling} redigerbar={redigerbar} />
+        {behandling.revurderingsaarsak !== Revurderingaarsak.FORLENGET_OMS && (
+          <Utlandstilknytning behandling={behandling} redigerbar={redigerbar} />
+        )}
         {!!behandling.begrunnelse && (
           <>
             <Heading size="small">Begrunnelse</Heading>
@@ -185,7 +187,7 @@ export const Revurderingsoversikt = (props: { behandling: IDetaljertBehandling }
             <BoddEllerArbeidetUtlandet behandling={behandling} redigerbar={redigerbar} />
           </>
         )}
-        {behandling.sakType == SakType.OMSTILLINGSSTOENAD && (
+        {behandling.sakType == SakType.OMSTILLINGSSTOENAD && revurderingsaarsak !== Revurderingaarsak.FORLENGET_OMS && (
           <TidligereFamiliepleier behandling={behandling} redigerbar={redigerbar} />
         )}
         {revurderingsaarsak !== Revurderingaarsak.FORLENGET_OMS && (

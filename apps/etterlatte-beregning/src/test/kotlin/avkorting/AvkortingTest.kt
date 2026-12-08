@@ -548,6 +548,47 @@ internal class AvkortingTest {
             assertEquals(2024, kopiert.aarsoppgjoer.single().aar)
         }
 
+        @Test
+        fun `skal ikke ta med inntekt som starter i opphoersmaaneden`() {
+            val avkortingMedInntektsjusteringFraFebruar =
+                Avkorting(
+                    aarsoppgjoer =
+                        listOf(
+                            aarsoppgjoer2025.copy(
+                                inntektsavkorting =
+                                    listOf(
+                                        Inntektsavkorting(
+                                            avkortinggrunnlag(
+                                                periode = Periode(fom = YearMonth.of(2025, 1), tom = YearMonth.of(2025, 1)),
+                                            ),
+                                        ),
+                                        Inntektsavkorting(
+                                            avkortinggrunnlag(periode = Periode(fom = YearMonth.of(2025, 2), tom = null)),
+                                        ),
+                                    ),
+                            ),
+                        ),
+                )
+            val opphoerFom = YearMonth.of(2025, Month.FEBRUARY)
+
+            val beregnet =
+                avkortingMedInntektsjusteringFraFebruar
+                    .kopierAvkorting(opphoerFom)
+                    .beregnAvkorting(
+                        virkningstidspunkt = YearMonth.of(2025, Month.JANUARY),
+                        beregning = null,
+                        sanksjoner = emptyList(),
+                        opphoerFom = opphoerFom,
+                        brukNyeReglerAvkorting = true,
+                    )
+
+            with(beregnet.aarsoppgjoer.single()) {
+                inntektsavkorting().map { it.grunnlag.periode } shouldContainExactly
+                    listOf(Periode(fom = YearMonth.of(2025, 1), tom = YearMonth.of(2025, 1)))
+                avkortetYtelse.maxOf { it.periode.tom!! } shouldBe YearMonth.of(2025, 1)
+            }
+        }
+
         // TODO Etteroppgjør
     }
 

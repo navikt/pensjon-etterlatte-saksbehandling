@@ -123,49 +123,53 @@ data class Avkorting(
                             it.copy(
                                 id = UUID.randomUUID(),
                                 inntektsavkorting =
-                                    it.inntektsavkorting.map { inntektsavkorting ->
-                                        val tom =
-                                            inntektsavkorting.grunnlag.periode.tom
-                                                ?: opphoerFom?.let {
-                                                    if (opphoerFom.year > inntektsavkorting.grunnlag.periode.fom.year) {
-                                                        YearMonth.of(
-                                                            inntektsavkorting.grunnlag.periode.fom.year,
-                                                            Month.DECEMBER,
-                                                        )
-                                                    } else {
-                                                        opphoerFom.minusMonths(1)
+                                    it.inntektsavkorting
+                                        // Inntekter fra og med opphøret har ingen ytelse å avkorte, og ville fått tom før fom
+                                        .filter { inntektsavkorting ->
+                                            opphoerFom == null || inntektsavkorting.grunnlag.periode.fom < opphoerFom
+                                        }.map { inntektsavkorting ->
+                                            val tom =
+                                                inntektsavkorting.grunnlag.periode.tom
+                                                    ?: opphoerFom?.let {
+                                                        if (opphoerFom.year > inntektsavkorting.grunnlag.periode.fom.year) {
+                                                            YearMonth.of(
+                                                                inntektsavkorting.grunnlag.periode.fom.year,
+                                                                Month.DECEMBER,
+                                                            )
+                                                        } else {
+                                                            opphoerFom.minusMonths(1)
+                                                        }
                                                     }
-                                                }
-                                        inntektsavkorting.copy(
-                                            grunnlag =
-                                                inntektsavkorting.grunnlag.copy(
-                                                    id = UUID.randomUUID(),
-                                                    periode =
-                                                        inntektsavkorting.grunnlag.periode.copy(
-                                                            fom = inntektsavkorting.grunnlag.periode.fom,
-                                                            tom = tom,
-                                                        ),
-                                                    maanederInnvilget =
-                                                        inntektsavkorting.grunnlag.maanederInnvilget
-                                                            ?: fallbackMaanederInnvilget(
-                                                                inntektsavkorting,
-                                                                aarsoppgjoerFom,
+                                            inntektsavkorting.copy(
+                                                grunnlag =
+                                                    inntektsavkorting.grunnlag.copy(
+                                                        id = UUID.randomUUID(),
+                                                        periode =
+                                                            inntektsavkorting.grunnlag.periode.copy(
+                                                                fom = inntektsavkorting.grunnlag.periode.fom,
+                                                                tom = tom,
                                                             ),
-                                                ),
-                                            avkortingsperioder =
-                                                if (nullstillAvkortetYtelse) {
-                                                    emptyList()
-                                                } else {
-                                                    inntektsavkorting.avkortingsperioder
-                                                },
-                                            avkortetYtelseForventetInntekt =
-                                                if (nullstillAvkortetYtelse) {
-                                                    emptyList()
-                                                } else {
-                                                    inntektsavkorting.avkortetYtelseForventetInntekt
-                                                },
-                                        )
-                                    },
+                                                        maanederInnvilget =
+                                                            inntektsavkorting.grunnlag.maanederInnvilget
+                                                                ?: fallbackMaanederInnvilget(
+                                                                    inntektsavkorting,
+                                                                    aarsoppgjoerFom,
+                                                                ),
+                                                    ),
+                                                avkortingsperioder =
+                                                    if (nullstillAvkortetYtelse) {
+                                                        emptyList()
+                                                    } else {
+                                                        inntektsavkorting.avkortingsperioder
+                                                    },
+                                                avkortetYtelseForventetInntekt =
+                                                    if (nullstillAvkortetYtelse) {
+                                                        emptyList()
+                                                    } else {
+                                                        inntektsavkorting.avkortetYtelseForventetInntekt
+                                                    },
+                                            )
+                                        },
                                 avkortetYtelse =
                                     if (nullstillAvkortetYtelse) {
                                         emptyList()

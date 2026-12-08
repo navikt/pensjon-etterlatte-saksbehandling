@@ -130,8 +130,8 @@ class ForlengetOmsServiceTest(
                         Vilkaar(
                             hovedvilkaar =
                                 Delvilkaar(
-                                    type = VilkaarType.OMS_RETT_UTEN_TIDSBEGRENSNING,
-                                    lovreferanse = Lovreferanse("17-4"),
+                                    type = VilkaarType.OMS_DAGENS_SIVILSTAND,
+                                    lovreferanse = Lovreferanse(""),
                                     resultat = Utfall.IKKE_OPPFYLT,
                                 ),
                             vurdering = VilkaarVurderingData("Begrunnelse", LocalDateTime.now(), "Z123456"),

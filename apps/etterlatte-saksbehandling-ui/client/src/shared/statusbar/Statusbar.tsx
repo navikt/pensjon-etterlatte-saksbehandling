@@ -13,7 +13,7 @@ import { PersonLink } from '~components/person/lenker/PersonLink'
 import { VergemaalTag } from '~shared/tags/VergemaalTag'
 import { Navbar } from '~shared/header/Navbar'
 import { useAppDispatch } from '~store/Store'
-import { settPerson } from '~store/reducers/PersonReducer'
+import { resetPerson, settPerson } from '~store/reducers/PersonReducer'
 import { PersonOversiktFane } from '~components/person/Person'
 import { ClickEvent } from '~utils/analytics'
 import { ApiErrorAlert } from '~ErrorBoundary'
@@ -23,31 +23,42 @@ import { FalskIdentitetAlert } from '~shared/alerts/FalskIdentitetAlert'
 import { ApiError } from '~shared/api/apiClient'
 import { skjulFnr, skjulNavn } from '~utils/sensitiveOpplysninger'
 
-export const StatusBar = ({
-  ident,
-  onFalskIdentitet,
-}: {
+type StatusBarProps = {
   ident: string | null | undefined
   // Når denne er satt, viser kalleren feilen om falsk identitet selv
   onFalskIdentitet?: (error: ApiError) => void
-}) => {
+}
+
+// Ny ident gir nye API-hooks, så useApiCall ikke hopper over oppslaget hvis forrige kall pågår.
+export const StatusBar = (props: StatusBarProps) => <StatusBarForPerson key={props.ident} {...props} />
+
+const StatusBarForPerson = ({ ident, onFalskIdentitet }: StatusBarProps) => {
   const dispatch = useAppDispatch()
 
   const [hentPersonNavnOgFoedselResult, hentPersonNavnOgFoedselFetch] = useApiCall(hentPersonNavnOgFoedsel)
   const [hentSakMedBehandlingerResult, hentSakMedBehandlingerFetch] = useApiCall(hentSakMedBehandlnger)
 
   useEffect(() => {
+    let aktiv = true
+    dispatch(resetPerson())
+
     if (ident) {
       hentPersonNavnOgFoedselFetch(
         ident,
         (person) => {
+          if (!aktiv) return
           dispatch(settPerson(person))
           hentSakMedBehandlingerFetch(person.foedselsnummer)
         },
         (error) => {
-          if (erFalskIdentitetFeil(error)) onFalskIdentitet?.(error)
+          if (aktiv && erFalskIdentitetFeil(error)) onFalskIdentitet?.(error)
         }
       )
+    }
+
+    return () => {
+      aktiv = false
+      dispatch(resetPerson())
     }
   }, [ident])
 

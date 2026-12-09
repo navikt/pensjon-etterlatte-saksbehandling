@@ -29,8 +29,10 @@ Kjørende miljøer og Unleash er ikke kontrollert.
 
 Dev-manifestene i denne arbeidsgrenen konfigurerer BFF, behandling og øvrige konsumenter til å bruke beregningsmodulen i behandling.
 Prod-manifestene konfigurerer CRUD-rutene i beregning og intern beregning i behandling med `BRUK_INTERN_BEREGNING=true`.
-Egen database og konsumentruting beholder `false` i prod. CRUD-aktiveringen i beregning er merget i #9138
-og må deployes ferdig før behandling sin aktivering deployes.
+Prod-manifestene for UI-BFF, beregning-kafka, brev-api og statistikk konfigurerer også `BRUK_INTERN_BEREGNING=true`.
+Egen database beholder `false` i prod. CRUD-aktiveringen i beregning er merget i #9138 og behandling sin
+aktivering i #9139. Begge må være ferdig deployet før konsumentendringen merges.
+Testdata-behandler har ingen prod-deployment og beholder eksisterende dev-konfigurasjon.
 Endringene får virkning ved deployment; manifestverdiene dokumenterer ikke aktivering i et kjørende miljø.
 Databasen `beregning` er autoritativ. `sakogbehandlinger` har kopiert tabellstruktur, men ingen av de dokumenterte stegene flytter produksjonsdata.
 
@@ -41,17 +43,18 @@ Alle verdier under kommer fra manifestene, ikke fra et kjørende miljø.
 | App                | Miljøvariabel                      | Dev     | Prod          | Virkning ved `true`                                                           |
 | ------------------ | ---------------------------------- | ------- | ------------- | ----------------------------------------------------------------------------- |
 | Beregning          | `BRUK_INTERN_BEREGNING`            | `true`  | `true`        | Registrerer CRUD under `/api/beregning/intern`; ordinære ruter er uendret     |
-| UI-BFF             | `BRUK_INTERN_BEREGNING`            | `true`  | `false`       | Sender `/api/beregning` til behandling med behandling-scope                   |
-| Beregning-kafka    | `BRUK_INTERN_BEREGNING`            | `true`  | `false`       | Sender alle tre rivers til behandling                                         |
-| Brev-api           | `BRUK_INTERN_BEREGNING`            | `true`  | `false`       | Bruker behandling for alle `BeregningKlient`-operasjoner                      |
-| Statistikk         | `BRUK_INTERN_BEREGNING`            | `true`  | `false`       | Henter beregning og ferdig avkorting fra behandling                           |
+| UI-BFF             | `BRUK_INTERN_BEREGNING`            | `true`  | `true`        | Sender `/api/beregning` til behandling med behandling-scope                   |
+| Beregning-kafka    | `BRUK_INTERN_BEREGNING`            | `true`  | `true`        | Sender alle tre rivers til behandling                                         |
+| Brev-api           | `BRUK_INTERN_BEREGNING`            | `true`  | `true`        | Bruker behandling for alle `BeregningKlient`-operasjoner                      |
+| Statistikk         | `BRUK_INTERN_BEREGNING`            | `true`  | `true`        | Henter beregning og ferdig avkorting fra behandling                           |
 | Testdata-behandler | `BRUK_INTERN_BEREGNING`            | `true`  | Ikke deployet | Bruker behandling for beregning, grunnlag og avkorting                        |
 | Behandling         | `BRUK_INTERN_BEREGNING`            | `true`  | `true`        | Aktiverer modulen, rutene under `/api/beregning` og intern `BeregningKlient`  |
 | Behandling         | `BRUK_EGEN_DATABASE_FOR_BEREGNING` | `false` | `false`       | Velger lokal JDBC for alle seks repositories; `false` velger CRUD i beregning |
 
 Dette er miljøvariabler, ikke Unleash-toggles. De leses ved oppstart og krever deployment/omstart. Samme navn i ulike apper er separate brytere.
 Begge behandling-bryterne har standardverdi `false`. Prod-manifestet for behandling aktiverer intern beregning via CRUD,
-ikke lokal lagring eller ny konsumentruting. Beregning må ha aktive CRUD-ruter før dette deployes.
+ikke lokal lagring. Beregning må ha aktive CRUD-ruter før behandling deployes, og begge backend-aktiveringene
+må være ferdig deployet før konsumentene.
 
 Unleash styrer beregningsreglene separat. Konteksten bruker `NAIS_APP_NAME` og eventuell brukerident.
 Ved flytting må appnavnbegrensninger og brukerbaserte strategier fortsatt gi riktig resultat; Unleash-verdiene er ikke kontrollert her.

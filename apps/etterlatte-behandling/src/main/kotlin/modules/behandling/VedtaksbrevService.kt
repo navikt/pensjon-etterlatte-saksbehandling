@@ -2,17 +2,14 @@ package no.nav.etterlatte.modules.behandling
 
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
-import no.nav.etterlatte.brev.BrevKlient
 import no.nav.etterlatte.brev.BrevPayload
 import no.nav.etterlatte.brev.BrevRequest
 import no.nav.etterlatte.brev.BrevVedleggKey
 import no.nav.etterlatte.brev.BrevVedleggRedigerbarNy
 import no.nav.etterlatte.brev.Brevtype
-import no.nav.etterlatte.brev.ManglerBrevutfall
 import no.nav.etterlatte.brev.Vedlegg
 import no.nav.etterlatte.brev.behandling.Avkortingsinfo
 import no.nav.etterlatte.brev.behandling.mapAvdoede
-import no.nav.etterlatte.brev.hentSaksbehandlerOgAttestantForVedtak
 import no.nav.etterlatte.brev.model.Brev
 import no.nav.etterlatte.brev.model.BrevID
 import no.nav.etterlatte.brev.model.Etterbetaling
@@ -57,6 +54,9 @@ import no.nav.etterlatte.modules.behandling.klage.KlageService
 import no.nav.etterlatte.modules.behandling.klienter.BeregningKlient
 import no.nav.etterlatte.modules.behandling.klienter.TrygdetidKlient
 import no.nav.etterlatte.modules.behandling.klienter.VedtakInternalService
+import no.nav.etterlatte.modules.brev.BrevKlient
+import no.nav.etterlatte.modules.brev.ManglerBrevutfall
+import no.nav.etterlatte.modules.brev.hentSaksbehandlerOgAttestantForVedtak
 import no.nav.etterlatte.modules.grunnlag.GrunnlagService
 import no.nav.etterlatte.modules.oppgave.OppgaveService
 import no.nav.etterlatte.modules.sak.SakService

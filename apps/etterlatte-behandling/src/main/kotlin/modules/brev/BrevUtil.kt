@@ -1,4 +1,4 @@
-package no.nav.etterlatte.brev
+package no.nav.etterlatte.modules.brev
 
 import no.nav.etterlatte.brev.behandling.erOver18
 import no.nav.etterlatte.brev.behandling.hentForelderVerge

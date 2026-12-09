@@ -4,7 +4,6 @@ import io.mockk.every
 import io.mockk.mockk
 import no.nav.etterlatte.behandling.randomSakId
 import no.nav.etterlatte.beregning.grunnlag.BeregningsGrunnlag
-import no.nav.etterlatte.brev.BrevKlient
 import no.nav.etterlatte.brev.BrevParametre
 import no.nav.etterlatte.brev.BrevPayload
 import no.nav.etterlatte.brev.BrevRequest
@@ -105,6 +104,7 @@ import no.nav.etterlatte.modules.behandling.klienter.OpprettJournalpostDto
 import no.nav.etterlatte.modules.behandling.klienter.SaksbehandlerInfo
 import no.nav.etterlatte.modules.behandling.klienter.TilbakekrevingKlient
 import no.nav.etterlatte.modules.behandling.klienter.VedtakInternalService
+import no.nav.etterlatte.modules.brev.BrevKlient
 import no.nav.etterlatte.modules.trygdetid.klienter.TrygdetidsgrunnlagUfoeretrygdOgAlderspensjon
 import no.nav.etterlatte.oppgaveGosys.EndreStatusRequest
 import no.nav.etterlatte.oppgaveGosys.GosysApiOppgave

@@ -12,7 +12,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.asContextElement
 import kotlinx.coroutines.withContext
 import no.nav.etterlatte.arbeidOgInntekt.arbeidOgInntekt
-import no.nav.etterlatte.brev.brevRoute
 import no.nav.etterlatte.common.DatabaseContext
 import no.nav.etterlatte.config.ApplicationContext
 import no.nav.etterlatte.egenansatt.EgenAnsattService
@@ -51,6 +50,7 @@ import no.nav.etterlatte.modules.behandling.statistikk.statistikkRoutes
 import no.nav.etterlatte.modules.behandling.tilbakekreving.tilbakekrevingRoutes
 import no.nav.etterlatte.modules.behandling.tilgang.tilgangRoutes
 import no.nav.etterlatte.modules.behandling.vedtaksbehandling.behandlingMedBrevRoutes
+import no.nav.etterlatte.modules.brev.brevRoute
 import no.nav.etterlatte.modules.grunnlag.aldersovergang.aldersovergangRoutes
 import no.nav.etterlatte.modules.grunnlag.behandlingGrunnlagRoute
 import no.nav.etterlatte.modules.grunnlag.personRoute

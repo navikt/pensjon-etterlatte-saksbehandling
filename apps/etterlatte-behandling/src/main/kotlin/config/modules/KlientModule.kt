@@ -9,8 +9,6 @@ import no.nav.etterlatte.EnvKey.NAVANSATT_URL
 import no.nav.etterlatte.EnvKey.NORG2_URL
 import no.nav.etterlatte.EnvKey.SKJERMING_URL
 import no.nav.etterlatte.arbeidOgInntekt.ArbeidOgInntektKlient
-import no.nav.etterlatte.brev.BrevKlient
-import no.nav.etterlatte.brev.BrevKlientImpl
 import no.nav.etterlatte.common.klienter.PdlTjenesterKlient
 import no.nav.etterlatte.common.klienter.PdlTjenesterKlientImpl
 import no.nav.etterlatte.common.klienter.PesysKlient
@@ -44,6 +42,8 @@ import no.nav.etterlatte.modules.behandling.klienter.Norg2KlientImpl
 import no.nav.etterlatte.modules.behandling.klienter.TilbakekrevingKlient
 import no.nav.etterlatte.modules.behandling.klienter.TilbakekrevingKlientImpl
 import no.nav.etterlatte.modules.beregning.klienter.BeregningCrudKlient
+import no.nav.etterlatte.modules.brev.BrevKlient
+import no.nav.etterlatte.modules.brev.BrevKlientImpl
 import no.nav.etterlatte.modules.vedtaksvurdering.klienter.SamordningsKlient
 import no.nav.etterlatte.modules.vedtaksvurdering.klienter.SamordningsKlientImpl
 import no.nav.etterlatte.oppgaveGosys.GosysOppgaveKlient

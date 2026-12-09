@@ -1,4 +1,4 @@
-package no.nav.etterlatte.brev
+package no.nav.etterlatte.modules.brev
 
 import io.ktor.http.ContentType
 import io.ktor.http.HttpStatusCode
@@ -11,6 +11,7 @@ import io.ktor.server.routing.post
 import io.ktor.server.routing.put
 import io.ktor.server.routing.route
 import kotlinx.coroutines.runBlocking
+import no.nav.etterlatte.brev.Brevtype
 import no.nav.etterlatte.inTransaction
 import no.nav.etterlatte.libs.common.feilhaandtering.krevIkkeNull
 import no.nav.etterlatte.libs.ktor.route.BEHANDLINGID_CALL_PARAMETER

@@ -1,9 +1,12 @@
-package no.nav.etterlatte.brev
+package no.nav.etterlatte.modules.brev
 
 import com.github.michaelbull.result.mapBoth
 import com.typesafe.config.Config
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.HttpTimeoutConfig
+import no.nav.etterlatte.brev.BrevPayload
+import no.nav.etterlatte.brev.BrevRequest
+import no.nav.etterlatte.brev.Brevtype
 import no.nav.etterlatte.brev.model.Brev
 import no.nav.etterlatte.brev.model.BrevID
 import no.nav.etterlatte.brev.model.KanFerdigstilleBrevResponse

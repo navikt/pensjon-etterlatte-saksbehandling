@@ -1,7 +1,6 @@
 package no.nav.etterlatte.modules.behandling.etteroppgjoer.brev
 
 import kotlinx.coroutines.coroutineScope
-import no.nav.etterlatte.brev.BrevKlient
 import no.nav.etterlatte.brev.BrevPayload
 import no.nav.etterlatte.brev.BrevRequest
 import no.nav.etterlatte.brev.Brevkoder
@@ -9,7 +8,6 @@ import no.nav.etterlatte.brev.behandling.mapAvdoede
 import no.nav.etterlatte.brev.behandling.mapInnsender
 import no.nav.etterlatte.brev.behandling.mapSoeker
 import no.nav.etterlatte.brev.behandling.mapSpraak
-import no.nav.etterlatte.brev.hentVergeForSak
 import no.nav.etterlatte.brev.model.Brev
 import no.nav.etterlatte.brev.model.BrevID
 import no.nav.etterlatte.brev.model.Pdf
@@ -29,6 +27,8 @@ import no.nav.etterlatte.modules.behandling.etteroppgjoer.forbehandling.Detaljer
 import no.nav.etterlatte.modules.behandling.etteroppgjoer.forbehandling.EtteroppgjoerForbehandlingService
 import no.nav.etterlatte.modules.behandling.etteroppgjoer.oppgave.EtteroppgjoerOppgaveService
 import no.nav.etterlatte.modules.behandling.etteroppgjoer.pensjonsgivendeinntekt.SummertePensjonsgivendeInntekter
+import no.nav.etterlatte.modules.brev.BrevKlient
+import no.nav.etterlatte.modules.brev.hentVergeForSak
 import no.nav.etterlatte.modules.grunnlag.GrunnlagService
 import no.nav.pensjon.brevbaker.api.model.BrevbakerType.Kroner
 import org.slf4j.Logger

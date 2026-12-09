@@ -133,7 +133,7 @@ Manifestene setter disse verdiene:
 | Brev-api | `BRUK_INTERN_BEREGNING` | `false` | `false` |
 | Statistikk | `BRUK_INTERN_BEREGNING` | `false` | `false` |
 | Testdata-behandler | `BRUK_INTERN_BEREGNING` | `false` | Ikke deployet |
-| Beregning (CRUD-ruter) | `BRUK_INTERN_BEREGNING` | `true` | `false` |
+| Beregning (CRUD-ruter) | `BRUK_INTERN_BEREGNING` | `true` | `true` |
 | Behandling | `BRUK_EGEN_DATABASE_FOR_BEREGNING` | `false` | `false` |
 
 `BeregningRepositoryModule` velger database ved oppstart med miljøvariabelen
@@ -141,7 +141,8 @@ Manifestene setter disse verdiene:
 aktiveres, går lesinger og skrivinger til CRUD-endepunktene under `/api/beregning/intern`
 i `etterlatte-beregning`.
 Klienten bruker systemtoken fra behandling. Beregning må ha `BRUK_INTERN_BEREGNING=true`
-før disse operasjonene tas i bruk. CRUD-endepunktene er foreløpig deaktivert i prod.
+før disse operasjonene tas i bruk. Vent til beregning er ferdig deployet med CRUD-rutene
+aktivert før behandling aktiveres.
 
 De flyttede tjenestene gjør validering, oppslag og responsmapping før CRUD-skriving der
 resultatet ikke avhenger av lagringen. Lokal behandlingsstatus oppdateres før det siste
@@ -174,7 +175,7 @@ dobbeltskriving; ved bytte må dataene være oppdaterte i databasen som tas i br
 
 Flyttet beregning er deaktivert i både dev og prod. UI bruker fortsatt den frittstående
 beregningsappen. Denne endringen klargjør koblingene og databasevalget; aktivering gjøres
-i en egen PR. Den eksisterende CRUD-bryteren i beregningsappen endres ikke.
+i en egen PR. CRUD-rutene i beregningsappen er konfigurert separat med `true` i begge miljøer.
 De øvrige konsumentene bruker fortsatt beregningsappen til deres egen bryter aktiveres.
 
 Ved senere aktivering deployer du først beregning med CRUD-rutene aktivert,

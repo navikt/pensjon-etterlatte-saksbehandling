@@ -14,8 +14,11 @@ Så lenge begge implementasjoner finnes, skal hver migreringsendring og -gjennom
 
 ## Dokumentert status
 
-Kildehistorikk og manifestverdier ble sist kontrollert 9. desember 2026 mot oppdatert `origin/main` på
+Kildehistorikken ble sist kontrollert 9. desember 2026 mot `origin/main` på
 [`9eeb2b500`](https://github.com/navikt/pensjon-etterlatte-saksbehandling/commit/9eeb2b500).
+Manifestendringen i beregningsappen fra
+[`471663fda`](https://github.com/navikt/pensjon-etterlatte-saksbehandling/commit/471663fda74b26b4bd8f44c16d690f6fb3b72c47)
+er også med i denne arbeidsgrenen.
 Siden forrige kontroll på `489904107` har #9115 rettet kopiering av inntektsperioder ved opphør i begge implementasjoner.
 Regresjonstesten er nå også overført til behandling sin `AvkortingTest`.
 Endringene i `OppgaveIntern` og `VilkaarType` kommer fra delte modellbiblioteker og krever ingen kopi.
@@ -25,8 +28,9 @@ Se [avstemmingshistorikken](beregning-migrering-historikk.md#1-desember) for kon
 Kjørende miljøer og Unleash er ikke kontrollert.
 
 Dev-manifestene i denne arbeidsgrenen konfigurerer BFF, behandling og øvrige konsumenter til å bruke beregningsmodulen i behandling.
-Prod-manifestet for behandling konfigurerer nå `BRUK_INTERN_BEREGNING=true`, mens egen database og konsumentruting beholder `false`.
-Beregning sin separate CRUD-aktivering er ikke med i denne arbeidsgrenen og må merges og deployes ferdig før denne endringen deployes.
+Prod-manifestene konfigurerer CRUD-rutene i beregning og intern beregning i behandling med `BRUK_INTERN_BEREGNING=true`.
+Egen database og konsumentruting beholder `false` i prod. CRUD-aktiveringen i beregning er merget i #9138
+og må deployes ferdig før behandling sin aktivering deployes.
 Endringene får virkning ved deployment; manifestverdiene dokumenterer ikke aktivering i et kjørende miljø.
 Databasen `beregning` er autoritativ. `sakogbehandlinger` har kopiert tabellstruktur, men ingen av de dokumenterte stegene flytter produksjonsdata.
 
@@ -36,7 +40,7 @@ Alle verdier under kommer fra manifestene, ikke fra et kjørende miljø.
 
 | App                | Miljøvariabel                      | Dev     | Prod          | Virkning ved `true`                                                           |
 | ------------------ | ---------------------------------- | ------- | ------------- | ----------------------------------------------------------------------------- |
-| Beregning          | `BRUK_INTERN_BEREGNING`            | `true`  | `false`       | Registrerer CRUD under `/api/beregning/intern`; ordinære ruter er uendret     |
+| Beregning          | `BRUK_INTERN_BEREGNING`            | `true`  | `true`        | Registrerer CRUD under `/api/beregning/intern`; ordinære ruter er uendret     |
 | UI-BFF             | `BRUK_INTERN_BEREGNING`            | `true`  | `false`       | Sender `/api/beregning` til behandling med behandling-scope                   |
 | Beregning-kafka    | `BRUK_INTERN_BEREGNING`            | `true`  | `false`       | Sender alle tre rivers til behandling                                         |
 | Brev-api           | `BRUK_INTERN_BEREGNING`            | `true`  | `false`       | Bruker behandling for alle `BeregningKlient`-operasjoner                      |

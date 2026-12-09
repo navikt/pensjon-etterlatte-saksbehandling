@@ -127,13 +127,13 @@ Manifestene setter disse verdiene:
 
 | App | Miljøvariabel | Dev | Prod |
 | --- | --- | --- | --- |
-| Behandling | `BRUK_INTERN_BEREGNING` | `false` | `false` |
-| UI | `BRUK_INTERN_BEREGNING` | `false` | `false` |
-| Beregning-kafka | `BRUK_INTERN_BEREGNING` | `false` | `false` |
-| Brev-api | `BRUK_INTERN_BEREGNING` | `false` | `false` |
-| Statistikk | `BRUK_INTERN_BEREGNING` | `false` | `false` |
-| Testdata-behandler | `BRUK_INTERN_BEREGNING` | `false` | Ikke deployet |
-| Beregning (CRUD-ruter) | `BRUK_INTERN_BEREGNING` | `true` | `false` |
+| Behandling | `BRUK_INTERN_BEREGNING` | `true` | `true` |
+| UI | `BRUK_INTERN_BEREGNING` | `true` | `true` |
+| Beregning-kafka | `BRUK_INTERN_BEREGNING` | `true` | `true` |
+| Brev-api | `BRUK_INTERN_BEREGNING` | `true` | `true` |
+| Statistikk | `BRUK_INTERN_BEREGNING` | `true` | `true` |
+| Testdata-behandler | `BRUK_INTERN_BEREGNING` | `true` | Ikke deployet |
+| Beregning (CRUD-ruter) | `BRUK_INTERN_BEREGNING` | `true` | `true` |
 | Behandling | `BRUK_EGEN_DATABASE_FOR_BEREGNING` | `false` | `false` |
 
 `BeregningRepositoryModule` velger database ved oppstart med miljøvariabelen
@@ -141,7 +141,9 @@ Manifestene setter disse verdiene:
 aktiveres, går lesinger og skrivinger til CRUD-endepunktene under `/api/beregning/intern`
 i `etterlatte-beregning`.
 Klienten bruker systemtoken fra behandling. Beregning må ha `BRUK_INTERN_BEREGNING=true`
-før disse operasjonene tas i bruk. CRUD-endepunktene er foreløpig deaktivert i prod.
+før disse operasjonene tas i bruk. Vent til beregning er ferdig deployet med CRUD-rutene
+aktivert før behandling aktiveres. Begge backend-aktiveringene må være ferdig deployet
+før konsumentene sender beregningskall til behandling.
 
 De flyttede tjenestene gjør validering, oppslag og responsmapping før CRUD-skriving der
 resultatet ikke avhenger av lagringen. Lokal behandlingsstatus oppdateres før det siste
@@ -172,12 +174,13 @@ Med `true` bruker alle seks repositories behandling sin database, uten HTTP-kall
 Endringen krever deployment og omstart. Det finnes ingen automatisk fallback eller
 dobbeltskriving; ved bytte må dataene være oppdaterte i databasen som tas i bruk.
 
-Flyttet beregning er deaktivert i både dev og prod. UI bruker fortsatt den frittstående
-beregningsappen. Denne endringen klargjør koblingene og databasevalget; aktivering gjøres
-i en egen PR. Den eksisterende CRUD-bryteren i beregningsappen endres ikke.
-De øvrige konsumentene bruker fortsatt beregningsappen til deres egen bryter aktiveres.
+Dev-manifestene konfigurerer beregning i behandling og lar UI og øvrige konsumenter bruke
+behandling. Prod-manifestene konfigurerer intern beregning i behandling, CRUD-rutene i
+beregningsappen og UI og øvrige konsumenter med `true`. Backend-aktiveringene må være
+ferdig deployet før konsumentendringen merges. `BRUK_EGEN_DATABASE_FOR_BEREGNING` forblir
+`false`. Manifestverdiene bekrefter ikke aktivering i et kjørende miljø.
 
-Ved senere aktivering deployer du først beregning med CRUD-rutene aktivert,
+Ved aktivering deployer du først beregning med CRUD-rutene aktivert,
 deretter behandling med `BRUK_INTERN_BEREGNING=true`. Aktiver så én konsument om gangen
 med samme verdi i konsumentens eget manifest. URL og scope byttes samlet. Ved rollback
 må konsumentene flyttes tilbake før rutene i behandling deaktiveres.

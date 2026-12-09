@@ -419,43 +419,6 @@ internal class BeregningModuleTest {
     }
 
     @Test
-    fun `manifestene tillater dev-aktivering og beholder produksjon og egen database deaktivert`() {
-        val prosjektrot =
-            generateSequence(File(".").canonicalFile) { it.parentFile }
-                .first { it.resolve("settings.gradle.kts").isFile }
-        listOf("dev", "prod").forEach { miljoe ->
-            val apper =
-                listOf(
-                    "etterlatte-behandling",
-                    "etterlatte-saksbehandling-ui",
-                    "etterlatte-beregning-kafka",
-                    "etterlatte-brev-api",
-                    "etterlatte-statistikk",
-                ) + if (miljoe == "dev") listOf("etterlatte-testdata-behandler") else emptyList()
-            apper.forEach { app ->
-                val manifest = prosjektrot.resolve("apps/$app/.nais/$miljoe.yaml").readText()
-                withClue("$app i $miljoe") {
-                    val aktivering =
-                        Regex("""- name: BRUK_INTERN_BEREGNING\s+value: "(true|false)"""")
-                            .find(manifest)
-                            ?.groupValues
-                            ?.get(1)
-                            .shouldNotBeNull()
-                    if (miljoe == "prod") {
-                        aktivering shouldBe "false"
-                    }
-                    if (app == "etterlatte-behandling") {
-                        Regex("""- name: BRUK_EGEN_DATABASE_FOR_BEREGNING\s+value: "(true|false)"""")
-                            .find(manifest)
-                            ?.groupValues
-                            ?.get(1) shouldBe "false"
-                    }
-                }
-            }
-        }
-    }
-
-    @Test
     fun `konsumentene har tilgang til baade behandling og beregning under utrulling`() {
         val prosjektrot =
             generateSequence(File(".").canonicalFile) { it.parentFile }

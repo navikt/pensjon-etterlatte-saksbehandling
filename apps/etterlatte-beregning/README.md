@@ -16,8 +16,10 @@ Rutene kaller bare repositories, ikke tjenester eller regelmotoren. Bare systemt
 
 Miljøvariabelen `BRUK_INTERN_BEREGNING` styrer om rutene registreres ved oppstart, etter
 samme miljøstyrte toggle-mønster som ved migreringen av trygdetid. CRUD-endepunktene er
-aktivert i dev (`true`) og deaktivert i prod (`false`). Hvis miljøvariabelen ikke er satt,
-er endepunktene deaktivert.
+konfigurert med `true` i både dev og prod. Rutene aktiveres ved deployment/omstart;
+manifestverdiene bekrefter ikke at de er aktive i et kjørende miljø.
+Dette aktiverer ikke beregning i behandling eller endrer konsumentenes ruting.
+Hvis miljøvariabelen ikke er satt, er endepunktene deaktivert.
 Når toggelen er av, gir disse endepunktene 404. Eksisterende endepunkter påvirkes ikke.
 
 Alle stiene under er relative til `/api/beregning/intern`.

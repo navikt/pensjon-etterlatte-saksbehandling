@@ -76,7 +76,7 @@ spec:
     - name: BEHANDLING_URL
       value: http://etterlatte-behandling
     - name: BRUK_INTERN_BEREGNING
-      value: "false"
+      value: "true"
   envFrom:
     - secret: my-application-unleash-api-token
   accessPolicy:

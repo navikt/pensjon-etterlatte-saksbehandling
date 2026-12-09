@@ -37,7 +37,7 @@ import no.nav.etterlatte.libs.common.sak.SakId
 import no.nav.etterlatte.libs.common.vedtak.VedtakSammendragDto
 import no.nav.etterlatte.libs.common.vedtak.VedtakType
 import no.nav.etterlatte.libs.ktor.token.BrukerTokenInfo
-import no.nav.etterlatte.vilkaarsvurdering.service.VilkaarsvurderingService
+import no.nav.etterlatte.modules.vilkaarsvurdering.service.VilkaarsvurderingService
 import java.time.Month.JANUARY
 import java.time.YearMonth
 import java.util.UUID

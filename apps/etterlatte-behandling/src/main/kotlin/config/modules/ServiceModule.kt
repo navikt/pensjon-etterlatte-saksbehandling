@@ -27,13 +27,6 @@ import no.nav.etterlatte.behandling.revurdering.ManuellRevurderingService
 import no.nav.etterlatte.behandling.revurdering.RevurderingService
 import no.nav.etterlatte.behandling.sjekkliste.SjekklisteService
 import no.nav.etterlatte.behandling.vedtaksbehandling.BehandlingMedBrevService
-import no.nav.etterlatte.behandling.vedtaksvurdering.outbox.OutboxService
-import no.nav.etterlatte.behandling.vedtaksvurdering.service.VedtakEtteroppgjoerService
-import no.nav.etterlatte.behandling.vedtaksvurdering.service.VedtakKlageService
-import no.nav.etterlatte.behandling.vedtaksvurdering.service.VedtakSamordningService
-import no.nav.etterlatte.behandling.vedtaksvurdering.service.VedtakTilbakekrevingService
-import no.nav.etterlatte.behandling.vedtaksvurdering.service.VedtaksvurderingRapidService
-import no.nav.etterlatte.behandling.vedtaksvurdering.service.VedtaksvurderingService
 import no.nav.etterlatte.funksjonsbrytere.FeatureToggleService
 import no.nav.etterlatte.grunnlag.GrunnlagHenter
 import no.nav.etterlatte.grunnlag.GrunnlagService
@@ -46,6 +39,19 @@ import no.nav.etterlatte.inntektsjustering.selvbetjening.InntektsjusteringSelvbe
 import no.nav.etterlatte.kafka.KafkaProdusent
 import no.nav.etterlatte.kodeverk.KodeverkService
 import no.nav.etterlatte.libs.common.Miljoevariabler
+import no.nav.etterlatte.modules.trygdetid.TrygdetidBeregningService
+import no.nav.etterlatte.modules.trygdetid.TrygdetidService
+import no.nav.etterlatte.modules.trygdetid.TrygdetidServiceImpl
+import no.nav.etterlatte.modules.trygdetid.avtale.AvtaleService
+import no.nav.etterlatte.modules.trygdetid.klienter.VedtaksvurderingKlientAdapter
+import no.nav.etterlatte.modules.vedtaksvurdering.outbox.OutboxService
+import no.nav.etterlatte.modules.vedtaksvurdering.service.VedtakEtteroppgjoerService
+import no.nav.etterlatte.modules.vedtaksvurdering.service.VedtakKlageService
+import no.nav.etterlatte.modules.vedtaksvurdering.service.VedtakSamordningService
+import no.nav.etterlatte.modules.vedtaksvurdering.service.VedtakTilbakekrevingService
+import no.nav.etterlatte.modules.vedtaksvurdering.service.VedtaksvurderingRapidService
+import no.nav.etterlatte.modules.vedtaksvurdering.service.VedtaksvurderingService
+import no.nav.etterlatte.modules.vilkaarsvurdering.service.VilkaarsvurderingService
 import no.nav.etterlatte.oppgave.OppgaveService
 import no.nav.etterlatte.oppgave.kommentar.OppgaveKommentarService
 import no.nav.etterlatte.sak.SakServiceImpl
@@ -55,12 +61,6 @@ import no.nav.etterlatte.sak.TilgangServiceSjekkerImpl
 import no.nav.etterlatte.saksbehandler.SaksbehandlerService
 import no.nav.etterlatte.saksbehandler.SaksbehandlerServiceImpl
 import no.nav.etterlatte.tilgangsstyring.OppdaterTilgangService
-import no.nav.etterlatte.trygdetid.TrygdetidBeregningService
-import no.nav.etterlatte.trygdetid.TrygdetidService
-import no.nav.etterlatte.trygdetid.TrygdetidServiceImpl
-import no.nav.etterlatte.trygdetid.avtale.AvtaleService
-import no.nav.etterlatte.trygdetid.klienter.VedtaksvurderingKlientAdapter
-import no.nav.etterlatte.vilkaarsvurdering.service.VilkaarsvurderingService
 
 class ServiceModule(
     private val daoModule: DaoModule,
@@ -296,7 +296,7 @@ class ServiceModule(
 
     val aldersovergangService by lazy {
         // TOOD: Se på denne importen.
-        no.nav.etterlatte.vilkaarsvurdering.service
+        no.nav.etterlatte.modules.vilkaarsvurdering.service
             .AldersovergangService(vilkaarsvurderingService)
     }
 

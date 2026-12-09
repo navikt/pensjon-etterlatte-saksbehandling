@@ -34,7 +34,7 @@ import no.nav.etterlatte.modules.beregning.regler.finnAnvendtGrunnbeloep
 import no.nav.etterlatte.modules.beregning.regler.overstyr.PeriodisertOverstyrGrunnlag
 import no.nav.etterlatte.modules.beregning.regler.overstyr.beregnOverstyrRegel
 import no.nav.etterlatte.modules.beregning.regler.overstyr.grunnbeloep
-import no.nav.etterlatte.vilkaarsvurdering.service.VilkaarsvurderingService
+import no.nav.etterlatte.modules.vilkaarsvurdering.service.VilkaarsvurderingService
 import org.slf4j.LoggerFactory
 import java.time.LocalDate
 import java.time.YearMonth

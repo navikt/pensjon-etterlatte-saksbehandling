@@ -31,12 +31,6 @@ import no.nav.etterlatte.behandling.statistikk.statistikkRoutes
 import no.nav.etterlatte.behandling.tilbakekreving.tilbakekrevingRoutes
 import no.nav.etterlatte.behandling.tilgang.tilgangRoutes
 import no.nav.etterlatte.behandling.vedtaksbehandling.behandlingMedBrevRoutes
-import no.nav.etterlatte.behandling.vedtaksvurdering.routes.automatiskVedtakBehandlingRoutes
-import no.nav.etterlatte.behandling.vedtaksvurdering.routes.etteroppgjoerSystembrukerVedtakRoute
-import no.nav.etterlatte.behandling.vedtaksvurdering.routes.klagevedtakRoute
-import no.nav.etterlatte.behandling.vedtaksvurdering.routes.samordningSystembrukerVedtakRoute
-import no.nav.etterlatte.behandling.vedtaksvurdering.routes.tilbakekrevingvedtakRoute
-import no.nav.etterlatte.behandling.vedtaksvurdering.routes.vedtaksvurderingRoute
 import no.nav.etterlatte.brev.brevRoute
 import no.nav.etterlatte.common.DatabaseContext
 import no.nav.etterlatte.config.ApplicationContext
@@ -61,6 +55,16 @@ import no.nav.etterlatte.libs.ktor.initialisering.initEmbeddedServer
 import no.nav.etterlatte.libs.ktor.initialisering.runEngine
 import no.nav.etterlatte.libs.ktor.restModule
 import no.nav.etterlatte.libs.ktor.token.brukerTokenInfo
+import no.nav.etterlatte.modules.trygdetid.avtale.avtale
+import no.nav.etterlatte.modules.trygdetid.trygdetid
+import no.nav.etterlatte.modules.vedtaksvurdering.routes.automatiskVedtakBehandlingRoutes
+import no.nav.etterlatte.modules.vedtaksvurdering.routes.etteroppgjoerSystembrukerVedtakRoute
+import no.nav.etterlatte.modules.vedtaksvurdering.routes.klagevedtakRoute
+import no.nav.etterlatte.modules.vedtaksvurdering.routes.samordningSystembrukerVedtakRoute
+import no.nav.etterlatte.modules.vedtaksvurdering.routes.tilbakekrevingvedtakRoute
+import no.nav.etterlatte.modules.vedtaksvurdering.routes.vedtaksvurderingRoute
+import no.nav.etterlatte.modules.vilkaarsvurdering.aldersovergang
+import no.nav.etterlatte.modules.vilkaarsvurdering.vilkaarsvurdering
 import no.nav.etterlatte.oppgave.oppgaveRoutes
 import no.nav.etterlatte.oppgaveGosys.gosysOppgaveRoute
 import no.nav.etterlatte.prosessering.feilbarDemoRoute
@@ -72,10 +76,6 @@ import no.nav.etterlatte.sak.sakWebRoutes
 import no.nav.etterlatte.saksbehandler.saksbehandlerRoutes
 import no.nav.etterlatte.tilgangsstyring.PluginConfiguration
 import no.nav.etterlatte.tilgangsstyring.SpesialTilgangPlugin
-import no.nav.etterlatte.trygdetid.avtale.avtale
-import no.nav.etterlatte.trygdetid.trygdetid
-import no.nav.etterlatte.vilkaarsvurdering.aldersovergang
-import no.nav.etterlatte.vilkaarsvurdering.vilkaarsvurdering
 import org.slf4j.Logger
 import javax.sql.DataSource
 

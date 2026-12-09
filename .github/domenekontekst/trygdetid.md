@@ -1,6 +1,6 @@
 # Trygdetid
 
-Domenet ligger i `etterlatte-behandling` etter at den egne trygdetidstjenesten ble avviklet.
+Domenet ligger i [`etterlatte-behandling/modules/trygdetid`](../../apps/etterlatte-behandling/src/main/kotlin/modules/trygdetid) etter at den egne trygdetidstjenesten ble avviklet.
 Håndterer og beregner trygdetid for avdøde, altså opptjening i Norge og utlandet som avgjør størrelsen på ytelsen.
 
 ## Ansvarsområder

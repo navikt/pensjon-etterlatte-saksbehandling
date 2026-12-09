@@ -4,9 +4,6 @@ import no.nav.etterlatte.behandling.BehandlingService
 import no.nav.etterlatte.behandling.BehandlingStatusService
 import no.nav.etterlatte.behandling.domain.Behandling.BehandlingStoetterIkkeStatusEndringException
 import no.nav.etterlatte.behandling.domain.TilstandException
-import no.nav.etterlatte.behandling.vedtaksvurdering.InnvilgetPeriode
-import no.nav.etterlatte.behandling.vedtaksvurdering.Vedtak
-import no.nav.etterlatte.behandling.vedtaksvurdering.service.VedtaksvurderingService
 import no.nav.etterlatte.beregning.grunnlag.BeregningsGrunnlag
 import no.nav.etterlatte.beregning.grunnlag.GrunnlagMedPeriode
 import no.nav.etterlatte.beregning.grunnlag.LagreBeregningsGrunnlag
@@ -41,6 +38,9 @@ import no.nav.etterlatte.libs.ktor.token.Saksbehandler
 import no.nav.etterlatte.modules.beregning.BeregningRepositoryOperasjoner
 import no.nav.etterlatte.modules.beregning.BeregningsGrunnlagRepositoryOperasjoner
 import no.nav.etterlatte.modules.beregning.sanksjon.SanksjonService
+import no.nav.etterlatte.modules.vedtaksvurdering.InnvilgetPeriode
+import no.nav.etterlatte.modules.vedtaksvurdering.Vedtak
+import no.nav.etterlatte.modules.vedtaksvurdering.service.VedtaksvurderingService
 import org.slf4j.LoggerFactory
 import java.time.LocalDate
 import java.time.YearMonth

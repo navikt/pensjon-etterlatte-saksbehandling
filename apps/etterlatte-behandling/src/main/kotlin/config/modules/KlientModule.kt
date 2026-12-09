@@ -26,8 +26,6 @@ import no.nav.etterlatte.behandling.klienter.Norg2Klient
 import no.nav.etterlatte.behandling.klienter.Norg2KlientImpl
 import no.nav.etterlatte.behandling.klienter.TilbakekrevingKlient
 import no.nav.etterlatte.behandling.klienter.TilbakekrevingKlientImpl
-import no.nav.etterlatte.behandling.vedtaksvurdering.klienter.SamordningsKlient
-import no.nav.etterlatte.behandling.vedtaksvurdering.klienter.SamordningsKlientImpl
 import no.nav.etterlatte.brev.BrevKlient
 import no.nav.etterlatte.brev.BrevKlientImpl
 import no.nav.etterlatte.common.klienter.PdlTjenesterKlient
@@ -46,10 +44,12 @@ import no.nav.etterlatte.libs.ktor.Pingable
 import no.nav.etterlatte.libs.ktor.httpClient
 import no.nav.etterlatte.libs.ktor.httpClientClientCredentials
 import no.nav.etterlatte.modules.beregning.klienter.BeregningCrudKlient
+import no.nav.etterlatte.modules.vedtaksvurdering.klienter.SamordningsKlient
+import no.nav.etterlatte.modules.vedtaksvurdering.klienter.SamordningsKlientImpl
 import no.nav.etterlatte.oppgaveGosys.GosysOppgaveKlient
 import no.nav.etterlatte.oppgaveGosys.GosysOppgaveKlientImpl
-import no.nav.etterlatte.trygdetid.klienter.PesysKlient as TrygdetidPesysKlient
-import no.nav.etterlatte.trygdetid.klienter.PesysKlientImpl as TrygdetidPesysKlientImpl
+import no.nav.etterlatte.modules.trygdetid.klienter.PesysKlient as TrygdetidPesysKlient
+import no.nav.etterlatte.modules.trygdetid.klienter.PesysKlientImpl as TrygdetidPesysKlientImpl
 
 class KlientModule(
     private val config: Config,

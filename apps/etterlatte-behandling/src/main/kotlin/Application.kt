@@ -55,6 +55,7 @@ import no.nav.etterlatte.modules.grunnlag.aldersovergang.aldersovergangRoutes
 import no.nav.etterlatte.modules.grunnlag.behandlingGrunnlagRoute
 import no.nav.etterlatte.modules.grunnlag.personRoute
 import no.nav.etterlatte.modules.grunnlag.sakGrunnlagRoute
+import no.nav.etterlatte.modules.oppgave.oppgaveRoutes
 import no.nav.etterlatte.modules.trygdetid.avtale.avtale
 import no.nav.etterlatte.modules.trygdetid.trygdetid
 import no.nav.etterlatte.modules.vedtaksvurdering.routes.automatiskVedtakBehandlingRoutes
@@ -65,7 +66,6 @@ import no.nav.etterlatte.modules.vedtaksvurdering.routes.tilbakekrevingvedtakRou
 import no.nav.etterlatte.modules.vedtaksvurdering.routes.vedtaksvurderingRoute
 import no.nav.etterlatte.modules.vilkaarsvurdering.aldersovergang
 import no.nav.etterlatte.modules.vilkaarsvurdering.vilkaarsvurdering
-import no.nav.etterlatte.oppgave.oppgaveRoutes
 import no.nav.etterlatte.oppgaveGosys.gosysOppgaveRoute
 import no.nav.etterlatte.prosessering.feilbarDemoRoute
 import no.nav.etterlatte.prosessering.installProsessering

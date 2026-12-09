@@ -51,8 +51,8 @@ import no.nav.etterlatte.libs.common.sak.Sak
 import no.nav.etterlatte.libs.common.sak.SakId
 import no.nav.etterlatte.mockPerson
 import no.nav.etterlatte.modules.grunnlag.GrunnlagService
+import no.nav.etterlatte.modules.oppgave.OppgaveService
 import no.nav.etterlatte.nyKontekstMedBruker
-import no.nav.etterlatte.oppgave.OppgaveService
 import no.nav.etterlatte.persongalleri
 import no.nav.etterlatte.sak.SakService
 import no.nav.etterlatte.tilgangsstyring.OppdaterTilgangService

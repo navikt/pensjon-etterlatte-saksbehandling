@@ -1,4 +1,4 @@
-package no.nav.etterlatte.oppgave
+package no.nav.etterlatte.modules.oppgave
 
 import no.nav.etterlatte.ExternalUser
 import no.nav.etterlatte.Kontekst

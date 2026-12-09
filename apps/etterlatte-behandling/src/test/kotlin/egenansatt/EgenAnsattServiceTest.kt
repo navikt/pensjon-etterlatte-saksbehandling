@@ -33,10 +33,10 @@ import no.nav.etterlatte.libs.common.tidspunkt.Tidspunkt
 import no.nav.etterlatte.libs.testdata.grunnlag.AVDOED2_FOEDSELSNUMMER
 import no.nav.etterlatte.libs.testdata.grunnlag.AVDOED_FOEDSELSNUMMER
 import no.nav.etterlatte.modules.grunnlag.GrunnlagService
+import no.nav.etterlatte.modules.oppgave.OppgaveDaoImpl
+import no.nav.etterlatte.modules.oppgave.OppgaveDaoMedEndringssporingImpl
+import no.nav.etterlatte.modules.oppgave.OppgaveService
 import no.nav.etterlatte.nyKontekstMedBrukerOgDatabaseContext
-import no.nav.etterlatte.oppgave.OppgaveDaoImpl
-import no.nav.etterlatte.oppgave.OppgaveDaoMedEndringssporingImpl
-import no.nav.etterlatte.oppgave.OppgaveService
 import no.nav.etterlatte.persongalleri
 import no.nav.etterlatte.sak.SakLesDao
 import no.nav.etterlatte.sak.SakService

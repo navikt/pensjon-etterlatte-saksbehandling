@@ -1,4 +1,4 @@
-package no.nav.etterlatte.oppgave
+package no.nav.etterlatte.modules.oppgave
 
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.ApplicationCall
@@ -35,7 +35,7 @@ import no.nav.etterlatte.libs.ktor.route.kunSystembruker
 import no.nav.etterlatte.libs.ktor.route.oppgaveId
 import no.nav.etterlatte.libs.ktor.route.sakId
 import no.nav.etterlatte.libs.ktor.token.brukerTokenInfo
-import no.nav.etterlatte.oppgave.kommentar.OppgaveKommentarService
+import no.nav.etterlatte.modules.oppgave.kommentar.OppgaveKommentarService
 import no.nav.etterlatte.tilgangsstyring.kunSaksbehandlerMedSaksbehandlerrolle
 import no.nav.etterlatte.tilgangsstyring.kunSaksbehandlerMedSkrivetilgang
 import no.nav.etterlatte.tilgangsstyring.kunSkrivetilgang

@@ -27,7 +27,7 @@ import no.nav.etterlatte.libs.common.toJson
 import no.nav.etterlatte.libs.ktor.token.BrukerTokenInfo
 import no.nav.etterlatte.libs.ktor.token.Saksbehandler
 import no.nav.etterlatte.modules.grunnlag.GrunnlagService
-import no.nav.etterlatte.oppgave.OppgaveService
+import no.nav.etterlatte.modules.oppgave.OppgaveService
 import no.nav.etterlatte.saksbehandler.SaksbehandlerInfoDao
 import org.slf4j.LoggerFactory
 import java.time.LocalDate

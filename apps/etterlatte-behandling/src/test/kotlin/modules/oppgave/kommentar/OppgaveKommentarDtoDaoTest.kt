@@ -1,4 +1,4 @@
-package no.nav.etterlatte.oppgave.kommentar
+package no.nav.etterlatte.modules.oppgave.kommentar
 
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe

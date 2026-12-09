@@ -1,4 +1,4 @@
-package no.nav.etterlatte.oppgave.kommentar
+package no.nav.etterlatte.modules.oppgave.kommentar
 
 import no.nav.etterlatte.libs.common.feilhaandtering.InternfeilException
 import no.nav.etterlatte.libs.common.oppgave.OppgaveKommentarDto
@@ -6,7 +6,7 @@ import no.nav.etterlatte.libs.common.oppgave.OppgaveKommentarRequest
 import no.nav.etterlatte.libs.common.oppgave.OppgaveSaksbehandler
 import no.nav.etterlatte.libs.common.tidspunkt.Tidspunkt
 import no.nav.etterlatte.libs.ktor.token.BrukerTokenInfo
-import no.nav.etterlatte.oppgave.OppgaveService
+import no.nav.etterlatte.modules.oppgave.OppgaveService
 import no.nav.etterlatte.sak.SakLesDao
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory

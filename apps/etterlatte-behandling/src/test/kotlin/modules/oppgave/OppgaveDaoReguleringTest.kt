@@ -1,4 +1,4 @@
-package oppgave
+package no.nav.etterlatte.modules.oppgave
 
 import io.kotest.matchers.shouldBe
 import io.mockk.mockk
@@ -15,12 +15,12 @@ import no.nav.etterlatte.libs.common.oppgave.Status
 import no.nav.etterlatte.libs.common.sak.SakId
 import no.nav.etterlatte.libs.common.tidspunkt.Tidspunkt
 import no.nav.etterlatte.mockSaksbehandler
+import no.nav.etterlatte.modules.oppgave.OppgaveDao
+import no.nav.etterlatte.modules.oppgave.OppgaveDaoImpl
+import no.nav.etterlatte.modules.oppgave.OppgaveDaoMedEndringssporing
+import no.nav.etterlatte.modules.oppgave.OppgaveDaoMedEndringssporingImpl
+import no.nav.etterlatte.modules.oppgave.OppgaveService
 import no.nav.etterlatte.nyKontekstMedBruker
-import no.nav.etterlatte.oppgave.OppgaveDao
-import no.nav.etterlatte.oppgave.OppgaveDaoImpl
-import no.nav.etterlatte.oppgave.OppgaveDaoMedEndringssporing
-import no.nav.etterlatte.oppgave.OppgaveDaoMedEndringssporingImpl
-import no.nav.etterlatte.oppgave.OppgaveService
 import no.nav.etterlatte.sak.SakLesDao
 import no.nav.etterlatte.sak.SakSkrivDao
 import no.nav.etterlatte.sak.SakendringerDao

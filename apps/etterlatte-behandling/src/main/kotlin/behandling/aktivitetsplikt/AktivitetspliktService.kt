@@ -49,7 +49,7 @@ import no.nav.etterlatte.libs.ktor.token.BrukerTokenInfo
 import no.nav.etterlatte.libs.ktor.token.Fagsaksystem
 import no.nav.etterlatte.libs.tidshendelser.JobbType
 import no.nav.etterlatte.modules.grunnlag.GrunnlagService
-import no.nav.etterlatte.oppgave.OppgaveService
+import no.nav.etterlatte.modules.oppgave.OppgaveService
 import org.slf4j.LoggerFactory
 import java.time.LocalDate
 import java.time.YearMonth

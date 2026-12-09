@@ -1,4 +1,4 @@
-package no.nav.etterlatte.oppgave
+package no.nav.etterlatte.modules.oppgave
 
 import io.mockk.every
 import io.mockk.mockk

@@ -40,13 +40,13 @@ import no.nav.etterlatte.libs.common.toJson
 import no.nav.etterlatte.libs.common.vedtak.VedtakKafkaHendelseHendelseType
 import no.nav.etterlatte.libs.ktor.token.Fagsaksystem
 import no.nav.etterlatte.migrering.MigreringKjoringVariant
+import no.nav.etterlatte.modules.oppgave.OppgaveService
 import no.nav.etterlatte.modules.vedtaksvurdering.routes.automatiskVedtakBehandlingRoutes
 import no.nav.etterlatte.modules.vedtaksvurdering.service.AutomatiskVedtakBehandlingService
 import no.nav.etterlatte.modules.vedtaksvurdering.service.VedtakBehandlingService
 import no.nav.etterlatte.modules.vedtaksvurdering.service.VedtaksvurderingRapidService
 import no.nav.etterlatte.modules.vedtaksvurdering.service.VedtaksvurderingService
 import no.nav.etterlatte.nyKontekstMedBrukerOgDatabase
-import no.nav.etterlatte.oppgave.OppgaveService
 import no.nav.etterlatte.vedtaksvurdering.RapidInfo
 import no.nav.etterlatte.vedtaksvurdering.VedtakOgRapid
 import no.nav.security.mock.oauth2.MockOAuth2Server

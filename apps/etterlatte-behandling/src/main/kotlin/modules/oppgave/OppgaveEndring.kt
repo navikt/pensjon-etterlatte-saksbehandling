@@ -1,4 +1,4 @@
-package no.nav.etterlatte.oppgave
+package no.nav.etterlatte.modules.oppgave
 
 import no.nav.etterlatte.behandling.hendelse.LagretHendelse
 import no.nav.etterlatte.libs.common.oppgave.OppgaveIntern

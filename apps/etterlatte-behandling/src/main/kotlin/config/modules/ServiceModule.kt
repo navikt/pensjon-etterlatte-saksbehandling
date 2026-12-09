@@ -39,6 +39,8 @@ import no.nav.etterlatte.modules.grunnlag.GrunnlagHenter
 import no.nav.etterlatte.modules.grunnlag.GrunnlagService
 import no.nav.etterlatte.modules.grunnlag.GrunnlagServiceImpl
 import no.nav.etterlatte.modules.grunnlag.aldersovergang.AldersovergangService
+import no.nav.etterlatte.modules.oppgave.OppgaveService
+import no.nav.etterlatte.modules.oppgave.kommentar.OppgaveKommentarService
 import no.nav.etterlatte.modules.trygdetid.TrygdetidBeregningService
 import no.nav.etterlatte.modules.trygdetid.TrygdetidService
 import no.nav.etterlatte.modules.trygdetid.TrygdetidServiceImpl
@@ -52,8 +54,6 @@ import no.nav.etterlatte.modules.vedtaksvurdering.service.VedtakTilbakekrevingSe
 import no.nav.etterlatte.modules.vedtaksvurdering.service.VedtaksvurderingRapidService
 import no.nav.etterlatte.modules.vedtaksvurdering.service.VedtaksvurderingService
 import no.nav.etterlatte.modules.vilkaarsvurdering.service.VilkaarsvurderingService
-import no.nav.etterlatte.oppgave.OppgaveService
-import no.nav.etterlatte.oppgave.kommentar.OppgaveKommentarService
 import no.nav.etterlatte.sak.SakServiceImpl
 import no.nav.etterlatte.sak.SakTilgang
 import no.nav.etterlatte.sak.SakTilgangImpl

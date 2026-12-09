@@ -6,17 +6,21 @@ import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.shouldBe
 import no.nav.etterlatte.ConnectionAutoclosingTest
 import no.nav.etterlatte.DatabaseExtension
+import no.nav.etterlatte.Kontekst
 import no.nav.etterlatte.behandling.klienter.SaksbehandlerInfo
 import no.nav.etterlatte.common.Enheter
 import no.nav.etterlatte.libs.common.behandling.SakType
 import no.nav.etterlatte.libs.common.oppgave.Status
 import no.nav.etterlatte.libs.common.sak.Sak
-import no.nav.etterlatte.oppgave.OppgaveDaoImpl
-import no.nav.etterlatte.oppgave.lagNyOppgave
+import no.nav.etterlatte.mockSaksbehandler
+import no.nav.etterlatte.modules.oppgave.OppgaveDaoImpl
+import no.nav.etterlatte.modules.oppgave.lagNyOppgave
+import no.nav.etterlatte.nyKontekstMedBrukerOgDatabase
 import no.nav.etterlatte.sak.SakSkrivDao
 import no.nav.etterlatte.sak.SakendringerDao
+import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions
-import org.junit.jupiter.api.BeforeAll
+import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestInstance
 import org.junit.jupiter.api.extension.ExtendWith
@@ -29,9 +33,21 @@ internal class SaksbehandlerInfoDaoTest(
 ) {
     private lateinit var saksbehandlerInfoDao: SaksbehandlerInfoDao
 
-    @BeforeAll
-    fun beforeAll() {
+    @BeforeEach
+    fun beforeEach() {
+        dataSource.connection.use {
+            it.prepareStatement("TRUNCATE saksbehandler_info CASCADE;").execute()
+        }
+        nyKontekstMedBrukerOgDatabase(mockSaksbehandler(), dataSource)
         saksbehandlerInfoDao = SaksbehandlerInfoDao(ConnectionAutoclosingTest(dataSource))
+    }
+
+    @AfterEach
+    fun afterEach() {
+        Kontekst.remove()
+        dataSource.connection.use {
+            it.prepareStatement("TRUNCATE saksbehandler_info CASCADE;").execute()
+        }
     }
 
     @Test

@@ -57,13 +57,12 @@ export function behandlingGjelderBarnepensjonPaaNyttRegelverk(behandling: IDetal
   )
 }
 
-// Speiler backend: kun avslag på forlenget OMS, eller forlenget OMS uten utfall, er gyldig uten virkningstidspunkt.
+// Speiler backend: kun forlenget OMS kan mangle virkningstidspunkt, og bare frem til utfallet er lagret.
 export const manglerPaakrevdVirkningstidspunkt = (
   behandling: Pick<IDetaljertBehandling, 'sakType' | 'behandlingType' | 'revurderingsaarsak'>,
   vilkaarsvurdering: Pick<IVilkaarsvurdering, 'virkningstidspunkt' | 'resultat'>
 ): boolean =>
-  !vilkaarsvurdering.virkningstidspunkt &&
-  (!kanMangleVirkningstidspunkt(behandling) || vilkaarsvurdering.resultat?.utfall === VilkaarsvurderingResultat.OPPFYLT)
+  !vilkaarsvurdering.virkningstidspunkt && (!kanMangleVirkningstidspunkt(behandling) || !!vilkaarsvurdering.resultat)
 
 export const virkningstidspunktSamsvarer = (
   vilkaarsvurdering: Pick<IVilkaarsvurdering, 'virkningstidspunkt'>,

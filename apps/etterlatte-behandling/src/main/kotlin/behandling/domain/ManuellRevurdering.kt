@@ -101,6 +101,8 @@ data class ManuellRevurdering(
     override fun tilOpprettet() = hvisRedigerbar { endreTilStatus(BehandlingStatus.OPPRETTET) }
 
     override fun tilVilkaarsvurdert(): Revurdering {
+        // Forlenget OMS kan vilkårsvurderes uten virkningstidspunkt.
+        // VilkaarsvurderingService krever det når utfallet lagres.
         if (!erFyltUt() && !kanMangleVirkningstidspunkt()) {
             throw TilstandException.IkkeFyltUt(
                 "Behandling ($id) må ha satt virkningstidspunkt " +

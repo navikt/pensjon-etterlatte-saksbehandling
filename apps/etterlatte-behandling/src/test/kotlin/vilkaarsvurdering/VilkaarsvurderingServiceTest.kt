@@ -91,6 +91,7 @@ import org.junit.jupiter.api.assertThrows
 import org.junit.jupiter.api.extension.RegisterExtension
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.Arguments
+import org.junit.jupiter.params.provider.EnumSource
 import org.junit.jupiter.params.provider.MethodSource
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -704,7 +705,7 @@ internal class VilkaarsvurderingServiceTest(
     }
 
     @Test
-    fun `forlenget OMS kan vilkaarsvurderes og avslaas uten virkningstidspunkt, men ikke innvilges`() {
+    fun `forlenget OMS kan vilkaarsvurderes uten virkningstidspunkt, men utfall krever virkningstidspunkt`() {
         val behandling = revurderingUtenVirkningstidspunkt(SakType.OMSTILLINGSSTOENAD, Revurderingaarsak.FORLENGET_OMS)
         every { behandlingService.hentBehandling(behandling.id) } returns behandling
         every { behandlingStatus.settVilkaarsvurdert(any(), any(), any()) } just Runs
@@ -713,23 +714,66 @@ internal class VilkaarsvurderingServiceTest(
             vilkaarsvurderingServiceImpl.opprettVilkaarsvurdering(behandling.id, brukerTokenInfo, kopierVedRevurdering = false)
         opprettet.virkningstidspunkt shouldBe null
 
-        assertThrows<BehandlingVirkningstidspunktIkkeFastsatt> {
-            vilkaarsvurderingServiceImpl.oppdaterTotalVurdering(
+        val vilkaar = opprettet.vilkaar.first()
+        val vurdert =
+            vilkaarsvurderingServiceImpl.oppdaterVurderingPaaVilkaar(
                 behandling.id,
                 brukerTokenInfo,
-                vilkaarsvurderingResultat(VilkaarsvurderingUtfall.OPPFYLT),
+                VurdertVilkaar(
+                    vilkaarId = vilkaar.id,
+                    hovedvilkaar = VilkaarTypeOgUtfall(type = vilkaar.hovedvilkaar.type, resultat = Utfall.OPPFYLT),
+                    vurdering = vilkaarsVurderingData(),
+                ),
             )
+        vurdert.vilkaar
+            .single { it.id == vilkaar.id }
+            .hovedvilkaar.resultat shouldBe Utfall.OPPFYLT
+
+        VilkaarsvurderingUtfall.entries.forEach { utfall ->
+            assertThrows<BehandlingVirkningstidspunktIkkeFastsatt> {
+                vilkaarsvurderingServiceImpl.oppdaterTotalVurdering(
+                    behandling.id,
+                    brukerTokenInfo,
+                    vilkaarsvurderingResultat(utfall),
+                )
+            }
+        }
+        assertThrows<BehandlingVirkningstidspunktIkkeFastsatt> {
+            vilkaarsvurderingServiceImpl.sjekkGyldighetOgOppdaterBehandlingStatus(behandling.id, brukerTokenInfo)
         }
         repository.hent(behandling.id)!!.resultat shouldBe null
+        verify(exactly = 0) { behandlingStatus.settVilkaarsvurdert(behandling.id, brukerTokenInfo, false) }
+    }
 
-        val (avslag) =
+    @ParameterizedTest
+    @EnumSource(VilkaarsvurderingUtfall::class)
+    fun `forlenget OMS faar virkningstidspunkt i vilkaarsvurderingen naar utfallet lagres`(utfall: VilkaarsvurderingUtfall) {
+        val utenVirkningstidspunkt =
+            revurderingUtenVirkningstidspunkt(SakType.OMSTILLINGSSTOENAD, Revurderingaarsak.FORLENGET_OMS)
+        val virkningstidspunkt = YearMonth.of(2027, Month.JANUARY)
+        var behandling: Behandling = utenVirkningstidspunkt
+        every { behandlingService.hentBehandling(utenVirkningstidspunkt.id) } answers { behandling }
+        every { behandlingStatus.settVilkaarsvurdert(any(), any(), any()) } just Runs
+
+        vilkaarsvurderingServiceImpl.opprettVilkaarsvurdering(behandling.id, brukerTokenInfo, kopierVedRevurdering = false)
+        behandling =
+            revurdering(
+                id = utenVirkningstidspunkt.id,
+                sakId = sakId1,
+                sakType = SakType.OMSTILLINGSSTOENAD,
+                revurderingAarsak = Revurderingaarsak.FORLENGET_OMS,
+                virkningstidspunkt = VirkningstidspunktTestData.virkningstidsunkt(virkningstidspunkt),
+            )
+
+        val (lagret) =
             vilkaarsvurderingServiceImpl.oppdaterTotalVurdering(
                 behandling.id,
                 brukerTokenInfo,
-                vilkaarsvurderingResultat(VilkaarsvurderingUtfall.IKKE_OPPFYLT),
+                vilkaarsvurderingResultat(utfall),
             )
-        avslag.virkningstidspunkt shouldBe null
-        avslag.resultat?.utfall shouldBe VilkaarsvurderingUtfall.IKKE_OPPFYLT
+
+        lagret.virkningstidspunkt shouldBe virkningstidspunkt
+        lagret.resultat?.utfall shouldBe utfall
         vilkaarsvurderingServiceImpl.sjekkGyldighetOgOppdaterBehandlingStatus(behandling.id, brukerTokenInfo) shouldBe true
     }
 
@@ -747,14 +791,15 @@ internal class VilkaarsvurderingServiceTest(
         kopiert.resultat shouldBe null
     }
 
-    @Test
-    fun `innvilget forlenget OMS uten virkningstidspunkt er ikke gyldig`() {
+    @ParameterizedTest
+    @EnumSource(VilkaarsvurderingUtfall::class)
+    fun `forlenget OMS med utfall uten virkningstidspunkt er ikke gyldig`(utfall: VilkaarsvurderingUtfall) {
         val behandling = revurderingUtenVirkningstidspunkt(SakType.OMSTILLINGSSTOENAD, Revurderingaarsak.FORLENGET_OMS)
         every { behandlingService.hentBehandling(behandling.id) } returns behandling
         lagreVilkaarsvurderingUtenVirkningstidspunkt(
             behandling.id,
             OmstillingstoenadVilkaar.forlengetOmsVilkaar(),
-            VilkaarsvurderingUtfall.OPPFYLT,
+            utfall,
         )
 
         assertThrows<BehandlingVirkningstidspunktIkkeFastsatt> {

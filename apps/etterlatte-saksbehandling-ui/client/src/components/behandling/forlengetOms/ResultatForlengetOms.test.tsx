@@ -70,6 +70,8 @@ const behandling: IBehandlingReducer = {
   vilkaarsvurdering: { vilkaar: [], virkningstidspunkt: '2027-01-01', isYrkesskade: false },
 }
 
+const alleUtfall: ForlengetOmsUtfall[] = ['INNVILGELSE', 'AVSLAG']
+
 describe('Lagre vurdering av aktivitet', () => {
   let container: HTMLDivElement
   let root: Root
@@ -249,10 +251,7 @@ describe('Lagre vurdering av aktivitet', () => {
     expect(neste.disabled).toBe(true)
   })
 
-  it.each<{ utfall: ForlengetOmsUtfall; kanGaaVidere: boolean }>([
-    { utfall: 'AVSLAG', kanGaaVidere: true },
-    { utfall: 'INNVILGELSE', kanGaaVidere: false },
-  ])('krever virkningstidspunkt for aa gaa videre kun ved innvilgelse: %j', async ({ utfall, kanGaaVidere }) => {
+  it.each(alleUtfall)('lagret utfall uten virkningstidspunkt hindrer neste: %s', async (utfall) => {
     const aktivitet: ForlengetOmsAktivitet = {
       type: 'ARBEIDSRETTET_TILTAK',
       tiltak: 'Tiltak',
@@ -267,11 +266,31 @@ describe('Lagre vurdering av aktivitet', () => {
     await renderAktivitet(lagret.vurdering)
 
     expect(container.textContent).not.toContain('Virkningstidspunktet er endret siden vilkårene ble vurdert sist.')
-    expect(container.textContent?.includes('Innvilgelse av forlenget OMS krever virkningstidspunkt.')).toBe(
-      !kanGaaVidere
-    )
+    expect(container.textContent).toContain('Utfallet mangler virkningstidspunkt.')
     const neste = Array.from(container.querySelectorAll('button')).find((button) => button.textContent === 'Neste')!
-    expect(neste.disabled).toBe(!kanGaaVidere)
+    expect(neste.disabled).toBe(true)
+  })
+
+  it.each(alleUtfall)('lagrer ikke utfall uten virkningstidspunkt: %s', async (utfall) => {
+    const post = vi.spyOn(apiClient, 'post').mockResolvedValue({ ok: false, status: 400, detail: 'Skal ikke kalles' })
+    store.dispatch(
+      setBehandling({
+        ...behandling,
+        virkningstidspunkt: null,
+        revurderinginfo: {
+          revurderingInfo: { type: 'FORLENGET_OMS', fom: '2027-01', tom: '2027-06' },
+          begrunnelse: undefined,
+        },
+      })
+    )
+    await renderAktivitet(response({ type: 'NEI' }, utfall).vurdering)
+    await velgOgLagre(utfall)
+
+    expect(post).not.toHaveBeenCalled()
+    expect(container.textContent).toContain(
+      'Virkningstidspunkt må settes i revurderingsoversikten før utfallet kan lagres.'
+    )
+    expect(store.getState().behandlingReducer.behandling?.status).toBe(IBehandlingStatus.OPPRETTET)
   })
 
   it('beholder lagrede svar laast til backend har aapnet vurderingen for redigering', async () => {

@@ -116,10 +116,11 @@ describe('Påkrevd virkningstidspunkt i vilkårsvurderingen', () => {
 
   it.each([
     { virkningstidspunkt: null, utfall: undefined, mangler: false },
-    { virkningstidspunkt: null, utfall: VilkaarsvurderingResultat.IKKE_OPPFYLT, mangler: false },
+    { virkningstidspunkt: null, utfall: VilkaarsvurderingResultat.IKKE_OPPFYLT, mangler: true },
     { virkningstidspunkt: null, utfall: VilkaarsvurderingResultat.OPPFYLT, mangler: true },
+    { virkningstidspunkt: '2027-01-01', utfall: VilkaarsvurderingResultat.IKKE_OPPFYLT, mangler: false },
     { virkningstidspunkt: '2027-01-01', utfall: VilkaarsvurderingResultat.OPPFYLT, mangler: false },
-  ])('forlenget OMS krever virkningstidspunkt kun ved innvilgelse: %j', ({ virkningstidspunkt, utfall, mangler }) => {
+  ])('forlenget OMS krever virkningstidspunkt når utfall er satt: %j', ({ virkningstidspunkt, utfall, mangler }) => {
     const vilkaarsvurdering = vilkaarsvurderingMed(virkningstidspunkt, utfall)
 
     expect(manglerPaakrevdVirkningstidspunkt(forlengetOms, vilkaarsvurdering)).toBe(mangler)

@@ -15,8 +15,8 @@ class ForlengetOmsUnderUtvikling :
     )
 
 /**
- * Forlenget OMS er den eneste behandlingen der vilkårsvurderingen kan mangle virkningstidspunkt.
- * Virkningstidspunkt kreves først ved innvilgelse. Ved avslag kan det forbli tomt.
+ * Forlenget OMS er den eneste behandlingen som kan mangle virkningstidspunkt, og bare mens vilkår og aktivitet vurderes.
+ * Virkningstidspunkt kreves når utfallet lagres, både ved innvilgelse og avslag.
  */
 fun Behandling.kanMangleVirkningstidspunkt(): Boolean =
     sak.sakType == SakType.OMSTILLINGSSTOENAD &&

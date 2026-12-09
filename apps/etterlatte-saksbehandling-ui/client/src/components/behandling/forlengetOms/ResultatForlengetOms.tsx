@@ -63,6 +63,9 @@ export const ResultatForlengetOms = () => {
       feil.push('Fyll ut tiltak, omfang og om bruker har en aktivitetsplan.')
     }
     if (!utfall) feil.push('Velg om forlenget OMS innvilges eller avslås.')
+    if (!behandling?.virkningstidspunkt) {
+      feil.push('Virkningstidspunkt må settes i revurderingsoversikten før utfallet kan lagres.')
+    }
     if (!begrunnelse.trim()) feil.push('Oppgi en begrunnelse.')
     if (utfall === 'INNVILGELSE') {
       if (!periode.fom || !periode.tom) {
@@ -148,7 +151,7 @@ export const ResultatForlengetOms = () => {
       ))}
       {manglerVirkningstidspunkt && (
         <OppdatertGrunnlagAlert variant="error">
-          Innvilgelse av forlenget OMS krever virkningstidspunkt.
+          Utfallet mangler virkningstidspunkt. Velg &quot;Rediger vurdering&quot; og lagre utfallet på nytt.
         </OppdatertGrunnlagAlert>
       )}
       {virkningstidspunktErEndret && (

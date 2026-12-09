@@ -103,10 +103,9 @@ class VilkaarsvurderingService(
                 behandling.validerForlengetOmsPeriode()
             }
             val vilkaarsvurdering = hentVilkaarsvurdering(behandlingId) ?: throw VilkaarsvurderingIkkeFunnet()
-            val virkningstidspunkt = behandling.virkningstidspunkt?.dato?.atDay(1)
-            if (virkningstidspunkt == null && !behandling.kanVilkaarsvurderesUtenVirkningstidspunkt(resultat.utfall)) {
-                throw BehandlingVirkningstidspunktIkkeFastsatt()
-            }
+            val virkningstidspunkt =
+                behandling.virkningstidspunkt?.dato?.atDay(1)
+                    ?: throw BehandlingVirkningstidspunktIkkeFastsatt()
             val oppdatertVilkaarsvurdering =
                 repository.lagreVilkaarsvurderingResultat(
                     behandlingId = behandlingId,
@@ -425,12 +424,9 @@ class VilkaarsvurderingService(
                 repository.hent(behandlingId)
                     ?: throw VilkaarsvurderingIkkeFunnet()
 
-            val virkningstidspunktFraBehandling = behandling.virkningstidspunkt?.dato
-            if (virkningstidspunktFraBehandling == null &&
-                !behandling.kanVilkaarsvurderesUtenVirkningstidspunkt(vilkaarsvurdering.resultat?.utfall)
-            ) {
-                throw BehandlingVirkningstidspunktIkkeFastsatt()
-            }
+            val virkningstidspunktFraBehandling =
+                behandling.virkningstidspunkt?.dato
+                    ?: throw BehandlingVirkningstidspunktIkkeFastsatt()
 
             if (vilkaarsvurdering.resultat == null) {
                 throw VilkaarsvurderingManglerResultat()
@@ -488,10 +484,6 @@ class VilkaarsvurderingService(
         }
         return virkningstidspunkt
     }
-
-    // Avslag på forlenget OMS kan stå uten virkningstidspunkt, men en innvilgelse må alltid ha det.
-    private fun Behandling.kanVilkaarsvurderesUtenVirkningstidspunkt(utfall: VilkaarsvurderingUtfall?): Boolean =
-        kanMangleVirkningstidspunkt() && utfall != VilkaarsvurderingUtfall.OPPFYLT
 
     fun hentVilkaartyper(behandlingId: UUID) =
         finnRelevanteTyper(behandlingId)

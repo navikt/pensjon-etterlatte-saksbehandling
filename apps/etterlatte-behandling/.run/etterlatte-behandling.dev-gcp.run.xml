@@ -57,6 +57,7 @@
       <env name="SKJERMING_URL" value="https://skjermede-personer-pip.intern.dev.nav.no" />
     </envs>
     <option name="MAIN_CLASS_NAME" value="no.nav.etterlatte.ApplicationKt" />
+    <option name="VM_PARAMETERS" value="-Dlogback.statusListenerClass=ch.qos.logback.core.status.NopStatusListener" />
     <module name="pensjon-etterlatte-saksbehandling.apps.etterlatte-behandling.main" />
     <shortenClasspath name="NONE" />
     <extension name="net.ashald.envfile">

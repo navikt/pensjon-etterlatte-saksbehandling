@@ -22,7 +22,6 @@ import no.nav.etterlatte.Self
 import no.nav.etterlatte.behandling.BehandlingService
 import no.nav.etterlatte.behandling.BehandlingStatusService
 import no.nav.etterlatte.behandling.randomSakId
-import no.nav.etterlatte.grunnlag.GrunnlagService
 import no.nav.etterlatte.libs.common.behandling.BehandlingStatus
 import no.nav.etterlatte.libs.common.behandling.BehandlingType
 import no.nav.etterlatte.libs.common.behandling.DetaljertBehandling
@@ -61,6 +60,7 @@ import no.nav.etterlatte.libs.testdata.grunnlag.AVDOED_FOEDSELSNUMMER
 import no.nav.etterlatte.libs.testdata.grunnlag.GrunnlagTestData
 import no.nav.etterlatte.libs.testdata.grunnlag.SOEKER_FOEDSELSNUMMER
 import no.nav.etterlatte.libs.testdata.grunnlag.eldreAvdoedTestopplysningerMap
+import no.nav.etterlatte.modules.grunnlag.GrunnlagService
 import no.nav.etterlatte.modules.trygdetid.avtale.AvtaleService
 import no.nav.etterlatte.modules.trygdetid.klienter.PesysKlient
 import no.nav.etterlatte.modules.trygdetid.klienter.TrygdetidsgrunnlagUfoeretrygdOgAlderspensjon

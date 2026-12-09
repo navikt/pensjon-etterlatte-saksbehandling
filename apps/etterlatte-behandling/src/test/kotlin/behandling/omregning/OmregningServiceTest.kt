@@ -32,9 +32,9 @@ import no.nav.etterlatte.libs.database.toList
 import no.nav.etterlatte.libs.ktor.token.Claims
 import no.nav.etterlatte.libs.ktor.token.Systembruker
 import no.nav.etterlatte.libs.testdata.grunnlag.SOEKER_FOEDSELSNUMMER
-import no.nav.etterlatte.oppgave.OppgaveService
-import no.nav.etterlatte.sak.SakSkrivDao
-import no.nav.etterlatte.sak.SakendringerDao
+import no.nav.etterlatte.modules.oppgave.OppgaveService
+import no.nav.etterlatte.modules.sak.SakSkrivDao
+import no.nav.etterlatte.modules.sak.SakendringerDao
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestInstance
 import org.junit.jupiter.api.extension.ExtendWith

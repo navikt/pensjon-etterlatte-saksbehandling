@@ -5,7 +5,6 @@ import no.nav.etterlatte.beregning.grunnlag.OverstyrBeregningGrunnlag
 import no.nav.etterlatte.beregning.grunnlag.OverstyrBeregningGrunnlagData
 import no.nav.etterlatte.beregning.grunnlag.PeriodisertBeregningGrunnlag
 import no.nav.etterlatte.beregning.grunnlag.mapVerdier
-import no.nav.etterlatte.grunnlag.GrunnlagService
 import no.nav.etterlatte.inTransactionIfNeeded
 import no.nav.etterlatte.libs.common.IntBroek
 import no.nav.etterlatte.libs.common.Regelverk
@@ -34,6 +33,7 @@ import no.nav.etterlatte.modules.beregning.regler.finnAnvendtGrunnbeloep
 import no.nav.etterlatte.modules.beregning.regler.overstyr.PeriodisertOverstyrGrunnlag
 import no.nav.etterlatte.modules.beregning.regler.overstyr.beregnOverstyrRegel
 import no.nav.etterlatte.modules.beregning.regler.overstyr.grunnbeloep
+import no.nav.etterlatte.modules.grunnlag.GrunnlagService
 import no.nav.etterlatte.modules.vilkaarsvurdering.service.VilkaarsvurderingService
 import org.slf4j.LoggerFactory
 import java.time.LocalDate

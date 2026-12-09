@@ -26,7 +26,6 @@ import no.nav.etterlatte.behandling.domain.Behandling
 import no.nav.etterlatte.common.Enheter
 import no.nav.etterlatte.defaultPersongalleriGydligeFnr
 import no.nav.etterlatte.funksjonsbrytere.DummyFeatureToggleService
-import no.nav.etterlatte.grunnlag.GrunnlagVersjonValidering
 import no.nav.etterlatte.inTransaction
 import no.nav.etterlatte.ktor.runServerWithModule
 import no.nav.etterlatte.libs.common.Regelverk
@@ -52,6 +51,7 @@ import no.nav.etterlatte.libs.common.vilkaarsvurdering.VilkaarsvurderingResultat
 import no.nav.etterlatte.libs.common.vilkaarsvurdering.VilkaarsvurderingUtfall
 import no.nav.etterlatte.libs.ktor.token.BrukerTokenInfo
 import no.nav.etterlatte.module
+import no.nav.etterlatte.modules.grunnlag.GrunnlagVersjonValidering
 import no.nav.etterlatte.modules.vedtaksvurdering.outbox.OutboxItemType
 import no.nav.etterlatte.modules.vedtaksvurdering.outbox.OutboxRepository
 import no.nav.etterlatte.nyKontekstMedBrukerOgDatabase

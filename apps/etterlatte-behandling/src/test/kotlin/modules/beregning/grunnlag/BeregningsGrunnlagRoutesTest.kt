@@ -35,7 +35,6 @@ import no.nav.etterlatte.beregning.grunnlag.OverstyrBeregningGrunnlag
 import no.nav.etterlatte.beregning.grunnlag.OverstyrBeregningGrunnlagDTO
 import no.nav.etterlatte.beregning.grunnlag.OverstyrBeregningGrunnlagDao
 import no.nav.etterlatte.beregning.grunnlag.OverstyrBeregningGrunnlagData
-import no.nav.etterlatte.grunnlag.GrunnlagService
 import no.nav.etterlatte.ktor.runServer
 import no.nav.etterlatte.ktor.startRandomPort
 import no.nav.etterlatte.ktor.token.issueSaksbehandlerToken
@@ -66,6 +65,7 @@ import no.nav.etterlatte.modules.beregning.OverstyrBeregning
 import no.nav.etterlatte.modules.beregning.OverstyrBeregningStatus
 import no.nav.etterlatte.modules.beregning.regler.toGrunnlag
 import no.nav.etterlatte.modules.beregning.sanksjon.SanksjonService
+import no.nav.etterlatte.modules.grunnlag.GrunnlagService
 import no.nav.etterlatte.modules.vedtaksvurdering.service.VedtaksvurderingService
 import no.nav.etterlatte.modules.vedtaksvurdering.vedtak
 import no.nav.security.mock.oauth2.MockOAuth2Server

@@ -19,7 +19,6 @@ import no.nav.etterlatte.config.modules.KlientModule
 import no.nav.etterlatte.config.modules.ServiceModule
 import no.nav.etterlatte.funksjonsbrytere.FeatureToggleProperties
 import no.nav.etterlatte.funksjonsbrytere.FeatureToggleService
-import no.nav.etterlatte.grunnlag.GrunnlagService
 import no.nav.etterlatte.kafka.GcpKafkaConfig
 import no.nav.etterlatte.kafka.KafkaKey.KAFKA_RAPID_TOPIC
 import no.nav.etterlatte.kafka.KafkaKey.KAFKA_VEDTAKSHENDELSER_TOPIC
@@ -32,6 +31,7 @@ import no.nav.etterlatte.libs.common.appIsInGCP
 import no.nav.etterlatte.libs.database.DataSourceBuilder
 import no.nav.etterlatte.libs.ktor.token.Fagsaksystem
 import no.nav.etterlatte.libs.sporingslogg.Sporingslogg
+import no.nav.etterlatte.modules.grunnlag.GrunnlagService
 import no.nav.etterlatte.prosessering.ProsesseringAdminDao
 import no.nav.etterlatte.prosessering.SoeknadSkyggeDao
 import no.nav.etterlatte.tilgangsstyring.AzureGroup

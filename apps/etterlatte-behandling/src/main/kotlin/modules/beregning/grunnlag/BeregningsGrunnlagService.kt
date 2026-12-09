@@ -14,7 +14,6 @@ import no.nav.etterlatte.beregning.grunnlag.OverstyrBeregningGrunnlagData
 import no.nav.etterlatte.beregning.grunnlag.Vedtaksperiode
 import no.nav.etterlatte.beregning.grunnlag.erGrunnlagLiktFoerEnDato
 import no.nav.etterlatte.beregning.grunnlag.mapVerdier
-import no.nav.etterlatte.grunnlag.GrunnlagService
 import no.nav.etterlatte.inTransactionIfNeeded
 import no.nav.etterlatte.libs.common.behandling.BehandlingStatus
 import no.nav.etterlatte.libs.common.behandling.BehandlingType
@@ -38,6 +37,7 @@ import no.nav.etterlatte.libs.ktor.token.Saksbehandler
 import no.nav.etterlatte.modules.beregning.BeregningRepositoryOperasjoner
 import no.nav.etterlatte.modules.beregning.BeregningsGrunnlagRepositoryOperasjoner
 import no.nav.etterlatte.modules.beregning.sanksjon.SanksjonService
+import no.nav.etterlatte.modules.grunnlag.GrunnlagService
 import no.nav.etterlatte.modules.vedtaksvurdering.InnvilgetPeriode
 import no.nav.etterlatte.modules.vedtaksvurdering.Vedtak
 import no.nav.etterlatte.modules.vedtaksvurdering.service.VedtaksvurderingService

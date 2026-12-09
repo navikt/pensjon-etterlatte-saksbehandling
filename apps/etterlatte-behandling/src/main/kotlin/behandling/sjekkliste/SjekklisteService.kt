@@ -13,7 +13,7 @@ import no.nav.etterlatte.libs.common.behandling.SakType
 import no.nav.etterlatte.libs.common.feilhaandtering.IkkeTillattException
 import no.nav.etterlatte.libs.common.feilhaandtering.UgyldigForespoerselException
 import no.nav.etterlatte.libs.common.feilhaandtering.krevIkkeNull
-import no.nav.etterlatte.oppgave.OppgaveService
+import no.nav.etterlatte.modules.oppgave.OppgaveService
 import java.util.UUID
 
 class SjekklisteService(
@@ -48,14 +48,16 @@ class SjekklisteService(
 
         val sjekklisteItems =
             when (behandling.sak.sakType) {
-                SakType.BARNEPENSJON ->
+                SakType.BARNEPENSJON -> {
                     when (behandling.type) {
-                        BehandlingType.FØRSTEGANGSBEHANDLING ->
+                        BehandlingType.FØRSTEGANGSBEHANDLING -> {
                             if (behandling.erSluttbehandling()) {
                                 skjekklisteItemsFoerstegangsbehandlingBP + sjekklisteItemsBosattNorgeSluttbehandling
                             } else {
                                 skjekklisteItemsFoerstegangsbehandlingBP
                             }
+                        }
+
                         BehandlingType.REVURDERING -> {
                             if (behandling.revurderingsaarsak() == Revurderingaarsak.SLUTTBEHANDLING) {
                                 sjekklisteItemsRevurderingBP + sjekklisteItemsBosattNorgeSluttbehandling
@@ -64,14 +66,17 @@ class SjekklisteService(
                             }
                         }
                     }
+                }
+
                 SakType.OMSTILLINGSSTOENAD -> {
                     when (behandling.type) {
-                        BehandlingType.FØRSTEGANGSBEHANDLING ->
+                        BehandlingType.FØRSTEGANGSBEHANDLING -> {
                             if (behandling.erSluttbehandling()) {
                                 sjekklisteItemsFoerstegangsbehandlingOMS + sjekklisteItemsBosattNorgeSluttbehandling
                             } else {
                                 sjekklisteItemsFoerstegangsbehandlingOMS
                             }
+                        }
 
                         BehandlingType.REVURDERING -> {
                             if (behandling.revurderingsaarsak() == Revurderingaarsak.SLUTTBEHANDLING) {
@@ -137,8 +142,7 @@ class SjekklisteService(
         }
 
     private fun kanEndres(behandling: Behandling): Boolean =
-        BehandlingStatus.underBehandling().contains(behandling.status) &&
-            behandling is Foerstegangsbehandling ||
+        (BehandlingStatus.underBehandling().contains(behandling.status) && behandling is Foerstegangsbehandling) ||
             behandling is Revurdering
 
     private fun Behandling.oppgaveUnderArbeidErTildeltGjeldendeSaksbehandler(): Boolean =

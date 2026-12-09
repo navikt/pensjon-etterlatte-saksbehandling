@@ -8,6 +8,7 @@ import io.mockk.clearAllMocks
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
+import no.nav.etterlatte.behandling.sakId1
 import no.nav.etterlatte.behandling.vedtaksvurdering.service.VedtakSamordningService
 import no.nav.etterlatte.common.Enheter
 import no.nav.etterlatte.libs.common.Regelverk
@@ -76,7 +77,7 @@ class VedtakSamordningServiceTest {
         val virkFom2024Februar = YearMonth.of(2024, Month.FEBRUARY)
         val ident = Folkeregisteridentifikator.of(FNR_2)
 
-        every { vedtakRepository.hentFerdigstilteVedtak(ident, SakType.OMSTILLINGSSTOENAD) } returns
+        every { vedtakRepository.hentFerdigstilteVedtakForPerson(ident, SakType.OMSTILLINGSSTOENAD) } returns
             listOf(
                 vedtak(
                     id = 1,
@@ -168,7 +169,7 @@ class VedtakSamordningServiceTest {
                 fomDato = LocalDate.of(2024, Month.JANUARY, 1),
             )
 
-        verify { vedtakRepository.hentFerdigstilteVedtak(ident, SakType.OMSTILLINGSSTOENAD) }
+        verify { vedtakRepository.hentFerdigstilteVedtakForPerson(ident, SakType.OMSTILLINGSSTOENAD) }
 
         assertAll(
             { resultat shouldHaveSize 2 },
@@ -235,7 +236,7 @@ class VedtakSamordningServiceTest {
                     ),
             )
 
-        every { vedtakRepository.hentFerdigstilteVedtak(ident, SakType.OMSTILLINGSSTOENAD) } returns
+        every { vedtakRepository.hentFerdigstilteVedtakForPerson(ident, SakType.OMSTILLINGSSTOENAD) } returns
             listOf(
                 foerstegangsVedtak,
                 reguleringsvedtak,
@@ -279,7 +280,7 @@ class VedtakSamordningServiceTest {
                 fomDato = LocalDate.of(2024, Month.JANUARY, 1),
             )
 
-        verify { vedtakRepository.hentFerdigstilteVedtak(ident, SakType.OMSTILLINGSSTOENAD) }
+        verify { vedtakRepository.hentFerdigstilteVedtakForPerson(ident, SakType.OMSTILLINGSSTOENAD) }
 
         val allePerioder = resultat.flatMap { it.perioder }
 
@@ -343,7 +344,7 @@ class VedtakSamordningServiceTest {
                     ),
             )
 
-        every { vedtakRepository.hentFerdigstilteVedtak(ident, SakType.OMSTILLINGSSTOENAD) } returns
+        every { vedtakRepository.hentFerdigstilteVedtakForPerson(ident, SakType.OMSTILLINGSSTOENAD) } returns
             listOf(
                 foerstegangsVedtak,
                 reguleringsvedtak,
@@ -387,7 +388,7 @@ class VedtakSamordningServiceTest {
                 fomDato = LocalDate.of(2024, Month.JANUARY, 1),
             )
 
-        verify { vedtakRepository.hentFerdigstilteVedtak(ident, SakType.OMSTILLINGSSTOENAD) }
+        verify { vedtakRepository.hentFerdigstilteVedtakForPerson(ident, SakType.OMSTILLINGSSTOENAD) }
 
         val allePerioder = resultat.flatMap { it.perioder }
 
@@ -450,7 +451,7 @@ class VedtakSamordningServiceTest {
                     ),
             )
 
-        every { vedtakRepository.hentFerdigstilteVedtak(ident, SakType.OMSTILLINGSSTOENAD) } returns
+        every { vedtakRepository.hentFerdigstilteVedtak(sakId1) } returns
             listOf(vedtakFoerEtteroppgjoer, etteroppgjoerVedtak)
         every { vedtakRepository.hentAvkortetYtelsePerioder(setOf(1)) } returns
             listOf(
@@ -467,8 +468,7 @@ class VedtakSamordningServiceTest {
 
         val resultat =
             samordningService.hentVedtaksliste(
-                fnr = ident,
-                sakType = SakType.OMSTILLINGSSTOENAD,
+                sakId = sakId1,
                 fomDato = LocalDate.of(2024, Month.JANUARY, 1),
                 tilOgMedBehandlingId = behandlingFoerEtteroppgjoer,
             )
@@ -486,7 +486,7 @@ class VedtakSamordningServiceTest {
     fun `skal kaste feil naar behandlingen det avgrenses til mangler attestert vedtak`() {
         val ident = Folkeregisteridentifikator.of(FNR_2)
 
-        every { vedtakRepository.hentFerdigstilteVedtak(ident, SakType.OMSTILLINGSSTOENAD) } returns
+        every { vedtakRepository.hentFerdigstilteVedtakForPerson(ident, SakType.OMSTILLINGSSTOENAD) } returns
             listOf(
                 lagVedtak(
                     id = 1,
@@ -500,7 +500,6 @@ class VedtakSamordningServiceTest {
                 fnr = ident,
                 sakType = SakType.OMSTILLINGSSTOENAD,
                 fomDato = LocalDate.of(2024, Month.JANUARY, 1),
-                tilOgMedBehandlingId = UUID.randomUUID(),
             )
         }
     }

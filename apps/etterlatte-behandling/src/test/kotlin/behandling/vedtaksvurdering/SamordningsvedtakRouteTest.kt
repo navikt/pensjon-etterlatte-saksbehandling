@@ -13,6 +13,7 @@ import io.ktor.server.testing.testApplication
 import io.mockk.clearAllMocks
 import io.mockk.coEvery
 import io.mockk.coVerify
+import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.asContextElement
 import no.nav.etterlatte.Context
@@ -49,6 +50,7 @@ import java.time.Month
 import java.time.YearMonth
 import java.time.temporal.ChronoUnit
 import java.util.UUID
+import java.util.UUID.randomUUID
 
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class SamordningsvedtakRouteTest {
@@ -95,10 +97,10 @@ class SamordningsvedtakRouteTest {
     }
 
     @Test
-    fun `Kan returnere vedtaksliste for fnr i body`() {
+    fun `Kan returnere vedtaksliste for sakid i body`() {
         val fomDate = LocalDate.now()
         val fnr = Folkeregisteridentifikator.of(FNR_2)
-        coEvery { vedtakSamordningService.hentVedtaksliste(sakType = SakType.OMSTILLINGSSTOENAD, fomDato = fomDate, fnr = fnr) } returns
+        coEvery { vedtakSamordningService.hentVedtaksliste(fnr = fnr, sakType = SakType.OMSTILLINGSSTOENAD, fomDato = fomDate) } returns
             listOf(samordningVedtak())
         withTestApplication { client ->
             val response =

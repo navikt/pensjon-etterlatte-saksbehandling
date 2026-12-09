@@ -20,7 +20,6 @@ import no.nav.etterlatte.brev.BrevService
 import no.nav.etterlatte.inTransaction
 import no.nav.etterlatte.libs.common.feilhaandtering.GenerellIkkeFunnetException
 import no.nav.etterlatte.libs.common.feilhaandtering.IkkeFunnetException
-import no.nav.etterlatte.libs.common.feilhaandtering.InternfeilException
 import no.nav.etterlatte.libs.common.feilhaandtering.krevIkkeNull
 import no.nav.etterlatte.libs.common.person.Folkeregisteridentifikator
 import no.nav.etterlatte.libs.common.vedtak.AttesterVedtakDto
@@ -30,6 +29,7 @@ import no.nav.etterlatte.libs.ktor.route.SAKID_CALL_PARAMETER
 import no.nav.etterlatte.libs.ktor.route.behandlingId
 import no.nav.etterlatte.libs.ktor.route.sakId
 import no.nav.etterlatte.libs.ktor.token.brukerTokenInfo
+import no.nav.etterlatte.sak.SakLesDao
 import no.nav.etterlatte.tilgangsstyring.kunAttestant
 import no.nav.etterlatte.tilgangsstyring.kunSkrivetilgang
 import org.slf4j.LoggerFactory
@@ -339,8 +339,11 @@ fun Route.vedtaksvurderingRoute(
 
     route("/vedtak") {
         post("fnr") {
-            val request = call.receive<Folkeregisteridentifikator>()
-            val vedtak = inTransaction { vedtakService.hentVedtak(request).map { it.toDto() } }
+            val folkeregisteridentifikator = call.receive<Folkeregisteridentifikator>()
+            val vedtak =
+                inTransaction {
+                    vedtakService.hentFerdigstilteVedtakForPerson(folkeregisteridentifikator)
+                }
             call.respond(vedtak)
         }
 

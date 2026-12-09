@@ -7,6 +7,7 @@ import no.nav.etterlatte.behandling.vedtaksvurdering.VedtaksvurderingRepository
 import no.nav.etterlatte.libs.common.behandling.SakType
 import no.nav.etterlatte.libs.common.feilhaandtering.InternfeilException
 import no.nav.etterlatte.libs.common.person.Folkeregisteridentifikator
+import no.nav.etterlatte.libs.common.sak.SakId
 import no.nav.etterlatte.libs.common.sak.VedtakSak
 import no.nav.etterlatte.libs.common.vedtak.AvkortetYtelsePeriode
 import no.nav.etterlatte.libs.common.vedtak.Behandling
@@ -35,12 +36,27 @@ class VedtakSamordningService(
         fnr: Folkeregisteridentifikator,
         sakType: SakType,
         fomDato: LocalDate,
+    ): List<VedtakSamordningDto> {
+        val sakId =
+            repository
+                .hentFerdigstilteVedtakForPerson(fnr, sakType)
+
+        return sammenstiltVedtaksliste(
+            vedtakListe = sakId,
+            tilOgMedBehandlingId = null,
+            fomDato = fomDato,
+        )
+    }
+
+    fun hentVedtaksliste(
+        sakId: SakId,
+        fomDato: LocalDate,
         tilOgMedBehandlingId: UUID? = null,
     ): List<VedtakSamordningDto> {
         logger.debug("Henter og sammenstiller vedtaksliste")
         val ferdigstilteVedtak =
             repository
-                .hentFerdigstilteVedtak(fnr, sakType)
+                .hentFerdigstilteVedtak(sakId)
 
         return sammenstiltVedtaksliste(ferdigstilteVedtak, tilOgMedBehandlingId, fomDato)
     }

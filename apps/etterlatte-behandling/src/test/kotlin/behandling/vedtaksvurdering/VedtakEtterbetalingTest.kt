@@ -50,7 +50,7 @@ internal class VedtakEtterbetalingTest {
     fun `ikke etterbetaling grunnet ikke tilbake i tid`() {
         val vedtak = vedtak(sakType = SakType.OMSTILLINGSSTOENAD, virkningstidspunkt = februar2024)
 
-        every { repository.hentFerdigstilteVedtak(vedtak.soeker, SakType.OMSTILLINGSSTOENAD) } returns emptyList()
+        every { repository.hentFerdigstilteVedtak(vedtak.sakId) } returns emptyList()
 
         val resultat = vedtak.erVedtakMedEtterbetaling(repository, grunnbeloep, klokkeJanuar2024)
 
@@ -63,11 +63,11 @@ internal class VedtakEtterbetalingTest {
     fun `etterbetaling grunnet utbetaling tilbake i tid og ingen tidligere periode`() {
         val vedtak = vedtak(sakType = SakType.OMSTILLINGSSTOENAD, virkningstidspunkt = februar2024)
 
-        every { repository.hentFerdigstilteVedtak(vedtak.soeker, SakType.OMSTILLINGSSTOENAD) } returns emptyList()
+        every { repository.hentFerdigstilteVedtak(vedtak.sakId) } returns emptyList()
 
         val resultat = vedtak.erVedtakMedEtterbetaling(repository, grunnbeloep, klokkeMars2024)
 
-        verify { repository.hentFerdigstilteVedtak(vedtak.soeker, SakType.OMSTILLINGSSTOENAD) }
+        verify { repository.hentFerdigstilteVedtak(vedtak.sakId) }
 
         resultat shouldBe EtterbetalingResultat(erEtterbetaling = true, harUtvidetFrist = false)
     }
@@ -82,7 +82,7 @@ internal class VedtakEtterbetalingTest {
                 attestertTidspunkt = "2024-01-29T14:05:00Z",
             )
 
-        every { repository.hentFerdigstilteVedtak(nyttVedtak.soeker, SakType.OMSTILLINGSSTOENAD) } returns
+        every { repository.hentFerdigstilteVedtak(nyttVedtak.sakId) } returns
             listOf(
                 aVedtakMedUtbetalingsperiode(
                     id = 1L,
@@ -107,7 +107,7 @@ internal class VedtakEtterbetalingTest {
                 attestertTidspunkt = "2024-10-29T14:05:00Z",
             )
 
-        every { repository.hentFerdigstilteVedtak(nyttVedtak.soeker, SakType.OMSTILLINGSSTOENAD) } returns
+        every { repository.hentFerdigstilteVedtak(nyttVedtak.sakId) } returns
             listOf(
                 aVedtakMedUtbetalingsperiode(
                     id = 1L,
@@ -143,7 +143,7 @@ internal class VedtakEtterbetalingTest {
                 attestertTidspunkt = "2024-01-26T11:25:00Z",
             )
 
-        every { repository.hentFerdigstilteVedtak(nyttVedtak.soeker, SakType.OMSTILLINGSSTOENAD) } returns
+        every { repository.hentFerdigstilteVedtak(nyttVedtak.sakId) } returns
             listOf(
                 aVedtakMedUtbetalingsperiode(
                     id = 1L,
@@ -168,7 +168,7 @@ internal class VedtakEtterbetalingTest {
                 attestertTidspunkt = "2024-03-06T13:30:00Z",
             )
 
-        every { repository.hentFerdigstilteVedtak(nyttVedtak.soeker, SakType.OMSTILLINGSSTOENAD) } returns
+        every { repository.hentFerdigstilteVedtak(nyttVedtak.sakId) } returns
             listOf(
                 aVedtakMedUtbetalingsperiode(
                     id = 1L,
@@ -224,7 +224,7 @@ internal class VedtakEtterbetalingTest {
                     ),
             )
 
-        every { repository.hentFerdigstilteVedtak(nyttVedtak.soeker, SakType.OMSTILLINGSSTOENAD) } returns
+        every { repository.hentFerdigstilteVedtak(nyttVedtak.sakId) } returns
             listOf(
                 aVedtakMedUtbetalingsperiode(
                     id = 1L,

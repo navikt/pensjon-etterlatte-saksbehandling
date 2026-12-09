@@ -29,6 +29,7 @@ import kotlin.random.Random
 
 const val FNR_1 = "28098208560"
 const val FNR_2 = "04417103428"
+const val FNR_3 = "31488338237"
 const val SAKSBEHANDLER_1 = "saksbehandler1"
 const val SAKSBEHANDLER_2 = "saksbehandler2"
 val ENHET_1 = Enheter.STEINKJER.enhetNr

@@ -91,6 +91,10 @@ data class Vedtak(
         )
 
     fun underArbeid(): Boolean = status in listOf(VedtakStatus.OPPRETTET, VedtakStatus.RETURNERT)
+
+    fun ferdigstilt(): Boolean =
+        status in listOf(VedtakStatus.TIL_SAMORDNING, VedtakStatus.SAMORDNET, VedtakStatus.IVERKSATT) ||
+            (type == VedtakType.AVSLAG && status == VedtakStatus.ATTESTERT)
 }
 
 @JsonTypeInfo(use = JsonTypeInfo.Id.NAME, include = JsonTypeInfo.As.PROPERTY, property = "innholdType")

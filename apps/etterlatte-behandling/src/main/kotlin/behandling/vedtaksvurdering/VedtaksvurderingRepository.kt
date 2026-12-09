@@ -274,36 +274,56 @@ class VedtaksvurderingRepository(
             ) { true } ?: false
         }
 
-    fun hentFerdigstilteVedtak(
-        fnr: Folkeregisteridentifikator,
-        sakType: SakType? = null,
-    ): List<Vedtak> {
+    fun hentFerdigstilteVedtak(sakId: SakId): List<Vedtak> {
         val hentVedtak = """
             SELECT sakid, behandlingId, saksbehandlerId, beregningsresultat, avkorting, vilkaarsresultat, id, fnr, 
                    datoFattet, datoattestert, datoiverksatt, attestant, datoVirkFom, vedtakstatus, saktype, behandlingtype, 
                    attestertVedtakEnhet, fattetVedtakEnhet, type, revurderingsaarsak, revurderinginfo, opphoer_fom
             FROM vedtak  
-            WHERE fnr = :fnr 
+            WHERE sakid = :sakId 
               AND (
                    vedtakstatus IN ('TIL_SAMORDNING', 'SAMORDNET', 'IVERKSATT', 'AVSLAG') 
                    OR (type = 'AVSLAG' AND vedtakstatus = 'ATTESTERT')
               )
-            ${if (sakType == null) "" else "AND saktype = :saktype"}
             """
         return connection.hentKotliquerySession { session ->
             session.hentListe(
                 queryString = hentVedtak,
-                params = {
-                    mapOf(
-                        "fnr" to fnr.value,
-                        "saktype" to sakType?.name,
-                    )
-                },
+                params = { mapOf("sakId" to sakId.sakId) },
             ) {
                 val utbetalingsperioder = hentUtbetalingsPerioder(it.long("id"))
                 it.toVedtak(utbetalingsperioder)
             }
         }
+    }
+
+    fun hentFerdigstilteVedtakForPerson(
+        identifikator: Folkeregisteridentifikator,
+        sakType: SakType? = null,
+    ): List<Vedtak> {
+        val hentSaker =
+            """
+            SELECT v.sakid 
+            FROM vedtak v
+            WHERE fnr = :fnr
+             ${if (sakType != null) " AND saktype = :saktype " else " "}
+            """.trimIndent()
+
+        val saker: List<SakId> =
+            connection.hentKotliquerySession { session ->
+                session.hentListe(
+                    queryString = hentSaker,
+                    params = {
+                        listOfNotNull(
+                            "fnr" to identifikator.value,
+                            sakType?.let { "saktype" to sakType.name },
+                        ).toMap()
+                    },
+                ) {
+                    it.toSakId()
+                }
+            }
+        return saker.flatMap { sakId -> hentFerdigstilteVedtak(sakId) }
     }
 
     fun hentAvkortetYtelsePerioder(vedtakIds: Set<Long>): List<AvkortetYtelsePeriode> =
@@ -696,6 +716,10 @@ class VedtaksvurderingRepository(
                     ),
             ).let { query -> session.run(query.asUpdate) }
         }
+    }
+
+    fun hed() {
+        TODO("Not yet implemented")
     }
 }
 

@@ -86,8 +86,6 @@ class VedtaksvurderingService(
             .hentVedtakForSak(sakId)
             .filter { it.status == VedtakStatus.IVERKSATT }
 
-    fun hentVedtak(fnr: Folkeregisteridentifikator): List<Vedtak> = repository.hentFerdigstilteVedtak(fnr)
-
     fun hentSakIdMedUtbetalingForInntektsaar(aar: Int): List<SakId> =
         repository.hentSakIdMedUtbetalingForInntektsaar(aar, SakType.OMSTILLINGSSTOENAD)
 
@@ -123,5 +121,9 @@ class VedtaksvurderingService(
                 .filterNot { it.attestasjon!!.tidspunkt.isAfter(vedtak.attestasjon.tidspunkt) }
 
         return Vedtakstidslinje(vedtakTilOgMedDetAktuelle).innvilgedePerioder()
+    }
+
+    fun hentFerdigstilteVedtakForPerson(folkeregisteridentifikator: Folkeregisteridentifikator) {
+        repository.hentFerdigstilteVedtakForPerson(folkeregisteridentifikator)
     }
 }

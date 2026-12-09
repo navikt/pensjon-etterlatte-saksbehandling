@@ -299,7 +299,9 @@ private fun Route.settOppRoutes(applicationContext: ApplicationContext) {
     klagevedtakRoute(vedtakKlageService = applicationContext.vedtakKlageService)
 
     etteroppgjoerSystembrukerVedtakRoute(applicationContext.vedtakEtteroppgjoerService)
-    samordningSystembrukerVedtakRoute(applicationContext.vedtakSamordningService)
+    samordningSystembrukerVedtakRoute(
+        vedtakSamordningService = applicationContext.vedtakSamordningService,
+    )
     tilbakekrevingvedtakRoute(applicationContext.vedtakTilbakekrevingService)
 }
 

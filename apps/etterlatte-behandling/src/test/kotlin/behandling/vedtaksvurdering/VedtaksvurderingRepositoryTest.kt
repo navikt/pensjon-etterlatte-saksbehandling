@@ -471,9 +471,10 @@ internal class VedtaksvurderingRepositoryTest(
     }
 
     @Test
-    fun `skal hente vedtak for fnr`() {
+    fun `skal hente vedtak for person`() {
         val soeker1 = Folkeregisteridentifikator.of(FNR_1)
         val soeker2 = Folkeregisteridentifikator.of(FNR_2)
+        val soeker2AnnenIdent = Folkeregisteridentifikator.of(FNR_3)
 
         listOf(
             opprettVedtak(
@@ -490,7 +491,7 @@ internal class VedtaksvurderingRepositoryTest(
             ),
             opprettVedtak(
                 sakId = SakId(20),
-                soeker = soeker2,
+                soeker = soeker2AnnenIdent,
                 virkningstidspunkt = YearMonth.of(2024, Month.MARCH),
                 status = VedtakStatus.SAMORDNET,
             ),
@@ -509,7 +510,7 @@ internal class VedtaksvurderingRepositoryTest(
         ).map { repository.opprettVedtak(it) }
             .forEach { repository.iverksettVedtak(it.behandlingId) }
 
-        val results = repository.hentFerdigstilteVedtak(soeker2, SakType.BARNEPENSJON)
+        val results = repository.hentFerdigstilteVedtakForPerson(soeker2, SakType.BARNEPENSJON)
 
         results.size shouldBeExactly 3
         results.forEach {
@@ -572,7 +573,7 @@ internal class VedtaksvurderingRepositoryTest(
         repository.opprettVedtak(vedtak)
         repository.iverksettVedtak(vedtak.behandlingId)
 
-        val results = repository.hentFerdigstilteVedtak(soeker1)
+        val results = repository.hentFerdigstilteVedtakForPerson(soeker1, SakType.BARNEPENSJON)
 
         results.size shouldBe 1
     }

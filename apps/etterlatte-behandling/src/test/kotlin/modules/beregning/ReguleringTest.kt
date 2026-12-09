@@ -13,7 +13,6 @@ import no.nav.etterlatte.beregning.grunnlag.GrunnlagMedPeriode
 import no.nav.etterlatte.beregning.grunnlag.InstitusjonsoppholdBeregningsgrunnlag
 import no.nav.etterlatte.beregning.grunnlag.Reduksjon
 import no.nav.etterlatte.funksjonsbrytere.FeatureToggleService
-import no.nav.etterlatte.grunnlag.GrunnlagService
 import no.nav.etterlatte.libs.common.Vedtaksloesning
 import no.nav.etterlatte.libs.common.behandling.BehandlingType
 import no.nav.etterlatte.libs.common.behandling.DetaljertBehandling
@@ -41,6 +40,7 @@ import no.nav.etterlatte.modules.beregning.grunnlag.BeregningsGrunnlagService
 import no.nav.etterlatte.modules.beregning.regler.MAKS_TRYGDETID
 import no.nav.etterlatte.modules.beregning.regler.bruker
 import no.nav.etterlatte.modules.beregning.regler.toGrunnlag
+import no.nav.etterlatte.modules.grunnlag.GrunnlagService
 import no.nav.etterlatte.modules.trygdetid.Trygdetid
 import no.nav.etterlatte.modules.trygdetid.TrygdetidService
 import no.nav.etterlatte.modules.vilkaarsvurdering.service.VilkaarsvurderingService

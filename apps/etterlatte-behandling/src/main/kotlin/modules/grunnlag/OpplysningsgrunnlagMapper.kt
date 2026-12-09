@@ -1,4 +1,4 @@
-package no.nav.etterlatte.grunnlag
+package no.nav.etterlatte.modules.grunnlag
 
 import no.nav.etterlatte.libs.common.behandling.Persongalleri
 import no.nav.etterlatte.libs.common.grunnlag.Grunnlag

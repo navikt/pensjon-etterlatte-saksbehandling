@@ -1,4 +1,4 @@
-package no.nav.etterlatte.grunnlag.aldersovergang
+package no.nav.etterlatte.modules.grunnlag.aldersovergang
 
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.call

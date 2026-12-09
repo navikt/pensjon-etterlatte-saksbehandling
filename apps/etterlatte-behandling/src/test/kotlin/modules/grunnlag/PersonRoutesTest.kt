@@ -1,4 +1,4 @@
-package no.nav.etterlatte.grunnlag
+package no.nav.etterlatte.modules.grunnlag
 
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body

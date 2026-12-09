@@ -23,8 +23,6 @@ import no.nav.etterlatte.behandling.sjekkliste.SjekklisteDao
 import no.nav.etterlatte.behandling.tilbakekreving.TilbakekrevingDao
 import no.nav.etterlatte.behandling.vedtaksbehandling.BehandlingMedBrevDao
 import no.nav.etterlatte.common.ConnectionAutoclosing
-import no.nav.etterlatte.grunnlag.OpplysningDao
-import no.nav.etterlatte.grunnlag.aldersovergang.AldersovergangDao
 import no.nav.etterlatte.grunnlagsendring.GrunnlagsendringshendelseDao
 import no.nav.etterlatte.grunnlagsendring.doedshendelse.DoedshendelseDao
 import no.nav.etterlatte.grunnlagsendring.doedshendelse.UkjentBeroertDao
@@ -32,6 +30,8 @@ import no.nav.etterlatte.institusjonsopphold.InstitusjonsoppholdDao
 import no.nav.etterlatte.metrics.BehandlingMetrikkerDao
 import no.nav.etterlatte.metrics.GjenopprettingMetrikkerDao
 import no.nav.etterlatte.metrics.OppgaveMetrikkerDao
+import no.nav.etterlatte.modules.grunnlag.OpplysningDao
+import no.nav.etterlatte.modules.grunnlag.aldersovergang.AldersovergangDao
 import no.nav.etterlatte.modules.trygdetid.TrygdetidRepository
 import no.nav.etterlatte.modules.trygdetid.avtale.AvtaleRepository
 import no.nav.etterlatte.modules.vedtaksvurdering.VedtaksvurderingRepository

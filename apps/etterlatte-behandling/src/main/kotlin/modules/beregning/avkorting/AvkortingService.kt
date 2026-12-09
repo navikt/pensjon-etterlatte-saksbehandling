@@ -6,7 +6,6 @@ import no.nav.etterlatte.behandling.domain.Behandling.BehandlingStoetterIkkeStat
 import no.nav.etterlatte.behandling.domain.TilstandException
 import no.nav.etterlatte.funksjonsbrytere.FeatureToggle
 import no.nav.etterlatte.funksjonsbrytere.FeatureToggleService
-import no.nav.etterlatte.grunnlag.aldersovergang.AldersovergangService
 import no.nav.etterlatte.inTransactionIfNeeded
 import no.nav.etterlatte.libs.common.behandling.BehandlingStatus
 import no.nav.etterlatte.libs.common.behandling.BehandlingType
@@ -35,6 +34,7 @@ import no.nav.etterlatte.modules.beregning.BeregningToggles
 import no.nav.etterlatte.modules.beregning.avkorting.AvkortingMapper.avkortingForFrontend
 import no.nav.etterlatte.modules.beregning.avkorting.AvkortingValider.validerInntekter
 import no.nav.etterlatte.modules.beregning.sanksjon.SanksjonService
+import no.nav.etterlatte.modules.grunnlag.aldersovergang.AldersovergangService
 import no.nav.etterlatte.modules.vedtaksvurdering.service.VedtaksvurderingService
 import no.nav.etterlatte.modules.vedtaksvurdering.toVedtakSammendragDto
 import org.slf4j.LoggerFactory

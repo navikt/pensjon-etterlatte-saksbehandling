@@ -36,10 +36,6 @@ import no.nav.etterlatte.common.DatabaseContext
 import no.nav.etterlatte.config.ApplicationContext
 import no.nav.etterlatte.egenansatt.EgenAnsattService
 import no.nav.etterlatte.egenansatt.egenAnsattRoute
-import no.nav.etterlatte.grunnlag.aldersovergang.aldersovergangRoutes
-import no.nav.etterlatte.grunnlag.behandlingGrunnlagRoute
-import no.nav.etterlatte.grunnlag.personRoute
-import no.nav.etterlatte.grunnlag.sakGrunnlagRoute
 import no.nav.etterlatte.grunnlagsendring.doedshendelse.doedshendelseRoute
 import no.nav.etterlatte.grunnlagsendring.grunnlagsendringshendelseRoute
 import no.nav.etterlatte.inntektsjustering.aarligInntektsjusteringRoute
@@ -55,6 +51,10 @@ import no.nav.etterlatte.libs.ktor.initialisering.initEmbeddedServer
 import no.nav.etterlatte.libs.ktor.initialisering.runEngine
 import no.nav.etterlatte.libs.ktor.restModule
 import no.nav.etterlatte.libs.ktor.token.brukerTokenInfo
+import no.nav.etterlatte.modules.grunnlag.aldersovergang.aldersovergangRoutes
+import no.nav.etterlatte.modules.grunnlag.behandlingGrunnlagRoute
+import no.nav.etterlatte.modules.grunnlag.personRoute
+import no.nav.etterlatte.modules.grunnlag.sakGrunnlagRoute
 import no.nav.etterlatte.modules.trygdetid.avtale.avtale
 import no.nav.etterlatte.modules.trygdetid.trygdetid
 import no.nav.etterlatte.modules.vedtaksvurdering.routes.automatiskVedtakBehandlingRoutes

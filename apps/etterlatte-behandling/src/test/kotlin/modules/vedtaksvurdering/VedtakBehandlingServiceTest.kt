@@ -35,7 +35,6 @@ import no.nav.etterlatte.behandling.sakId1
 import no.nav.etterlatte.common.ConnectionAutoclosingImpl
 import no.nav.etterlatte.common.DatabaseContext
 import no.nav.etterlatte.grunnbeloep.Grunnbeloep
-import no.nav.etterlatte.grunnlag.UlikVersjonGrunnlag
 import no.nav.etterlatte.inTransaction
 import no.nav.etterlatte.lagContext
 import no.nav.etterlatte.libs.common.Regelverk
@@ -78,6 +77,7 @@ import no.nav.etterlatte.libs.common.vilkaarsvurdering.VilkaarsvurderingUtfall
 import no.nav.etterlatte.libs.database.transaction
 import no.nav.etterlatte.libs.testdata.grunnlag.GJENLEVENDE_FOEDSELSNUMMER
 import no.nav.etterlatte.libs.testdata.grunnlag.SOEKER_FOEDSELSNUMMER
+import no.nav.etterlatte.modules.grunnlag.UlikVersjonGrunnlag
 import no.nav.etterlatte.modules.vedtaksvurdering.klienter.SamordningsKlient
 import no.nav.etterlatte.modules.vedtaksvurdering.routes.UnderkjennVedtakDto
 import no.nav.etterlatte.modules.vedtaksvurdering.routes.withSerializableRetry

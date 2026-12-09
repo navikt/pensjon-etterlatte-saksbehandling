@@ -1,4 +1,4 @@
-package no.nav.etterlatte.grunnlag.itest
+package no.nav.etterlatte.modules.grunnlag.itest
 
 import io.mockk.clearAllMocks
 import io.mockk.spyk
@@ -7,10 +7,6 @@ import no.nav.etterlatte.behandling.randomSakId
 import no.nav.etterlatte.behandling.sakId1
 import no.nav.etterlatte.behandling.sakId2
 import no.nav.etterlatte.behandling.sakId3
-import no.nav.etterlatte.grunnlag.BehandlingGrunnlagVersjon
-import no.nav.etterlatte.grunnlag.GrunnlagDbExtension
-import no.nav.etterlatte.grunnlag.OpplysningDao
-import no.nav.etterlatte.grunnlag.lagGrunnlagsopplysning
 import no.nav.etterlatte.libs.common.behandling.Persongalleri
 import no.nav.etterlatte.libs.common.grunnlag.Grunnlagsopplysning
 import no.nav.etterlatte.libs.common.grunnlag.opplysningstyper.Opplysningstype
@@ -42,6 +38,10 @@ import no.nav.etterlatte.libs.testdata.grunnlag.INNSENDER_FOEDSELSNUMMER
 import no.nav.etterlatte.libs.testdata.grunnlag.SOEKER2_FOEDSELSNUMMER
 import no.nav.etterlatte.libs.testdata.grunnlag.SOEKER_FOEDSELSNUMMER
 import no.nav.etterlatte.libs.testdata.grunnlag.kilde
+import no.nav.etterlatte.modules.grunnlag.BehandlingGrunnlagVersjon
+import no.nav.etterlatte.modules.grunnlag.GrunnlagDbExtension
+import no.nav.etterlatte.modules.grunnlag.OpplysningDao
+import no.nav.etterlatte.modules.grunnlag.lagGrunnlagsopplysning
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse

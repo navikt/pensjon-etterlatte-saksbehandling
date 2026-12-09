@@ -8,7 +8,6 @@ import no.nav.etterlatte.behandling.etteroppgjoer.forbehandling.EtteroppgjoerFor
 import no.nav.etterlatte.behandling.etteroppgjoer.revurdering.EtteroppgjoerRevurderingService
 import no.nav.etterlatte.behandling.klienter.BeregningKlient
 import no.nav.etterlatte.behandling.klienter.TrygdetidKlient
-import no.nav.etterlatte.grunnlag.GrunnlagVersjonValidering.validerVersjon
 import no.nav.etterlatte.inTransaction
 import no.nav.etterlatte.libs.common.Regelverk
 import no.nav.etterlatte.libs.common.behandling.BehandlingType
@@ -46,6 +45,7 @@ import no.nav.etterlatte.libs.common.vilkaarsvurdering.VilkaarsvurderingDto
 import no.nav.etterlatte.libs.common.vilkaarsvurdering.VilkaarsvurderingUtfall
 import no.nav.etterlatte.libs.ktor.token.BrukerTokenInfo
 import no.nav.etterlatte.migrering.KILDE_KEY
+import no.nav.etterlatte.modules.grunnlag.GrunnlagVersjonValidering.validerVersjon
 import no.nav.etterlatte.modules.vedtaksvurdering.BehandlingsopplysningerForVedtak
 import no.nav.etterlatte.modules.vedtaksvurdering.BeregningOgAvkorting
 import no.nav.etterlatte.modules.vedtaksvurdering.EksterneVedtaksdata

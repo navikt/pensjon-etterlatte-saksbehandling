@@ -28,10 +28,6 @@ import no.nav.etterlatte.behandling.revurdering.RevurderingService
 import no.nav.etterlatte.behandling.sjekkliste.SjekklisteService
 import no.nav.etterlatte.behandling.vedtaksbehandling.BehandlingMedBrevService
 import no.nav.etterlatte.funksjonsbrytere.FeatureToggleService
-import no.nav.etterlatte.grunnlag.GrunnlagHenter
-import no.nav.etterlatte.grunnlag.GrunnlagService
-import no.nav.etterlatte.grunnlag.GrunnlagServiceImpl
-import no.nav.etterlatte.grunnlag.aldersovergang.AldersovergangService
 import no.nav.etterlatte.grunnlagsendring.GrunnlagsendringsHendelseFilter
 import no.nav.etterlatte.grunnlagsendring.GrunnlagsendringshendelseService
 import no.nav.etterlatte.grunnlagsendring.doedshendelse.DoedshendelseService
@@ -39,6 +35,10 @@ import no.nav.etterlatte.inntektsjustering.selvbetjening.InntektsjusteringSelvbe
 import no.nav.etterlatte.kafka.KafkaProdusent
 import no.nav.etterlatte.kodeverk.KodeverkService
 import no.nav.etterlatte.libs.common.Miljoevariabler
+import no.nav.etterlatte.modules.grunnlag.GrunnlagHenter
+import no.nav.etterlatte.modules.grunnlag.GrunnlagService
+import no.nav.etterlatte.modules.grunnlag.GrunnlagServiceImpl
+import no.nav.etterlatte.modules.grunnlag.aldersovergang.AldersovergangService
 import no.nav.etterlatte.modules.trygdetid.TrygdetidBeregningService
 import no.nav.etterlatte.modules.trygdetid.TrygdetidService
 import no.nav.etterlatte.modules.trygdetid.TrygdetidServiceImpl

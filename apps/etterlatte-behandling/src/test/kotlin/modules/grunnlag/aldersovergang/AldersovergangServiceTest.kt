@@ -1,14 +1,14 @@
-package no.nav.etterlatte.grunnlag.aldersovergang
+package no.nav.etterlatte.modules.grunnlag.aldersovergang
 
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.runBlocking
 import no.nav.etterlatte.behandling.randomSakId
-import no.nav.etterlatte.grunnlag.GrunnlagDbExtension
 import no.nav.etterlatte.insert
 import no.nav.etterlatte.libs.common.behandling.SakType
 import no.nav.etterlatte.libs.common.person.PersonRolle
 import no.nav.etterlatte.libs.common.sak.SakId
 import no.nav.etterlatte.libs.testdata.grunnlag.SOEKER_FOEDSELSNUMMER
+import no.nav.etterlatte.modules.grunnlag.GrunnlagDbExtension
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestInstance

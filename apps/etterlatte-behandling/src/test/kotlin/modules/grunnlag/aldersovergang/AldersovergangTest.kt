@@ -1,4 +1,4 @@
-package no.nav.etterlatte.grunnlag.aldersovergang
+package no.nav.etterlatte.modules.grunnlag.aldersovergang
 
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
@@ -11,8 +11,6 @@ import io.ktor.server.testing.ApplicationTestBuilder
 import io.ktor.server.testing.testApplication
 import io.mockk.mockk
 import no.nav.etterlatte.behandling.randomSakId
-import no.nav.etterlatte.grunnlag.GrunnlagDbExtension
-import no.nav.etterlatte.grunnlag.OpplysningDao
 import no.nav.etterlatte.ktor.runServer
 import no.nav.etterlatte.ktor.startRandomPort
 import no.nav.etterlatte.ktor.token.issueSaksbehandlerToken
@@ -27,6 +25,8 @@ import no.nav.etterlatte.libs.testdata.grunnlag.AVDOED2_FOEDSELSNUMMER
 import no.nav.etterlatte.libs.testdata.grunnlag.AVDOED_FOEDSELSNUMMER
 import no.nav.etterlatte.libs.testdata.grunnlag.HELSOESKEN_FOEDSELSNUMMER
 import no.nav.etterlatte.libs.testdata.grunnlag.SOEKER_FOEDSELSNUMMER
+import no.nav.etterlatte.modules.grunnlag.GrunnlagDbExtension
+import no.nav.etterlatte.modules.grunnlag.OpplysningDao
 import no.nav.security.mock.oauth2.MockOAuth2Server
 import org.junit.jupiter.api.AfterAll
 import org.junit.jupiter.api.Assertions.assertEquals

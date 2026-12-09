@@ -1,4 +1,4 @@
-package no.nav.etterlatte.grunnlag.aldersovergang
+package no.nav.etterlatte.modules.grunnlag.aldersovergang
 
 import no.nav.etterlatte.libs.common.behandling.SakType
 import no.nav.etterlatte.libs.common.feilhaandtering.UgyldigForespoerselException
@@ -21,6 +21,7 @@ class AldersovergangService(
                 "SAKTYPE_IKKE_STØTTET",
                 "Uthenting av måned for opphør grunnet aldersovergang støttes ikke for barnepensjon",
             )
+
             // Mottaker av Omstillingstønad opphører måned etter fylt 67 (§ 22-12 sjette ledd)
             SakType.OMSTILLINGSSTOENAD -> foedselsdato?.let { YearMonth.from(it.plusYears(67).plusMonths(1)) }
         }

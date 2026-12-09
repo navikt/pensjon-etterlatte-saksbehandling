@@ -61,7 +61,6 @@ import no.nav.etterlatte.config.modules.BeregningRepositoryModule
 import no.nav.etterlatte.config.modules.KlientModule
 import no.nav.etterlatte.config.modules.ServiceModule
 import no.nav.etterlatte.funksjonsbrytere.FeatureToggleService
-import no.nav.etterlatte.grunnlag.GrunnlagService
 import no.nav.etterlatte.inTransaction
 import no.nav.etterlatte.inTransactionIfNeeded
 import no.nav.etterlatte.insert
@@ -118,6 +117,7 @@ import no.nav.etterlatte.modules.beregning.regler.lagreSanksjon
 import no.nav.etterlatte.modules.beregning.regler.sanksjon
 import no.nav.etterlatte.modules.beregning.regler.toGrunnlag
 import no.nav.etterlatte.modules.beregning.sanksjon.SanksjonService
+import no.nav.etterlatte.modules.grunnlag.GrunnlagService
 import no.nav.etterlatte.modules.trygdetid.TrygdetidService
 import no.nav.etterlatte.modules.trygdetid.beregnetTrygdetid
 import no.nav.etterlatte.modules.trygdetid.toDto

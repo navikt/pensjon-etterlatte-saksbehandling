@@ -1,6 +1,9 @@
-package no.nav.etterlatte.grunnlag
+package no.nav.etterlatte.modules.grunnlag
 
 import no.nav.etterlatte.common.klienter.PdlTjenesterKlient
+import no.nav.etterlatte.grunnlag.GenerellKilde
+import no.nav.etterlatte.grunnlag.Personopplysning
+import no.nav.etterlatte.grunnlag.PersonopplysningerResponse
 import no.nav.etterlatte.libs.common.behandling.PersonMedSakerOgRoller
 import no.nav.etterlatte.libs.common.behandling.Persongalleri
 import no.nav.etterlatte.libs.common.behandling.SakType
@@ -710,13 +713,6 @@ class LaastGrunnlagKanIkkeEndres(
             låst til en versjon av grunnlag (behandlingId=$behandlingId)
             """,
     )
-
-data class Personopplysning(
-    val opplysningType: Opplysningstype,
-    val id: UUID,
-    val kilde: GenerellKilde,
-    val opplysning: Person,
-)
 
 data class ForskjellMellomPersoner(
     val kunSak: List<String>,

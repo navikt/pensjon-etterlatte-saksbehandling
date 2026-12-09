@@ -1,4 +1,4 @@
-package no.nav.etterlatte.grunnlag
+package no.nav.etterlatte.modules.grunnlag
 
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.call

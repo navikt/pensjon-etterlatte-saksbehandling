@@ -1,11 +1,12 @@
 // @vitest-environment jsdom
 
-import { act, ReactNode } from 'react'
+import { act, ReactNode, useContext } from 'react'
 import { createRoot, Root } from 'react-dom/client'
 import { Provider, useSelector } from 'react-redux'
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { apiClient, ApiError } from '~shared/api/apiClient'
+import { apiClient, ApiError, ApiResponse } from '~shared/api/apiClient'
+import { BehandlingRouteContext } from '~components/behandling/BehandlingRoutes'
 import {
   AktivitetOgUtfall,
   ForlengetOmsAktivitet,
@@ -73,9 +74,11 @@ const behandling: IBehandlingReducer = {
 describe('Lagre vurdering av aktivitet', () => {
   let container: HTMLDivElement
   let root: Root
+  const nesteSteg = vi.fn()
 
   beforeEach(() => {
     vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
+    nesteSteg.mockReset()
     store.dispatch(resetBehandling())
     store.dispatch(setBehandling(behandling))
     container = document.createElement('div')
@@ -94,7 +97,12 @@ describe('Lagre vurdering av aktivitet', () => {
     const get = vi.spyOn(apiClient, 'get').mockResolvedValue({ ok: true, status: 200, data: aktivitetOgUtfall })
     function AktivitetSide() {
       const oppdatertBehandling = useSelector(() => store.getState().behandlingReducer.behandling)
-      return <ForlengetOmsAktivitetSide behandling={oppdatertBehandling!} />
+      const routes = useContext(BehandlingRouteContext)
+      return (
+        <BehandlingRouteContext.Provider value={{ ...routes, next: nesteSteg }}>
+          <ForlengetOmsAktivitetSide behandling={oppdatertBehandling!} />
+        </BehandlingRouteContext.Provider>
+      )
     }
     await act(async () => {
       root.render(
@@ -133,6 +141,97 @@ describe('Lagre vurdering av aktivitet', () => {
     const lagre = Array.from(container.querySelectorAll('button')).find((button) => button.textContent === 'Lagre')!
     await act(async () => lagre.click())
   }
+
+  it('oppretter vedtak ved avslag og venter paa svar foer neste steg', async () => {
+    const lagret = response({ type: 'NEI' }, 'AVSLAG')
+    store.dispatch(
+      setBehandling({
+        ...behandling,
+        status: IBehandlingStatus.VILKAARSVURDERT,
+      })
+    )
+    store.dispatch(updateVilkaarsvurdering(lagret.vilkaarsvurdering))
+    let fullfoer!: (response: ApiResponse<unknown>) => void
+    const post = vi.spyOn(apiClient, 'post').mockImplementationOnce(
+      () =>
+        new Promise<ApiResponse<unknown>>((resolve) => {
+          fullfoer = resolve
+        })
+    )
+    await renderAktivitet(lagret.vurdering)
+    const neste = Array.from(container.querySelectorAll('button')).find((button) => button.textContent === 'Neste')!
+    const rediger = Array.from(container.querySelectorAll('button')).find(
+      (button) => button.textContent === 'Rediger vurdering'
+    )!
+
+    await act(async () => neste.click())
+
+    expect(post).toHaveBeenCalledExactlyOnceWith('/vedtak/behandling-id/upsert', {})
+    expect(nesteSteg).not.toHaveBeenCalled()
+    expect(neste.disabled).toBe(true)
+    expect(rediger.disabled).toBe(true)
+
+    await act(async () => neste.click())
+    expect(post).toHaveBeenCalledTimes(1)
+
+    await act(async () => fullfoer({ ok: true, status: 200, data: {} }))
+
+    expect(nesteSteg).toHaveBeenCalledExactlyOnceWith()
+    expect(store.getState().behandlingReducer.behandling?.status).toBe(IBehandlingStatus.VILKAARSVURDERT)
+  })
+
+  it('viser vedtaksfeil uten aa gaa videre og tillater nytt forsoek', async () => {
+    const lagret = response({ type: 'NEI' }, 'AVSLAG')
+    store.dispatch(
+      setBehandling({
+        ...behandling,
+        status: IBehandlingStatus.VILKAARSVURDERT,
+      })
+    )
+    store.dispatch(updateVilkaarsvurdering(lagret.vilkaarsvurdering))
+    const post = vi
+      .spyOn(apiClient, 'post')
+      .mockResolvedValueOnce({ ok: false, status: 400, detail: 'Kunne ikke lagre vedtak' })
+      .mockResolvedValue({ ok: true, status: 200, data: {} })
+    await renderAktivitet(lagret.vurdering)
+    const neste = Array.from(container.querySelectorAll('button')).find((button) => button.textContent === 'Neste')!
+
+    await act(async () => neste.click())
+
+    expect(post).toHaveBeenCalledExactlyOnceWith('/vedtak/behandling-id/upsert', {})
+    expect(nesteSteg).not.toHaveBeenCalled()
+    expect(container.textContent).toContain('Kunne ikke opprette eller oppdatere vedtak: Kunne ikke lagre vedtak')
+    expect(neste.disabled).toBe(false)
+    expect(store.getState().behandlingReducer.behandling?.status).toBe(IBehandlingStatus.VILKAARSVURDERT)
+
+    await act(async () => neste.click())
+
+    expect(post).toHaveBeenCalledTimes(2)
+    expect(nesteSteg).toHaveBeenCalledExactlyOnceWith()
+    expect(container.textContent).not.toContain('Kunne ikke opprette eller oppdatere vedtak')
+  })
+
+  it('gaar videre ved innvilgelse uten aa opprette vedtak paa aktivitetssiden', async () => {
+    const lagret = response(
+      { type: 'UTDANNING', skole: 'Skole', studium: 'Studium', studererMinst50Prosent: JaNei.JA },
+      'INNVILGELSE'
+    )
+    store.dispatch(
+      setBehandling({
+        ...behandling,
+        status: IBehandlingStatus.VILKAARSVURDERT,
+      })
+    )
+    store.dispatch(updateVilkaarsvurdering(lagret.vilkaarsvurdering))
+    const post = vi.spyOn(apiClient, 'post')
+    await renderAktivitet(lagret.vurdering)
+    const neste = Array.from(container.querySelectorAll('button')).find((button) => button.textContent === 'Neste')!
+
+    await act(async () => neste.click())
+
+    expect(post).not.toHaveBeenCalled()
+    expect(nesteSteg).toHaveBeenCalledExactlyOnceWith()
+  })
 
   it('sender aktivitet periode og utfall i ett kall og oppdaterer behandling', async () => {
     const aktivitet: ForlengetOmsAktivitet = {

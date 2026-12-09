@@ -127,12 +127,12 @@ Manifestene setter disse verdiene:
 
 | App | Miljøvariabel | Dev | Prod |
 | --- | --- | --- | --- |
-| Behandling | `BRUK_INTERN_BEREGNING` | `false` | `false` |
-| UI | `BRUK_INTERN_BEREGNING` | `false` | `false` |
-| Beregning-kafka | `BRUK_INTERN_BEREGNING` | `false` | `false` |
-| Brev-api | `BRUK_INTERN_BEREGNING` | `false` | `false` |
-| Statistikk | `BRUK_INTERN_BEREGNING` | `false` | `false` |
-| Testdata-behandler | `BRUK_INTERN_BEREGNING` | `false` | Ikke deployet |
+| Behandling | `BRUK_INTERN_BEREGNING` | `true` | `false` |
+| UI | `BRUK_INTERN_BEREGNING` | `true` | `false` |
+| Beregning-kafka | `BRUK_INTERN_BEREGNING` | `true` | `false` |
+| Brev-api | `BRUK_INTERN_BEREGNING` | `true` | `false` |
+| Statistikk | `BRUK_INTERN_BEREGNING` | `true` | `false` |
+| Testdata-behandler | `BRUK_INTERN_BEREGNING` | `true` | Ikke deployet |
 | Beregning (CRUD-ruter) | `BRUK_INTERN_BEREGNING` | `true` | `true` |
 | Behandling | `BRUK_EGEN_DATABASE_FOR_BEREGNING` | `false` | `false` |
 
@@ -173,10 +173,10 @@ Med `true` bruker alle seks repositories behandling sin database, uten HTTP-kall
 Endringen krever deployment og omstart. Det finnes ingen automatisk fallback eller
 dobbeltskriving; ved bytte må dataene være oppdaterte i databasen som tas i bruk.
 
-Flyttet beregning er deaktivert i både dev og prod. UI bruker fortsatt den frittstående
-beregningsappen. Denne endringen klargjør koblingene og databasevalget; aktivering gjøres
-i en egen PR. CRUD-rutene i beregningsappen er konfigurert separat med `true` i begge miljøer.
-De øvrige konsumentene bruker fortsatt beregningsappen til deres egen bryter aktiveres.
+Dev-manifestene konfigurerer beregning i behandling og lar UI og øvrige konsumenter bruke
+behandling. I prod beholder behandling og konsumentene `BRUK_INTERN_BEREGNING=false`
+frem til de aktiveres i egne PR-er. CRUD-rutene i beregningsappen er konfigurert separat
+med `true` i begge miljøer. Manifestverdiene bekrefter ikke aktivering i et kjørende miljø.
 
 Ved senere aktivering deployer du først beregning med CRUD-rutene aktivert,
 deretter behandling med `BRUK_INTERN_BEREGNING=true`. Aktiver så én konsument om gangen

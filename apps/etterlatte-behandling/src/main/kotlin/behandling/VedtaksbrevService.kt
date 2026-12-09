@@ -303,6 +303,7 @@ class VedtaksbrevService(
                     virkningsdato = fellesData.virkningsdato,
                     tilOgMed = periode.tom.atEndOfMonth(),
                     harUtbetaling = harUtbetaling,
+                    tidligereFamiliepleier = tidligereFamiliepleier,
                     beregning =
                         omsBeregning(
                             behandling = behandling,

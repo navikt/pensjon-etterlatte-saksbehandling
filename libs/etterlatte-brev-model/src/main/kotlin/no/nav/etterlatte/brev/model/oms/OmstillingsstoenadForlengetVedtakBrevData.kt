@@ -38,6 +38,7 @@ object OmstillingsstoenadForlengetVedtakBrevData {
         val tilOgMed: LocalDate,
         val harUtbetaling: Boolean,
         val beregning: OmstillingsstoenadBeregning,
+        val tidligereFamiliepleier: Boolean,
     ) : BrevRedigerbarInnholdData() {
         override val type: String = "OMSTILLINGSSTOENAD_FORLENGET_INNVILGELSE_UTFALL"
 

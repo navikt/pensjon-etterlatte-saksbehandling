@@ -315,6 +315,7 @@ internal class VedtaksbrevServiceTest {
             (this.brevRedigerbarInnholdData as OmstillingsstoenadForlengetVedtakBrevData.VedtakInnhold).let {
                 it.virkningsdato shouldBe virkningstidspunkt.dato.atDay(1)
                 it.tilOgMed shouldBe LocalDate.of(2024, Month.AUGUST, 31)
+                it.tidligereFamiliepleier shouldBe false
             }
             (this.brevVedleggData.single().data as OmstillingsstoenadBeregningRedigerbartVedleggData).let {
                 it.omstillingsstoenadBeregning.virkningsdato shouldBe virkningstidspunkt.dato.atDay(1)

@@ -15,7 +15,6 @@ import no.nav.etterlatte.behandling.etteroppgjoer.forbehandling.EtteroppgjoerFor
 import no.nav.etterlatte.behandling.klienter.BeregningKlient
 import no.nav.etterlatte.behandling.klienter.TrygdetidKlient
 import no.nav.etterlatte.behandling.revurdering.RevurderingService
-import no.nav.etterlatte.grunnlag.GrunnlagService
 import no.nav.etterlatte.inTransaction
 import no.nav.etterlatte.libs.common.Vedtaksloesning
 import no.nav.etterlatte.libs.common.behandling.BehandlingOpprinnelse
@@ -37,7 +36,8 @@ import no.nav.etterlatte.libs.common.sak.SakId
 import no.nav.etterlatte.libs.common.vedtak.VedtakSammendragDto
 import no.nav.etterlatte.libs.common.vedtak.VedtakType
 import no.nav.etterlatte.libs.ktor.token.BrukerTokenInfo
-import no.nav.etterlatte.vilkaarsvurdering.service.VilkaarsvurderingService
+import no.nav.etterlatte.modules.grunnlag.GrunnlagService
+import no.nav.etterlatte.modules.vilkaarsvurdering.service.VilkaarsvurderingService
 import java.time.Month.JANUARY
 import java.time.YearMonth
 import java.util.UUID
@@ -294,21 +294,20 @@ class EtteroppgjoerRevurderingService(
         return etteroppgjoerForbehandlingService.hentForbehandling(forbehandlingId)
     }
 
+    fun hentForbehandlingForRevurdering(behandlingId: UUID): EtteroppgjoerForbehandling =
+        hentForbehandlingForRevurdering(hentBehandling(behandlingId))
+
     fun hentBeregnetResultatForRevurdering(
         behandlingId: UUID,
+        forbehandling: EtteroppgjoerForbehandling,
         brukerTokenInfo: BrukerTokenInfo,
-    ): BeregnetEtteroppgjoerResultatDto {
-        val behandling =
-            behandlingService.hentBehandling(behandlingId)
-                ?: throw IkkeFunnetException("INGEN_BEHANDLING", "Behandling med id=$behandlingId finnes ikke")
-        val forbehandling = hentForbehandlingForRevurdering(behandling)
-        return etteroppgjoerForbehandlingService.hentBeregnetEtteroppgjoerResultat(forbehandling, brukerTokenInfo)
+    ): BeregnetEtteroppgjoerResultatDto =
+        etteroppgjoerForbehandlingService.hentBeregnetEtteroppgjoerResultat(forbehandling, brukerTokenInfo)
             ?: throw IkkeFunnetException(
                 "MANGLER_BEREGNET_RESULTAT",
                 "Forbehandling med id=${forbehandling.id} til revurdering med id=$behandlingId har " +
                     "ikke et beregnet resultat for etteroppgjøret.",
             )
-    }
 
     private fun opprettRevurdering(
         sakId: SakId,

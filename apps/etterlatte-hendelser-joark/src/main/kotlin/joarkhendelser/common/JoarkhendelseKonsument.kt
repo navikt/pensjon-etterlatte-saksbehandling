@@ -2,6 +2,7 @@ package no.nav.etterlatte.joarkhendelser.common
 
 import kotlinx.coroutines.runBlocking
 import no.nav.etterlatte.joarkhendelser.JoarkHendelseHandler
+import no.nav.etterlatte.kafka.AvroKlassesikkerhet
 import no.nav.etterlatte.kafka.Kafkakonsument
 import no.nav.joarkjournalfoeringhendelser.JournalfoeringHendelseRecord
 import org.apache.kafka.clients.consumer.KafkaConsumer
@@ -19,6 +20,10 @@ class JoarkhendelseKonsument(
         topic = topic,
         pollTimeoutInSeconds = Duration.ofSeconds(10L),
     ) {
+    init {
+        AvroKlassesikkerhet.tillatKlasserISkjema(JournalfoeringHendelseRecord.getClassSchema())
+    }
+
     override fun start() {
         pollLoop { hendelser ->
             hendelser.forEach {

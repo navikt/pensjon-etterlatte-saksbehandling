@@ -28,6 +28,11 @@ Datoene viser erfaringene som er samlet i hvert punkt, ikke når koden sist ble 
 - Observation: For små ankre fjernet deler av signaturer. Regex-erstatning stoppet ved parenteser i `any()` og etterlot halve Kotlin-kall.
 - Action: Bruk entydig kontekst og kontroller hva som faktisk forsvinner. Ikke bruk enkel regex til nestede kall. Les diffen og kompiler etter strukturelle masseendringer.
 
+**2026-05-29 / 2026-11-30 — Estimering og refaktorering mot mocks**
+
+- Observation: Jeg antok at en mock var "bare bekvemmelighet" og estimerte fjerning som trivielt – uten å verifisere det. Da jeg delte opp `hentDataForVedtak`, var jeg nær ved å hente behandlingen via `hentBehandling`, mens ~40 tester mocker `hentDetaljertBehandling`.
+- Action: Anta at en mock er en del av testkontrakten til det motsatte er bevist. Når jeg deler opp en funksjon, bruker jeg de samme avhengighetskallene som originalen, så testkontrakten ikke endres ved et uhell.
+
 **2026-04-24 / 2026-07-03 / 2026-10-12 — Validering og miljø**
 
 - Observation: Jeg meldte arbeid ferdig uten kompilering og endret testkode før jeg oppdaget en JDK/Byte Buddy-feil. Manglende Yarn/npx var nær ved å bli en unnskyldning for å hoppe over typesjekk.

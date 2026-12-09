@@ -11,7 +11,7 @@ import no.nav.etterlatte.libs.common.oppgave.OppgaveKilde
 import no.nav.etterlatte.libs.common.oppgave.OppgaveType
 import no.nav.etterlatte.libs.common.tidspunkt.toTidspunkt
 import no.nav.etterlatte.libs.ktor.token.HardkodaSystembruker
-import no.nav.etterlatte.oppgave.OppgaveService
+import no.nav.etterlatte.modules.oppgave.OppgaveService
 import org.slf4j.LoggerFactory
 import java.time.LocalDate
 

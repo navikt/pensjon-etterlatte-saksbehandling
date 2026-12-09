@@ -13,7 +13,6 @@ import no.nav.etterlatte.behandling.revurdering.ForlengetOmsUnderUtvikling
 import no.nav.etterlatte.behandling.revurdering.RevurderingToggle
 import no.nav.etterlatte.behandling.revurdering.validerForlengetOmsPeriode
 import no.nav.etterlatte.funksjonsbrytere.FeatureToggleService
-import no.nav.etterlatte.grunnlag.GrunnlagService
 import no.nav.etterlatte.grunnlagsendring.GrunnlagsendringshendelseService
 import no.nav.etterlatte.inTransaction
 import no.nav.etterlatte.libs.common.behandling.BehandlingType
@@ -35,10 +34,11 @@ import no.nav.etterlatte.libs.common.vilkaarsvurdering.VilkaarsvurderingUtfall
 import no.nav.etterlatte.libs.ktor.token.BrukerTokenInfo
 import no.nav.etterlatte.libs.ktor.token.Saksbehandler
 import no.nav.etterlatte.libs.ktor.token.Systembruker
-import no.nav.etterlatte.oppgave.OppgaveService
+import no.nav.etterlatte.modules.grunnlag.GrunnlagService
+import no.nav.etterlatte.modules.oppgave.OppgaveService
+import no.nav.etterlatte.modules.vilkaarsvurdering.dao.VilkaarsvurderingDao
 import no.nav.etterlatte.saksbehandler.SaksbehandlerService
 import no.nav.etterlatte.vedtaksvurdering.VedtakHendelse
-import no.nav.etterlatte.vilkaarsvurdering.dao.VilkaarsvurderingDao
 import org.slf4j.LoggerFactory
 import java.time.Year
 import java.util.UUID
@@ -239,7 +239,7 @@ class BehandlingStatusServiceImpl(
 
         oppgaveService.tilAttestering(
             referanse = vedtak.sakIdOgReferanse.referanse,
-            type = OppgaveType.fra(behandling.type),
+            type = OppgaveType.fra(behandling.type, behandling.revurderingsaarsak()),
             merknad = merknad,
         )
     }
@@ -290,7 +290,7 @@ class BehandlingStatusServiceImpl(
 
         oppgaveService.ferdigstillOppgaveUnderBehandling(
             referanse = vedtak.sakIdOgReferanse.referanse,
-            type = OppgaveType.fra(behandling.type),
+            type = OppgaveType.fra(behandling.type, behandling.revurderingsaarsak()),
             saksbehandler = brukerTokenInfo,
             merknad = "${vedtak.vedtakType.tilLesbarString()}: ${vedtak.vedtakHendelse.kommentar ?: ""}. Attestant: ${
                 hentSaksbehandlerNavn(
@@ -316,7 +316,7 @@ class BehandlingStatusServiceImpl(
 
         oppgaveService.tilUnderkjent(
             referanse = vedtak.sakIdOgReferanse.referanse,
-            type = OppgaveType.fra(behandling.type),
+            type = OppgaveType.fra(behandling.type, behandling.revurderingsaarsak()),
             merknad =
                 vedtak.vedtakHendelse.let {
                     listOfNotNull(it.valgtBegrunnelse, it.kommentar).joinToString(separator = ": ")

@@ -7,7 +7,7 @@ import no.nav.etterlatte.jobs.LoggerInfo
 import no.nav.etterlatte.jobs.fixedRateCancellableTimer
 import no.nav.etterlatte.libs.common.TimerJob
 import no.nav.etterlatte.libs.ktor.token.HardkodaSystembruker
-import no.nav.etterlatte.sak.SakTilgangDao
+import no.nav.etterlatte.modules.sak.SakTilgangDao
 import org.slf4j.LoggerFactory
 import java.time.Duration
 import java.util.Timer

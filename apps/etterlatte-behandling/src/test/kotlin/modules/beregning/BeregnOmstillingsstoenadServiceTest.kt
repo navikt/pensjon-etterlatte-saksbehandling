@@ -16,7 +16,6 @@ import no.nav.etterlatte.beregning.grunnlag.Reduksjon
 import no.nav.etterlatte.beregning.grunnlag.Vedtaksperiode
 import no.nav.etterlatte.funksjonsbrytere.FeatureToggleService
 import no.nav.etterlatte.grunnbeloep.Grunnbeloep
-import no.nav.etterlatte.grunnlag.GrunnlagService
 import no.nav.etterlatte.libs.common.IntBroek
 import no.nav.etterlatte.libs.common.Regelverk
 import no.nav.etterlatte.libs.common.behandling.BehandlingType
@@ -34,15 +33,18 @@ import no.nav.etterlatte.libs.testdata.behandling.VirkningstidspunktTestData
 import no.nav.etterlatte.libs.testdata.grunnlag.AVDOED_FOEDSELSNUMMER
 import no.nav.etterlatte.libs.testdata.grunnlag.GrunnlagTestData
 import no.nav.etterlatte.modules.beregning.BeregningTestKontekst
+import no.nav.etterlatte.modules.beregning.avkorting.mockGrunnbeloepRegel
 import no.nav.etterlatte.modules.beregning.grunnbeloep.GrunnbeloepRepository
 import no.nav.etterlatte.modules.beregning.grunnlag.BeregningsGrunnlagService
 import no.nav.etterlatte.modules.beregning.regler.STANDARDSAK
 import no.nav.etterlatte.modules.beregning.regler.bruker
+import no.nav.etterlatte.modules.beregning.regler.omstillingstoenad.sats.grunnbeloep
 import no.nav.etterlatte.modules.beregning.regler.toGrunnlag
 import no.nav.etterlatte.modules.beregning.sanksjon.SanksjonService
-import no.nav.etterlatte.trygdetid.Trygdetid
-import no.nav.etterlatte.trygdetid.TrygdetidService
-import no.nav.etterlatte.vilkaarsvurdering.service.VilkaarsvurderingService
+import no.nav.etterlatte.modules.grunnlag.GrunnlagService
+import no.nav.etterlatte.modules.trygdetid.Trygdetid
+import no.nav.etterlatte.modules.trygdetid.TrygdetidService
+import no.nav.etterlatte.modules.vilkaarsvurdering.service.VilkaarsvurderingService
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Nested
@@ -91,12 +93,12 @@ internal class BeregnOmstillingsstoenadServiceTest {
                 Grunnbeloep(
                     dato = YearMonth.of(2023, 5),
                     grunnbeloep = 118620,
-                    omregningsfaktor = BigDecimal("1.045591"),
+                    omregningsfaktor = BigDecimal("1.064076"),
                 ),
                 Grunnbeloep(
                     dato = YearMonth.of(2024, 5),
                     grunnbeloep = 124028,
-                    omregningsfaktor = BigDecimal("1.064076"),
+                    omregningsfaktor = BigDecimal("1.045591"),
                 ),
                 Grunnbeloep(
                     dato = YearMonth.of(2025, 5),
@@ -104,11 +106,12 @@ internal class BeregnOmstillingsstoenadServiceTest {
                     omregningsfaktor = BigDecimal("1.049440"),
                 ),
             )
+        mockGrunnbeloepRegel(grunnbeloep, GrunnbeloepRepository.historiskeGrunnbeloep)
     }
 
     @AfterEach
     fun `unmock grunnbeloep`() {
-        unmockkObject(GrunnbeloepRepository)
+        unmockkObject(GrunnbeloepRepository, grunnbeloep)
     }
 
     @ParameterizedTest

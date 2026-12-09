@@ -7,7 +7,6 @@ import no.nav.etterlatte.beregning.grunnlag.Vedtaksperiode
 import no.nav.etterlatte.beregning.grunnlag.mapVerdier
 import no.nav.etterlatte.beregning.grunnlag.validerVedtaksperioder
 import no.nav.etterlatte.funksjonsbrytere.FeatureToggleService
-import no.nav.etterlatte.grunnlag.GrunnlagService
 import no.nav.etterlatte.inTransactionIfNeeded
 import no.nav.etterlatte.libs.common.behandling.AnnenForelder.AnnenForelderVurdering.KUN_EN_REGISTRERT_JURIDISK_FORELDER
 import no.nav.etterlatte.libs.common.behandling.BehandlingType
@@ -47,9 +46,10 @@ import no.nav.etterlatte.modules.beregning.regler.finnAnvendtRegelverkBarnepensj
 import no.nav.etterlatte.modules.beregning.regler.finnAnvendtTrygdetid
 import no.nav.etterlatte.modules.beregning.regler.finnAvdodeForeldre
 import no.nav.etterlatte.modules.beregning.regler.finnHarForeldreloessats
-import no.nav.etterlatte.trygdetid.TrygdetidService
-import no.nav.etterlatte.trygdetid.toDto
-import no.nav.etterlatte.vilkaarsvurdering.service.VilkaarsvurderingService
+import no.nav.etterlatte.modules.grunnlag.GrunnlagService
+import no.nav.etterlatte.modules.trygdetid.TrygdetidService
+import no.nav.etterlatte.modules.trygdetid.toDto
+import no.nav.etterlatte.modules.vilkaarsvurdering.service.VilkaarsvurderingService
 import org.slf4j.LoggerFactory
 import java.time.LocalDate
 import java.time.Month

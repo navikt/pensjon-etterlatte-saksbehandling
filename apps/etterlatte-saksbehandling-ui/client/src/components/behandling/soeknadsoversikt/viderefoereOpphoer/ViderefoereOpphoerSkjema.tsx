@@ -6,7 +6,7 @@ import { useApiCall } from '~shared/hooks/useApiCall'
 import { oppdaterBehandlingsstatus, oppdaterViderefoertOpphoer } from '~store/reducers/BehandlingReducer'
 import { lagreViderefoertOpphoer } from '~shared/api/behandling'
 import { Vilkaartyper } from '~shared/api/vilkaarsvurdering'
-import { addMonths, isBefore, startOfDay } from 'date-fns'
+import { addYears, isBefore, startOfDay } from 'date-fns'
 import { JaNei } from '~shared/types/ISvar'
 import { isFailure, isPending } from '~shared/api/apiUtils'
 import { ControlledRadioGruppe } from '~shared/components/radioGruppe/ControlledRadioGruppe'
@@ -118,7 +118,7 @@ export const ViderefoereOpphoerSkjema = ({
           <>
             <ControlledMaanedVelger
               fromDate={virkningstidspunkt}
-              toDate={addMonths(new Date(), 6)}
+              toDate={addYears(new Date(), 3)}
               name="dato"
               label="Opphørstidspunkt"
               control={control}

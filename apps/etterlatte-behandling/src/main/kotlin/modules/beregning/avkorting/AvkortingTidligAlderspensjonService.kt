@@ -10,7 +10,7 @@ import no.nav.etterlatte.libs.common.oppgave.OppgaveType
 import no.nav.etterlatte.libs.common.tidspunkt.Tidspunkt
 import no.nav.etterlatte.libs.ktor.token.BrukerTokenInfo
 import no.nav.etterlatte.modules.beregning.AvkortingRepositoryOperasjoner
-import no.nav.etterlatte.oppgave.OppgaveService
+import no.nav.etterlatte.modules.oppgave.OppgaveService
 import org.slf4j.LoggerFactory
 import java.time.LocalTime
 import java.util.UUID

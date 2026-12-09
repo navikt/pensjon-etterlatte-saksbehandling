@@ -142,12 +142,6 @@ export enum Journalposttype {
   N = 'N', // Notat
 }
 
-export enum Tema {
-  EYB = 'EYB',
-  EYO = 'EYO',
-  PEN = 'PEN',
-}
-
 export interface RelevantDato {
   datotype: Datotype
   dato: string

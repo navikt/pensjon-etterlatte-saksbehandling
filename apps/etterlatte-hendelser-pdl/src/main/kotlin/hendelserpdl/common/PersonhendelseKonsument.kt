@@ -4,6 +4,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
 import no.nav.etterlatte.hendelserpdl.PersonHendelseFordeler
+import no.nav.etterlatte.kafka.AvroKlassesikkerhet
 import no.nav.etterlatte.kafka.Kafkakonsument
 import no.nav.person.pdl.leesah.Personhendelse
 import org.apache.kafka.clients.consumer.KafkaConsumer
@@ -21,6 +22,10 @@ class PersonhendelseKonsument(
         topic = topic,
         pollTimeoutInSeconds = Duration.ofSeconds(10L),
     ) {
+    init {
+        AvroKlassesikkerhet.tillatKlasserISkjema(Personhendelse.getClassSchema())
+    }
+
     override fun start() {
         pollLoop { hendelser ->
             runBlocking {

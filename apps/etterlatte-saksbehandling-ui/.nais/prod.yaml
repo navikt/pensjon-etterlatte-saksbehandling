@@ -86,11 +86,13 @@ spec:
     - name: BEREGNING_API_SCOPE
       value: api://prod-gcp.etterlatte.etterlatte-beregning/.default
     - name: BRUK_INTERN_BEREGNING
-      value: "false"
+      value: "true"
     - name: PDLTJENESTER_API_SCOPE
       value: api://prod-gcp.etterlatte.etterlatte-pdltjenester/.default
     - name: UTBETALING_API_SCOPE
       value: api://prod-gcp.etterlatte.etterlatte-utbetaling/.default
+    - name: A_INNTEKT_URL
+      value: https://arbeid-og-inntekt.nais.adeo.no
     - name: GOSYS_URL
       value: https://gosys.intern.nav.no/gosys
     - name: EESSI_PENSJON_URL

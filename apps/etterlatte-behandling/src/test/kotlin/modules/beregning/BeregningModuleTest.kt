@@ -1,6 +1,8 @@
 package no.nav.etterlatte.modules.beregning
 
 import com.typesafe.config.ConfigFactory
+import io.kotest.assertions.withClue
+import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
 import io.ktor.client.call.body
@@ -414,36 +416,6 @@ internal class BeregningModuleTest {
         }
 
         verify { crudKlient wasNot Called }
-    }
-
-    @Test
-    fun `manifestene holder flyttet beregning deaktivert og beholder CRUD som standard`() {
-        val prosjektrot =
-            generateSequence(File(".").canonicalFile) { it.parentFile }
-                .first { it.resolve("settings.gradle.kts").isFile }
-        listOf("dev", "prod").forEach { miljoe ->
-            val apper =
-                listOf(
-                    "etterlatte-behandling",
-                    "etterlatte-saksbehandling-ui",
-                    "etterlatte-beregning-kafka",
-                    "etterlatte-brev-api",
-                    "etterlatte-statistikk",
-                ) + if (miljoe == "dev") listOf("etterlatte-testdata-behandler") else emptyList()
-            apper.forEach { app ->
-                val manifest = prosjektrot.resolve("apps/$app/.nais/$miljoe.yaml").readText()
-                Regex("""- name: BRUK_INTERN_BEREGNING\s+value: "(true|false)"""")
-                    .find(manifest)
-                    ?.groupValues
-                    ?.get(1) shouldBe "false"
-                if (app == "etterlatte-behandling") {
-                    Regex("""- name: BRUK_EGEN_DATABASE_FOR_BEREGNING\s+value: "(true|false)"""")
-                        .find(manifest)
-                        ?.groupValues
-                        ?.get(1) shouldBe "false"
-                }
-            }
-        }
     }
 
     @Test

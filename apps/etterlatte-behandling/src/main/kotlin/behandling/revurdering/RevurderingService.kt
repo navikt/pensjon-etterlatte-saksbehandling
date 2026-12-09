@@ -15,8 +15,6 @@ import no.nav.etterlatte.behandling.domain.toStatistikkBehandling
 import no.nav.etterlatte.behandling.hendelse.HendelseDao
 import no.nav.etterlatte.behandling.kommerbarnettilgode.KommerBarnetTilGodeService
 import no.nav.etterlatte.funksjonsbrytere.FeatureToggleService
-import no.nav.etterlatte.grunnlag.GrunnlagService
-import no.nav.etterlatte.grunnlag.GrunnlagUtils.opplysningsbehov
 import no.nav.etterlatte.libs.common.Vedtaksloesning
 import no.nav.etterlatte.libs.common.behandling.BehandlingHendelseType
 import no.nav.etterlatte.libs.common.behandling.BehandlingOpprinnelse
@@ -39,7 +37,9 @@ import no.nav.etterlatte.libs.common.oppgave.OppgaveType
 import no.nav.etterlatte.libs.common.sak.SakId
 import no.nav.etterlatte.libs.common.tidspunkt.Tidspunkt
 import no.nav.etterlatte.libs.ktor.token.Fagsaksystem
-import no.nav.etterlatte.oppgave.OppgaveService
+import no.nav.etterlatte.modules.grunnlag.GrunnlagService
+import no.nav.etterlatte.modules.grunnlag.GrunnlagUtils.opplysningsbehov
+import no.nav.etterlatte.modules.oppgave.OppgaveService
 import org.slf4j.LoggerFactory
 import java.time.LocalDateTime
 import java.util.Locale
@@ -299,7 +299,7 @@ class RevurderingService(
                                 referanse = it.id.toString(),
                                 sakId = sakId,
                                 kilde = OppgaveKilde.BEHANDLING,
-                                type = OppgaveType.REVURDERING,
+                                type = OppgaveType.fra(BehandlingType.REVURDERING, revurderingAarsak),
                                 merknad =
                                     begrunnelse ?: revurderingAarsak.lesbar(),
                                 frist = frist,
@@ -323,7 +323,7 @@ class RevurderingService(
         val revurderingsOppgave =
             oppgaveService
                 .hentOppgaverForReferanse(revurdering.id.toString())
-                .find { it.type == OppgaveType.REVURDERING }
+                .find { it.type == OppgaveType.fra(revurdering.type, revurdering.revurderingsaarsak) }
 
         if (revurderingsOppgave != null) {
             oppgaveService.fjernSaksbehandler(revurderingsOppgave.id)

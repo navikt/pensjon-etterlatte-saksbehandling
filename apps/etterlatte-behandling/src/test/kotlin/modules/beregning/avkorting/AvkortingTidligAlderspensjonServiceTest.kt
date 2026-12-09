@@ -28,7 +28,7 @@ import no.nav.etterlatte.modules.beregning.avkorting.OverstyrtInnvilgaMaanederAa
 import no.nav.etterlatte.modules.beregning.regler.aarsoppgjoer
 import no.nav.etterlatte.modules.beregning.regler.avkortinggrunnlag
 import no.nav.etterlatte.modules.beregning.regler.behandling
-import no.nav.etterlatte.oppgave.OppgaveService
+import no.nav.etterlatte.modules.oppgave.OppgaveService
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test

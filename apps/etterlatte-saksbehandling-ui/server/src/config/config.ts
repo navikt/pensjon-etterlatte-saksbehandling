@@ -99,6 +99,7 @@ const API_CONFIG_FROM_ENV = (): ApiConfig => {
 export const ApiConfig = hentApiConfigFraEnv()
 
 export const ClientConfig = {
+  aInntektUrl: requireEnvValue('A_INNTEKT_URL'),
   gosysUrl: requireEnvValue('GOSYS_URL'),
   eessiPensjonUrl: requireEnvValue('EESSI_PENSJON_URL'),
   cachebuster: requireEnvValue('APP_VERSION'),

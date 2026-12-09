@@ -357,8 +357,14 @@ fun Route.etteroppgjoerRoutes(
 
         route("/revurdering/{${BEHANDLINGID_CALL_PARAMETER}}") {
             get("/resultat") {
+                val forbehandling =
+                    inTransaction { etteroppgjoerRevurderingService.hentForbehandlingForRevurdering(behandlingId) }
                 val resultat =
-                    inTransaction { etteroppgjoerRevurderingService.hentBeregnetResultatForRevurdering(behandlingId, brukerTokenInfo) }
+                    etteroppgjoerRevurderingService.hentBeregnetResultatForRevurdering(
+                        behandlingId,
+                        forbehandling,
+                        brukerTokenInfo,
+                    )
                 call.respond(resultat)
             }
 

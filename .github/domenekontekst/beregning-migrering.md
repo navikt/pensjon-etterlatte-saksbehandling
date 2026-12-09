@@ -14,14 +14,19 @@ Så lenge begge implementasjoner finnes, skal hver migreringsendring og -gjennom
 
 ## Dokumentert status
 
-Kildehistorikk og manifestverdier ble sist kontrollert 3. desember 2026 mot oppdatert `origin/main` på
-[`489904107`](https://github.com/navikt/pensjon-etterlatte-saksbehandling/commit/489904107).
-Ingen nye endringer i beregningsappen eller delte biblioteker siden forrige avstemming på `e9478b230`.
+Kildehistorikk og manifestverdier ble sist kontrollert 9. desember 2026 mot oppdatert `origin/main` på
+[`9eeb2b500`](https://github.com/navikt/pensjon-etterlatte-saksbehandling/commit/9eeb2b500).
+Siden forrige kontroll på `489904107` har #9115 rettet kopiering av inntektsperioder ved opphør i begge implementasjoner.
+Regresjonstesten er nå også overført til behandling sin `AvkortingTest`.
+Endringene i `OppgaveIntern` og `VilkaarType` kommer fra delte modellbiblioteker og krever ingen kopi.
+Ingen nye database-/Flyway-endringer i beregningsappen.
 Sikrere CRUD-skriving er merget i [#9083](https://github.com/navikt/pensjon-etterlatte-saksbehandling/pull/9083), ikke lenger en arbeidsgren.
 Se [avstemmingshistorikken](beregning-migrering-historikk.md#1-desember) for kontrollert endringssett og bevisste forskjeller.
 Kjørende miljøer og Unleash er ikke kontrollert.
 
 Dev-manifestene i denne arbeidsgrenen konfigurerer BFF, behandling og øvrige konsumenter til å bruke beregningsmodulen i behandling.
+Prod-manifestet for behandling konfigurerer nå `BRUK_INTERN_BEREGNING=true`, mens egen database og konsumentruting beholder `false`.
+Beregning sin separate CRUD-aktivering er ikke med i denne arbeidsgrenen og må merges og deployes ferdig før denne endringen deployes.
 Endringene får virkning ved deployment; manifestverdiene dokumenterer ikke aktivering i et kjørende miljø.
 Databasen `beregning` er autoritativ. `sakogbehandlinger` har kopiert tabellstruktur, men ingen av de dokumenterte stegene flytter produksjonsdata.
 
@@ -37,11 +42,12 @@ Alle verdier under kommer fra manifestene, ikke fra et kjørende miljø.
 | Brev-api           | `BRUK_INTERN_BEREGNING`            | `true`  | `false`       | Bruker behandling for alle `BeregningKlient`-operasjoner                      |
 | Statistikk         | `BRUK_INTERN_BEREGNING`            | `true`  | `false`       | Henter beregning og ferdig avkorting fra behandling                           |
 | Testdata-behandler | `BRUK_INTERN_BEREGNING`            | `true`  | Ikke deployet | Bruker behandling for beregning, grunnlag og avkorting                        |
-| Behandling         | `BRUK_INTERN_BEREGNING`            | `true`  | `false`       | Aktiverer modulen, rutene under `/api/beregning` og intern `BeregningKlient`  |
+| Behandling         | `BRUK_INTERN_BEREGNING`            | `true`  | `true`        | Aktiverer modulen, rutene under `/api/beregning` og intern `BeregningKlient`  |
 | Behandling         | `BRUK_EGEN_DATABASE_FOR_BEREGNING` | `false` | `false`       | Velger lokal JDBC for alle seks repositories; `false` velger CRUD i beregning |
 
 Dette er miljøvariabler, ikke Unleash-toggles. De leses ved oppstart og krever deployment/omstart. Samme navn i ulike apper er separate brytere.
-Begge behandling-bryterne har standardverdi `false`. CRUD og intern beregning er deaktivert i prod-manifestene.
+Begge behandling-bryterne har standardverdi `false`. Prod-manifestet for behandling aktiverer intern beregning via CRUD,
+ikke lokal lagring eller ny konsumentruting. Beregning må ha aktive CRUD-ruter før dette deployes.
 
 Unleash styrer beregningsreglene separat. Konteksten bruker `NAIS_APP_NAME` og eventuell brukerident.
 Ved flytting må appnavnbegrensninger og brukerbaserte strategier fortsatt gi riktig resultat; Unleash-verdiene er ikke kontrollert her.

@@ -137,6 +137,12 @@ enum class Brevkoder(
         "Vedtak om forlenget omstillingsstønad",
         Brevtype.VEDTAK,
     ),
+    OMS_FORLENGET_AVSLAG(
+        EtterlatteBrevKode.OMSTILLINGSSTOENAD_FORLENGET_AVSLAG_UTFALL,
+        EtterlatteBrevKode.OMSTILLINGSSTOENAD_FORLENGET_AVSLAG,
+        "Vedtak om avslått forlenget omstillingsstønad",
+        Brevtype.VEDTAK,
+    ),
 
     OMS_VARSEL(
         EtterlatteBrevKode.OMSTILLINGSSTOENAD_VARSEL_UTFALL,

@@ -44,4 +44,14 @@ object OmstillingsstoenadForlengetVedtakBrevData {
 
         override val brevKode: Brevkoder = Brevkoder.OMS_FORLENGET_INNVILGELSE
     }
+
+    data class Avslag(
+        val bosattUtland: Boolean,
+    ) : BrevFastInnholdData() {
+        override val type: String = "OMSTILLINGSSTOENAD_FORLENGET_AVSLAG"
+
+        override fun medVedleggInnhold(innhold: () -> List<BrevInnholdVedlegg>): BrevFastInnholdData = this
+
+        override val brevKode: Brevkoder = Brevkoder.OMS_FORLENGET_AVSLAG
+    }
 }

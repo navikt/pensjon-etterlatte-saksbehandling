@@ -104,6 +104,10 @@ data class BrevRequest(
         value = OmstillingsstoenadForlengetVedtakBrevData.Vedtak::class,
         name = "OMSTILLINGSSTOENAD_FORLENGET_INNVILGELSE",
     ),
+    JsonSubTypes.Type(
+        value = OmstillingsstoenadForlengetVedtakBrevData.Avslag::class,
+        name = "OMSTILLINGSSTOENAD_FORLENGET_AVSLAG",
+    ),
 )
 abstract class BrevFastInnholdData : BrevData {
     abstract val brevKode: Brevkoder

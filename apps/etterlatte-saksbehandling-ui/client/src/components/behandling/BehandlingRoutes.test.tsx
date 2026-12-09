@@ -135,10 +135,10 @@ describe('Brevsteg', () => {
     expect(behandlingroutes.brev.element(innvilgelse).type).toBe(Vedtaksbrev)
   })
 
-  it('viser ikke vedtaksbrev ved avslag på forlenget OMS', () => {
+  it('viser vedtaksbrev ved avslag på forlenget OMS', () => {
     const avslag = { ...behandling, vilkaarsvurdering: vilkaarsvurdering(VilkaarsvurderingResultat.IKKE_OPPFYLT) }
 
-    expect(behandlingroutes.brev.element(avslag).type).not.toBe(Vedtaksbrev)
+    expect(behandlingroutes.brev.element(avslag).type).toBe(Vedtaksbrev)
   })
 
   it('viser vedtaksbrev ved avslag på andre revurderinger', () => {

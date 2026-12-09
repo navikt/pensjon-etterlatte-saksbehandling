@@ -31,7 +31,7 @@ internal data class OmstillingsstoenadVedtaksbrevGrunnlag(
     val omsRettUtenTidsbegrensning: Boolean,
     val klage: Klage?,
     val etterbetaling: EtterbetalingDTO?,
-    val brevutfall: BrevutfallDto,
+    val brevutfall: BrevutfallDto?,
     val saksbehandlerIdent: String,
     val attestantIdent: String?,
 ) {
@@ -45,7 +45,8 @@ internal data class OmstillingsstoenadVedtaksbrevGrunnlag(
 
     fun feilutbetalingFraBrevutfall(): FeilutbetalingType =
         krevIkkeNull(
-            brevutfall.feilutbetaling
+            brevutfall
+                ?.feilutbetaling
                 ?.valg
                 ?.let(FeilutbetalingType::fromFeilutbetalingValg),
         ) { "Feilutbetaling mangler i brevutfall" }

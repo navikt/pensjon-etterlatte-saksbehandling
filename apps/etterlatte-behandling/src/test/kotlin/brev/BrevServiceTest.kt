@@ -11,7 +11,6 @@ import no.nav.etterlatte.behandling.etteroppgjoer.brev.EtteroppgjoerForbehandlin
 import no.nav.etterlatte.behandling.etteroppgjoer.brev.EtteroppgjoerRevurderingBrevService
 import no.nav.etterlatte.behandling.klienter.BrevApiKlient
 import no.nav.etterlatte.behandling.klienter.VedtakInternalService
-import no.nav.etterlatte.behandling.revurdering.ForlengetOmsUnderUtvikling
 import no.nav.etterlatte.behandling.vedtaksbehandling.BehandlingMedBrev
 import no.nav.etterlatte.behandling.vedtaksbehandling.BehandlingMedBrevService
 import no.nav.etterlatte.behandling.vedtaksbehandling.BehandlingMedBrevType
@@ -25,7 +24,6 @@ import no.nav.etterlatte.libs.common.sak.SakId
 import no.nav.etterlatte.libs.common.vedtak.VedtakType
 import no.nav.etterlatte.revurdering
 import org.junit.jupiter.api.Test
-import org.junit.jupiter.api.assertThrows
 
 internal class BrevServiceTest {
     private val behandlingMedBrevService = mockk<BehandlingMedBrevService>()
@@ -145,7 +143,7 @@ internal class BrevServiceTest {
     }
 
     @Test
-    fun `FORLENGET_OMS-revurdering som ender i AVSLAG har ikke vedtaksbrev ennaa`() {
+    fun `FORLENGET_OMS-revurdering som ender i AVSLAG skal gaa gjennom ny brevflyt`() {
         val behandling =
             revurdering(
                 sakId = sakId,
@@ -161,18 +159,41 @@ internal class BrevServiceTest {
             )
 
         every { behandlingMedBrevService.hentBehandlingMedBrev(behandling.id) } returns
-            BehandlingMedBrev(behandling.id, BehandlingMedBrevType.BEHANDLING, "BEREGNET")
+            BehandlingMedBrev(behandling.id, BehandlingMedBrevType.BEHANDLING, "VILKAARSVURDERT")
         every { behandlingMedBrevService.erBehandlingRedigerbar(behandling.id) } returns true
         every { behandlingService.hentBehandling(behandling.id) } returns behandling
         coEvery { vedtakInternalService.hentVedtak(behandling.id, bruker) } returns vedtak.toDto()
+        coEvery { vedtaksbrevService.opprettVedtaksbrev(behandling.id, bruker) } returns mockk<Brev>()
 
-        assertThrows<ForlengetOmsUnderUtvikling> {
-            runBlocking {
-                service.opprettStrukturertBrev(behandling.id, sakId, bruker)
-            }
+        runBlocking {
+            service.opprettStrukturertBrev(behandling.id, sakId, bruker)
+        }
+
+        coVerify(exactly = 1) { vedtaksbrevService.opprettVedtaksbrev(behandling.id, bruker) }
+        coVerify(exactly = 0) { brevApiKlient.opprettVedtaksbrev(any(), any(), any()) }
+    }
+
+    @Test
+    fun `FORLENGET_OMS-revurdering uten vedtak skal gaa gjennom gammel brevflyt`() {
+        val behandling =
+            revurdering(
+                sakId = sakId,
+                sakType = SakType.OMSTILLINGSSTOENAD,
+                revurderingAarsak = Revurderingaarsak.FORLENGET_OMS,
+            )
+
+        every { behandlingMedBrevService.hentBehandlingMedBrev(behandling.id) } returns
+            BehandlingMedBrev(behandling.id, BehandlingMedBrevType.BEHANDLING, "VILKAARSVURDERT")
+        every { behandlingMedBrevService.erBehandlingRedigerbar(behandling.id) } returns true
+        every { behandlingService.hentBehandling(behandling.id) } returns behandling
+        coEvery { vedtakInternalService.hentVedtak(behandling.id, bruker) } returns null
+        coEvery { brevApiKlient.opprettVedtaksbrev(behandling.id, sakId, bruker) } returns mockk<Brev>()
+
+        runBlocking {
+            service.opprettStrukturertBrev(behandling.id, sakId, bruker)
         }
 
         coVerify(exactly = 0) { vedtaksbrevService.opprettVedtaksbrev(any(), any()) }
-        coVerify(exactly = 0) { brevApiKlient.opprettVedtaksbrev(any(), any(), any()) }
+        coVerify(exactly = 1) { brevApiKlient.opprettVedtaksbrev(behandling.id, sakId, bruker) }
     }
 }

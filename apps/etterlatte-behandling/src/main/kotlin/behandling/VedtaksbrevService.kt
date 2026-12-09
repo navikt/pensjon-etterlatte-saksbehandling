@@ -147,6 +147,8 @@ class VedtaksbrevService(
 
             if (behandling.revurderingsaarsak == FORLENGET_OMS && vedtak.type == VedtakType.INNVILGELSE) {
                 utledBrevRequestForlengetInnvilgelse(brukerTokenInfo, behandling, vedtak, skalLagres)
+            } else if (behandling.revurderingsaarsak == FORLENGET_OMS && vedtak.type == VedtakType.AVSLAG) {
+                utledBrevRequestForlengetAvslag(brukerTokenInfo, behandling, vedtak, skalLagres)
             } else if ((behandling.behandlingType == FØRSTEGANGSBEHANDLING && vedtak.type == VedtakType.INNVILGELSE) ||
                 (
                     behandling.behandlingType == REVURDERING &&
@@ -330,6 +332,30 @@ class VedtaksbrevService(
                         vedleggId = BrevVedleggKey.OMS_BEREGNING,
                     ),
                 ),
+        )
+    }
+
+    private suspend fun utledBrevRequestForlengetAvslag(
+        brukerTokenInfo: BrukerTokenInfo,
+        behandling: DetaljertBehandling,
+        vedtak: VedtakDto,
+        skalLagres: Boolean = false,
+    ): BrevRequest {
+        val fellesData = hentFellesData(behandling, vedtak, brukerTokenInfo, krevBrevutfall = false)
+
+        return BrevRequest(
+            sak = fellesData.sak,
+            innsender = fellesData.innsender(),
+            soeker = fellesData.soeker(),
+            avdoede = fellesData.avdoede,
+            verge = fellesData.verge(),
+            spraak = fellesData.spraak(),
+            saksbehandlerIdent = fellesData.saksbehandlerIdent,
+            attestantIdent = fellesData.attestantIdent,
+            skalLagre = skalLagres,
+            brevFastInnholdData = OmstillingsstoenadForlengetVedtakBrevData.Avslag(bosattUtland = behandling.erBosattUtland()),
+            brevRedigerbarInnholdData = null,
+            brevVedleggData = emptyList(),
         )
     }
 
@@ -550,6 +576,7 @@ class VedtaksbrevService(
         behandling: DetaljertBehandling,
         vedtak: VedtakDto,
         brukerTokenInfo: BrukerTokenInfo,
+        krevBrevutfall: Boolean = true,
     ): OmstillingsstoenadVedtaksbrevGrunnlag =
         coroutineScope {
             val behandlingId = behandling.id
@@ -576,7 +603,9 @@ class VedtaksbrevService(
                         .let { it.hovedvilkaar.resultat == Utfall.OPPFYLT }
                 }
 
-            val brevutfall = behandlingInfoService.hentBrevutfall(behandlingId) ?: throw ManglerBrevutfall(behandlingId)
+            val brevutfall =
+                behandlingInfoService.hentBrevutfall(behandlingId)
+                    ?: if (krevBrevutfall) throw ManglerBrevutfall(behandlingId) else null
 
             val oppgave =
                 oppgaveService

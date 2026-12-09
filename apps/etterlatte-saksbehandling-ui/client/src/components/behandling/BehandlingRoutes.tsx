@@ -137,12 +137,7 @@ export const behandlingroutes: Record<string, BehandlingRouteType> = {
   },
   brev: {
     path: 'brev',
-    element: (behandling: IBehandlingReducer) => {
-      if (erAvslagForlengetOms(behandling)) {
-        return <></>
-      }
-      return <Vedtaksbrev behandling={behandling} />
-    },
+    element: (behandling: IBehandlingReducer) => <Vedtaksbrev behandling={behandling} />,
     description: 'Vedtaksbrev',
     kreverBehandlingsstatus: (behandling: IBehandlingReducer, etteroppgjoer) => {
       if (behandling.revurderingsaarsak !== Revurderingaarsak.ETTEROPPGJOER) {

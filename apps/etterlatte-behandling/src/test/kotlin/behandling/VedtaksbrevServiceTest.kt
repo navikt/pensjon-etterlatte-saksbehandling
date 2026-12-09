@@ -324,6 +324,64 @@ internal class VedtaksbrevServiceTest {
     }
 
     @Test
+    fun `oppretter vedtaksbrev for avslag paa forlenget omstillingsstoenad uten brevutfall`() {
+        val sakType = SakType.OMSTILLINGSSTOENAD
+        val sakId = SakId(1336)
+        val sak = Sak("fnr", sakType, sakId, Enheter.defaultEnhet.enhetNr, null, null)
+        val virkningstidspunkt = VirkningstidspunktTestData.virkningstidsunkt(dato = YearMonth.of(2024, Month.MARCH))
+        val revurdering =
+            lagDetaljertBehandling(
+                type = BehandlingType.REVURDERING,
+                sakId = sak.id,
+                virkningstidspunkt = virkningstidspunkt,
+                aarsak = Revurderingaarsak.FORLENGET_OMS,
+            )
+        val vedtak =
+            vedtak(
+                id = SecureRandom().nextLong(),
+                virkningstidspunkt = virkningstidspunkt.dato,
+                sakId = sakId,
+                sakType = sakType,
+                behandlingId = revurdering.id,
+                type = VedtakType.AVSLAG,
+            )
+        every { sakService.finnSak(sakId) } returns sak
+        every { behandlingInfoService.hentEtterbetaling(revurdering.id) } returns null
+        every { behandlingInfoService.hentBrevutfall(revurdering.id) } returns null
+        every { behandlingServiceMock.hentDetaljertBehandling(revurdering.id, brukerTokenInfo) } returns revurdering
+        coEvery { vedtakInternalService.hentVedtak(revurdering.id, brukerTokenInfo) } returns vedtak.toDto()
+        coEvery {
+            vilkaarsvurderingService.hentVilkaarsvurdering(revurdering.id)
+        } returns
+            vilkaarsvurdering(
+                behandlingId = revurdering.id,
+                virkningstidspunkt = virkningstidspunkt.dato,
+                utfall = VilkaarsvurderingUtfall.IKKE_OPPFYLT,
+            ).copy(vilkaar = emptyList())
+
+        runBlocking {
+            service.opprettVedtaksbrev(revurdering.id, bruker = brukerTokenInfo)
+        }
+
+        val brevSlot = slot<BrevRequest>()
+        coVerify {
+            brevKlient.opprettStrukturertBrev(
+                revurdering.id,
+                capture(brevSlot),
+                eq(brukerTokenInfo),
+            )
+        }
+
+        with(brevSlot.captured) {
+            this.sak.id shouldBe sakId
+            brevFastInnholdData.brevKode shouldBe Brevkoder.OMS_FORLENGET_AVSLAG
+            brevFastInnholdData shouldBe OmstillingsstoenadForlengetVedtakBrevData.Avslag(bosattUtland = false)
+            brevRedigerbarInnholdData shouldBe null
+            brevVedleggData shouldBe emptyList()
+        }
+    }
+
+    @Test
     fun `oppretter vedtaksbrev for opphoer`() {
         val sakType = SakType.OMSTILLINGSSTOENAD
         val sakId = SakId(1336)

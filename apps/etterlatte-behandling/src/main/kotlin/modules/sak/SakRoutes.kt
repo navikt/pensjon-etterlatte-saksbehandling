@@ -1,4 +1,4 @@
-package no.nav.etterlatte.sak
+package no.nav.etterlatte.modules.sak
 
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.request.receive

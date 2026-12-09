@@ -1,4 +1,4 @@
-package no.nav.etterlatte.sak
+package no.nav.etterlatte.modules.sak
 
 import no.nav.etterlatte.grunnlagsendring.SakMedEnhet
 import no.nav.etterlatte.libs.common.Enhetsnummer

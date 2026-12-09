@@ -44,12 +44,12 @@ import no.nav.etterlatte.modules.oppgave.OppgaveDao
 import no.nav.etterlatte.modules.oppgave.OppgaveDaoImpl
 import no.nav.etterlatte.modules.oppgave.OppgaveDaoMedEndringssporingImpl
 import no.nav.etterlatte.modules.oppgave.OppgaveService
+import no.nav.etterlatte.modules.sak.SakLesDao
+import no.nav.etterlatte.modules.sak.SakSkrivDao
+import no.nav.etterlatte.modules.sak.SakendringerDao
 import no.nav.etterlatte.nyKontekstMedBrukerOgDatabase
 import no.nav.etterlatte.opprettBehandling
 import no.nav.etterlatte.personOpplysning
-import no.nav.etterlatte.sak.SakLesDao
-import no.nav.etterlatte.sak.SakSkrivDao
-import no.nav.etterlatte.sak.SakendringerDao
 import no.nav.etterlatte.saksbehandler.SaksbehandlerInfoDao
 import no.nav.etterlatte.saksbehandler.SaksbehandlerService
 import no.nav.etterlatte.tilgangsstyring.SaksbehandlerMedRoller

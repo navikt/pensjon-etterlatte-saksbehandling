@@ -21,7 +21,7 @@ import no.nav.etterlatte.libs.common.sak.SakId
 import no.nav.etterlatte.libs.common.tidspunkt.Tidspunkt
 import no.nav.etterlatte.libs.ktor.token.BrukerTokenInfo
 import no.nav.etterlatte.modules.oppgave.OppgaveService
-import no.nav.etterlatte.sak.SakService
+import no.nav.etterlatte.modules.sak.SakService
 import no.nav.etterlatte.saksbehandler.SaksbehandlerInfoDao
 import no.nav.etterlatte.saksbehandler.SaksbehandlerService
 import org.slf4j.LoggerFactory

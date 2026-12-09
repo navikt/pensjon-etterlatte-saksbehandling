@@ -16,8 +16,8 @@ import no.nav.etterlatte.libs.common.behandling.KlageUtfall
 import no.nav.etterlatte.libs.common.behandling.SakType
 import no.nav.etterlatte.libs.common.behandling.VedtaketKlagenGjelder
 import no.nav.etterlatte.libs.common.sak.Sak
-import no.nav.etterlatte.sak.SakSkrivDao
-import no.nav.etterlatte.sak.SakendringerDao
+import no.nav.etterlatte.modules.sak.SakSkrivDao
+import no.nav.etterlatte.modules.sak.SakendringerDao
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.BeforeEach

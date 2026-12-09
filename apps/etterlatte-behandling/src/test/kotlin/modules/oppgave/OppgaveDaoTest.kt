@@ -17,9 +17,9 @@ import no.nav.etterlatte.libs.common.oppgave.Status
 import no.nav.etterlatte.libs.common.sak.Sak
 import no.nav.etterlatte.libs.common.tidspunkt.Tidspunkt
 import no.nav.etterlatte.mockedSakTilgangDao
-import no.nav.etterlatte.sak.SakSkrivDao
-import no.nav.etterlatte.sak.SakTilgangDao
-import no.nav.etterlatte.sak.SakendringerDao
+import no.nav.etterlatte.modules.sak.SakSkrivDao
+import no.nav.etterlatte.modules.sak.SakTilgangDao
+import no.nav.etterlatte.modules.sak.SakendringerDao
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull

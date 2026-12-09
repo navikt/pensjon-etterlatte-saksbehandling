@@ -45,9 +45,9 @@ import no.nav.etterlatte.libs.inntektsjustering.AarligInntektsjusteringRequest
 import no.nav.etterlatte.modules.grunnlag.GrunnlagService
 import no.nav.etterlatte.modules.grunnlag.aldersovergang.AldersovergangService
 import no.nav.etterlatte.modules.oppgave.OppgaveService
+import no.nav.etterlatte.modules.sak.SakService
 import no.nav.etterlatte.nyKontekstMedBruker
 import no.nav.etterlatte.sak
-import no.nav.etterlatte.sak.SakService
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test

@@ -1,4 +1,4 @@
-package no.nav.etterlatte.sak
+package no.nav.etterlatte.modules.sak
 
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.shouldBe

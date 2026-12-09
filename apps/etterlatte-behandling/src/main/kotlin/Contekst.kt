@@ -9,7 +9,7 @@ import no.nav.etterlatte.libs.ktor.token.Saksbehandler
 import no.nav.etterlatte.libs.ktor.token.Systembruker
 import no.nav.etterlatte.libs.ktor.token.getClaimAsString
 import no.nav.etterlatte.libs.ktor.token.hentTokenClaimsForIssuerName
-import no.nav.etterlatte.sak.SakTilgangDao
+import no.nav.etterlatte.modules.sak.SakTilgangDao
 import no.nav.etterlatte.saksbehandler.SaksbehandlerService
 import no.nav.etterlatte.tilgangsstyring.AzureGroup
 import no.nav.etterlatte.tilgangsstyring.SaksbehandlerMedRoller

@@ -20,10 +20,10 @@ import no.nav.etterlatte.modules.oppgave.OppgaveDaoImpl
 import no.nav.etterlatte.modules.oppgave.OppgaveDaoMedEndringssporing
 import no.nav.etterlatte.modules.oppgave.OppgaveDaoMedEndringssporingImpl
 import no.nav.etterlatte.modules.oppgave.OppgaveService
+import no.nav.etterlatte.modules.sak.SakLesDao
+import no.nav.etterlatte.modules.sak.SakSkrivDao
+import no.nav.etterlatte.modules.sak.SakendringerDao
 import no.nav.etterlatte.nyKontekstMedBruker
-import no.nav.etterlatte.sak.SakLesDao
-import no.nav.etterlatte.sak.SakSkrivDao
-import no.nav.etterlatte.sak.SakendringerDao
 import no.nav.etterlatte.saksbehandler.SaksbehandlerInfoDao
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeAll

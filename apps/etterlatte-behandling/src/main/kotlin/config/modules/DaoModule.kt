@@ -35,16 +35,16 @@ import no.nav.etterlatte.modules.grunnlag.aldersovergang.AldersovergangDao
 import no.nav.etterlatte.modules.oppgave.OppgaveDaoImpl
 import no.nav.etterlatte.modules.oppgave.OppgaveDaoMedEndringssporingImpl
 import no.nav.etterlatte.modules.oppgave.kommentar.OppgaveKommentarDaoImpl
+import no.nav.etterlatte.modules.sak.SakLesDao
+import no.nav.etterlatte.modules.sak.SakSkrivDao
+import no.nav.etterlatte.modules.sak.SakTilgangDao
+import no.nav.etterlatte.modules.sak.SakendringerDao
 import no.nav.etterlatte.modules.trygdetid.TrygdetidRepository
 import no.nav.etterlatte.modules.trygdetid.avtale.AvtaleRepository
 import no.nav.etterlatte.modules.vedtaksvurdering.VedtaksvurderingRepository
 import no.nav.etterlatte.modules.vedtaksvurdering.outbox.OutboxRepository
 import no.nav.etterlatte.modules.vilkaarsvurdering.dao.DelvilkaarDao
 import no.nav.etterlatte.modules.vilkaarsvurdering.dao.VilkaarsvurderingDao
-import no.nav.etterlatte.sak.SakLesDao
-import no.nav.etterlatte.sak.SakSkrivDao
-import no.nav.etterlatte.sak.SakTilgangDao
-import no.nav.etterlatte.sak.SakendringerDao
 import no.nav.etterlatte.saksbehandler.SaksbehandlerInfoDao
 import javax.sql.DataSource
 

@@ -2,7 +2,7 @@
 
 REST-appliksasjon og Kafka-produsent som holder styr på saker, behandlinger og oppgaver.
 
-Fagmodulene for beregning, grunnlag, oppgave, trygdetid, vedtaksvurdering og vilkårsvurdering ligger under
+Fagmodulene for beregning, grunnlag, oppgave, sak, trygdetid, vedtaksvurdering og vilkårsvurdering ligger under
 `src/main/kotlin/modules/`, med tester under `src/test/kotlin/modules/`.
 
 ## Konsepter

@@ -38,8 +38,8 @@ import no.nav.etterlatte.libs.testdata.grunnlag.SOEKER_FOEDSELSNUMMER
 import no.nav.etterlatte.modules.oppgave.OppgaveKanIkkeEndres
 import no.nav.etterlatte.modules.oppgave.OppgaveService
 import no.nav.etterlatte.modules.oppgave.lagNyOppgave
+import no.nav.etterlatte.modules.sak.SakService
 import no.nav.etterlatte.nyKontekstMedBruker
-import no.nav.etterlatte.sak.SakService
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test

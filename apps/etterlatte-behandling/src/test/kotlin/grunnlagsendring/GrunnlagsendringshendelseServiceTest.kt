@@ -52,9 +52,9 @@ import no.nav.etterlatte.libs.common.sak.SakId
 import no.nav.etterlatte.mockPerson
 import no.nav.etterlatte.modules.grunnlag.GrunnlagService
 import no.nav.etterlatte.modules.oppgave.OppgaveService
+import no.nav.etterlatte.modules.sak.SakService
 import no.nav.etterlatte.nyKontekstMedBruker
 import no.nav.etterlatte.persongalleri
-import no.nav.etterlatte.sak.SakService
 import no.nav.etterlatte.tilgangsstyring.OppdaterTilgangService
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals

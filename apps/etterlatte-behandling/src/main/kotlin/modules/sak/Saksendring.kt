@@ -1,4 +1,4 @@
-package no.nav.etterlatte.sak
+package no.nav.etterlatte.modules.sak
 
 import no.nav.etterlatte.SaksbehandlerMedEnheterOgRoller
 import no.nav.etterlatte.User

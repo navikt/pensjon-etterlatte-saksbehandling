@@ -36,7 +36,7 @@ import no.nav.etterlatte.libs.common.person.PersonRolle
 import no.nav.etterlatte.libs.common.sak.Sak
 import no.nav.etterlatte.mockDoedshendelsePerson
 import no.nav.etterlatte.modules.oppgave.OppgaveService
-import no.nav.etterlatte.sak.SakService
+import no.nav.etterlatte.modules.sak.SakService
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import java.time.LocalDate

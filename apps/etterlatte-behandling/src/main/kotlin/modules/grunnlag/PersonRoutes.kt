@@ -10,7 +10,7 @@ import io.ktor.server.routing.route
 import no.nav.etterlatte.libs.common.grunnlag.NyePersonopplysninger
 import no.nav.etterlatte.libs.ktor.route.BEHANDLINGID_CALL_PARAMETER
 import no.nav.etterlatte.libs.ktor.route.behandlingId
-import no.nav.etterlatte.sak.TilgangServiceSjekker
+import no.nav.etterlatte.modules.sak.TilgangServiceSjekker
 import no.nav.etterlatte.tilgangsstyring.kunSkrivetilgang
 import no.nav.etterlatte.tilgangsstyring.withFoedselsnummerInternal
 

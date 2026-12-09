@@ -33,7 +33,7 @@ import no.nav.etterlatte.libs.testdata.grunnlag.AVDOED2_FOEDSELSNUMMER
 import no.nav.etterlatte.libs.testdata.grunnlag.AVDOED_FOEDSELSNUMMER
 import no.nav.etterlatte.mockDoedshendelsePerson
 import no.nav.etterlatte.modules.grunnlag.GrunnlagService
-import no.nav.etterlatte.sak.SakService
+import no.nav.etterlatte.modules.sak.SakService
 import org.junit.jupiter.api.Test
 import java.time.LocalDate
 import java.time.LocalDateTime

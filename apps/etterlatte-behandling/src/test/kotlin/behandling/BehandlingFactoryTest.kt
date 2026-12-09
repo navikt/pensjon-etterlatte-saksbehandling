@@ -68,13 +68,13 @@ import no.nav.etterlatte.libs.testdata.grunnlag.GJENLEVENDE_FOEDSELSNUMMER
 import no.nav.etterlatte.libs.testdata.grunnlag.INNSENDER_FOEDSELSNUMMER
 import no.nav.etterlatte.modules.grunnlag.GrunnlagService
 import no.nav.etterlatte.modules.oppgave.OppgaveService
+import no.nav.etterlatte.modules.sak.SakLesDao
+import no.nav.etterlatte.modules.sak.SakService
+import no.nav.etterlatte.modules.sak.SakTilgang
 import no.nav.etterlatte.modules.vilkaarsvurdering.service.VilkaarsvurderingService
 import no.nav.etterlatte.modules.vilkaarsvurdering.vilkaar.BarnepensjonVilkaar1967
 import no.nav.etterlatte.nyKontekstMedBruker
 import no.nav.etterlatte.revurdering
-import no.nav.etterlatte.sak.SakLesDao
-import no.nav.etterlatte.sak.SakService
-import no.nav.etterlatte.sak.SakTilgang
 import no.nav.etterlatte.tilgangsstyring.OppdaterTilgangService
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions

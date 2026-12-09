@@ -1,4 +1,4 @@
-package no.nav.etterlatte.sak
+package no.nav.etterlatte.modules.sak
 
 import no.nav.etterlatte.common.Enheter
 import no.nav.etterlatte.grunnlagsendring.SakMedEnhet
@@ -49,8 +49,13 @@ class SakTilgangImpl(
                 }
             }
 
-            AdressebeskyttelseGradering.FORTROLIG -> return
-            AdressebeskyttelseGradering.UGRADERT -> return
+            AdressebeskyttelseGradering.FORTROLIG -> {
+                return
+            }
+
+            AdressebeskyttelseGradering.UGRADERT -> {
+                return
+            }
         }
     }
 

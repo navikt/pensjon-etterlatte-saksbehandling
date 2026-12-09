@@ -32,7 +32,7 @@ import no.nav.etterlatte.libs.common.tidspunkt.Tidspunkt
 import no.nav.etterlatte.libs.ktor.token.BrukerTokenInfo
 import no.nav.etterlatte.libs.ktor.token.Fagsaksystem
 import no.nav.etterlatte.libs.ktor.token.Saksbehandler
-import no.nav.etterlatte.sak.SakLesDao
+import no.nav.etterlatte.modules.sak.SakLesDao
 import no.nav.etterlatte.saksbehandler.SaksbehandlerService
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory

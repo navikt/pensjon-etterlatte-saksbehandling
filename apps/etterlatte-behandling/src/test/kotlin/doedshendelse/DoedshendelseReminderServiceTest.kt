@@ -19,7 +19,7 @@ import no.nav.etterlatte.libs.common.oppgave.opprettNyOppgaveMedReferanseOgSak
 import no.nav.etterlatte.libs.common.sak.Sak
 import no.nav.etterlatte.libs.common.tidspunkt.toNorskTidspunkt
 import no.nav.etterlatte.modules.oppgave.OppgaveService
-import no.nav.etterlatte.sak.SakLesDao
+import no.nav.etterlatte.modules.sak.SakLesDao
 import org.junit.jupiter.api.Test
 import java.time.LocalDateTime
 import javax.sql.DataSource

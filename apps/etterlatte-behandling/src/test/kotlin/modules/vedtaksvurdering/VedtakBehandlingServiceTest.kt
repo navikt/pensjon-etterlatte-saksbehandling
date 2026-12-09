@@ -78,6 +78,7 @@ import no.nav.etterlatte.libs.database.transaction
 import no.nav.etterlatte.libs.testdata.grunnlag.GJENLEVENDE_FOEDSELSNUMMER
 import no.nav.etterlatte.libs.testdata.grunnlag.SOEKER_FOEDSELSNUMMER
 import no.nav.etterlatte.modules.grunnlag.UlikVersjonGrunnlag
+import no.nav.etterlatte.modules.sak.SakLesDao
 import no.nav.etterlatte.modules.vedtaksvurdering.klienter.SamordningsKlient
 import no.nav.etterlatte.modules.vedtaksvurdering.routes.UnderkjennVedtakDto
 import no.nav.etterlatte.modules.vedtaksvurdering.routes.withSerializableRetry
@@ -90,7 +91,6 @@ import no.nav.etterlatte.modules.vedtaksvurdering.service.VirkningstidspunktEtte
 import no.nav.etterlatte.modules.vedtaksvurdering.service.VirkningstidspunktOgOpphoerFomPaaSammeDatoException
 import no.nav.etterlatte.modules.vilkaarsvurdering.service.BehandlingstilstandException
 import no.nav.etterlatte.modules.vilkaarsvurdering.service.VilkaarsvurderingService
-import no.nav.etterlatte.sak.SakLesDao
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.BeforeAll

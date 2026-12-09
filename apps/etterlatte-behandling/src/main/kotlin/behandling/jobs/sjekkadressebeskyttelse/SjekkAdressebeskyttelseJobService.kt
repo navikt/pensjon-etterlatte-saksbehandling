@@ -9,7 +9,7 @@ import no.nav.etterlatte.funksjonsbrytere.FeatureToggleService
 import no.nav.etterlatte.inTransaction
 import no.nav.etterlatte.libs.common.sak.SakId
 import no.nav.etterlatte.modules.grunnlag.GrunnlagService
-import no.nav.etterlatte.sak.SakLesDao
+import no.nav.etterlatte.modules.sak.SakLesDao
 import no.nav.etterlatte.tilgangsstyring.OppdaterTilgangService
 import org.slf4j.LoggerFactory
 

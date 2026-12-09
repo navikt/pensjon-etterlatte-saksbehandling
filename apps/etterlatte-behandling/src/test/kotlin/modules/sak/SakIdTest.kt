@@ -1,6 +1,7 @@
-package no.nav.etterlatte.libs.common.sak
+package no.nav.etterlatte.modules.sak
 
 import no.nav.etterlatte.libs.common.objectMapper
+import no.nav.etterlatte.libs.common.sak.SakId
 import no.nav.etterlatte.libs.common.toJson
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test

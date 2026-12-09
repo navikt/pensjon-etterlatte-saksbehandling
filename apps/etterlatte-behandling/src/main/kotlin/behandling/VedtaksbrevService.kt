@@ -59,8 +59,8 @@ import no.nav.etterlatte.libs.common.vilkaarsvurdering.VilkaarType
 import no.nav.etterlatte.libs.ktor.token.BrukerTokenInfo
 import no.nav.etterlatte.modules.grunnlag.GrunnlagService
 import no.nav.etterlatte.modules.oppgave.OppgaveService
+import no.nav.etterlatte.modules.sak.SakService
 import no.nav.etterlatte.modules.vilkaarsvurdering.service.VilkaarsvurderingService
-import no.nav.etterlatte.sak.SakService
 import java.time.LocalDate
 import java.util.UUID
 

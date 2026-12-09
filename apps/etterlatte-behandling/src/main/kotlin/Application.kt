@@ -56,6 +56,8 @@ import no.nav.etterlatte.modules.grunnlag.behandlingGrunnlagRoute
 import no.nav.etterlatte.modules.grunnlag.personRoute
 import no.nav.etterlatte.modules.grunnlag.sakGrunnlagRoute
 import no.nav.etterlatte.modules.oppgave.oppgaveRoutes
+import no.nav.etterlatte.modules.sak.sakSystemRoutes
+import no.nav.etterlatte.modules.sak.sakWebRoutes
 import no.nav.etterlatte.modules.trygdetid.avtale.avtale
 import no.nav.etterlatte.modules.trygdetid.trygdetid
 import no.nav.etterlatte.modules.vedtaksvurdering.routes.automatiskVedtakBehandlingRoutes
@@ -71,8 +73,6 @@ import no.nav.etterlatte.prosessering.feilbarDemoRoute
 import no.nav.etterlatte.prosessering.installProsessering
 import no.nav.etterlatte.prosessering.prosesseringRoutes
 import no.nav.etterlatte.prosessering.soeknadSkyggeRoute
-import no.nav.etterlatte.sak.sakSystemRoutes
-import no.nav.etterlatte.sak.sakWebRoutes
 import no.nav.etterlatte.saksbehandler.saksbehandlerRoutes
 import no.nav.etterlatte.tilgangsstyring.PluginConfiguration
 import no.nav.etterlatte.tilgangsstyring.SpesialTilgangPlugin

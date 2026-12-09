@@ -14,8 +14,8 @@ import no.nav.etterlatte.ktor.token.simpleSaksbehandler
 import no.nav.etterlatte.lagContext
 import no.nav.etterlatte.libs.common.sak.SakMedGraderingOgSkjermet
 import no.nav.etterlatte.mockSaksbehandler
-import no.nav.etterlatte.sak.SakTilgangDao
-import no.nav.etterlatte.sak.TilgangServiceSjekker
+import no.nav.etterlatte.modules.sak.SakTilgangDao
+import no.nav.etterlatte.modules.sak.TilgangServiceSjekker
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test

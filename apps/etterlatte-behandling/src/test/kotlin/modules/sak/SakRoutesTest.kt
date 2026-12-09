@@ -1,4 +1,4 @@
-package no.nav.etterlatte.sak
+package no.nav.etterlatte.modules.sak
 
 import io.ktor.client.HttpClient
 import io.ktor.client.request.get

@@ -24,6 +24,7 @@ import no.nav.etterlatte.brev.model.Etterbetaling
 import no.nav.etterlatte.brev.model.Pdf
 import no.nav.etterlatte.brev.model.oms.OmstillingsstoenadBeregningRedigerbartUtfall
 import no.nav.etterlatte.brev.model.oms.OmstillingsstoenadBeregningRedigerbartVedleggData
+import no.nav.etterlatte.brev.model.oms.OmstillingsstoenadForlengetVedtakBrevData
 import no.nav.etterlatte.brev.model.oms.OmstillingsstoenadInnvilgelseVedtakBrevData
 import no.nav.etterlatte.brev.model.oms.OmstillingsstoenadRevurderingVedtakBrevData
 import no.nav.etterlatte.brev.model.oms.OmstillingsstoenadRevurderingVedtakBrevData.VedtakInnhold
@@ -37,6 +38,7 @@ import no.nav.etterlatte.libs.common.behandling.DetaljertBehandling
 import no.nav.etterlatte.libs.common.behandling.FeilutbetalingValg
 import no.nav.etterlatte.libs.common.behandling.Klage
 import no.nav.etterlatte.libs.common.behandling.Prosesstype
+import no.nav.etterlatte.libs.common.behandling.RevurderingInfo
 import no.nav.etterlatte.libs.common.behandling.Revurderingaarsak.AARLIG_INNTEKTSJUSTERING
 import no.nav.etterlatte.libs.common.behandling.Revurderingaarsak.FORLENGET_OMS
 import no.nav.etterlatte.libs.common.behandling.Revurderingaarsak.FRA_0UTBETALING_TIL_UTBETALING
@@ -143,7 +145,11 @@ class VedtaksbrevService(
                 vedtakInternalService.hentVedtak(behandlingId, brukerTokenInfo)
                     ?: throw InternfeilException("Fant ikke vedtak for behandlingId=$behandlingId")
 
-            if ((behandling.behandlingType == FØRSTEGANGSBEHANDLING && vedtak.type == VedtakType.INNVILGELSE) ||
+            if (behandling.revurderingsaarsak == FORLENGET_OMS && vedtak.type == VedtakType.INNVILGELSE) {
+                utledBrevRequestForlengetInnvilgelse(brukerTokenInfo, behandling, vedtak, skalLagres)
+            } else if (behandling.revurderingsaarsak == FORLENGET_OMS && vedtak.type == VedtakType.AVSLAG) {
+                utledBrevRequestForlengetAvslag(brukerTokenInfo, behandling, vedtak, skalLagres)
+            } else if ((behandling.behandlingType == FØRSTEGANGSBEHANDLING && vedtak.type == VedtakType.INNVILGELSE) ||
                 (
                     behandling.behandlingType == REVURDERING &&
                         behandling.revurderingsaarsak == NY_SOEKNAD &&
@@ -253,6 +259,103 @@ class VedtaksbrevService(
                         vedleggId = BrevVedleggKey.OMS_BEREGNING,
                     ),
                 ),
+        )
+    }
+
+    private suspend fun utledBrevRequestForlengetInnvilgelse(
+        brukerTokenInfo: BrukerTokenInfo,
+        behandling: DetaljertBehandling,
+        vedtak: VedtakDto,
+        skalLagres: Boolean = false,
+    ): BrevRequest {
+        val periode =
+            behandling.revurderingInfo as? RevurderingInfo.ForlengetOms
+                ?: throw InternfeilException("Forlenget OMS mangler periode for behandlingId=${behandling.id}")
+        val fellesData = hentFellesData(behandling, vedtak, brukerTokenInfo)
+        val fellesDataLoepende = hentFellesdataForLoependeYtelse(behandling, vedtak, brukerTokenInfo)
+        val tidligereFamiliepleier = behandling.tidligereFamiliepleier?.svar == true
+        val harUtbetaling = fellesDataLoepende.harUtbetaling()
+
+        return BrevRequest(
+            sak = fellesData.sak,
+            innsender = fellesData.innsender(),
+            soeker = fellesData.soeker(),
+            avdoede = fellesData.avdoede,
+            verge = fellesData.verge(),
+            spraak = fellesData.spraak(),
+            saksbehandlerIdent = fellesData.saksbehandlerIdent,
+            attestantIdent = fellesData.attestantIdent,
+            skalLagre = skalLagres,
+            brevFastInnholdData =
+                OmstillingsstoenadForlengetVedtakBrevData.Vedtak(
+                    beregning =
+                        omsBeregning(
+                            behandling = behandling,
+                            trygdetid = fellesDataLoepende.trygdetid,
+                            avkortingsinfo = fellesDataLoepende.avkortingsinfo,
+                            landKodeverk = fellesData.alleLand,
+                        ),
+                    harUtbetaling = harUtbetaling,
+                    erEtterbetaling = fellesData.etterbetaling != null,
+                    bosattUtland = behandling.erBosattUtland(),
+                    tidligereFamiliepleier = tidligereFamiliepleier,
+                ),
+            brevRedigerbarInnholdData =
+                OmstillingsstoenadForlengetVedtakBrevData.VedtakInnhold(
+                    virkningsdato = fellesData.virkningsdato,
+                    tilOgMed = periode.tom.atEndOfMonth(),
+                    harUtbetaling = harUtbetaling,
+                    tidligereFamiliepleier = tidligereFamiliepleier,
+                    beregning =
+                        omsBeregning(
+                            behandling = behandling,
+                            trygdetid = fellesDataLoepende.trygdetid,
+                            avkortingsinfo = fellesDataLoepende.avkortingsinfo,
+                            landKodeverk = emptyList(),
+                        ),
+                ),
+            brevVedleggData =
+                listOf(
+                    BrevVedleggRedigerbarNy(
+                        data =
+                            OmstillingsstoenadBeregningRedigerbartVedleggData(
+                                omstillingsstoenadBeregning =
+                                    omsBeregning(
+                                        behandling = behandling,
+                                        trygdetid = fellesDataLoepende.trygdetid,
+                                        avkortingsinfo = fellesDataLoepende.avkortingsinfo,
+                                        landKodeverk = fellesData.alleLand,
+                                    ),
+                                erInnvilgelsesAar = fellesDataLoepende.avkortingsinfo.erInnvilgelsesaar,
+                            ),
+                        vedlegg = Vedlegg.OMSTILLINGSSTOENAD_VEDLEGG_BEREGNING_UTFALL,
+                        vedleggId = BrevVedleggKey.OMS_BEREGNING,
+                    ),
+                ),
+        )
+    }
+
+    private suspend fun utledBrevRequestForlengetAvslag(
+        brukerTokenInfo: BrukerTokenInfo,
+        behandling: DetaljertBehandling,
+        vedtak: VedtakDto,
+        skalLagres: Boolean = false,
+    ): BrevRequest {
+        val fellesData = hentFellesData(behandling, vedtak, brukerTokenInfo, krevBrevutfall = false)
+
+        return BrevRequest(
+            sak = fellesData.sak,
+            innsender = fellesData.innsender(),
+            soeker = fellesData.soeker(),
+            avdoede = fellesData.avdoede,
+            verge = fellesData.verge(),
+            spraak = fellesData.spraak(),
+            saksbehandlerIdent = fellesData.saksbehandlerIdent,
+            attestantIdent = fellesData.attestantIdent,
+            skalLagre = skalLagres,
+            brevFastInnholdData = OmstillingsstoenadForlengetVedtakBrevData.Avslag(bosattUtland = behandling.erBosattUtland()),
+            brevRedigerbarInnholdData = null,
+            brevVedleggData = emptyList(),
         )
     }
 
@@ -473,6 +576,7 @@ class VedtaksbrevService(
         behandling: DetaljertBehandling,
         vedtak: VedtakDto,
         brukerTokenInfo: BrukerTokenInfo,
+        krevBrevutfall: Boolean = true,
     ): OmstillingsstoenadVedtaksbrevGrunnlag =
         coroutineScope {
             val behandlingId = behandling.id
@@ -499,7 +603,9 @@ class VedtaksbrevService(
                         .let { it.hovedvilkaar.resultat == Utfall.OPPFYLT }
                 }
 
-            val brevutfall = behandlingInfoService.hentBrevutfall(behandlingId) ?: throw ManglerBrevutfall(behandlingId)
+            val brevutfall =
+                behandlingInfoService.hentBrevutfall(behandlingId)
+                    ?: if (krevBrevutfall) throw ManglerBrevutfall(behandlingId) else null
 
             val oppgave =
                 oppgaveService

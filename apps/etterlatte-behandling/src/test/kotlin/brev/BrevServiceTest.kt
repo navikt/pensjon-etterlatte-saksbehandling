@@ -110,4 +110,90 @@ internal class BrevServiceTest {
         coVerify(exactly = 1) { vedtaksbrevService.opprettVedtaksbrev(behandling.id, bruker) }
         coVerify(exactly = 0) { brevApiKlient.opprettVedtaksbrev(any(), any(), any()) }
     }
+
+    @Test
+    fun `FORLENGET_OMS-revurdering som ender i INNVILGELSE skal gaa gjennom ny brevflyt`() {
+        val behandling =
+            revurdering(
+                sakId = sakId,
+                sakType = SakType.OMSTILLINGSSTOENAD,
+                revurderingAarsak = Revurderingaarsak.FORLENGET_OMS,
+            )
+        val vedtak =
+            vedtak(
+                sakId = sakId,
+                sakType = SakType.OMSTILLINGSSTOENAD,
+                behandlingId = behandling.id,
+                type = VedtakType.INNVILGELSE,
+            )
+
+        every { behandlingMedBrevService.hentBehandlingMedBrev(behandling.id) } returns
+            BehandlingMedBrev(behandling.id, BehandlingMedBrevType.BEHANDLING, "BEREGNET")
+        every { behandlingMedBrevService.erBehandlingRedigerbar(behandling.id) } returns true
+        every { behandlingService.hentBehandling(behandling.id) } returns behandling
+        coEvery { vedtakInternalService.hentVedtak(behandling.id, bruker) } returns vedtak.toDto()
+        coEvery { vedtaksbrevService.opprettVedtaksbrev(behandling.id, bruker) } returns mockk<Brev>()
+
+        runBlocking {
+            service.opprettStrukturertBrev(behandling.id, sakId, bruker)
+        }
+
+        coVerify(exactly = 1) { vedtaksbrevService.opprettVedtaksbrev(behandling.id, bruker) }
+        coVerify(exactly = 0) { brevApiKlient.opprettVedtaksbrev(any(), any(), any()) }
+    }
+
+    @Test
+    fun `FORLENGET_OMS-revurdering som ender i AVSLAG skal gaa gjennom ny brevflyt`() {
+        val behandling =
+            revurdering(
+                sakId = sakId,
+                sakType = SakType.OMSTILLINGSSTOENAD,
+                revurderingAarsak = Revurderingaarsak.FORLENGET_OMS,
+            )
+        val vedtak =
+            vedtak(
+                sakId = sakId,
+                sakType = SakType.OMSTILLINGSSTOENAD,
+                behandlingId = behandling.id,
+                type = VedtakType.AVSLAG,
+            )
+
+        every { behandlingMedBrevService.hentBehandlingMedBrev(behandling.id) } returns
+            BehandlingMedBrev(behandling.id, BehandlingMedBrevType.BEHANDLING, "VILKAARSVURDERT")
+        every { behandlingMedBrevService.erBehandlingRedigerbar(behandling.id) } returns true
+        every { behandlingService.hentBehandling(behandling.id) } returns behandling
+        coEvery { vedtakInternalService.hentVedtak(behandling.id, bruker) } returns vedtak.toDto()
+        coEvery { vedtaksbrevService.opprettVedtaksbrev(behandling.id, bruker) } returns mockk<Brev>()
+
+        runBlocking {
+            service.opprettStrukturertBrev(behandling.id, sakId, bruker)
+        }
+
+        coVerify(exactly = 1) { vedtaksbrevService.opprettVedtaksbrev(behandling.id, bruker) }
+        coVerify(exactly = 0) { brevApiKlient.opprettVedtaksbrev(any(), any(), any()) }
+    }
+
+    @Test
+    fun `FORLENGET_OMS-revurdering uten vedtak skal gaa gjennom gammel brevflyt`() {
+        val behandling =
+            revurdering(
+                sakId = sakId,
+                sakType = SakType.OMSTILLINGSSTOENAD,
+                revurderingAarsak = Revurderingaarsak.FORLENGET_OMS,
+            )
+
+        every { behandlingMedBrevService.hentBehandlingMedBrev(behandling.id) } returns
+            BehandlingMedBrev(behandling.id, BehandlingMedBrevType.BEHANDLING, "VILKAARSVURDERT")
+        every { behandlingMedBrevService.erBehandlingRedigerbar(behandling.id) } returns true
+        every { behandlingService.hentBehandling(behandling.id) } returns behandling
+        coEvery { vedtakInternalService.hentVedtak(behandling.id, bruker) } returns null
+        coEvery { brevApiKlient.opprettVedtaksbrev(behandling.id, sakId, bruker) } returns mockk<Brev>()
+
+        runBlocking {
+            service.opprettStrukturertBrev(behandling.id, sakId, bruker)
+        }
+
+        coVerify(exactly = 0) { vedtaksbrevService.opprettVedtaksbrev(any(), any()) }
+        coVerify(exactly = 1) { brevApiKlient.opprettVedtaksbrev(behandling.id, sakId, bruker) }
+    }
 }

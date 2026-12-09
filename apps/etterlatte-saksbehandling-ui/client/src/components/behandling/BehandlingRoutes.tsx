@@ -137,12 +137,7 @@ export const behandlingroutes: Record<string, BehandlingRouteType> = {
   },
   brev: {
     path: 'brev',
-    element: (behandling: IBehandlingReducer) => {
-      if (behandling.revurderingsaarsak === Revurderingaarsak.FORLENGET_OMS) {
-        return <></>
-      }
-      return <Vedtaksbrev behandling={behandling} />
-    },
+    element: (behandling: IBehandlingReducer) => <Vedtaksbrev behandling={behandling} />,
     description: 'Vedtaksbrev',
     kreverBehandlingsstatus: (behandling: IBehandlingReducer, etteroppgjoer) => {
       if (behandling.revurderingsaarsak !== Revurderingaarsak.ETTEROPPGJOER) {
@@ -370,7 +365,7 @@ function forlengetOmsRoutes(
   ukjentAvdoed: boolean,
   boddEllerArbeidetUtlandet: boolean
 ): BehandlingRouteType[] {
-  const avslag = behandling.vilkaarsvurdering?.resultat?.utfall === VilkaarsvurderingResultat.IKKE_OPPFYLT
+  const avslag = erAvslagForlengetOms(behandling)
   const routes = [
     behandlingroutes.revurderingsoversikt,
     behandlingroutes.vilkaarsvurdering,
@@ -387,6 +382,10 @@ function forlengetOmsRoutes(
   }
   return leggTilBrevHvisKrevesAvBehandling(routes, behandling)
 }
+
+const erAvslagForlengetOms = (behandling: IBehandlingReducer): boolean =>
+  behandling.revurderingsaarsak === Revurderingaarsak.FORLENGET_OMS &&
+  behandling.vilkaarsvurdering?.resultat?.utfall === VilkaarsvurderingResultat.IKKE_OPPFYLT
 
 const leggTilBrevHvisKrevesAvBehandling = (
   routes: Array<BehandlingRouteType>,

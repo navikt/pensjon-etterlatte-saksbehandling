@@ -127,7 +127,7 @@ Manifestene setter disse verdiene:
 
 | App | Miljøvariabel | Dev | Prod |
 | --- | --- | --- | --- |
-| Behandling | `BRUK_INTERN_BEREGNING` | `true` | `false` |
+| Behandling | `BRUK_INTERN_BEREGNING` | `true` | `true` |
 | UI | `BRUK_INTERN_BEREGNING` | `true` | `false` |
 | Beregning-kafka | `BRUK_INTERN_BEREGNING` | `true` | `false` |
 | Brev-api | `BRUK_INTERN_BEREGNING` | `true` | `false` |
@@ -174,11 +174,12 @@ Endringen krever deployment og omstart. Det finnes ingen automatisk fallback ell
 dobbeltskriving; ved bytte må dataene være oppdaterte i databasen som tas i bruk.
 
 Dev-manifestene konfigurerer beregning i behandling og lar UI og øvrige konsumenter bruke
-behandling. I prod beholder behandling og konsumentene `BRUK_INTERN_BEREGNING=false`
-frem til de aktiveres i egne PR-er. CRUD-rutene i beregningsappen er konfigurert separat
-med `true` i begge miljøer. Manifestverdiene bekrefter ikke aktivering i et kjørende miljø.
+behandling. Prod-manifestene konfigurerer intern beregning i behandling og CRUD-rutene i
+beregningsappen med `true`, mens UI og øvrige konsumenter beholder `false` i prod.
+Interne kall fra behandling bruker den flyttede modulen etter deployment, selv om
+konsumentene ikke er flyttet. Manifestverdiene bekrefter ikke aktivering i et kjørende miljø.
 
-Ved senere aktivering deployer du først beregning med CRUD-rutene aktivert,
+Ved aktivering deployer du først beregning med CRUD-rutene aktivert,
 deretter behandling med `BRUK_INTERN_BEREGNING=true`. Aktiver så én konsument om gangen
 med samme verdi i konsumentens eget manifest. URL og scope byttes samlet. Ved rollback
 må konsumentene flyttes tilbake før rutene i behandling deaktiveres.

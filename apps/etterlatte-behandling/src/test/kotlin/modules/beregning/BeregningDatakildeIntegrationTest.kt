@@ -45,11 +45,6 @@ import no.nav.etterlatte.EnvKey.BRUK_INTERN_BEREGNING
 import no.nav.etterlatte.Kontekst
 import no.nav.etterlatte.Self
 import no.nav.etterlatte.attachMockContextWithDb
-import no.nav.etterlatte.behandling.BehandlingDao
-import no.nav.etterlatte.behandling.BehandlingServiceImpl
-import no.nav.etterlatte.behandling.BehandlingStatusServiceImpl
-import no.nav.etterlatte.behandling.kommerbarnettilgode.KommerBarnetTilGodeDao
-import no.nav.etterlatte.behandling.revurdering.RevurderingDao
 import no.nav.etterlatte.beregning.grunnlag.BeregningsGrunnlag
 import no.nav.etterlatte.beregning.grunnlag.OverstyrBeregningGrunnlagDao
 import no.nav.etterlatte.beregning.grunnlag.Vedtaksperiode
@@ -101,6 +96,11 @@ import no.nav.etterlatte.libs.database.transaction
 import no.nav.etterlatte.libs.ktor.token.HardkodaSystembruker
 import no.nav.etterlatte.libs.testdata.grunnlag.GrunnlagTestData
 import no.nav.etterlatte.mockSaksbehandler
+import no.nav.etterlatte.modules.behandling.BehandlingDao
+import no.nav.etterlatte.modules.behandling.BehandlingServiceImpl
+import no.nav.etterlatte.modules.behandling.BehandlingStatusServiceImpl
+import no.nav.etterlatte.modules.behandling.kommerbarnettilgode.KommerBarnetTilGodeDao
+import no.nav.etterlatte.modules.behandling.revurdering.RevurderingDao
 import no.nav.etterlatte.modules.beregning.avkorting.AvkortingReparerAarsoppgjoeret
 import no.nav.etterlatte.modules.beregning.avkorting.AvkortingService
 import no.nav.etterlatte.modules.beregning.avkorting.mockGrunnbeloepForAvkorting

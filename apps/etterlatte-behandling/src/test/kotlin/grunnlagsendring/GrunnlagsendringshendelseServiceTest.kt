@@ -18,12 +18,6 @@ import kotlinx.coroutines.runBlocking
 import no.nav.etterlatte.JOVIAL_LAMA
 import no.nav.etterlatte.KONTANT_FOT
 import no.nav.etterlatte.User
-import no.nav.etterlatte.behandling.BehandlingService
-import no.nav.etterlatte.behandling.domain.Behandling
-import no.nav.etterlatte.behandling.domain.GrunnlagsendringStatus
-import no.nav.etterlatte.behandling.domain.GrunnlagsendringsType
-import no.nav.etterlatte.behandling.domain.Grunnlagsendringshendelse
-import no.nav.etterlatte.behandling.domain.SamsvarMellomKildeOgGrunnlag
 import no.nav.etterlatte.behandling.sakId1
 import no.nav.etterlatte.behandling.sakId2
 import no.nav.etterlatte.behandling.sakId3
@@ -50,6 +44,12 @@ import no.nav.etterlatte.libs.common.person.PersonRolle
 import no.nav.etterlatte.libs.common.sak.Sak
 import no.nav.etterlatte.libs.common.sak.SakId
 import no.nav.etterlatte.mockPerson
+import no.nav.etterlatte.modules.behandling.BehandlingService
+import no.nav.etterlatte.modules.behandling.domain.Behandling
+import no.nav.etterlatte.modules.behandling.domain.GrunnlagsendringStatus
+import no.nav.etterlatte.modules.behandling.domain.GrunnlagsendringsType
+import no.nav.etterlatte.modules.behandling.domain.Grunnlagsendringshendelse
+import no.nav.etterlatte.modules.behandling.domain.SamsvarMellomKildeOgGrunnlag
 import no.nav.etterlatte.modules.grunnlag.GrunnlagService
 import no.nav.etterlatte.modules.oppgave.OppgaveService
 import no.nav.etterlatte.modules.sak.SakService

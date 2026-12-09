@@ -2,12 +2,12 @@ package no.nav.etterlatte.saksbehandler
 
 import kotlinx.coroutines.runBlocking
 import no.nav.etterlatte.Kontekst
-import no.nav.etterlatte.behandling.jobs.saksbehandler.SAKSBEHANDLERPATTERN
-import no.nav.etterlatte.behandling.klienter.EntraProxyKlient
-import no.nav.etterlatte.behandling.klienter.NavAnsattKlient
-import no.nav.etterlatte.behandling.klienter.SaksbehandlerInfo
 import no.nav.etterlatte.inTransaction
 import no.nav.etterlatte.libs.common.Enhetsnummer
+import no.nav.etterlatte.modules.behandling.jobs.saksbehandler.SAKSBEHANDLERPATTERN
+import no.nav.etterlatte.modules.behandling.klienter.EntraProxyKlient
+import no.nav.etterlatte.modules.behandling.klienter.NavAnsattKlient
+import no.nav.etterlatte.modules.behandling.klienter.SaksbehandlerInfo
 
 data class Saksbehandler(
     val ident: String,

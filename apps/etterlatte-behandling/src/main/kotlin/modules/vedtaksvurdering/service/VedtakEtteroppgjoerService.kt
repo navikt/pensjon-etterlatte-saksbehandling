@@ -1,6 +1,5 @@
 package no.nav.etterlatte.modules.vedtaksvurdering.service
 
-import no.nav.etterlatte.behandling.etteroppgjoer.EtteroppgjoerToggles
 import no.nav.etterlatte.funksjonsbrytere.FeatureToggleService
 import no.nav.etterlatte.libs.common.behandling.SakType
 import no.nav.etterlatte.libs.common.feilhaandtering.krev
@@ -12,6 +11,7 @@ import no.nav.etterlatte.libs.common.vedtak.VedtakEtteroppgjoerPeriode
 import no.nav.etterlatte.libs.common.vedtak.VedtakSamordningDto
 import no.nav.etterlatte.libs.common.vedtak.VedtakStatus
 import no.nav.etterlatte.libs.common.vedtak.VedtakType
+import no.nav.etterlatte.modules.behandling.etteroppgjoer.EtteroppgjoerToggles
 import no.nav.etterlatte.modules.vedtaksvurdering.Vedtak
 import no.nav.etterlatte.modules.vedtaksvurdering.VedtaksvurderingRepository
 import java.time.LocalDate

@@ -22,7 +22,6 @@ import no.nav.etterlatte.BehandlingIntegrationTest
 import no.nav.etterlatte.Context
 import no.nav.etterlatte.Kontekst
 import no.nav.etterlatte.SaksbehandlerMedEnheterOgRoller
-import no.nav.etterlatte.behandling.domain.Behandling
 import no.nav.etterlatte.common.Enheter
 import no.nav.etterlatte.defaultPersongalleriGydligeFnr
 import no.nav.etterlatte.funksjonsbrytere.DummyFeatureToggleService
@@ -51,6 +50,7 @@ import no.nav.etterlatte.libs.common.vilkaarsvurdering.VilkaarsvurderingResultat
 import no.nav.etterlatte.libs.common.vilkaarsvurdering.VilkaarsvurderingUtfall
 import no.nav.etterlatte.libs.ktor.token.BrukerTokenInfo
 import no.nav.etterlatte.module
+import no.nav.etterlatte.modules.behandling.domain.Behandling
 import no.nav.etterlatte.modules.grunnlag.GrunnlagVersjonValidering
 import no.nav.etterlatte.modules.vedtaksvurdering.outbox.OutboxItemType
 import no.nav.etterlatte.modules.vedtaksvurdering.outbox.OutboxRepository

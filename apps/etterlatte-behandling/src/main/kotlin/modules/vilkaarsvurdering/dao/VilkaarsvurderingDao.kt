@@ -264,7 +264,11 @@ class VilkaarsvurderingDao(
                     .map { (vilkaarId, alleDelvilkaar) ->
 
                         val hovedvilkaar = alleDelvilkaar.first { it.hovedvilkaar }
-                        val unntaksvilkaar = alleDelvilkaar.filter { !it.hovedvilkaar }.map { it.delvilkaar }
+                        val unntaksvilkaar =
+                            alleDelvilkaar
+                                .filter { !it.hovedvilkaar }
+                                .map { it.delvilkaar }
+                                .sortedBy { it.type.rekkefoelge }
                         Vilkaar(
                             id = vilkaarId,
                             kopiertFraVilkaarId = hovedvilkaar.kopiertFraVilkaarId,

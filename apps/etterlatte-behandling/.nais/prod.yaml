@@ -28,15 +28,14 @@ spec:
           - name: sakogbehandlinger
             envVarPrefix: DB
         flags:
-#          - TODO: Skrur disse på igjen etter migrering av etterlatte-beregning inn i etterlatte-behandling sin database. Dette skrus på igjen når migreringen er ferdig.
-#          - name: cloudsql.enable_pgaudit
-#            value: "true"
-#          - name: pgaudit.log
-#            value: 'write,ddl,role'
-#          - name: pgaudit.log_parameter
-#            value: "on"
-#          - name: pgaudit.log_relation
-#            value: "on"
+          - name: cloudsql.enable_pgaudit
+            value: "true"
+          - name: pgaudit.log
+            value: 'write,ddl,role'
+          - name: pgaudit.log_parameter
+            value: "on"
+          - name: pgaudit.log_relation
+            value: "on"
   liveness:
     initialDelay: 5
     path: /health/isalive
@@ -80,8 +79,8 @@ spec:
     scalingStrategy:
       cpu:
         thresholdPercentage: 90
-    max: 0 #4
-    min: 0 #2
+    max: 4
+    min: 2
   env:
     - name: JAVA_TOOL_OPTIONS
       value: "-XX:MaxRAMPercentage=50"
@@ -115,7 +114,7 @@ spec:
     - name: ETTERLATTE_BEREGNING_URL
       value: http://etterlatte-beregning
     - name: BRUK_EGEN_DATABASE_FOR_BEREGNING
-      value: "false"
+      value: "true"
     - name: BRUK_INTERN_BEREGNING
       value: "true"
     - name: ETTERLATTE_TILBAKEKREVING_URL

@@ -30,19 +30,22 @@ Kildehistorikken ble kontrollert på nytt 10. desember mot `origin/main` på `e7
 migreringsrollen lesetilgang i beregning (V73) og skrivetilgang i behandling (V366).
 Ingen endringer i beregningstabellene, spørringene, reglene eller CRUD-kontrakten krever overføring.
 De øvrige kildeendringene gjelder manifestene og delte biblioteker. Unleash er ikke kontrollert.
+Ny avstemming mot `origin/main` på `b11fac312` viste bare manifestendringer i den frittstående
+beregningsappen: nedskalering i preprod og endringer i databaseflagg i prod. Ingen kode, skjemaendringer
+eller tester måtte overføres til behandling.
 
 I `dev-gcp` var behandling og alle fem konsumenter deployet med `BRUK_INTERN_BEREGNING=true`
 før databasebyttet. Dataflyttingen i preprod er meldt ferdig. Dev-manifestene bytter til
 lokal lagring og skalerer den frittstående beregningsappen til null. De to deploy-jobbene
 kan gå parallelt. Hold beregningsflytene i preprod på pause under byttet, og kontroller
 lokal lesing og skriving etter utrulling. Manifestene dokumenterer ikke at dette er gjort.
-Prod-manifestene konfigurerer CRUD-rutene i beregning og intern beregning i behandling med `BRUK_INTERN_BEREGNING=true`.
-Prod-manifestene for UI-BFF, beregning-kafka, brev-api og statistikk konfigurerer også `BRUK_INTERN_BEREGNING=true`.
-Egen database beholder `false` i prod. CRUD-aktiveringen i beregning er merget i #9138 og behandling sin
-aktivering i #9139. Begge må være ferdig deployet før konsumentendringen merges.
-Testdata-behandler har ingen prod-deployment og beholder eksisterende dev-konfigurasjon.
-Endringene får virkning ved deployment; manifestverdiene dokumenterer ikke aktivering i et kjørende miljø.
-I prod er databasen `beregning` fortsatt autoritativ. Produksjonsdataene er ikke flyttet.
+
+Dataflyttingen i prod er meldt ferdig. Prod-manifestet for behandling velger nå lokal lagring i
+`sakogbehandlinger`, som i preprod. Intern beregning og rutingen for konsumentene er uendret.
+Prod-manifestene setter behandling til 2–4 replikaer, lar beregning stå på null og slår på
+audit-logging for begge databasene. Databasevalget får først virkning når behandling starter med
+den nye konfigurasjonen. Beregning V74 kjører ikke ved utrulling så lenge beregning står på null.
+Kontroller lokal lesing og skriving før beregningsflytene gjenopptas.
 
 ### Oppstartsbrytere
 
@@ -57,12 +60,11 @@ Alle verdier under kommer fra manifestene, ikke fra et kjørende miljø.
 | Statistikk         | `BRUK_INTERN_BEREGNING`            | `true`  | `true`        | Henter beregning og ferdig avkorting fra behandling                           |
 | Testdata-behandler | `BRUK_INTERN_BEREGNING`            | `true`  | Ikke deployet | Bruker behandling for beregning, grunnlag og avkorting                        |
 | Behandling         | `BRUK_INTERN_BEREGNING`            | `true`  | `true`        | Aktiverer modulen, rutene under `/api/beregning` og intern `BeregningKlient`  |
-| Behandling         | `BRUK_EGEN_DATABASE_FOR_BEREGNING` | `true`  | `false`       | Velger lokal JDBC for alle seks repositories; `false` velger CRUD i beregning |
+| Behandling         | `BRUK_EGEN_DATABASE_FOR_BEREGNING` | `true`  | `true`        | Velger lokal JDBC for alle seks repositories; `false` velger CRUD i beregning |
 
 Dette er miljøvariabler, ikke Unleash-toggles. De leses ved oppstart og krever deployment/omstart. Samme navn i ulike apper er separate brytere.
-Begge behandling-bryterne har standardverdi `false`. Prod-manifestet for behandling aktiverer intern beregning via CRUD,
-ikke lokal lagring. Beregning må ha aktive CRUD-ruter før behandling deployes, og begge backend-aktiveringene
-må være ferdig deployet før konsumentene.
+Begge behandling-bryterne har standardverdi `false`. Aktive CRUD-ruter i beregning er bare nødvendig
+når behandling bruker CRUD som datakilde.
 
 Unleash styrer beregningsreglene separat. Konteksten bruker `NAIS_APP_NAME` og eventuell brukerident.
 Ved flytting må appnavnbegrensninger og brukerbaserte strategier fortsatt gi riktig resultat; Unleash-verdiene er ikke kontrollert her.
@@ -214,7 +216,7 @@ en vedvarende sperre.
 
 ### Rollback mens CRUD brukes
 
-Hold `BRUK_EGEN_DATABASE_FOR_BEREGNING=false` i prod gjennom mellomsteget.
+Denne prosedyren gjelder bare mens `BRUK_EGEN_DATABASE_FOR_BEREGNING=false` og begge stier bruker `beregning`.
 Når begge stier bruker `beregning` og kode/datakontrakter er bakoverkompatible, krever ruting-rollback ingen dataflytting.
 Den angrer ikke lagrede endringer eller uavklarte kall.
 

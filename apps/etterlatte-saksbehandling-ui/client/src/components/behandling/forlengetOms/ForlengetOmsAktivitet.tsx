@@ -5,6 +5,7 @@ import { formaterDato } from '~utils/formatering/dato'
 import { usePersonopplysningerOmsAvdoede } from '~components/person/usePersonopplysninger'
 import { ForlengetOmsUtdanning } from './ForlengetOmsUtdanning'
 import { ForlengetOmsArbeidsrettetTiltak } from './ForlengetOmsArbeidsrettetTiltak'
+import { ForlengetOmsPeriode } from './ForlengetOmsPeriode'
 import { ResultatForlengetOms } from './ResultatForlengetOms'
 import { ForlengetOmsProvider, useForlengetOms } from './ForlengetOmsContext'
 
@@ -58,6 +59,7 @@ const ForlengetOmsAktivitetInnhold = () => {
       </VStack>
       {aktivitetType === 'UTDANNING' && <ForlengetOmsUtdanning />}
       {aktivitetType === 'ARBEIDSRETTET_TILTAK' && <ForlengetOmsArbeidsrettetTiltak />}
+      {aktivitetType === 'NEI' && <ForlengetOmsPeriode />}
       <ResultatForlengetOms />
     </>
   )

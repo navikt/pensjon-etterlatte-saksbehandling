@@ -41,6 +41,7 @@ import no.nav.etterlatte.libs.common.behandling.SakType
 import no.nav.etterlatte.libs.common.behandling.TidligereFamiliepleierRequest
 import no.nav.etterlatte.libs.common.behandling.UtlandstilknytningType
 import no.nav.etterlatte.libs.common.behandling.Virkningstidspunkt
+import no.nav.etterlatte.libs.common.feilhaandtering.UgyldigForespoerselException
 import no.nav.etterlatte.libs.common.grunnlag.Grunnlagsopplysning
 import no.nav.etterlatte.libs.common.sak.Sak
 import no.nav.etterlatte.libs.common.tidspunkt.Tidspunkt
@@ -283,6 +284,36 @@ internal class BehandlingRoutesTest {
 
             assertEquals(400, response.status.value)
         }
+    }
+
+    @Test
+    fun `Gir bad request uten aa lagre naar virkningstidspunkt ikke kan settes direkte`() {
+        val bodyVirkningstidspunkt = Tidspunkt.parse("2027-01-01T00:00:00Z")
+        every { behandlingService.sjekkAtVirkningstidspunktKanSettesDirekte(behandlingId) } throws
+            UgyldigForespoerselException(
+                "FORLENGET_OMS_VIRKNINGSTIDSPUNKT_FRA_AKTIVITET",
+                "Virkningstidspunkt for forlenget OMS settes fra fra og med-måneden i vurderingen av aktivitet.",
+            )
+
+        withTestApplication { client ->
+            val response =
+                client.post("/api/behandling/$behandlingId/virkningstidspunkt") {
+                    header(HttpHeaders.Authorization, "Bearer $saksbehandlertoken")
+                    contentType(ContentType.Application.Json)
+                    setBody(
+                        """
+                        {
+                        "dato":"$bodyVirkningstidspunkt",
+                        "begrunnelse":"begrunnelse"
+                        }
+                        """.trimIndent(),
+                    )
+                }
+
+            assertEquals(400, response.status.value)
+        }
+        coVerify(exactly = 0) { behandlingService.erGyldigVirkningstidspunkt(any(), any(), any()) }
+        coVerify(exactly = 0) { behandlingService.oppdaterVirkningstidspunkt(any(), any(), any(), any(), any()) }
     }
 
     @Test

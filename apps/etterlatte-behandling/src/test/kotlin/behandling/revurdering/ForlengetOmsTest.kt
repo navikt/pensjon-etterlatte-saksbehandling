@@ -32,9 +32,14 @@ class ForlengetOmsTest {
     }
 
     @Test
-    fun `perioden kan starte foer eller etter virkningstidspunktet`() {
-        listOf(fom.minusMonths(1), fom.plusMonths(1)).forEach { valgtFom ->
-            behandling(RevurderingInfo.ForlengetOms(valgtFom, tom)).validerForlengetOmsPeriode()
+    fun `perioden maa starte paa virkningstidspunktet`() {
+        listOf(fom.minusMonths(1), fom.plusMonths(1), null).forEach { virkningstidspunkt ->
+            withClue("Virkningstidspunkt $virkningstidspunkt") {
+                shouldThrow<UgyldigForespoerselException> {
+                    behandling(RevurderingInfo.ForlengetOms(fom, tom), virkningstidspunkt = virkningstidspunkt)
+                        .validerForlengetOmsPeriode()
+                }
+            }
         }
     }
 
@@ -218,12 +223,13 @@ class ForlengetOmsTest {
     private fun behandling(
         periode: RevurderingInfo.ForlengetOms?,
         opphoerFom: YearMonth? = tom.plusMonths(1),
+        virkningstidspunkt: YearMonth? = fom,
     ) = revurdering(
         sakId = sakId1,
         sakType = SakType.OMSTILLINGSSTOENAD,
         status = BehandlingStatus.OPPRETTET,
         revurderingAarsak = Revurderingaarsak.FORLENGET_OMS,
-        virkningstidspunkt = VirkningstidspunktTestData.virkningstidsunkt(fom),
+        virkningstidspunkt = virkningstidspunkt?.let { VirkningstidspunktTestData.virkningstidsunkt(it) },
         revurderingInfo = RevurderingInfoMedBegrunnelse(periode, null),
         opphoerFraOgMed = opphoerFom,
     )

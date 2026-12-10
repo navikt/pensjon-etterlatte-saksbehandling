@@ -254,6 +254,8 @@ interface BehandlingService {
         overstyr: Boolean,
     ): Boolean
 
+    fun sjekkAtVirkningstidspunktKanSettesDirekte(behandlingId: UUID)
+
     fun oppdaterGrunnlagOgStatus(
         behandlingId: UUID,
         brukerTokenInfo: BrukerTokenInfo,
@@ -590,6 +592,19 @@ class BehandlingServiceImpl(
             else -> {
                 throw Exception("BehandlingType ${behandling.type} er ikke støttet")
             }
+        }
+    }
+
+    override fun sjekkAtVirkningstidspunktKanSettesDirekte(behandlingId: UUID) {
+        val behandling =
+            krevIkkeNull(hentBehandling(behandlingId)) {
+                "Fant ikke behandling $behandlingId"
+            }
+        if (behandling.revurderingsaarsak() == Revurderingaarsak.FORLENGET_OMS) {
+            throw UgyldigForespoerselException(
+                "FORLENGET_OMS_VIRKNINGSTIDSPUNKT_FRA_AKTIVITET",
+                "Virkningstidspunkt for forlenget OMS settes fra fra og med-måneden i vurderingen av aktivitet.",
+            )
         }
     }
 

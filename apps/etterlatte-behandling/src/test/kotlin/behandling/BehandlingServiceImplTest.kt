@@ -46,6 +46,7 @@ import no.nav.etterlatte.libs.common.behandling.TidligereFamiliepleier
 import no.nav.etterlatte.libs.common.behandling.Utlandstilknytning
 import no.nav.etterlatte.libs.common.behandling.UtlandstilknytningType
 import no.nav.etterlatte.libs.common.behandling.Virkningstidspunkt
+import no.nav.etterlatte.libs.common.feilhaandtering.UgyldigForespoerselException
 import no.nav.etterlatte.libs.common.grunnlag.Grunnlagsopplysning
 import no.nav.etterlatte.libs.common.grunnlag.opplysningstyper.Opplysningstype
 import no.nav.etterlatte.libs.common.objectMapper
@@ -968,6 +969,25 @@ internal class BehandlingServiceImplTest {
             virkningstidspunkt = Tidspunkt.parse("2023-12-01T00:00:00Z"),
             foersteVirk = YearMonth.of(2023, 12),
         )
+    }
+
+    @Test
+    fun `virkningstidspunkt for forlenget OMS kan bare settes fra vurderingen av aktivitet`() {
+        nyKontekstMedBruker(mockSaksbehandler())
+        val forlengetOms =
+            revurdering(sakId = sakId1, sakType = SakType.OMSTILLINGSSTOENAD, revurderingAarsak = Revurderingaarsak.FORLENGET_OMS)
+        val annenRevurdering =
+            revurdering(sakId = sakId1, sakType = SakType.OMSTILLINGSSTOENAD, revurderingAarsak = Revurderingaarsak.ANNEN)
+        val foerstegangsbehandling = foerstegangsbehandling(sakId = sakId1, sakType = SakType.OMSTILLINGSSTOENAD)
+        listOf(forlengetOms, annenRevurdering, foerstegangsbehandling).forEach {
+            every { behandlingDaoMock.hentBehandling(it.id) } returns it
+        }
+
+        shouldThrow<UgyldigForespoerselException> {
+            behandlingService.sjekkAtVirkningstidspunktKanSettesDirekte(forlengetOms.id)
+        }.code shouldBe "FORLENGET_OMS_VIRKNINGSTIDSPUNKT_FRA_AKTIVITET"
+        behandlingService.sjekkAtVirkningstidspunktKanSettesDirekte(annenRevurdering.id)
+        behandlingService.sjekkAtVirkningstidspunktKanSettesDirekte(foerstegangsbehandling.id)
     }
 
     private fun sjekkOmVirkningstidspunktErGyldig(

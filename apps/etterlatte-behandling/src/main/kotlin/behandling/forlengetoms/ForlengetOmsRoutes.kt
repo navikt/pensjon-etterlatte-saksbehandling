@@ -7,6 +7,7 @@ import io.ktor.server.routing.Route
 import io.ktor.server.routing.get
 import io.ktor.server.routing.post
 import io.ktor.server.routing.route
+import kotlinx.coroutines.runBlocking
 import no.nav.etterlatte.inTransaction
 import no.nav.etterlatte.libs.ktor.route.BEHANDLINGID_CALL_PARAMETER
 import no.nav.etterlatte.libs.ktor.route.behandlingId
@@ -26,7 +27,7 @@ internal fun Route.forlengetOmsRoutes(service: ForlengetOmsService) {
         post {
             kunSaksbehandlerMedSkrivetilgang {
                 val request = call.receive<LagreForlengetOmsVurdering>()
-                val vurdering = inTransaction { service.lagreVurdering(behandlingId, request, brukerTokenInfo) }
+                val vurdering = inTransaction { runBlocking { service.lagreVurdering(behandlingId, request, brukerTokenInfo) } }
                 call.respond(vurdering)
             }
         }

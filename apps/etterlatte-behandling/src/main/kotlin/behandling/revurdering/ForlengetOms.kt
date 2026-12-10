@@ -31,11 +31,12 @@ fun Behandling.validerForlengetOmsPeriode() {
     val periode = revurderingInfo?.revurderingInfo as? RevurderingInfo.ForlengetOms
     if (periode == null ||
         periode.tom < periode.fom ||
+        virkningstidspunkt?.dato != periode.fom ||
         opphoerFraOgMed != periode.tom.plusMonths(1)
     ) {
         throw UgyldigForespoerselException(
             "UGYLDIG_FORLENGET_OMS_PERIODE",
-            "Forlenget OMS må ha en gyldig lagret periode og opphør fra måneden etter siste stønadsmåned.",
+            "Forlenget OMS må ha en gyldig lagret periode som starter på virkningstidspunktet, og opphør fra måneden etter siste stønadsmåned.",
         )
     }
 }

@@ -5,7 +5,7 @@ import { formaterMaanedAar } from '~utils/formatering/dato'
 import { useForlengetOms } from './ForlengetOmsContext'
 
 export const ForlengetOmsPeriode = ({ children }: { children?: ReactNode }) => {
-  const { periode, settPeriode, kanRedigere, vilkaarsvurdering } = useForlengetOms()
+  const { periode, settPeriode, utfall, kanRedigere, vilkaarsvurdering } = useForlengetOms()
   const { fom, tom } = periode
   const { monthpickerProps: fomMonthpickerProps, inputProps: fomInputProps } = useMonthpicker({
     defaultSelected: fom ? new Date(`${fom}-01`) : undefined,
@@ -37,20 +37,21 @@ export const ForlengetOmsPeriode = ({ children }: { children?: ReactNode }) => {
           ) : (
             <TextField label="Fra dato" value={fom ? formaterMaanedAar(fom) : ''} readOnly />
           )}
-          {kanRedigere ? (
-            <MonthPicker {...tomMonthpickerProps}>
-              <MonthPicker.Input {...tomInputProps} id="tom" label="Til dato" />
-            </MonthPicker>
-          ) : (
-            <TextField label="Til dato" value={tom ? formaterMaanedAar(tom) : ''} readOnly />
-          )}
+          {utfall !== 'AVSLAG' &&
+            (kanRedigere ? (
+              <MonthPicker {...tomMonthpickerProps}>
+                <MonthPicker.Input {...tomInputProps} id="tom" label="Til dato" />
+              </MonthPicker>
+            ) : (
+              <TextField label="Til dato" value={tom ? formaterMaanedAar(tom) : ''} readOnly />
+            ))}
         </HGrid>
       </VStack>
       {children}
       {!vilkaarsvurdering?.resultat && (
         <Alert variant="info">
-          Innvilgelse krever en fra og med- og til og med-måned. Perioden lagres sammen med utfallet. Avslag krever
-          ingen periode.
+          Fra og med-måneden blir virkningstidspunktet, både ved innvilgelse og avslag. Ved innvilgelse må du også oppgi
+          til og med-måned. Datoene lagres sammen med utfallet.
         </Alert>
       )}
       {!vilkaarsvurdering && <Alert variant="info">Vilkårene må vurderes på vilkårsvurderingssiden først.</Alert>}

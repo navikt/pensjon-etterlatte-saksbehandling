@@ -114,6 +114,7 @@ describe('Lagre vurdering av aktivitet', () => {
     const data: LagretForlengetOmsVurdering = {
       vurdering: { behandlingId: behandling.id, aktivitet, begrunnelse: 'Begrunnelse', utfall },
       periode: utfall === 'INNVILGELSE' ? { type: 'FORLENGET_OMS', fom: '2027-01', tom: '2027-06' } : null,
+      virkningstidspunkt: behandling.virkningstidspunkt!,
       vilkaarsvurdering: {
         vilkaar: [],
         virkningstidspunkt: '2027-01-01',
@@ -161,7 +162,8 @@ describe('Lagre vurdering av aktivitet', () => {
       aktivitet,
       begrunnelse: 'Begrunnelse',
       utfall: 'INNVILGELSE',
-      periode: { type: 'FORLENGET_OMS', fom: '2027-01', tom: '2027-06' },
+      fom: '2027-01',
+      tom: '2027-06',
     })
     expect(store.getState().behandlingReducer.behandling?.status).toBe(IBehandlingStatus.VILKAARSVURDERT)
     expect(store.getState().behandlingReducer.behandling?.revurderinginfo?.revurderingInfo).toEqual({
@@ -176,7 +178,7 @@ describe('Lagre vurdering av aktivitet', () => {
     }
   })
 
-  it('lagrer avslag uten periode og viser feil uten aa laase ved mislykket lagring', async () => {
+  it('lagrer avslag med bare fra og med-maaned og viser feil uten aa laase ved mislykket lagring', async () => {
     const aktivitet: ForlengetOmsAktivitet = { type: 'NEI' }
     const post = vi.spyOn(apiClient, 'post').mockResolvedValue({ ok: false, status: 400, detail: 'Kunne ikke lagre' })
     await renderAktivitet(response(aktivitet, 'AVSLAG').vurdering)
@@ -186,7 +188,8 @@ describe('Lagre vurdering av aktivitet', () => {
       aktivitet,
       begrunnelse: 'Begrunnelse',
       utfall: 'AVSLAG',
-      periode: undefined,
+      fom: '2027-01',
+      tom: undefined,
     })
     expect(container.textContent).toContain('Kunne ikke lagre')
     expect(store.getState().behandlingReducer.behandling?.status).toBe(IBehandlingStatus.OPPRETTET)
@@ -271,27 +274,57 @@ describe('Lagre vurdering av aktivitet', () => {
     expect(neste.disabled).toBe(true)
   })
 
-  it.each(alleUtfall)('lagrer ikke utfall uten virkningstidspunkt: %s', async (utfall) => {
-    const post = vi.spyOn(apiClient, 'post').mockResolvedValue({ ok: false, status: 400, detail: 'Skal ikke kalles' })
-    store.dispatch(
-      setBehandling({
-        ...behandling,
-        virkningstidspunkt: null,
-        revurderinginfo: {
-          revurderingInfo: { type: 'FORLENGET_OMS', fom: '2027-01', tom: '2027-06' },
-          begrunnelse: undefined,
-        },
-      })
-    )
-    await renderAktivitet(response({ type: 'NEI' }, utfall).vurdering)
-    await velgOgLagre(utfall)
+  it.each(alleUtfall)(
+    'krever fra og med-maaned uten virkningstidspunkt og setter virkningstidspunkt fra den ved lagring: %s',
+    async (utfall) => {
+      const aktivitet: ForlengetOmsAktivitet = {
+        type: 'ARBEIDSRETTET_TILTAK',
+        tiltak: 'Tiltak',
+        omfang: 'DELTID',
+        aktivitetsplan: JaNei.NEI,
+      }
+      const lagret = response(aktivitet, utfall)
+      lagret.virkningstidspunkt.dato = '2027-03-01'
+      lagret.vilkaarsvurdering.virkningstidspunkt = '2027-03-01'
+      const post = vi.spyOn(apiClient, 'post').mockResolvedValue({ ok: true, status: 200, data: lagret })
+      store.dispatch(
+        setBehandling({
+          ...behandling,
+          virkningstidspunkt: null,
+          revurderinginfo: {
+            revurderingInfo: { type: 'FORLENGET_OMS', fom: '2027-01', tom: '2027-06' },
+            begrunnelse: undefined,
+          },
+        })
+      )
+      await renderAktivitet(lagret.vurdering)
+      const fra = container.querySelector<HTMLInputElement>('#fom')!
+      expect(fra.value).toBe('')
+      await velgOgLagre(utfall)
 
-    expect(post).not.toHaveBeenCalled()
-    expect(container.textContent).toContain(
-      'Virkningstidspunkt må settes i revurderingsoversikten før utfallet kan lagres.'
-    )
-    expect(store.getState().behandlingReducer.behandling?.status).toBe(IBehandlingStatus.OPPRETTET)
-  })
+      expect(post).not.toHaveBeenCalled()
+      expect(container.textContent).toContain('Oppgi fra og med-måned. Den blir virkningstidspunktet.')
+      expect(store.getState().behandlingReducer.behandling?.status).toBe(IBehandlingStatus.OPPRETTET)
+
+      await act(async () => {
+        Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(fra, 'mars 2027')
+        fra.dispatchEvent(new Event('input', { bubbles: true }))
+        fra.dispatchEvent(new FocusEvent('focusout', { bubbles: true }))
+      })
+      await velgOgLagre(utfall)
+
+      expect(post).toHaveBeenCalledExactlyOnceWith('/behandling/behandling-id/forlenget-oms', {
+        aktivitet,
+        begrunnelse: 'Begrunnelse',
+        utfall,
+        fom: '2027-03',
+        tom: utfall === 'INNVILGELSE' ? '2027-06' : undefined,
+      })
+      expect(store.getState().behandlingReducer.behandling?.virkningstidspunkt?.dato).toBe('2027-03-01')
+      const neste = Array.from(container.querySelectorAll('button')).find((button) => button.textContent === 'Neste')!
+      expect(neste.disabled).toBe(false)
+    }
+  )
 
   it('beholder lagrede svar laast til backend har aapnet vurderingen for redigering', async () => {
     const lagret = response({ type: 'NEI' }, 'AVSLAG')
@@ -392,7 +425,7 @@ describe('Lagre vurdering av aktivitet', () => {
     expect(store.getState().behandlingReducer.behandling?.status).toBe(IBehandlingStatus.OPPRETTET)
   })
 
-  it('validerer periode ved innvilgelse og lagrer avslag uten periode', async () => {
+  it('krever til og med-maaned ved innvilgelse og lagrer avslag uten', async () => {
     const aktivitet: ForlengetOmsAktivitet = {
       type: 'UTDANNING',
       skole: 'Skole',
@@ -408,7 +441,7 @@ describe('Lagre vurdering av aktivitet', () => {
     await velgOgLagre('INNVILGELSE')
 
     expect(post).not.toHaveBeenCalled()
-    expect(container.textContent).toContain('Innvilgelse krever en fra og med- og til og med-måned.')
+    expect(container.textContent).toContain('Innvilgelse krever en til og med-måned.')
     expect(store.getState().behandlingReducer.behandling?.status).toBe(IBehandlingStatus.OPPRETTET)
 
     await velgOgLagre('AVSLAG')
@@ -417,7 +450,8 @@ describe('Lagre vurdering av aktivitet', () => {
       aktivitet,
       begrunnelse: 'Begrunnelse',
       utfall: 'AVSLAG',
-      periode: undefined,
+      fom: '2027-01',
+      tom: undefined,
     })
     expect(container.textContent).toContain('Forlenget OMS avslås')
   })
@@ -464,10 +498,11 @@ describe('Lagre vurdering av aktivitet', () => {
       aktivitet,
       begrunnelse: 'Oppdatert begrunnelse',
       utfall: 'AVSLAG',
-      periode: undefined,
+      fom: '2027-01',
+      tom: undefined,
     })
     expect(container.textContent).toContain('Fra dato')
-    expect(container.textContent).toContain('Til dato')
+    expect(container.textContent).not.toContain('Til dato')
   })
 
   it('lagrer endrede utdanningssvar fra skjemaet', async () => {
@@ -513,7 +548,8 @@ describe('Lagre vurdering av aktivitet', () => {
       aktivitet,
       begrunnelse: 'Oppdatert begrunnelse',
       utfall: 'AVSLAG',
-      periode: undefined,
+      fom: '2027-01',
+      tom: undefined,
     })
   })
 
@@ -603,48 +639,58 @@ describe('Lagre vurdering av aktivitet', () => {
   })
 
   it.each([
-    ['2026-12', 'desember 2026'],
-    ['2027-02', 'februar 2027'],
-  ])('henter og lar saksbehandler endre fra-maaned uavhengig av virkningstidspunkt: %s', async (fom, visning) => {
-    const aktivitet: ForlengetOmsAktivitet = {
-      type: 'UTDANNING',
-      skole: 'Skole',
-      studium: 'Studium',
-      studererMinst50Prosent: JaNei.JA,
-    }
-    store.dispatch(
-      oppdaterRevurderingInfo({
-        revurderingInfo: { type: 'FORLENGET_OMS', fom, tom: '2027-06' },
-        begrunnelse: undefined,
+    ['2026-12-01', 'desember 2026'],
+    ['2027-02-01', 'februar 2027'],
+  ])(
+    'viser virkningstidspunktet som fra og med-maaned og erstatter det med endret maaned ved lagring: %s',
+    async (virkningstidspunkt, visning) => {
+      const aktivitet: ForlengetOmsAktivitet = {
+        type: 'UTDANNING',
+        skole: 'Skole',
+        studium: 'Studium',
+        studererMinst50Prosent: JaNei.JA,
+      }
+      store.dispatch(
+        setBehandling({
+          ...behandling,
+          virkningstidspunkt: { ...behandling.virkningstidspunkt!, dato: virkningstidspunkt },
+          revurderinginfo: {
+            revurderingInfo: { type: 'FORLENGET_OMS', fom: '2027-01', tom: '2027-06' },
+            begrunnelse: undefined,
+          },
+        })
+      )
+      const lagret = response(aktivitet, 'INNVILGELSE')
+      lagret.periode = { type: 'FORLENGET_OMS', fom: '2027-03', tom: '2027-06' }
+      lagret.virkningstidspunkt.dato = '2027-03-01'
+      lagret.vilkaarsvurdering.virkningstidspunkt = '2027-03-01'
+      const post = vi.spyOn(apiClient, 'post').mockResolvedValue({ ok: true, status: 200, data: lagret })
+      await renderAktivitet(lagret.vurdering)
+
+      const fra = container.querySelector<HTMLInputElement>('#fom')!
+      expect(fra.readOnly).toBe(false)
+      expect(fra.value).toBe(visning)
+      await act(async () => {
+        Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(fra, 'mars 2027')
+        fra.dispatchEvent(new Event('input', { bubbles: true }))
+        fra.dispatchEvent(new FocusEvent('focusout', { bubbles: true }))
       })
-    )
-    const lagret = response(aktivitet, 'INNVILGELSE')
-    lagret.periode = { type: 'FORLENGET_OMS', fom: '2027-03', tom: '2027-06' }
-    const post = vi.spyOn(apiClient, 'post').mockResolvedValue({ ok: true, status: 200, data: lagret })
-    await renderAktivitet(lagret.vurdering)
+      await velgOgLagre('INNVILGELSE')
 
-    const fra = container.querySelector<HTMLInputElement>('#fom')!
-    expect(fra.readOnly).toBe(false)
-    expect(fra.value).toBe(visning)
-    await act(async () => {
-      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(fra, 'mars 2027')
-      fra.dispatchEvent(new Event('input', { bubbles: true }))
-      fra.dispatchEvent(new FocusEvent('focusout', { bubbles: true }))
-    })
-    await velgOgLagre('INNVILGELSE')
-
-    expect(post).toHaveBeenCalledExactlyOnceWith('/behandling/behandling-id/forlenget-oms', {
-      aktivitet,
-      begrunnelse: 'Begrunnelse',
-      utfall: 'INNVILGELSE',
-      periode: { type: 'FORLENGET_OMS', fom: '2027-03', tom: '2027-06' },
-    })
-    expect(store.getState().behandlingReducer.behandling?.virkningstidspunkt?.dato).toBe('2027-01-01')
-  })
+      expect(post).toHaveBeenCalledExactlyOnceWith('/behandling/behandling-id/forlenget-oms', {
+        aktivitet,
+        begrunnelse: 'Begrunnelse',
+        utfall: 'INNVILGELSE',
+        fom: '2027-03',
+        tom: '2027-06',
+      })
+      expect(store.getState().behandlingReducer.behandling?.virkningstidspunkt?.dato).toBe('2027-03-01')
+    }
+  )
 
   it.each([
-    { felt: 'fom', verdi: '', melding: 'Innvilgelse krever en fra og med- og til og med-måned.' },
-    { felt: 'tom', verdi: '', melding: 'Innvilgelse krever en fra og med- og til og med-måned.' },
+    { felt: 'fom', verdi: '', melding: 'Oppgi fra og med-måned. Den blir virkningstidspunktet.' },
+    { felt: 'tom', verdi: '', melding: 'Innvilgelse krever en til og med-måned.' },
     { felt: 'tom', verdi: 'desember 2026', melding: 'Til og med-måneden må være lik eller etter fra og med-måneden.' },
   ])('validerer en endret periode ved lagring: $felt $verdi', async ({ felt, verdi, melding }) => {
     const aktivitet: ForlengetOmsAktivitet = {
@@ -672,6 +718,23 @@ describe('Lagre vurdering av aktivitet', () => {
     expect(post).not.toHaveBeenCalled()
     expect(container.textContent).toContain(melding)
     expect(store.getState().behandlingReducer.behandling?.status).toBe(IBehandlingStatus.OPPRETTET)
+  })
+
+  it('viser fra og med-maaned ogsaa uten aktivitet og skjuler til og med-maaned ved avslag', async () => {
+    await renderAktivitet(null)
+    await act(async () => container.querySelector<HTMLInputElement>('input[value="NEI"]')!.click())
+
+    expect(container.querySelector<HTMLInputElement>('#fom')!.value).toBe('januar 2027')
+    expect(container.querySelector('#tom')).not.toBeNull()
+
+    await act(async () => container.querySelector<HTMLInputElement>('input[value="AVSLAG"]')!.click())
+
+    expect(container.querySelector<HTMLInputElement>('#fom')!.value).toBe('januar 2027')
+    expect(container.querySelector('#tom')).toBeNull()
+
+    await act(async () => container.querySelector<HTMLInputElement>('input[value="INNVILGELSE"]')!.click())
+
+    expect(container.querySelector('#tom')).not.toBeNull()
   })
 
   it('viser backendfeil ved manglende vilkaarsvurdering', async () => {
@@ -716,7 +779,8 @@ describe('Lagre vurdering av aktivitet', () => {
       aktivitet: { type: 'UTDANNING', skole: 'Svar', studium: 'Svar', studererMinst50Prosent: JaNei.JA },
       begrunnelse: 'Begrunnelse',
       utfall: 'AVSLAG',
-      periode: undefined,
+      fom: '2027-01',
+      tom: undefined,
     })
     expect(container.textContent).toContain(
       'Kunne ikke lagre vurderingen av aktivitet: Vilkårene må vurderes før vurderingen av aktivitet kan lagres.'
@@ -810,7 +874,8 @@ describe('Lagre vurdering av aktivitet', () => {
       aktivitet,
       begrunnelse: 'Begrunnelse',
       utfall: 'INNVILGELSE',
-      periode: { type: 'FORLENGET_OMS', fom: '2027-01', tom: '2027-06' },
+      fom: '2027-01',
+      tom: '2027-06',
     })
     expect(container.textContent).toContain('Kunne ikke lagre vurderingen av aktivitet: Ugyldig innvilgelse')
     expect(store.getState().behandlingReducer.behandling?.status).toBe(IBehandlingStatus.OPPRETTET)
@@ -819,7 +884,8 @@ describe('Lagre vurdering av aktivitet', () => {
       aktivitet,
       begrunnelse: 'Begrunnelse',
       utfall: 'AVSLAG',
-      periode: undefined,
+      fom: '2027-01',
+      tom: undefined,
     })
   })
 })

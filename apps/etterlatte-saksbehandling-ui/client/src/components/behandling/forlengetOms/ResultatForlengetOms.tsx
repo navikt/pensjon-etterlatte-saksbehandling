@@ -63,14 +63,12 @@ export const ResultatForlengetOms = () => {
       feil.push('Fyll ut tiltak, omfang og om bruker har en aktivitetsplan.')
     }
     if (!utfall) feil.push('Velg om forlenget OMS innvilges eller avslås.')
-    if (!behandling?.virkningstidspunkt) {
-      feil.push('Virkningstidspunkt må settes i revurderingsoversikten før utfallet kan lagres.')
-    }
     if (!begrunnelse.trim()) feil.push('Oppgi en begrunnelse.')
+    if (!periode.fom) feil.push('Oppgi fra og med-måned. Den blir virkningstidspunktet.')
     if (utfall === 'INNVILGELSE') {
-      if (!periode.fom || !periode.tom) {
-        feil.push('Innvilgelse krever en fra og med- og til og med-måned.')
-      } else if (periode.tom < periode.fom) {
+      if (!periode.tom) {
+        feil.push('Innvilgelse krever en til og med-måned.')
+      } else if (periode.fom && periode.tom < periode.fom) {
         feil.push('Til og med-måneden må være lik eller etter fra og med-måneden.')
       }
     }

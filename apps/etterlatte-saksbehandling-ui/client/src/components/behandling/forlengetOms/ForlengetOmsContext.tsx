@@ -13,6 +13,7 @@ import {
   IBehandlingReducer,
   oppdaterBehandlingsstatus,
   oppdaterRevurderingInfo,
+  oppdaterVirkningstidspunkt,
   updateVilkaarsvurdering,
 } from '~store/reducers/BehandlingReducer'
 import { useAppDispatch } from '~store/Store'
@@ -153,9 +154,10 @@ export const ForlengetOmsProvider = ({ behandling, children }: Props) => {
           aktivitetsplan: aktivitet?.type === 'ARBEIDSRETTET_TILTAK' ? aktivitet.aktivitetsplan : '',
         })
 
+        // Fra og med-måneden er lagret som virkningstidspunkt, også ved avslag der det ikke finnes noen periode.
         const lagretPeriode = behandling.revurderinginfo?.revurderingInfo
         settPeriode({
-          fom: lagretPeriode?.type === 'FORLENGET_OMS' ? lagretPeriode.fom : '',
+          fom: behandling.virkningstidspunkt?.dato.slice(0, 7) ?? '',
           tom: lagretPeriode?.type === 'FORLENGET_OMS' ? lagretPeriode.tom : '',
         })
 
@@ -188,10 +190,12 @@ export const ForlengetOmsProvider = ({ behandling, children }: Props) => {
         aktivitet,
         begrunnelse,
         utfall,
-        periode: utfall === 'INNVILGELSE' ? { type: 'FORLENGET_OMS', ...periode } : undefined,
+        fom: periode.fom,
+        tom: utfall === 'INNVILGELSE' ? periode.tom : undefined,
       },
       (lagret) => {
         settHentAktivitetOgUtfallStatus({ status: 'success', data: lagret.vurdering })
+        dispatch(oppdaterVirkningstidspunkt(lagret.virkningstidspunkt))
         dispatch(updateVilkaarsvurdering(lagret.vilkaarsvurdering))
         dispatch(
           oppdaterRevurderingInfo(lagret.periode ? { revurderingInfo: lagret.periode, begrunnelse: undefined } : null)

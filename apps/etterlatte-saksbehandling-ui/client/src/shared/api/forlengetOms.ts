@@ -2,6 +2,7 @@ import { apiClient, ApiResponse } from './apiClient'
 import { IVilkaarsvurdering } from './vilkaarsvurdering'
 import { ForlengetOmsInfo } from '~shared/types/RevurderingInfo'
 import { JaNei } from '~shared/types/ISvar'
+import { Virkningstidspunkt } from '~shared/types/IDetaljertBehandling'
 
 export type Tiltaksomfang = 'HELTID' | 'DELTID'
 export type ForlengetOmsUtfall = 'INNVILGELSE' | 'AVSLAG'
@@ -22,13 +23,15 @@ export interface LagretForlengetOmsVurdering {
   vurdering: AktivitetOgUtfall
   vilkaarsvurdering: IVilkaarsvurdering
   periode: ForlengetOmsInfo | null
+  virkningstidspunkt: Virkningstidspunkt
 }
 
 export interface LagreForlengetOmsVurdering {
   aktivitet: ForlengetOmsAktivitet
   begrunnelse: string
   utfall: ForlengetOmsUtfall
-  periode?: ForlengetOmsInfo
+  fom: string
+  tom?: string
 }
 
 export const hentAktivitetOgUtfall = (behandlingId: string): Promise<ApiResponse<AktivitetOgUtfall | null>> =>

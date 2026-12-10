@@ -19,12 +19,7 @@ import no.nav.etterlatte.behandling.BehandlingService
 import no.nav.etterlatte.behandling.BehandlingStatusService
 import no.nav.etterlatte.behandling.domain.TilstandException
 import no.nav.etterlatte.behandling.randomSakId
-import no.nav.etterlatte.behandling.vedtaksvurdering.InnvilgetPeriode
-import no.nav.etterlatte.behandling.vedtaksvurdering.service.VedtaksvurderingService
-import no.nav.etterlatte.behandling.vedtaksvurdering.toVedtakSammendragDto
-import no.nav.etterlatte.behandling.vedtaksvurdering.vedtak
 import no.nav.etterlatte.funksjonsbrytere.FeatureToggleService
-import no.nav.etterlatte.grunnlag.aldersovergang.AldersovergangService
 import no.nav.etterlatte.libs.common.behandling.BehandlingStatus
 import no.nav.etterlatte.libs.common.behandling.BehandlingType
 import no.nav.etterlatte.libs.common.behandling.SakType
@@ -45,6 +40,11 @@ import no.nav.etterlatte.modules.beregning.regler.avkortinggrunnlagLagreDto
 import no.nav.etterlatte.modules.beregning.regler.behandling
 import no.nav.etterlatte.modules.beregning.regler.bruker
 import no.nav.etterlatte.modules.beregning.sanksjon.SanksjonService
+import no.nav.etterlatte.modules.grunnlag.aldersovergang.AldersovergangService
+import no.nav.etterlatte.modules.vedtaksvurdering.InnvilgetPeriode
+import no.nav.etterlatte.modules.vedtaksvurdering.service.VedtaksvurderingService
+import no.nav.etterlatte.modules.vedtaksvurdering.toVedtakSammendragDto
+import no.nav.etterlatte.modules.vedtaksvurdering.vedtak
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Nested

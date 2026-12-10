@@ -16,7 +16,6 @@ import no.nav.etterlatte.beregning.grunnlag.Reduksjon
 import no.nav.etterlatte.beregning.grunnlag.Vedtaksperiode
 import no.nav.etterlatte.funksjonsbrytere.FeatureToggleService
 import no.nav.etterlatte.grunnbeloep.Grunnbeloep
-import no.nav.etterlatte.grunnlag.GrunnlagService
 import no.nav.etterlatte.libs.common.IntBroek
 import no.nav.etterlatte.libs.common.Regelverk
 import no.nav.etterlatte.libs.common.behandling.BehandlingType
@@ -42,9 +41,10 @@ import no.nav.etterlatte.modules.beregning.regler.bruker
 import no.nav.etterlatte.modules.beregning.regler.omstillingstoenad.sats.grunnbeloep
 import no.nav.etterlatte.modules.beregning.regler.toGrunnlag
 import no.nav.etterlatte.modules.beregning.sanksjon.SanksjonService
-import no.nav.etterlatte.trygdetid.Trygdetid
-import no.nav.etterlatte.trygdetid.TrygdetidService
-import no.nav.etterlatte.vilkaarsvurdering.service.VilkaarsvurderingService
+import no.nav.etterlatte.modules.grunnlag.GrunnlagService
+import no.nav.etterlatte.modules.trygdetid.Trygdetid
+import no.nav.etterlatte.modules.trygdetid.TrygdetidService
+import no.nav.etterlatte.modules.vilkaarsvurdering.service.VilkaarsvurderingService
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Nested

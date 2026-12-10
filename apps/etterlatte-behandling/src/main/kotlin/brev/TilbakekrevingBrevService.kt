@@ -17,7 +17,6 @@ import no.nav.etterlatte.brev.model.tilbakekreving.TilbakekrevingBeloeperDataNy
 import no.nav.etterlatte.brev.model.tilbakekreving.TilbakekrevingBrevInnholdDataNy
 import no.nav.etterlatte.brev.model.tilbakekreving.TilbakekrevingDataNy
 import no.nav.etterlatte.brev.model.tilbakekreving.TilbakekrevingPeriodeDataNy
-import no.nav.etterlatte.grunnlag.GrunnlagService
 import no.nav.etterlatte.libs.common.behandling.SakType
 import no.nav.etterlatte.libs.common.feilhaandtering.InternfeilException
 import no.nav.etterlatte.libs.common.feilhaandtering.UgyldigForespoerselException
@@ -35,8 +34,9 @@ import no.nav.etterlatte.libs.common.vedtak.VedtakDto
 import no.nav.etterlatte.libs.common.vedtak.VedtakInnholdDto
 import no.nav.etterlatte.libs.ktor.route.logger
 import no.nav.etterlatte.libs.ktor.token.BrukerTokenInfo
-import no.nav.etterlatte.oppgave.OppgaveService
-import no.nav.etterlatte.sak.SakService
+import no.nav.etterlatte.modules.grunnlag.GrunnlagService
+import no.nav.etterlatte.modules.oppgave.OppgaveService
+import no.nav.etterlatte.modules.sak.SakService
 import tools.jackson.module.kotlin.readValue
 import java.util.UUID
 import kotlin.math.absoluteValue

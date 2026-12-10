@@ -21,9 +21,6 @@ import no.nav.etterlatte.behandling.domain.TilstandException
 import no.nav.etterlatte.behandling.randomSakId
 import no.nav.etterlatte.behandling.sakId1
 import no.nav.etterlatte.behandling.sakId3
-import no.nav.etterlatte.behandling.vedtaksvurdering.InnvilgetPeriode
-import no.nav.etterlatte.behandling.vedtaksvurdering.service.VedtaksvurderingService
-import no.nav.etterlatte.behandling.vedtaksvurdering.vedtak
 import no.nav.etterlatte.beregning.grunnlag.BeregningsGrunnlag
 import no.nav.etterlatte.beregning.grunnlag.GrunnlagMedPeriode
 import no.nav.etterlatte.beregning.grunnlag.InstitusjonsoppholdBeregningsgrunnlag
@@ -33,7 +30,6 @@ import no.nav.etterlatte.beregning.grunnlag.OverstyrBeregningGrunnlagDao
 import no.nav.etterlatte.beregning.grunnlag.OverstyrBeregningGrunnlagData
 import no.nav.etterlatte.beregning.grunnlag.Reduksjon
 import no.nav.etterlatte.beregning.grunnlag.Vedtaksperiode
-import no.nav.etterlatte.grunnlag.GrunnlagService
 import no.nav.etterlatte.ktor.token.simpleSaksbehandler
 import no.nav.etterlatte.libs.common.behandling.BehandlingType
 import no.nav.etterlatte.libs.common.behandling.DetaljertBehandling
@@ -61,6 +57,10 @@ import no.nav.etterlatte.modules.beregning.BeregningTestKontekst
 import no.nav.etterlatte.modules.beregning.OverstyrBeregning
 import no.nav.etterlatte.modules.beregning.regler.toGrunnlag
 import no.nav.etterlatte.modules.beregning.sanksjon.SanksjonService
+import no.nav.etterlatte.modules.grunnlag.GrunnlagService
+import no.nav.etterlatte.modules.vedtaksvurdering.InnvilgetPeriode
+import no.nav.etterlatte.modules.vedtaksvurdering.service.VedtaksvurderingService
+import no.nav.etterlatte.modules.vedtaksvurdering.vedtak
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.BeforeEach

@@ -27,3 +27,11 @@ dependencies {
     testImplementation(libs.ktor.clientmock)
     testRuntimeOnly(libs.test.junit.platform.launcher)
 }
+
+tasks.test {
+    // Avro lagrer klassegodkjenninger globalt i JVM-en, uten automatisk nullstilling mellom tester.
+    // JoarkhendelseKonsumentAvroTest forventer at Joark-klassen avvises frem til konsumenten
+    // registrerer den. Har en annen test allerede registrert klassen, feiler denne kontrollen.
+    // En egen JVM per testklasse hindrer at tidligere godkjenninger gir falske testfeil.
+    forkEvery = 1
+}

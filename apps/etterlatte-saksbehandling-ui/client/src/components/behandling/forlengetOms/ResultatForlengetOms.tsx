@@ -14,6 +14,8 @@ import { isPending, mapFailure } from '~shared/api/apiUtils'
 import { ApiErrorAlert } from '~ErrorBoundary'
 import { useForlengetOms } from './ForlengetOmsContext'
 import { ForlengetOmsUtfall } from '~shared/api/forlengetOms'
+import { useApiCall } from '~shared/hooks/useApiCall'
+import { upsertVedtak } from '~shared/api/vedtaksvurdering'
 
 export const ResultatForlengetOms = () => {
   const {
@@ -43,6 +45,16 @@ export const ResultatForlengetOms = () => {
     !manglerVirkningstidspunkt &&
     !virkningstidspunktSamsvarer(vilkaarsvurdering, behandling?.virkningstidspunkt?.dato)
   const [valideringsfeil, settValideringsfeil] = useState<string[]>([])
+  const [vedtakStatus, oppdaterVedtak] = useApiCall(upsertVedtak)
+
+  const gaaVidere = () => {
+    if (!kanGaaVidere || !behandling || isPending(vedtakStatus)) return
+    if (vilkaarsvurdering?.resultat?.utfall === VilkaarsvurderingResultat.IKKE_OPPFYLT) {
+      oppdaterVedtak(behandling.id, () => next())
+    } else {
+      next()
+    }
+  }
 
   const validerOgLagre = () => {
     if (!kanRedigere) return
@@ -105,7 +117,7 @@ export const ResultatForlengetOms = () => {
                   size="small"
                   onClick={redigerVurdering}
                   loading={isPending(redigerStatus)}
-                  disabled={isPending(lagreStatus)}
+                  disabled={isPending(lagreStatus) || isPending(vedtakStatus)}
                 >
                   Rediger vurdering
                 </Button>
@@ -169,9 +181,16 @@ export const ResultatForlengetOms = () => {
       {mapFailure(redigerStatus, (error) => (
         <ApiErrorAlert>Kunne ikke åpne utfallet for redigering: {error.detail}</ApiErrorAlert>
       ))}
+      {mapFailure(vedtakStatus, (error) => (
+        <ApiErrorAlert>Kunne ikke opprette eller oppdatere vedtak: {error.detail}</ApiErrorAlert>
+      ))}
       {harTilgang ? (
         <BehandlingHandlingKnapper>
-          <Button onClick={next} disabled={!kanGaaVidere}>
+          <Button
+            onClick={gaaVidere}
+            loading={isPending(vedtakStatus)}
+            disabled={!kanGaaVidere || isPending(vedtakStatus)}
+          >
             Neste
           </Button>
         </BehandlingHandlingKnapper>

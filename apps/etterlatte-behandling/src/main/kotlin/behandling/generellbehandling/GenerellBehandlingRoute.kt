@@ -17,8 +17,8 @@ import no.nav.etterlatte.libs.ktor.route.generellBehandlingId
 import no.nav.etterlatte.libs.ktor.route.kunSaksbehandler
 import no.nav.etterlatte.libs.ktor.route.sakId
 import no.nav.etterlatte.libs.ktor.token.brukerTokenInfo
-import no.nav.etterlatte.sak.SakIkkeFunnetException
-import no.nav.etterlatte.sak.SakService
+import no.nav.etterlatte.modules.sak.SakIkkeFunnetException
+import no.nav.etterlatte.modules.sak.SakService
 import no.nav.etterlatte.tilgangsstyring.kunSaksbehandlerMedSkrivetilgang
 import org.slf4j.LoggerFactory
 

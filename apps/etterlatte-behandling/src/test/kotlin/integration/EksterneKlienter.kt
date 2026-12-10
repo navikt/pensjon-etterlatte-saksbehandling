@@ -105,6 +105,7 @@ import no.nav.etterlatte.libs.ktor.token.BrukerTokenInfo
 import no.nav.etterlatte.libs.ktor.token.Saksbehandler
 import no.nav.etterlatte.libs.ktor.token.Systembruker
 import no.nav.etterlatte.libs.testdata.grunnlag.soeker
+import no.nav.etterlatte.modules.trygdetid.klienter.TrygdetidsgrunnlagUfoeretrygdOgAlderspensjon
 import no.nav.etterlatte.oppgaveGosys.EndreStatusRequest
 import no.nav.etterlatte.oppgaveGosys.GosysApiOppgave
 import no.nav.etterlatte.oppgaveGosys.GosysOppgaveKlient
@@ -113,7 +114,6 @@ import no.nav.etterlatte.oppgaveGosys.RedigerFristGosysRequest
 import no.nav.etterlatte.oppgaveGosys.SaksbehandlerEndringGosysRequest
 import no.nav.etterlatte.pdl.HistorikkForeldreansvar
 import no.nav.etterlatte.saksbehandler.SaksbehandlerEnhet
-import no.nav.etterlatte.trygdetid.klienter.TrygdetidsgrunnlagUfoeretrygdOgAlderspensjon
 import java.time.LocalDate
 import java.time.YearMonth
 import java.util.UUID
@@ -701,7 +701,7 @@ class PesysKlientTest : PesysKlient {
     ): List<SakSammendragResponse> = emptyList()
 }
 
-class TrygdetidPesysKlientTest : no.nav.etterlatte.trygdetid.klienter.PesysKlient {
+class TrygdetidPesysKlientTest : no.nav.etterlatte.modules.trygdetid.klienter.PesysKlient {
     override suspend fun hentTrygdetidsgrunnlag(
         avdoedMedFnr: Pair<String, LocalDate>,
         brukerTokenInfo: BrukerTokenInfo,

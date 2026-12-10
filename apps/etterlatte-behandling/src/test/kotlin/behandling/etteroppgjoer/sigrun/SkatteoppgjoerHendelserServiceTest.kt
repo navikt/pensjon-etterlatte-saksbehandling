@@ -21,7 +21,7 @@ import no.nav.etterlatte.behandling.jobs.etteroppgjoer.LesSkatteoppgjoerHendelse
 import no.nav.etterlatte.libs.common.behandling.SakType
 import no.nav.etterlatte.libs.common.sak.SakId
 import no.nav.etterlatte.libs.common.tidspunkt.Tidspunkt
-import no.nav.etterlatte.sak.SakService
+import no.nav.etterlatte.modules.sak.SakService
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import java.time.temporal.ChronoUnit

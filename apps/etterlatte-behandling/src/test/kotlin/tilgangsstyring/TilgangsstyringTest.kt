@@ -32,8 +32,8 @@ import no.nav.etterlatte.libs.ktor.route.KLAGEID_CALL_PARAMETER
 import no.nav.etterlatte.libs.ktor.route.OPPGAVEID_CALL_PARAMETER
 import no.nav.etterlatte.libs.ktor.route.SAKID_CALL_PARAMETER
 import no.nav.etterlatte.mockSaksbehandler
-import no.nav.etterlatte.sak.SakTilgangDao
-import no.nav.etterlatte.sak.TilgangServiceSjekker
+import no.nav.etterlatte.modules.sak.SakTilgangDao
+import no.nav.etterlatte.modules.sak.TilgangServiceSjekker
 import no.nav.etterlatte.tilgangsstyring.SpesialTilgangPlugin
 import no.nav.etterlatte.tilgangsstyring.kunSaksbehandlerMedSkrivetilgang
 import no.nav.security.mock.oauth2.MockOAuth2Server

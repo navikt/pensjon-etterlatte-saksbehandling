@@ -6,12 +6,12 @@ import no.nav.etterlatte.Kontekst
 import no.nav.etterlatte.behandling.klienter.VedtakInternalService
 import no.nav.etterlatte.funksjonsbrytere.FeatureToggle
 import no.nav.etterlatte.funksjonsbrytere.FeatureToggleService
-import no.nav.etterlatte.grunnlag.aldersovergang.AldersovergangService
 import no.nav.etterlatte.inTransaction
 import no.nav.etterlatte.libs.common.behandling.SakType
 import no.nav.etterlatte.libs.common.sak.SakId
 import no.nav.etterlatte.libs.ktor.token.HardkodaSystembruker
-import no.nav.etterlatte.sak.SakService
+import no.nav.etterlatte.modules.grunnlag.aldersovergang.AldersovergangService
+import no.nav.etterlatte.modules.sak.SakService
 import org.slf4j.LoggerFactory
 import java.time.LocalDate
 import java.time.YearMonth

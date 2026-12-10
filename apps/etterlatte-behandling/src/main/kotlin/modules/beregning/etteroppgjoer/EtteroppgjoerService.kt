@@ -2,7 +2,6 @@ package no.nav.etterlatte.modules.beregning.etteroppgjoer
 
 import no.nav.etterlatte.behandling.BehandlingService
 import no.nav.etterlatte.behandling.etteroppgjoer.forbehandling.EtteroppgjoerForbehandlingService
-import no.nav.etterlatte.behandling.vedtaksvurdering.service.VedtakEtteroppgjoerService
 import no.nav.etterlatte.funksjonsbrytere.FeatureToggleService
 import no.nav.etterlatte.inTransactionIfNeeded
 import no.nav.etterlatte.libs.common.beregning.AvkortingDto
@@ -32,6 +31,7 @@ import no.nav.etterlatte.modules.beregning.avkorting.regler.EtteroppgjoerDiffera
 import no.nav.etterlatte.modules.beregning.avkorting.regler.beregneEtteroppgjoerRegelMedDoedsfall
 import no.nav.etterlatte.modules.beregning.avkorting.toDto
 import no.nav.etterlatte.modules.beregning.sanksjon.SanksjonService
+import no.nav.etterlatte.modules.vedtaksvurdering.service.VedtakEtteroppgjoerService
 import org.slf4j.LoggerFactory
 import java.time.LocalDate
 import java.util.UUID

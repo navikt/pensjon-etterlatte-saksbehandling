@@ -13,12 +13,12 @@ import no.nav.etterlatte.behandling.klage.KlageServiceImpl
 import no.nav.etterlatte.behandling.omregning.MigreringService
 import no.nav.etterlatte.behandling.revurdering.OmgjoeringKlageRevurderingService
 import no.nav.etterlatte.behandling.tilbakekreving.TilbakekrevingService
-import no.nav.etterlatte.behandling.vedtaksvurdering.service.AutomatiskVedtakBehandlingService
-import no.nav.etterlatte.behandling.vedtaksvurdering.service.VedtakBehandlingService
 import no.nav.etterlatte.brev.BrevService
 import no.nav.etterlatte.brev.KlageAvvistBrevService
 import no.nav.etterlatte.brev.TilbakekrevingBrevService
 import no.nav.etterlatte.funksjonsbrytere.FeatureToggleService
+import no.nav.etterlatte.modules.vedtaksvurdering.service.AutomatiskVedtakBehandlingService
+import no.nav.etterlatte.modules.vedtaksvurdering.service.VedtakBehandlingService
 import no.nav.etterlatte.oppgaveGosys.GosysOppgaveServiceImpl
 
 class HighLevelServiceModule(

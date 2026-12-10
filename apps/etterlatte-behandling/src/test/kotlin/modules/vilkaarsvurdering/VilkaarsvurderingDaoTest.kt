@@ -19,6 +19,7 @@ import no.nav.etterlatte.libs.testdata.behandling.VirkningstidspunktTestData
 import no.nav.etterlatte.modules.vilkaarsvurdering.dao.DelvilkaarDao
 import no.nav.etterlatte.modules.vilkaarsvurdering.dao.VilkaarsvurderingDao
 import no.nav.etterlatte.modules.vilkaarsvurdering.vilkaar.BarnepensjonVilkaar1967
+import no.nav.etterlatte.modules.vilkaarsvurdering.vilkaar.OmstillingstoenadVilkaar
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestInstance

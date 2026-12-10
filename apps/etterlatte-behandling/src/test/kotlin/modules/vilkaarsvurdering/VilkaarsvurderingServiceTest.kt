@@ -26,7 +26,6 @@ import no.nav.etterlatte.behandling.domain.Foerstegangsbehandling
 import no.nav.etterlatte.behandling.sakId1
 import no.nav.etterlatte.behandling.sakId2
 import no.nav.etterlatte.foerstegangsbehandling
-import no.nav.etterlatte.grunnlag.GrunnlagService
 import no.nav.etterlatte.ktor.token.simpleSaksbehandler
 import no.nav.etterlatte.libs.common.Enhetsnummer
 import no.nav.etterlatte.libs.common.Vedtaksloesning
@@ -80,6 +79,7 @@ import no.nav.etterlatte.modules.vilkaarsvurdering.vilkaar.BarnepensjonVilkaar20
 import no.nav.etterlatte.modules.vilkaarsvurdering.vilkaar.OmstillingstoenadVilkaar
 import no.nav.etterlatte.nyKontekstMedBrukerOgDatabase
 import no.nav.etterlatte.revurdering
+import no.nav.etterlatte.vilkaarsvurdering.hentVilkaarMedHovedvilkaarType
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.BeforeAll

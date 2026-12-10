@@ -30,12 +30,12 @@ export const ForlengetOmsUtdanning = () => {
       <ForlengetOmsPeriode>
         <VStack gap="space-16">
           <RadioGroup
-            legend="Studerer bruker minst 50 prosent?"
+            legend="Studerer bruker minst 50 %?"
             value={studererMinst50Prosent}
             onChange={(verdi: JaNei) => oppdaterUtdanning({ studererMinst50Prosent: verdi })}
             disabled={!kanRedigere}
           >
-            <Radio value="JA">Ja, bruker studerer minst 50 prosent</Radio>
+            <Radio value="JA">Ja, bruker studerer minst 50 %</Radio>
             <Radio value="NEI">Nei, prosenten er lavere</Radio>
           </RadioGroup>
           {studererMinst50Prosent === 'NEI' && (

@@ -87,35 +87,33 @@ internal class VilkaarsvurderingDaoTest(
             vilkaarsvurderingDao.lagreVilkaarsvurderingResultat(
                 opprettet.behandlingId,
                 opprettet.id,
-                null,
+                virkningstidspunkt.atDay(1),
                 avslag,
             )
 
-        vurdert.virkningstidspunkt shouldBe null
+        vurdert.virkningstidspunkt shouldBe virkningstidspunkt
         vurdert.resultat shouldBe avslag
         vilkaarsvurderingDao.hent(opprettet.behandlingId) shouldBe vurdert
     }
 
     @Test
-    fun `skal kopiere vilkaarsvurdering med avslag uten virkningstidspunkt`() {
+    fun `skal kopiere vilkaarsvurdering til ny vilkaarsvurdering uten virkningstidspunkt`() {
         val opprinnelig =
             vilkaarsvurderingDao.opprettVilkaarsvurdering(
-                vilkaarsvurdering.copy(
-                    virkningstidspunkt = null,
-                    vilkaar = OmstillingstoenadVilkaar.forlengetOmsVilkaar(),
-                ),
+                vilkaarsvurdering.copy(vilkaar = OmstillingstoenadVilkaar.forlengetOmsVilkaar()),
             )
         val vurdert =
             vilkaarsvurderingDao.lagreVilkaarsvurderingResultat(
                 opprinnelig.behandlingId,
                 opprinnelig.id,
-                null,
+                virkningstidspunkt.atDay(1),
                 vilkaarsvurderingResultat.copy(utfall = VilkaarsvurderingUtfall.IKKE_OPPFYLT),
             )
         val nyVilkaarsvurdering =
             vurdert.copy(
                 id = UUID.randomUUID(),
                 behandlingId = UUID.randomUUID(),
+                virkningstidspunkt = null,
                 vilkaar = vurdert.vilkaar.map { it.copy(id = UUID.randomUUID()) },
             )
 

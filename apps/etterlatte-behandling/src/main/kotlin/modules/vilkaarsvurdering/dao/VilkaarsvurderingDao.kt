@@ -78,7 +78,7 @@ class VilkaarsvurderingDao(
     fun lagreVilkaarsvurderingResultat(
         behandlingId: UUID,
         vilkaarsvurderingId: UUID,
-        virkningstidspunkt: LocalDate?,
+        virkningstidspunkt: LocalDate,
         resultat: VilkaarsvurderingResultat,
     ): Vilkaarsvurdering {
         connectionAutoclosing.hentKotliquerySession { session ->

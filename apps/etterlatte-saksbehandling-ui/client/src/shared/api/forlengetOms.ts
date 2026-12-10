@@ -2,6 +2,7 @@ import { apiClient, ApiResponse } from './apiClient'
 import { IVilkaarsvurdering } from './vilkaarsvurdering'
 import { ForlengetOmsInfo } from '~shared/types/RevurderingInfo'
 import { JaNei } from '~shared/types/ISvar'
+import { Virkningstidspunkt } from '~shared/types/IDetaljertBehandling'
 
 export type Tiltaksomfang = 'HELTID' | 'DELTID'
 export type ForlengetOmsUtfall = 'INNVILGELSE' | 'AVSLAG'
@@ -15,7 +16,20 @@ export interface AktivitetOgUtfall {
   behandlingId: string
   aktivitet: ForlengetOmsAktivitet
   begrunnelse: string
-  utfall: ForlengetOmsUtfall
+  utfall: ForlengetOmsUtfall | null
+}
+
+export interface LagreForlengetOmsAktivitet {
+  aktivitet: ForlengetOmsAktivitet
+  begrunnelse: string
+  fom: string
+  tom?: string
+}
+
+export interface LagretForlengetOmsAktivitet {
+  vurdering: AktivitetOgUtfall
+  periode: ForlengetOmsInfo | null
+  virkningstidspunkt: Virkningstidspunkt
 }
 
 export interface LagretForlengetOmsVurdering {
@@ -24,18 +38,20 @@ export interface LagretForlengetOmsVurdering {
   periode: ForlengetOmsInfo | null
 }
 
-export interface LagreForlengetOmsVurdering {
-  aktivitet: ForlengetOmsAktivitet
-  begrunnelse: string
-  utfall: ForlengetOmsUtfall
-  periode?: ForlengetOmsInfo
-}
-
 export const hentAktivitetOgUtfall = (behandlingId: string): Promise<ApiResponse<AktivitetOgUtfall | null>> =>
   apiClient.get(`/behandling/${behandlingId}/forlenget-oms`)
 
-export const lagreForlengetOmsVurdering = ({
+export const lagreForlengetOmsAktivitet = ({
   behandlingId,
   ...request
-}: LagreForlengetOmsVurdering & { behandlingId: string }): Promise<ApiResponse<LagretForlengetOmsVurdering>> =>
-  apiClient.post(`/behandling/${behandlingId}/forlenget-oms`, request)
+}: LagreForlengetOmsAktivitet & { behandlingId: string }): Promise<ApiResponse<LagretForlengetOmsAktivitet>> =>
+  apiClient.post(`/behandling/${behandlingId}/forlenget-oms/aktivitet`, request)
+
+export const lagreForlengetOmsUtfall = ({
+  behandlingId,
+  utfall,
+}: {
+  behandlingId: string
+  utfall: ForlengetOmsUtfall
+}): Promise<ApiResponse<LagretForlengetOmsVurdering>> =>
+  apiClient.post(`/behandling/${behandlingId}/forlenget-oms`, { utfall })

@@ -29,12 +29,17 @@ export const ResultatForlengetOms = () => {
     settBegrunnelse,
     harTilgang,
     kanRedigere,
-    lagreVurdering,
+    lagreAktivitet,
+    lagreAktivitetStatus,
+    harLagretAktivitet,
+    harUlagredeEndringer,
+    harLagretTilDato,
+    lagreUtfall,
+    lagreUtfallStatus,
     redigerVurdering,
     redigerStatus,
     vilkaarsvurdering,
     kanGaaVidere,
-    lagreStatus,
   } = useForlengetOms()
   const { next } = useContext(BehandlingRouteContext)
   const behandling = useBehandling()
@@ -44,8 +49,10 @@ export const ResultatForlengetOms = () => {
     !!vilkaarsvurdering?.resultat &&
     !manglerVirkningstidspunkt &&
     !virkningstidspunktSamsvarer(vilkaarsvurdering, behandling?.virkningstidspunkt?.dato)
-  const [valideringsfeil, settValideringsfeil] = useState<string[]>([])
+  const [aktivitetValideringsfeil, settAktivitetValideringsfeil] = useState<string[]>([])
+  const [utfallValideringsfeil, settUtfallValideringsfeil] = useState<string[]>([])
   const [vedtakStatus, oppdaterVedtak] = useApiCall(upsertVedtak)
+  const lagrer = isPending(lagreAktivitetStatus) || isPending(lagreUtfallStatus) || isPending(redigerStatus)
 
   const gaaVidere = () => {
     if (!kanGaaVidere || !behandling || isPending(vedtakStatus)) return
@@ -56,7 +63,7 @@ export const ResultatForlengetOms = () => {
     }
   }
 
-  const validerOgLagre = () => {
+  const validerOgLagreAktivitet = () => {
     if (!kanRedigere) return
     const feil: string[] = []
     if (!aktivitetType) {
@@ -74,20 +81,27 @@ export const ResultatForlengetOms = () => {
     ) {
       feil.push('Fyll ut tiltak, omfang og om bruker har en aktivitetsplan.')
     }
-    if (!utfall) feil.push('Velg om forlenget OMS innvilges eller avslås.')
-    if (!behandling?.virkningstidspunkt) {
-      feil.push('Virkningstidspunkt må settes i revurderingsoversikten før utfallet kan lagres.')
-    }
     if (!begrunnelse.trim()) feil.push('Oppgi en begrunnelse.')
-    if (utfall === 'INNVILGELSE') {
-      if (!periode.fom || !periode.tom) {
-        feil.push('Innvilgelse krever en fra og med- og til og med-måned.')
-      } else if (periode.tom < periode.fom) {
-        feil.push('Til og med-måneden må være lik eller etter fra og med-måneden.')
-      }
+    if (!periode.fom) {
+      feil.push('Velg fra dato. Den blir virkningstidspunktet for revurderingen.')
+    } else if (aktivitetType !== 'NEI' && periode.tom && periode.tom < periode.fom) {
+      feil.push('Til og med-måneden må være lik eller etter fra og med-måneden.')
     }
-    settValideringsfeil(feil)
-    if (feil.length === 0) lagreVurdering()
+    settAktivitetValideringsfeil(feil)
+    if (feil.length === 0) lagreAktivitet()
+  }
+
+  const validerOgLagreUtfall = () => {
+    if (!kanRedigere) return
+    const feil: string[] = []
+    if (!utfall) feil.push('Velg om forlenget OMS innvilges eller avslås.')
+    if (!harLagretAktivitet || harUlagredeEndringer) {
+      feil.push('Lagre vurderingen av aktivitet før utfallet lagres.')
+    } else if (utfall === 'INNVILGELSE' && !harLagretTilDato) {
+      feil.push('Innvilgelse krever til og med-måned. Lagre vurderingen av aktivitet med til dato.')
+    }
+    settUtfallValideringsfeil(feil)
+    if (feil.length === 0) lagreUtfall()
   }
 
   return (
@@ -100,6 +114,30 @@ export const ResultatForlengetOms = () => {
           minRows={6}
           readOnly={!kanRedigere}
         />
+        {harTilgang && !vilkaarsvurdering?.resultat && (
+          <Box>
+            <Button
+              size="small"
+              onClick={validerOgLagreAktivitet}
+              loading={isPending(lagreAktivitetStatus)}
+              disabled={!kanRedigere}
+            >
+              Lagre
+            </Button>
+          </Box>
+        )}
+        {aktivitetValideringsfeil.length > 0 && (
+          <Alert variant="error">
+            <ul>
+              {aktivitetValideringsfeil.map((feil) => (
+                <li key={feil}>{feil}</li>
+              ))}
+            </ul>
+          </Alert>
+        )}
+        {mapFailure(lagreAktivitetStatus, (error) => (
+          <ApiErrorAlert>Kunne ikke lagre vurderingen av aktivitet: {error.detail}</ApiErrorAlert>
+        ))}
       </VStack>
       <Box background="meta-purple-soft" borderRadius="12" padding="space-16">
         <VStack gap="space-16">
@@ -117,7 +155,7 @@ export const ResultatForlengetOms = () => {
                   size="small"
                   onClick={redigerVurdering}
                   loading={isPending(redigerStatus)}
-                  disabled={isPending(lagreStatus) || isPending(vedtakStatus)}
+                  disabled={lagrer || isPending(vedtakStatus)}
                 >
                   Rediger vurdering
                 </Button>
@@ -139,16 +177,16 @@ export const ResultatForlengetOms = () => {
             <Box>
               <Button
                 size="small"
-                onClick={validerOgLagre}
-                loading={isPending(lagreStatus) || isPending(redigerStatus)}
+                onClick={validerOgLagreUtfall}
+                loading={isPending(lagreUtfallStatus)}
                 disabled={!kanRedigere}
               >
-                Lagre
+                Lagre utfall
               </Button>
-              {valideringsfeil.length > 0 && (
+              {utfallValideringsfeil.length > 0 && (
                 <Alert variant="error">
                   <ul>
-                    {valideringsfeil.map((feil) => (
+                    {utfallValideringsfeil.map((feil) => (
                       <li key={feil}>{feil}</li>
                     ))}
                   </ul>
@@ -158,12 +196,13 @@ export const ResultatForlengetOms = () => {
           )}
         </VStack>
       </Box>
-      {mapFailure(lagreStatus, (error) => (
-        <ApiErrorAlert>Kunne ikke lagre vurderingen av aktivitet: {error.detail}</ApiErrorAlert>
+      {mapFailure(lagreUtfallStatus, (error) => (
+        <ApiErrorAlert>Kunne ikke lagre utfallet: {error.detail}</ApiErrorAlert>
       ))}
       {manglerVirkningstidspunkt && (
         <OppdatertGrunnlagAlert variant="error">
-          Utfallet mangler virkningstidspunkt. Velg &quot;Rediger vurdering&quot; og lagre utfallet på nytt.
+          Utfallet mangler virkningstidspunkt. Velg &quot;Rediger vurdering&quot;, lagre vurderingen av aktivitet med
+          fra dato og lagre utfallet på nytt.
         </OppdatertGrunnlagAlert>
       )}
       {virkningstidspunktErEndret && (

@@ -4,7 +4,13 @@ import { ReactNode } from 'react'
 import { formaterMaanedAar } from '~utils/formatering/dato'
 import { useForlengetOms } from './ForlengetOmsContext'
 
-export const ForlengetOmsPeriode = ({ children }: { children?: ReactNode }) => {
+export const ForlengetOmsPeriode = ({
+  children,
+  visTilDato = true,
+}: {
+  children?: ReactNode
+  visTilDato?: boolean
+}) => {
   const { periode, settPeriode, kanRedigere, vilkaarsvurdering } = useForlengetOms()
   const { fom, tom } = periode
   const { monthpickerProps: fomMonthpickerProps, inputProps: fomInputProps } = useMonthpicker({
@@ -37,20 +43,21 @@ export const ForlengetOmsPeriode = ({ children }: { children?: ReactNode }) => {
           ) : (
             <TextField label="Fra dato" value={fom ? formaterMaanedAar(fom) : ''} readOnly />
           )}
-          {kanRedigere ? (
-            <MonthPicker {...tomMonthpickerProps}>
-              <MonthPicker.Input {...tomInputProps} id="tom" label="Til dato" />
-            </MonthPicker>
-          ) : (
-            <TextField label="Til dato" value={tom ? formaterMaanedAar(tom) : ''} readOnly />
-          )}
+          {visTilDato &&
+            (kanRedigere ? (
+              <MonthPicker {...tomMonthpickerProps}>
+                <MonthPicker.Input {...tomInputProps} id="tom" label="Til dato" />
+              </MonthPicker>
+            ) : (
+              <TextField label="Til dato" value={tom ? formaterMaanedAar(tom) : ''} readOnly />
+            ))}
         </HGrid>
       </VStack>
       {children}
       {!vilkaarsvurdering?.resultat && (
         <Alert variant="info">
-          Innvilgelse krever en fra og med- og til og med-måned. Perioden lagres sammen med utfallet. Avslag krever
-          ingen periode.
+          Fra dato blir virkningstidspunktet for revurderingen når du lagrer vurderingen av aktivitet.
+          {visTilDato && ' Innvilgelse krever også en til dato. Avslag krever ingen til dato.'}
         </Alert>
       )}
       {!vilkaarsvurdering && <Alert variant="info">Vilkårene må vurderes på vilkårsvurderingssiden først.</Alert>}

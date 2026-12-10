@@ -6,6 +6,7 @@ import { usePersonopplysningerOmsAvdoede } from '~components/person/usePersonopp
 import { ForlengetOmsUtdanning } from './ForlengetOmsUtdanning'
 import { ForlengetOmsArbeidsrettetTiltak } from './ForlengetOmsArbeidsrettetTiltak'
 import { ResultatForlengetOms } from './ResultatForlengetOms'
+import { ForlengetOmsPeriode } from './ForlengetOmsPeriode'
 import { ForlengetOmsProvider, useForlengetOms } from './ForlengetOmsContext'
 
 export const ForlengetOmsAktivitet = ({ behandling }: { behandling: IBehandlingReducer }) => (
@@ -58,6 +59,7 @@ const ForlengetOmsAktivitetInnhold = () => {
       </VStack>
       {aktivitetType === 'UTDANNING' && <ForlengetOmsUtdanning />}
       {aktivitetType === 'ARBEIDSRETTET_TILTAK' && <ForlengetOmsArbeidsrettetTiltak />}
+      {aktivitetType === 'NEI' && <ForlengetOmsPeriode visTilDato={false} />}
       <ResultatForlengetOms />
     </>
   )

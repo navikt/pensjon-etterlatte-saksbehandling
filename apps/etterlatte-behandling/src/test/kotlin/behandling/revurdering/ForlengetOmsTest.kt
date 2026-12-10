@@ -32,10 +32,25 @@ class ForlengetOmsTest {
     }
 
     @Test
-    fun `perioden kan starte foer eller etter virkningstidspunktet`() {
+    fun `perioden maa starte paa virkningstidspunktet`() {
         listOf(fom.minusMonths(1), fom.plusMonths(1)).forEach { valgtFom ->
-            behandling(RevurderingInfo.ForlengetOms(valgtFom, tom)).validerForlengetOmsPeriode()
+            shouldThrow<UgyldigForespoerselException> {
+                behandling(RevurderingInfo.ForlengetOms(valgtFom, tom)).validerForlengetOmsPeriode()
+            }
         }
+    }
+
+    @Test
+    fun `virkningstidspunkt kan ikke settes direkte paa forlenget OMS`() {
+        shouldThrow<UgyldigForespoerselException> {
+            behandling(null).sjekkAtVirkningstidspunktKanSettesDirekte()
+        }.code shouldBe "FORLENGET_OMS_VIRKNINGSTIDSPUNKT_FRA_AKTIVITET"
+        Revurderingaarsak.entries.filter { it != Revurderingaarsak.FORLENGET_OMS }.forEach { aarsak ->
+            revurdering(sakId = sakId1, sakType = SakType.OMSTILLINGSSTOENAD, revurderingAarsak = aarsak)
+                .sjekkAtVirkningstidspunktKanSettesDirekte()
+        }
+        foerstegangsbehandling(sakId = sakId1, sakType = SakType.OMSTILLINGSSTOENAD)
+            .sjekkAtVirkningstidspunktKanSettesDirekte()
     }
 
     @Test

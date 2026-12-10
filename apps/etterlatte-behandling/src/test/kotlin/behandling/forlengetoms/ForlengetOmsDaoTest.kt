@@ -54,7 +54,12 @@ class ForlengetOmsDaoTest(
             val behandlingId = nyBehandling()
             dao.hentAktivitetOgUtfall(behandlingId) shouldBe null
 
-            dao.lagreVurdering(behandlingId, aktivitet, "Begrunnelse", utfall, kilde)
+            dao.lagreAktivitet(behandlingId, aktivitet, "Begrunnelse", kilde)
+
+            dao.hentAktivitetOgUtfall(behandlingId) shouldBe
+                AktivitetOgUtfall(behandlingId, aktivitet, "Begrunnelse", null, kilde, kilde)
+
+            dao.lagreUtfall(behandlingId, utfall, kilde)
 
             dao.hentAktivitetOgUtfall(behandlingId) shouldBe
                 AktivitetOgUtfall(behandlingId, aktivitet, "Begrunnelse", utfall, kilde, kilde)
@@ -62,25 +67,20 @@ class ForlengetOmsDaoTest(
     }
 
     @Test
-    fun `oppdaterer siste vurdering og endret men beholder opprettet`() {
+    fun `ny vurdering av aktivitet fjerner utfall, oppdaterer endret og beholder opprettet`() {
         val behandlingId = nyBehandling()
-        dao.lagreVurdering(behandlingId, utdanning, "Begrunnelse", ForlengetOmsUtfall.INNVILGELSE, kilde)
+        dao.lagreAktivitet(behandlingId, utdanning, "Begrunnelse", kilde)
+        dao.lagreUtfall(behandlingId, ForlengetOmsUtfall.INNVILGELSE, kilde)
 
         val lagretAv = Grunnlagsopplysning.Saksbehandler("Z654321", kilde.tidspunkt.plus(1, ChronoUnit.HOURS))
-        dao.lagreVurdering(
-            behandlingId,
-            ForlengetOmsAktivitet.IngenAktivitet,
-            "Ny begrunnelse",
-            ForlengetOmsUtfall.AVSLAG,
-            lagretAv,
-        )
+        dao.lagreAktivitet(behandlingId, ForlengetOmsAktivitet.IngenAktivitet, "Ny begrunnelse", lagretAv)
 
         dao.hentAktivitetOgUtfall(behandlingId) shouldBe
             AktivitetOgUtfall(
                 behandlingId,
                 ForlengetOmsAktivitet.IngenAktivitet,
                 "Ny begrunnelse",
-                ForlengetOmsUtfall.AVSLAG,
+                null,
                 kilde,
                 lagretAv,
             )
@@ -91,7 +91,17 @@ class ForlengetOmsDaoTest(
         val behandlingId = UUID.randomUUID()
 
         assertThrows<SQLException> {
-            dao.lagreVurdering(behandlingId, utdanning, "Begrunnelse", ForlengetOmsUtfall.INNVILGELSE, kilde)
+            dao.lagreAktivitet(behandlingId, utdanning, "Begrunnelse", kilde)
+        }
+        dao.hentAktivitetOgUtfall(behandlingId) shouldBe null
+    }
+
+    @Test
+    fun `kan ikke lagre utfall uten vurdering av aktivitet`() {
+        val behandlingId = nyBehandling()
+
+        assertThrows<Exception> {
+            dao.lagreUtfall(behandlingId, ForlengetOmsUtfall.AVSLAG, kilde)
         }
         dao.hentAktivitetOgUtfall(behandlingId) shouldBe null
     }

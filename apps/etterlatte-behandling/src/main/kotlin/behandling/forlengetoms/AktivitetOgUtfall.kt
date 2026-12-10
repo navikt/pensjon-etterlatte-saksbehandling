@@ -10,7 +10,7 @@ data class AktivitetOgUtfall(
     val behandlingId: UUID,
     val aktivitet: ForlengetOmsAktivitet,
     val begrunnelse: String,
-    val utfall: ForlengetOmsUtfall,
+    val utfall: ForlengetOmsUtfall?,
     val opprettet: Grunnlagsopplysning.Saksbehandler,
     val endret: Grunnlagsopplysning.Saksbehandler,
 )

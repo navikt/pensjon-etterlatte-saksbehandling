@@ -4,6 +4,7 @@ import com.typesafe.config.Config
 import com.typesafe.config.ConfigFactory
 import io.kotest.matchers.shouldBe
 import io.ktor.client.HttpClient
+import io.ktor.client.call.body
 import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.client.request.parameter
@@ -21,6 +22,7 @@ import io.mockk.confirmVerified
 import io.mockk.mockk
 import no.nav.etterlatte.ktor.runServerWithConfig
 import no.nav.etterlatte.ktor.startRandomPort
+import no.nav.etterlatte.libs.common.feilhaandtering.ExceptionResponse
 import no.nav.etterlatte.libs.common.person.Folkeregisteridentifikator
 import no.nav.etterlatte.libs.ktor.route.FoedselsnummerDTO
 import no.nav.etterlatte.libs.ktor.token.APP
@@ -259,6 +261,7 @@ class SamordningVedtakRouteTest {
                     }
 
                 response.status shouldBe HttpStatusCode.Unauthorized
+                response.body<ExceptionResponse>().code shouldBe "GE-VALIDATE-ISSUER"
                 coVerify(exactly = 0) { samordningVedtakService.hentVedtaksliste(any(), any(), any(), any(), any()) }
             }
         }
@@ -277,6 +280,7 @@ class SamordningVedtakRouteTest {
                     }
 
                 response.status shouldBe HttpStatusCode.Unauthorized
+                response.body<ExceptionResponse>().code shouldBe "GE-VALIDATE-ISSUER"
                 coVerify(exactly = 0) { samordningVedtakService.hentVedtaksliste(any(), any(), any(), any(), any()) }
             }
         }
@@ -297,6 +301,7 @@ class SamordningVedtakRouteTest {
                     }
 
                 response.status shouldBe HttpStatusCode.Unauthorized
+                response.body<ExceptionResponse>().code shouldBe "GE-VALIDATE-ISSUER"
                 coVerify(exactly = 0) { samordningVedtakService.harLoependeYtelsePaaDato(any(), any(), any(), any()) }
             }
         }
@@ -317,6 +322,7 @@ class SamordningVedtakRouteTest {
                     }
 
                 response.status shouldBe HttpStatusCode.Unauthorized
+                response.body<ExceptionResponse>().code shouldBe "GE-VALIDATE-ISSUER"
                 coVerify(exactly = 0) { samordningVedtakService.harLoependeYtelsePaaDato(any(), any(), any(), any()) }
             }
         }

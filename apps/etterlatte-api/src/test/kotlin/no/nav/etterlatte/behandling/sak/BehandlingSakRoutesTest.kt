@@ -197,6 +197,7 @@ class BehandlingSakRoutesTest {
                     header(HttpHeaders.Authorization, "Bearer $maskinportenToken")
                 }
             response.status shouldBe HttpStatusCode.Unauthorized
+            response.body<ExceptionResponse>().code shouldBe "GE-VALIDATE-ISSUER"
             coVerify(exactly = 0) { behandlingService.hentSakforPerson(any()) }
         }
     }

@@ -12,12 +12,14 @@ import no.nav.etterlatte.libs.common.oppgave.NyOppgaveDto
 import no.nav.etterlatte.libs.common.oppgave.OppgaveKilde
 import no.nav.etterlatte.libs.common.oppgave.OppgaveType
 import no.nav.etterlatte.libs.common.sak.SakId
+import no.nav.etterlatte.libs.ktor.token.Issuer
 
 fun Route.oppgaveRoute(oppgaveService: OppgaveService) {
     route("/api/v1/oppgave") {
         route("/journalfoering") {
             install(AuthorizationPlugin) {
                 accessPolicyRolesEllerAdGrupper = setOf("opprett-jfr-oppgave")
+                issuers = setOf(Issuer.AZURE.issuerName)
             }
 
             post {

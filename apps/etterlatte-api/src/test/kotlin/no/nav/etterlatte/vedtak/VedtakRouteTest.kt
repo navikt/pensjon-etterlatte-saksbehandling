@@ -3,6 +3,7 @@ package no.nav.etterlatte.vedtak
 import com.typesafe.config.Config
 import com.typesafe.config.ConfigFactory
 import io.kotest.matchers.shouldBe
+import io.ktor.client.call.body
 import io.ktor.client.request.header
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
@@ -18,6 +19,7 @@ import io.mockk.confirmVerified
 import io.mockk.mockk
 import no.nav.etterlatte.ktor.runServerWithConfig
 import no.nav.etterlatte.ktor.startRandomPort
+import no.nav.etterlatte.libs.common.feilhaandtering.ExceptionResponse
 import no.nav.etterlatte.libs.common.toJson
 import no.nav.etterlatte.libs.ktor.route.FoedselsnummerDTO
 import no.nav.etterlatte.libs.ktor.token.APP
@@ -76,6 +78,7 @@ class VedtakRouteTest {
                 }
 
             response.status shouldBe HttpStatusCode.Unauthorized
+            response.body<ExceptionResponse>().code shouldBe "GE-VALIDATE-ISSUER"
             coVerify(exactly = 0) { vedtakService.hentVedtak(any()) }
         }
     }

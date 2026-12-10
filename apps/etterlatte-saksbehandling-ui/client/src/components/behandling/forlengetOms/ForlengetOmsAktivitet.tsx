@@ -50,6 +50,7 @@ const ForlengetOmsAktivitetInnhold = () => {
             <Label as="p">Vurdering av forlengelse av omstillingsstønad</Label>
             <RadioGroup
               legend="Tar bruker utdanning eller deltar i arbeidsrettet tiltak?"
+              description="Gjelder både hvis bruker tar eller skal ta utdanning, eller deltar eller skal delta i arbeidsrettet tiltak."
               value={aktivitetType}
               onChange={settAktivitetType}
               disabled={!kanRedigere}

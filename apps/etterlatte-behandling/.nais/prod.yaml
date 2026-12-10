@@ -28,14 +28,15 @@ spec:
           - name: sakogbehandlinger
             envVarPrefix: DB
         flags:
-          - name: cloudsql.enable_pgaudit
-            value: "true"
-          - name: pgaudit.log
-            value: 'write,ddl,role'
-          - name: pgaudit.log_parameter
-            value: "on"
-          - name: pgaudit.log_relation
-            value: "on"
+#          - TODO: Skrur disse på igjen etter migrering av etterlatte-beregning inn i etterlatte-behandling sin database. Dette skrus på igjen når migreringen er ferdig.
+#          - name: cloudsql.enable_pgaudit
+#            value: "true"
+#          - name: pgaudit.log
+#            value: 'write,ddl,role'
+#          - name: pgaudit.log_parameter
+#            value: "on"
+#          - name: pgaudit.log_relation
+#            value: "on"
   liveness:
     initialDelay: 5
     path: /health/isalive

@@ -72,6 +72,7 @@ interface ForlengetOmsContextValue {
   kanRedigereAktivitet: boolean
   aktivitetErLaast: boolean
   redigerAktivitet: () => void
+  nullstillAktivitet: () => void
   vilkaarsvurdering: IVilkaarsvurdering | undefined
   kanGaaVidere: boolean
   aktivitetUtdanning: AktivitetUtdanning
@@ -269,6 +270,15 @@ export const ForlengetOmsProvider = ({ behandling, children }: Props) => {
     settRedigererAktivitet(true)
   }
 
+  const nullstillAktivitet = () => {
+    if (!kanRedigereAktivitet) return
+    settAktivitetType('')
+    settAktivitetUtdanning({ skole: '', studium: '', studererMinst50Prosent: '' })
+    settArbeidsrettetTiltak({ tiltak: '', omfang: '', aktivitetsplan: '' })
+    settPeriode({ fom: '', tom: '' })
+    settBegrunnelse('')
+  }
+
   const redigerVurdering = () => {
     if (!harTilgang || lagrer || !vilkaarsvurdering?.resultat) {
       return
@@ -302,6 +312,7 @@ export const ForlengetOmsProvider = ({ behandling, children }: Props) => {
     kanRedigereAktivitet,
     aktivitetErLaast,
     redigerAktivitet,
+    nullstillAktivitet,
     vilkaarsvurdering,
     kanGaaVidere:
       !!vilkaarsvurdering?.resultat &&

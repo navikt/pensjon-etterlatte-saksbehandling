@@ -681,6 +681,45 @@ describe('Lagre vurdering av aktivitet', () => {
     })
   })
 
+  it('nullstiller alle aktivitetssvar ved avbryt', async () => {
+    const aktivitet: ForlengetOmsAktivitet = {
+      type: 'UTDANNING',
+      skole: 'Lagret skole',
+      studium: 'Lagret studium',
+      studererMinst50Prosent: JaNei.JA,
+    }
+    store.dispatch(
+      oppdaterRevurderingInfo({
+        revurderingInfo: { type: 'FORLENGET_OMS', fom: '2027-01', tom: '2027-06' },
+        begrunnelse: undefined,
+      })
+    )
+    const post = vi.spyOn(apiClient, 'post')
+    await renderAktivitet(response(aktivitet, 'AVSLAG').vurdering)
+    expect(knapp('Avbryt')).toBeUndefined()
+
+    await redigerAktivitet()
+    const avbryt = knapp('Avbryt')
+    expect(avbryt.compareDocumentPosition(knapp('Lagre')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+
+    await act(async () => avbryt.click())
+
+    expect(post).not.toHaveBeenCalled()
+    for (const type of ['UTDANNING', 'ARBEIDSRETTET_TILTAK', 'NEI']) {
+      expect(container.querySelector<HTMLInputElement>(`input[value="${type}"]`)!.checked).toBe(false)
+    }
+    expect(container.querySelector('textarea')!.value).toBe('')
+    expect(container.querySelector('#fom')).toBeNull()
+
+    await act(async () => container.querySelector<HTMLInputElement>('input[value="UTDANNING"]')!.click())
+    for (const felt of container.querySelectorAll<HTMLInputElement>('input[type="text"]')) {
+      expect(felt.value).toBe('')
+    }
+    expect(container.querySelector<HTMLInputElement>('#fom')!.value).toBe('')
+    expect(container.querySelector<HTMLInputElement>('#tom')!.value).toBe('')
+    expect(container.querySelector<HTMLInputElement>('input[value="JA"]')!.checked).toBe(false)
+  })
+
   it('viser begrunnelse uten at aktivitetssvar er valgt', async () => {
     await renderAktivitet(null)
     const begrunnelse = container.querySelector('textarea')!

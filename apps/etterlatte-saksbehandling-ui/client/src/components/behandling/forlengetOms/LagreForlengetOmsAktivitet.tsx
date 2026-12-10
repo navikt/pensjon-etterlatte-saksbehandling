@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Alert, Box, Button, VStack } from '@navikt/ds-react'
+import { Alert, Box, Button, HStack, VStack } from '@navikt/ds-react'
 import { isPending, mapFailure } from '~shared/api/apiUtils'
 import { ApiErrorAlert } from '~ErrorBoundary'
 import { useForlengetOms } from './ForlengetOmsContext'
@@ -16,6 +16,7 @@ export const LagreForlengetOmsAktivitet = () => {
     kanRedigereAktivitet,
     aktivitetErLaast,
     redigerAktivitet,
+    nullstillAktivitet,
     lagreAktivitet,
     lagreAktivitetStatus,
     vilkaarsvurdering,
@@ -59,14 +60,27 @@ export const LagreForlengetOmsAktivitet = () => {
               Rediger
             </Button>
           ) : (
-            <Button
-              size="small"
-              onClick={validerOgLagre}
-              loading={isPending(lagreAktivitetStatus)}
-              disabled={!kanRedigereAktivitet}
-            >
-              Lagre
-            </Button>
+            <HStack gap="space-8">
+              <Button
+                variant="secondary"
+                size="small"
+                onClick={() => {
+                  nullstillAktivitet()
+                  settValideringsfeil([])
+                }}
+                disabled={!kanRedigereAktivitet}
+              >
+                Avbryt
+              </Button>
+              <Button
+                size="small"
+                onClick={validerOgLagre}
+                loading={isPending(lagreAktivitetStatus)}
+                disabled={!kanRedigereAktivitet}
+              >
+                Lagre
+              </Button>
+            </HStack>
           )}
         </Box>
       )}

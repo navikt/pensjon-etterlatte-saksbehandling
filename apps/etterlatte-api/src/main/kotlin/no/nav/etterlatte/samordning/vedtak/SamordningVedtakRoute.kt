@@ -95,7 +95,7 @@ fun Route.samordningVedtakRoute(
         install(AuthorizationPlugin) {
             accessPolicyRolesEllerAdGrupper =
                 setOf("les-oms-vedtak", "les-oms-samordning-vedtak")
-            issuers = setOf(Issuer.AZURE.issuerName)
+            issuers = setOf(Issuer.AZURE.issuerName, Issuer.TOKENX.issuerName)
         }
         install(selvbetjeningAuthorizationPlugin()) {
             validator = { fnr, borger -> borger.value == fnr.value }

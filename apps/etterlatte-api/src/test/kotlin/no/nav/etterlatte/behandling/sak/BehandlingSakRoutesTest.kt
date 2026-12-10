@@ -168,6 +168,40 @@ class BehandlingSakRoutesTest {
     }
 
     @Test
+    fun `skal gi 401 for maskinporten-token mot api-oms-person-sak`() {
+        val conff =
+            configMedRoller(ekstraIssuere = listOf(Issuer.MASKINPORTEN.issuerName))
+        val maskinportenToken =
+            mockOAuth2Server
+                .issueToken(
+                    issuerId = Issuer.MASKINPORTEN.issuerName,
+                    claims =
+                        mapOf(
+                            "consumer" to mapOf("ID" to "0192:0123456789"),
+                            "scope" to "nav:etterlatteytelser:vedtaksinformasjon.read",
+                        ),
+                ).serialize()
+        testApplication {
+            val client =
+                runServerWithConfig(applicationConfig = conff) {
+                    behandlingSakRoutes(
+                        behandlingService = behandlingService,
+                        config = conff,
+                    )
+                }
+
+            val response =
+                client.post("api/oms/person/sak") {
+                    contentType(ContentType.Application.Json)
+                    setBody(FoedselsnummerDTO(fnr).toJson())
+                    header(HttpHeaders.Authorization, "Bearer $maskinportenToken")
+                }
+            response.status shouldBe HttpStatusCode.Unauthorized
+            coVerify(exactly = 0) { behandlingService.hentSakforPerson(any()) }
+        }
+    }
+
+    @Test
     fun `Kan hente sak men sak er null og kaster da exception IkkeFunnetException men logges `() {
         val gjennySaksbehandler = UUID.randomUUID().toString()
         val conff =
@@ -250,17 +284,23 @@ class BehandlingSakRoutesTest {
         port: Int = mockOAuth2Server.config.httpServer.port(),
         issuerId: String = Issuer.AZURE.issuerName,
         gjennySaksbehandler: String? = UUID.randomUUID().toString(),
+        ekstraIssuere: List<String> = emptyList(),
     ): Config =
         ConfigFactory.parseMap(
             mapOf(
                 "no.nav.security.jwt.issuers" to
-                    listOf(
-                        mapOf(
-                            "discoveryurl" to "http://localhost:$port/$issuerId/.well-known/openid-configuration",
-                            "issuer_name" to issuerId,
-                            "accepted_audience" to CLIENT_ID,
-                        ),
-                    ),
+                    (listOf(issuerId) + ekstraIssuere).map { id ->
+                        val utsteder =
+                            mapOf(
+                                "discoveryurl" to "http://localhost:$port/$id/.well-known/openid-configuration",
+                                "issuer_name" to id,
+                            )
+                        if (id == Issuer.MASKINPORTEN.issuerName) {
+                            utsteder + ("validation.optional_claims" to "aud,nbf,sub")
+                        } else {
+                            utsteder + ("accepted_audience" to CLIENT_ID)
+                        }
+                    },
                 "roller" to
                     mapOf(
                         "gjenny-saksbehandler" to gjennySaksbehandler,

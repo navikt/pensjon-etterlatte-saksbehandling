@@ -21,8 +21,7 @@ import { ISvar } from '~shared/types/ISvar'
 import { useApiCall } from '~shared/hooks/useApiCall'
 import { useAppDispatch } from '~store/Store'
 import { oppdaterBehandlingsstatus } from '~store/reducers/BehandlingReducer'
-import { IBehandlingStatus, IBehandlingsType } from '~shared/types/IDetaljertBehandling'
-import { SakType } from '~shared/types/sak'
+import { IBehandlingStatus, IBehandlingsType, IDetaljertBehandling } from '~shared/types/IDetaljertBehandling'
 import { isPending } from '~shared/api/apiUtils'
 import { OppdatertGrunnlagAlert } from '~components/behandling/trygdetid/Grunnlagopplysninger'
 import { formaterSakstype } from '~utils/formatering/formatering'
@@ -30,30 +29,18 @@ import { NesteOgTilbake } from '~components/behandling/handlinger/NesteOgTilbake
 import { Revurderingaarsak } from '~shared/types/Revurderingaarsak'
 
 type Props = {
-  virkningstidspunktDato: string | undefined
-  sakstype: SakType
+  behandling: IDetaljertBehandling
   vilkaarsvurdering: IVilkaarsvurdering
   oppdaterVilkaar: (vilkaarsvurdering: IVilkaarsvurdering) => void
   behandlingId: string
   redigerbar: boolean
-  behandlingstype: IBehandlingsType
   redigerTotalvurdering: boolean
   setRedigerTotalvurdering: Dispatch<SetStateAction<boolean>>
-  revurderingsaarsak: Revurderingaarsak | null
 }
 
 export const Resultat = (props: Props) => {
-  const {
-    virkningstidspunktDato,
-    sakstype,
-    vilkaarsvurdering,
-    oppdaterVilkaar,
-    behandlingId,
-    redigerbar,
-    behandlingstype,
-    setRedigerTotalvurdering,
-    revurderingsaarsak,
-  } = props
+  const { behandling, vilkaarsvurdering, oppdaterVilkaar, behandlingId, redigerbar, setRedigerTotalvurdering } = props
+  const { sakType: sakstype, behandlingType: behandlingstype, revurderingsaarsak } = behandling
   const [svar, setSvar] = useState<ISvar>()
   const [radioError, setRadioError] = useState<string>()
   const [kommentar, setKommentar] = useState<string>('')
@@ -101,12 +88,9 @@ export const Resultat = (props: Props) => {
 
   const status = vilkaarsvurdering?.resultat?.utfall == VilkaarsvurderingResultat.OPPFYLT ? 'success' : 'error'
   const vurdertVirkningstidspunkt = vilkaarsvurdering.virkningstidspunkt
-  const manglerVirkningstidspunkt = manglerPaakrevdVirkningstidspunkt(
-    { sakType: sakstype, behandlingType: behandlingstype, revurderingsaarsak },
-    vilkaarsvurdering
-  )
+  const manglerVirkningstidspunkt = manglerPaakrevdVirkningstidspunkt(behandling, vilkaarsvurdering)
   const virkningstidspunktErEndret =
-    !manglerVirkningstidspunkt && !virkningstidspunktSamsvarer(vilkaarsvurdering, virkningstidspunktDato)
+    !manglerVirkningstidspunkt && !virkningstidspunktSamsvarer(vilkaarsvurdering, behandling.virkningstidspunkt?.dato)
   const erRevurdering = behandlingstype === IBehandlingsType.REVURDERING
   const nySoeknad = revurderingsaarsak === Revurderingaarsak.NY_SOEKNAD
 

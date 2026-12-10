@@ -59,13 +59,13 @@ export function behandlingGjelderBarnepensjonPaaNyttRegelverk(behandling: IDetal
 
 // Speiler backend: kun forlenget OMS kan mangle virkningstidspunkt, og bare frem til utfallet er lagret.
 export const manglerPaakrevdVirkningstidspunkt = (
-  behandling: Pick<IDetaljertBehandling, 'sakType' | 'behandlingType' | 'revurderingsaarsak'>,
-  vilkaarsvurdering: Pick<IVilkaarsvurdering, 'virkningstidspunkt' | 'resultat'>
+  behandling: IDetaljertBehandling,
+  vilkaarsvurdering: IVilkaarsvurdering
 ): boolean =>
   !vilkaarsvurdering.virkningstidspunkt && (!kanMangleVirkningstidspunkt(behandling) || !!vilkaarsvurdering.resultat)
 
 export const virkningstidspunktSamsvarer = (
-  vilkaarsvurdering: Pick<IVilkaarsvurdering, 'virkningstidspunkt'>,
+  vilkaarsvurdering: IVilkaarsvurdering,
   virkningstidspunktDato: string | null | undefined
 ): boolean => vilkaarsvurdering.virkningstidspunkt === (virkningstidspunktDato ?? null)
 

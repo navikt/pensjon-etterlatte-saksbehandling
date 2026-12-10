@@ -162,19 +162,24 @@ describe('OMSTILLINGSSTOENAD: utfylt søknad er gyldig', () => {
 })
 
 describe('Virkningstidspunkt kan bare mangle for forlenget OMS', () => {
-  type Behandlingsart = Pick<IDetaljertBehandling, 'sakType' | 'behandlingType' | 'revurderingsaarsak'>
-
   it('kun revurdering av omstillingsstønad med årsak forlenget OMS kan mangle virkningstidspunkt', () => {
-    const alleBehandlinger = Object.values(SakType).flatMap((sakType): Behandlingsart[] => [
-      { sakType, behandlingType: IBehandlingsType.FØRSTEGANGSBEHANDLING, revurderingsaarsak: null },
-      ...Object.values(Revurderingaarsak).map((revurderingsaarsak) => ({
-        sakType,
-        behandlingType: IBehandlingsType.REVURDERING,
-        revurderingsaarsak,
-      })),
-    ])
+    const alleBehandlinger = Object.values(SakType).flatMap((sakType): IDetaljertBehandling[] => {
+      const behandling = opprettBehandling(sakType, null, null, null)
+      return [
+        behandling,
+        ...Object.values(Revurderingaarsak).map((revurderingsaarsak) => ({
+          ...behandling,
+          behandlingType: IBehandlingsType.REVURDERING,
+          revurderingsaarsak,
+        })),
+      ]
+    })
 
-    expect(alleBehandlinger.filter(kanMangleVirkningstidspunkt)).toEqual([
+    expect(
+      alleBehandlinger
+        .filter(kanMangleVirkningstidspunkt)
+        .map(({ sakType, behandlingType, revurderingsaarsak }) => ({ sakType, behandlingType, revurderingsaarsak }))
+    ).toEqual([
       {
         sakType: SakType.OMSTILLINGSSTOENAD,
         behandlingType: IBehandlingsType.REVURDERING,

@@ -95,18 +95,19 @@ describe('Tester hjelpefunksjoner for vilkårsvurdering', () => {
   })
 })
 
-type Behandlingsart = Pick<IDetaljertBehandling, 'sakType' | 'behandlingType' | 'revurderingsaarsak'>
-
-const behandlingsart = (sakType: SakType, revurderingsaarsak: Revurderingaarsak | null): Behandlingsart => ({
-  sakType,
-  behandlingType: revurderingsaarsak ? IBehandlingsType.REVURDERING : IBehandlingsType.FØRSTEGANGSBEHANDLING,
-  revurderingsaarsak,
-})
+const behandlingsart = (sakType: SakType, revurderingsaarsak: Revurderingaarsak | null): IDetaljertBehandling =>
+  ({
+    sakType,
+    behandlingType: revurderingsaarsak ? IBehandlingsType.REVURDERING : IBehandlingsType.FØRSTEGANGSBEHANDLING,
+    revurderingsaarsak,
+  }) as IDetaljertBehandling
 
 const vilkaarsvurderingMed = (
   virkningstidspunkt: string | null,
   utfall?: VilkaarsvurderingResultat
-): Pick<IVilkaarsvurdering, 'virkningstidspunkt' | 'resultat'> => ({
+): IVilkaarsvurdering => ({
+  vilkaar: [],
+  isYrkesskade: false,
   virkningstidspunkt,
   resultat: utfall ? { utfall, saksbehandler: 'Z123456', tidspunkt: new Date('2026-11-16T12:00:00Z') } : undefined,
 })

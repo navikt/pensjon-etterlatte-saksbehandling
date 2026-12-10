@@ -70,17 +70,16 @@ spec:
           - name: beregning
             envVarPrefix: DB
         flags:
-#          - TODO: Skrur disse på igjen etter migrering av etterlatte-beregning inn i etterlatte-behandling sin database. Dette skrus på igjen når migreringen er ferdig.
-#          - name: max_connections
-#            value: "100"
-#          - name: cloudsql.enable_pgaudit
-#            value: "true"
-#          - name: pgaudit.log
-#            value: 'write,ddl,role'
-#          - name: pgaudit.log_parameter
-#            value: "on"
-#          - name: pgaudit.log_relation
-#            value: "on"
+          - name: max_connections
+            value: "100"
+          - name: cloudsql.enable_pgaudit
+            value: "true"
+          - name: pgaudit.log
+            value: 'write,ddl,role'
+          - name: pgaudit.log_parameter
+            value: "on"
+          - name: pgaudit.log_relation
+            value: "on"
   env:
     - name: BRUK_INTERN_BEREGNING
       value: "true"

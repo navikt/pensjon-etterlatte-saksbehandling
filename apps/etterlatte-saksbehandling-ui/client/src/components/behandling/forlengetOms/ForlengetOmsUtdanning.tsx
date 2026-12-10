@@ -9,7 +9,7 @@ export const ForlengetOmsUtdanning = () => {
 
   return (
     <>
-      <VStack paddingInline="space-64 space-32" paddingBlock="space-24 space-0" gap="space-24">
+      <VStack gap="space-24">
         <VStack gap="space-16" maxWidth="30rem">
           <TextField
             label="Hvilken skole skal bruker studere ved?"

@@ -10,7 +10,7 @@ export const ForlengetOmsArbeidsrettetTiltak = () => {
 
   return (
     <>
-      <VStack paddingInline="space-64 space-32" paddingBlock="space-24 space-0" gap="space-24">
+      <VStack gap="space-24">
         <VStack gap="space-16" maxWidth="30rem">
           <TextField
             label="Hvilket tiltak deltar bruker i?"

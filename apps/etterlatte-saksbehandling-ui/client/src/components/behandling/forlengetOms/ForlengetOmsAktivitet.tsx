@@ -1,4 +1,4 @@
-import { BodyShort, Box, Heading, HGrid, Label, Radio, RadioGroup, VStack } from '@navikt/ds-react'
+import { BodyShort, Box, Heading, HGrid, Label, Radio, RadioGroup, Textarea, VStack } from '@navikt/ds-react'
 import { addMonths, addYears } from 'date-fns'
 import { IBehandlingReducer } from '~store/reducers/BehandlingReducer'
 import { formaterDato } from '~utils/formatering/dato'
@@ -15,7 +15,7 @@ export const ForlengetOmsAktivitet = ({ behandling }: { behandling: IBehandlingR
 )
 
 const ForlengetOmsAktivitetInnhold = () => {
-  const { aktivitetType, settAktivitetType, kanRedigere } = useForlengetOms()
+  const { aktivitetType, settAktivitetType, begrunnelse, settBegrunnelse, kanRedigere } = useForlengetOms()
   const avdoede = usePersonopplysningerOmsAvdoede()
   const doedsdato = avdoede?.opplysning.doedsdato
   const viktigeDatoer = [
@@ -32,33 +32,48 @@ const ForlengetOmsAktivitetInnhold = () => {
         </Heading>
       </Box>
       <VStack paddingInline="space-64 space-32" paddingBlock="space-16" gap="space-24">
-        <VStack gap="space-16">
-          <Label as="p">Viktige datoer</Label>
-          <HGrid columns={4} gap="space-24">
-            {viktigeDatoer.map(({ tittel, dato }) => (
-              <VStack key={tittel} gap="space-8">
-                <Label as="p">{tittel}</Label>
-                <BodyShort>{dato ? formaterDato(dato) : 'Ukjent dato'}</BodyShort>
-              </VStack>
-            ))}
-          </HGrid>
-        </VStack>
-        <VStack gap="space-16">
-          <RadioGroup
-            legend="Tar bruker utdanning eller deltar i arbeidsrettet tiltak?"
-            value={aktivitetType}
-            onChange={settAktivitetType}
-            disabled={!kanRedigere}
-          >
-            <Radio value="UTDANNING">Ja, bruker tar utdanning</Radio>
-            <Radio value="ARBEIDSRETTET_TILTAK">Ja, bruker deltar i arbeidsrettet tiltak</Radio>
-            <Radio value="NEI">Nei</Radio>
-          </RadioGroup>
-        </VStack>
+        <Box background="neutral-soft" borderRadius="12" padding="space-16">
+          <VStack gap="space-16">
+            <Label as="p">Viktige datoer</Label>
+            <HGrid columns={4} gap="space-24">
+              {viktigeDatoer.map(({ tittel, dato }) => (
+                <VStack key={tittel} gap="space-8">
+                  <Label as="p">{tittel}</Label>
+                  <BodyShort>{dato ? formaterDato(dato) : 'Ukjent dato'}</BodyShort>
+                </VStack>
+              ))}
+            </HGrid>
+          </VStack>
+        </Box>
+        <Box background="neutral-soft" borderRadius="12" padding="space-16">
+          <VStack gap="space-24">
+            <Label as="p">Vurdering av forlengelse av omstillingsstønad</Label>
+            <RadioGroup
+              legend="Tar bruker utdanning eller deltar i arbeidsrettet tiltak?"
+              description="Gjelder både hvis bruker tar eller skal ta utdanning, eller deltar eller skal delta i arbeidsrettet tiltak."
+              value={aktivitetType}
+              onChange={settAktivitetType}
+              disabled={!kanRedigere}
+            >
+              <Radio value="UTDANNING">Ja, bruker tar utdanning</Radio>
+              <Radio value="ARBEIDSRETTET_TILTAK">Ja, bruker deltar i arbeidsrettet tiltak</Radio>
+              <Radio value="NEI">Nei</Radio>
+            </RadioGroup>
+            {aktivitetType === 'UTDANNING' && <ForlengetOmsUtdanning />}
+            {aktivitetType === 'ARBEIDSRETTET_TILTAK' && <ForlengetOmsArbeidsrettetTiltak />}
+            <VStack maxWidth="30rem">
+              <Textarea
+                label="Begrunnelse"
+                value={begrunnelse}
+                onChange={(event) => settBegrunnelse(event.target.value)}
+                minRows={6}
+                readOnly={!kanRedigere}
+              />
+            </VStack>
+          </VStack>
+        </Box>
+        <ResultatForlengetOms />
       </VStack>
-      {aktivitetType === 'UTDANNING' && <ForlengetOmsUtdanning />}
-      {aktivitetType === 'ARBEIDSRETTET_TILTAK' && <ForlengetOmsArbeidsrettetTiltak />}
-      <ResultatForlengetOms />
     </>
   )
 }

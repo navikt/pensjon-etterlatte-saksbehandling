@@ -171,6 +171,10 @@ describe('Lagre vurdering av aktivitet', () => {
     await act(async () => knapp('Lagre').click())
   }
 
+  async function redigerAktivitet() {
+    await act(async () => knapp('Rediger').click())
+  }
+
   async function velgOgLagre(utfall: ForlengetOmsUtfall) {
     const radio = container.querySelector<HTMLInputElement>(`input[value="${utfall}"]`)!
     await act(async () => radio.click())
@@ -285,6 +289,8 @@ describe('Lagre vurdering av aktivitet', () => {
         data: { ...response(aktivitet, 'INNVILGELSE'), periode },
       })
     await renderAktivitet({ ...response(aktivitet, 'INNVILGELSE').vurdering, utfall: null })
+    expect(container.querySelector('#fom')).toBeNull()
+    await redigerAktivitet()
     const fra = container.querySelector<HTMLInputElement>('#fom')!
     expect(fra.value).toBe('januar 2027')
     for (const [felt, verdi] of [
@@ -311,6 +317,10 @@ describe('Lagre vurdering av aktivitet', () => {
     expect(store.getState().behandlingReducer.behandling?.virkningstidspunkt?.dato).toBe('2027-03-01')
     expect(store.getState().behandlingReducer.behandling?.revurderinginfo?.revurderingInfo).toEqual(periode)
     expect(store.getState().behandlingReducer.behandling?.status).toBe(IBehandlingStatus.OPPRETTET)
+    expect(container.querySelector<HTMLTextAreaElement>('textarea')!.readOnly).toBe(true)
+    expect(container.querySelector<HTMLInputElement>('input[value="ARBEIDSRETTET_TILTAK"]')!.disabled).toBe(true)
+    expect(knapp('Rediger')).toBeDefined()
+    expect(knapp('Lagre')).toBeUndefined()
 
     await velgOgLagre('INNVILGELSE')
 
@@ -421,6 +431,7 @@ describe('Lagre vurdering av aktivitet', () => {
   it('lagrer ikke utfall foer vurderingen av aktivitet er lagret uten endringer', async () => {
     const post = vi.spyOn(apiClient, 'post')
     await renderAktivitet(response({ type: 'NEI' }, 'AVSLAG').vurdering)
+    await redigerAktivitet()
     await skriv(container.querySelector('textarea')!, 'Ulagret begrunnelse')
 
     await velgOgLagre('AVSLAG')
@@ -499,16 +510,21 @@ describe('Lagre vurdering av aktivitet', () => {
 
     expect(slett).toHaveBeenCalledTimes(2)
     expect(begrunnelse.value).toBe('Begrunnelse')
-    expect(begrunnelse.readOnly).toBe(false)
+    expect(begrunnelse.readOnly).toBe(true)
     expect(container.querySelector<HTMLInputElement>('input[value="AVSLAG"]')?.checked).toBe(true)
+    expect(container.querySelector<HTMLInputElement>('input[value="AVSLAG"]')?.disabled).toBe(false)
     expect(store.getState().behandlingReducer.behandling?.status).toBe(IBehandlingStatus.OPPRETTET)
+
+    await redigerAktivitet()
+
+    expect(begrunnelse.readOnly).toBe(false)
   })
 
   it.each<ForlengetOmsAktivitet>([
     { type: 'NEI' },
     { type: 'UTDANNING', skole: 'Skole', studium: 'Studium', studererMinst50Prosent: JaNei.JA },
     { type: 'ARBEIDSRETTET_TILTAK', tiltak: 'Tiltak', omfang: 'DELTID', aktivitetsplan: JaNei.NEI },
-  ])('laaser aktivitetssvar under lagring og aapner dem etter feil: $type', async (aktivitet) => {
+  ])('holder lagret aktivitet laast og aapner utfall etter feil: $type', async (aktivitet) => {
     let fullfoer!: (error: ApiError) => void
     const post = vi.spyOn(apiClient, 'post').mockImplementationOnce(
       () =>
@@ -533,11 +549,11 @@ describe('Lagre vurdering av aktivitet', () => {
       fullfoer({ ok: false, status: 400, detail: 'Kunne ikke lagre' })
     })
 
-    expect(aktivitetsvalg.disabled).toBe(false)
-    expect(begrunnelse.readOnly).toBe(false)
+    expect(aktivitetsvalg.disabled).toBe(true)
+    expect(begrunnelse.readOnly).toBe(true)
     expect(container.querySelector<HTMLInputElement>('input[value="AVSLAG"]')?.disabled).toBe(false)
     for (const felt of container.querySelectorAll<HTMLInputElement>('input[type="text"]')) {
-      expect(felt.readOnly).toBe(false)
+      expect(felt.readOnly).toBe(true)
     }
     expect(container.textContent).toContain('Kunne ikke lagre')
     expect(store.getState().behandlingReducer.behandling?.status).toBe(IBehandlingStatus.OPPRETTET)
@@ -588,6 +604,7 @@ describe('Lagre vurdering av aktivitet', () => {
         'AVSLAG'
       ).vurdering
     )
+    await redigerAktivitet()
     const tiltak = container.querySelector<HTMLInputElement>('input[type="text"]')!
     const begrunnelse = container.querySelector('textarea')!
     expect(tiltak.value).toBe('Lagret tiltak')
@@ -635,6 +652,7 @@ describe('Lagre vurdering av aktivitet', () => {
         'AVSLAG'
       ).vurdering
     )
+    await redigerAktivitet()
     const [skole, studium] = container.querySelectorAll<HTMLInputElement>('input[type="text"]')
     for (const [felt, verdi] of [
       [skole, aktivitet.skole],
@@ -715,6 +733,7 @@ describe('Lagre vurdering av aktivitet', () => {
       studererMinst50Prosent: JaNei.JA,
     }
     await renderAktivitet(response(aktivitet, 'AVSLAG').vurdering)
+    await redigerAktivitet()
     const skole = container.querySelector<HTMLInputElement>('input[type="text"]')!
     const begrunnelse = container.querySelector('textarea')!
     await act(async () => {
@@ -774,6 +793,7 @@ describe('Lagre vurdering av aktivitet', () => {
       })
     )
     await renderAktivitet({ ...response(aktivitet, 'INNVILGELSE').vurdering, utfall: null })
+    await redigerAktivitet()
 
     const fra = container.querySelector<HTMLInputElement>('#fom')!
     expect(fra.readOnly).toBe(false)
@@ -799,6 +819,7 @@ describe('Lagre vurdering av aktivitet', () => {
     )
     const post = vi.spyOn(apiClient, 'post')
     await renderAktivitet(response(aktivitet, 'INNVILGELSE').vurdering)
+    await redigerAktivitet()
     const maaned = container.querySelector<HTMLInputElement>(`#${felt}`)!
     await act(async () => {
       Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(maaned, verdi)
@@ -884,6 +905,7 @@ describe('Lagre vurdering av aktivitet', () => {
     }
     const post = vi.spyOn(apiClient, 'post')
     await renderAktivitet(response(aktivitet, 'AVSLAG').vurdering)
+    await redigerAktivitet()
     const lagre = Array.from(container.querySelectorAll('button')).find((button) => button.textContent === 'Lagre')!
     expect(lagre.disabled).toBe(false)
 
@@ -900,6 +922,7 @@ describe('Lagre vurdering av aktivitet', () => {
   ])('viser valideringsfeil uten aa deaktivere lagre ved manglende begrunnelse: $type', async (aktivitet) => {
     const post = vi.spyOn(apiClient, 'post')
     await renderAktivitet({ ...response(aktivitet, 'AVSLAG').vurdering, begrunnelse: ' ' })
+    await redigerAktivitet()
     const lagre = Array.from(container.querySelectorAll('button')).find((button) => button.textContent === 'Lagre')!
     expect(lagre.disabled).toBe(false)
     await lagreAktivitet()

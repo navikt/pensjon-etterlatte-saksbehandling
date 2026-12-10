@@ -69,6 +69,9 @@ interface ForlengetOmsContextValue {
   redigerStatus: Result<IVilkaarsvurdering>
   harTilgang: boolean
   kanRedigere: boolean
+  kanRedigereAktivitet: boolean
+  aktivitetErLaast: boolean
+  redigerAktivitet: () => void
   vilkaarsvurdering: IVilkaarsvurdering | undefined
   kanGaaVidere: boolean
   aktivitetUtdanning: AktivitetUtdanning
@@ -164,6 +167,7 @@ export const ForlengetOmsProvider = ({ behandling, children }: Props) => {
   })
   const [begrunnelse, settBegrunnelse] = useState('')
   const [utfall, settUtfall] = useState<ForlengetOmsUtfall | ''>('')
+  const [redigererAktivitet, settRedigererAktivitet] = useState(false)
   const [lagreAktivitetStatus, lagreAktivitetKall] = useApiCall(lagreForlengetOmsAktivitet)
   const [lagreUtfallStatus, lagreUtfallKall] = useApiCall(lagreForlengetOmsUtfall)
   const [redigerStatus, rediger] = useApiCall(slettTotalVurdering)
@@ -208,6 +212,8 @@ export const ForlengetOmsProvider = ({ behandling, children }: Props) => {
   const aktivitet = tilAktivitet(aktivitetType, aktivitetUtdanning, arbeidsrettetTiltak)
   const tilDato = aktivitetType === 'NEI' ? '' : periode.tom
   const lagretAktivitet = isSuccess(hentAktivitetOgUtfallStatus) ? hentAktivitetOgUtfallStatus.data : null
+  const aktivitetErLaast = !!vilkaarsvurdering?.resultat || (!!lagretAktivitet && !redigererAktivitet)
+  const kanRedigereAktivitet = kanRedigere && !aktivitetErLaast
   const harUlagredeEndringer =
     !lagretAktivitet ||
     !aktivitet ||
@@ -225,7 +231,7 @@ export const ForlengetOmsProvider = ({ behandling, children }: Props) => {
   }
 
   const lagreAktivitet = () => {
-    if (!kanRedigere || !aktivitet || !periode.fom) return
+    if (!kanRedigereAktivitet || !aktivitet || !periode.fom) return
     lagreAktivitetKall(
       {
         behandlingId: behandling.id,
@@ -236,6 +242,7 @@ export const ForlengetOmsProvider = ({ behandling, children }: Props) => {
       },
       (lagret) => {
         settHentAktivitetOgUtfallStatus({ status: 'success', data: lagret.vurdering })
+        settRedigererAktivitet(false)
         dispatch(oppdaterVirkningstidspunkt(lagret.virkningstidspunkt))
         dispatch(
           oppdaterRevurderingInfo(lagret.periode ? { revurderingInfo: lagret.periode, begrunnelse: undefined } : null)
@@ -255,6 +262,11 @@ export const ForlengetOmsProvider = ({ behandling, children }: Props) => {
       )
       dispatch(oppdaterBehandlingsstatus(IBehandlingStatus.VILKAARSVURDERT))
     })
+  }
+
+  const redigerAktivitet = () => {
+    if (!kanRedigere) return
+    settRedigererAktivitet(true)
   }
 
   const redigerVurdering = () => {
@@ -287,6 +299,9 @@ export const ForlengetOmsProvider = ({ behandling, children }: Props) => {
     redigerStatus,
     harTilgang,
     kanRedigere,
+    kanRedigereAktivitet,
+    aktivitetErLaast,
+    redigerAktivitet,
     vilkaarsvurdering,
     kanGaaVidere:
       !!vilkaarsvurdering?.resultat &&

@@ -13,6 +13,9 @@ export const LagreForlengetOmsAktivitet = () => {
     begrunnelse,
     harTilgang,
     kanRedigere,
+    kanRedigereAktivitet,
+    aktivitetErLaast,
+    redigerAktivitet,
     lagreAktivitet,
     lagreAktivitetStatus,
     vilkaarsvurdering,
@@ -20,7 +23,7 @@ export const LagreForlengetOmsAktivitet = () => {
   const [valideringsfeil, settValideringsfeil] = useState<string[]>([])
 
   const validerOgLagre = () => {
-    if (!kanRedigere) return
+    if (!kanRedigereAktivitet) return
     const feil: string[] = []
     if (!aktivitetType) {
       feil.push('Velg om bruker tar utdanning eller deltar i arbeidsrettet tiltak.')
@@ -51,14 +54,20 @@ export const LagreForlengetOmsAktivitet = () => {
     <VStack gap="space-16" maxWidth="30rem">
       {harTilgang && !vilkaarsvurdering?.resultat && (
         <Box>
-          <Button
-            size="small"
-            onClick={validerOgLagre}
-            loading={isPending(lagreAktivitetStatus)}
-            disabled={!kanRedigere}
-          >
-            Lagre
-          </Button>
+          {aktivitetErLaast ? (
+            <Button variant="secondary" size="small" onClick={redigerAktivitet} disabled={!kanRedigere}>
+              Rediger
+            </Button>
+          ) : (
+            <Button
+              size="small"
+              onClick={validerOgLagre}
+              loading={isPending(lagreAktivitetStatus)}
+              disabled={!kanRedigereAktivitet}
+            >
+              Lagre
+            </Button>
+          )}
         </Box>
       )}
       {valideringsfeil.length > 0 && (

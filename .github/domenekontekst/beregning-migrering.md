@@ -25,16 +25,24 @@ Endringene i `OppgaveIntern` og `VilkaarType` kommer fra delte modellbiblioteker
 Ingen nye database-/Flyway-endringer i beregningsappen.
 Sikrere CRUD-skriving er merget i [#9083](https://github.com/navikt/pensjon-etterlatte-saksbehandling/pull/9083), ikke lenger en arbeidsgren.
 Se [avstemmingshistorikken](beregning-migrering-historikk.md#1-desember) for kontrollert endringssett og bevisste forskjeller.
-Kjørende miljøer og Unleash er ikke kontrollert.
+Kildehistorikken ble kontrollert på nytt 10. desember mot `origin/main` på `e7afabd52`.
+[#9150](https://github.com/navikt/pensjon-etterlatte-saksbehandling/pull/9150) gir
+migreringsrollen lesetilgang i beregning (V73) og skrivetilgang i behandling (V366).
+Ingen endringer i beregningstabellene, spørringene, reglene eller CRUD-kontrakten krever overføring.
+De øvrige kildeendringene gjelder manifestene og delte biblioteker. Unleash er ikke kontrollert.
 
-Dev-manifestene i denne arbeidsgrenen konfigurerer BFF, behandling og øvrige konsumenter til å bruke beregningsmodulen i behandling.
+I `dev-gcp` var behandling og alle fem konsumenter deployet med `BRUK_INTERN_BEREGNING=true`
+før databasebyttet. Dataflyttingen i preprod er meldt ferdig. Dev-manifestene bytter til
+lokal lagring og skalerer den frittstående beregningsappen til null. De to deploy-jobbene
+kan gå parallelt. Hold beregningsflytene i preprod på pause under byttet, og kontroller
+lokal lesing og skriving etter utrulling. Manifestene dokumenterer ikke at dette er gjort.
 Prod-manifestene konfigurerer CRUD-rutene i beregning og intern beregning i behandling med `BRUK_INTERN_BEREGNING=true`.
 Prod-manifestene for UI-BFF, beregning-kafka, brev-api og statistikk konfigurerer også `BRUK_INTERN_BEREGNING=true`.
 Egen database beholder `false` i prod. CRUD-aktiveringen i beregning er merget i #9138 og behandling sin
 aktivering i #9139. Begge må være ferdig deployet før konsumentendringen merges.
 Testdata-behandler har ingen prod-deployment og beholder eksisterende dev-konfigurasjon.
 Endringene får virkning ved deployment; manifestverdiene dokumenterer ikke aktivering i et kjørende miljø.
-Databasen `beregning` er autoritativ. `sakogbehandlinger` har kopiert tabellstruktur, men ingen av de dokumenterte stegene flytter produksjonsdata.
+I prod er databasen `beregning` fortsatt autoritativ. Produksjonsdataene er ikke flyttet.
 
 ### Oppstartsbrytere
 
@@ -49,7 +57,7 @@ Alle verdier under kommer fra manifestene, ikke fra et kjørende miljø.
 | Statistikk         | `BRUK_INTERN_BEREGNING`            | `true`  | `true`        | Henter beregning og ferdig avkorting fra behandling                           |
 | Testdata-behandler | `BRUK_INTERN_BEREGNING`            | `true`  | Ikke deployet | Bruker behandling for beregning, grunnlag og avkorting                        |
 | Behandling         | `BRUK_INTERN_BEREGNING`            | `true`  | `true`        | Aktiverer modulen, rutene under `/api/beregning` og intern `BeregningKlient`  |
-| Behandling         | `BRUK_EGEN_DATABASE_FOR_BEREGNING` | `false` | `false`       | Velger lokal JDBC for alle seks repositories; `false` velger CRUD i beregning |
+| Behandling         | `BRUK_EGEN_DATABASE_FOR_BEREGNING` | `true`  | `false`       | Velger lokal JDBC for alle seks repositories; `false` velger CRUD i beregning |
 
 Dette er miljøvariabler, ikke Unleash-toggles. De leses ved oppstart og krever deployment/omstart. Samme navn i ulike apper er separate brytere.
 Begge behandling-bryterne har standardverdi `false`. Prod-manifestet for behandling aktiverer intern beregning via CRUD,

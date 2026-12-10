@@ -37,8 +37,8 @@ spec:
     scalingStrategy:
       cpu:
         thresholdPercentage: 90
-    max: 0 #2
-    min: 0 #1
+    max: 2 #2
+    min: 1 #1
   azure:
     application:
       enabled: true

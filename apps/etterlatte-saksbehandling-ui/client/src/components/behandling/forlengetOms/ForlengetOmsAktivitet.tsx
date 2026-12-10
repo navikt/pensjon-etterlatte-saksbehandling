@@ -47,6 +47,7 @@ const ForlengetOmsAktivitetInnhold = () => {
         </Box>
         <Box background="neutral-soft" borderRadius="12" padding="space-16">
           <VStack gap="space-24">
+            <Label as="p">Vurdering av forlengelse av omstillingsstønad</Label>
             <RadioGroup
               legend="Tar bruker utdanning eller deltar i arbeidsrettet tiltak?"
               value={aktivitetType}

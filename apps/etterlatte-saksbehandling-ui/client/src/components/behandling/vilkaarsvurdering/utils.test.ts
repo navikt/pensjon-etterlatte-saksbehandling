@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { IVilkaarsvurdering } from '~shared/api/vilkaarsvurdering'
-import { vilkaarsvurderingErPaaNyttRegelverk } from '~components/behandling/vilkaarsvurdering/utils'
+import { IVilkaarsvurdering, VilkaarsvurderingResultat } from '~shared/api/vilkaarsvurdering'
+import {
+  manglerPaakrevdVirkningstidspunkt,
+  vilkaarsvurderingErPaaNyttRegelverk,
+} from '~components/behandling/vilkaarsvurdering/utils'
+import { IBehandlingsType, IDetaljertBehandling } from '~shared/types/IDetaljertBehandling'
+import { Revurderingaarsak } from '~shared/types/Revurderingaarsak'
+import { SakType } from '~shared/types/sak'
 // @vitest-environment jsdom
 
 describe('Tester hjelpefunksjoner for vilkårsvurdering', () => {
@@ -86,5 +92,51 @@ describe('Tester hjelpefunksjoner for vilkårsvurdering', () => {
     }
 
     expect(vilkaarsvurderingErPaaNyttRegelverk(omsVilkaarsvurdering)).toBeFalsy()
+  })
+})
+
+const behandlingsart = (sakType: SakType, revurderingsaarsak: Revurderingaarsak | null): IDetaljertBehandling =>
+  ({
+    sakType,
+    behandlingType: revurderingsaarsak ? IBehandlingsType.REVURDERING : IBehandlingsType.FØRSTEGANGSBEHANDLING,
+    revurderingsaarsak,
+  }) as IDetaljertBehandling
+
+const vilkaarsvurderingMed = (
+  virkningstidspunkt: string | null,
+  utfall?: VilkaarsvurderingResultat
+): IVilkaarsvurdering => ({
+  vilkaar: [],
+  isYrkesskade: false,
+  virkningstidspunkt,
+  resultat: utfall ? { utfall, saksbehandler: 'Z123456', tidspunkt: new Date('2026-11-16T12:00:00Z') } : undefined,
+})
+
+describe('Påkrevd virkningstidspunkt i vilkårsvurderingen', () => {
+  const forlengetOms = behandlingsart(SakType.OMSTILLINGSSTOENAD, Revurderingaarsak.FORLENGET_OMS)
+
+  it.each([
+    { virkningstidspunkt: null, utfall: undefined, mangler: false },
+    { virkningstidspunkt: null, utfall: VilkaarsvurderingResultat.IKKE_OPPFYLT, mangler: true },
+    { virkningstidspunkt: null, utfall: VilkaarsvurderingResultat.OPPFYLT, mangler: true },
+    { virkningstidspunkt: '2027-01-01', utfall: VilkaarsvurderingResultat.IKKE_OPPFYLT, mangler: false },
+    { virkningstidspunkt: '2027-01-01', utfall: VilkaarsvurderingResultat.OPPFYLT, mangler: false },
+  ])('forlenget OMS krever virkningstidspunkt når utfall er satt: %j', ({ virkningstidspunkt, utfall, mangler }) => {
+    const vilkaarsvurdering = vilkaarsvurderingMed(virkningstidspunkt, utfall)
+
+    expect(manglerPaakrevdVirkningstidspunkt(forlengetOms, vilkaarsvurdering)).toBe(mangler)
+  })
+
+  it.each([
+    behandlingsart(SakType.BARNEPENSJON, null),
+    behandlingsart(SakType.OMSTILLINGSSTOENAD, null),
+    behandlingsart(SakType.BARNEPENSJON, Revurderingaarsak.FORLENGET_OMS),
+    behandlingsart(SakType.OMSTILLINGSSTOENAD, Revurderingaarsak.ETTEROPPGJOER),
+    behandlingsart(SakType.OMSTILLINGSSTOENAD, Revurderingaarsak.ANNEN),
+  ])('$sakType $behandlingType $revurderingsaarsak krever virkningstidspunkt uansett utfall', (behandling) => {
+    for (const utfall of [undefined, VilkaarsvurderingResultat.IKKE_OPPFYLT, VilkaarsvurderingResultat.OPPFYLT]) {
+      expect(manglerPaakrevdVirkningstidspunkt(behandling, vilkaarsvurderingMed(null, utfall))).toBe(true)
+      expect(manglerPaakrevdVirkningstidspunkt(behandling, vilkaarsvurderingMed('2027-01-01', utfall))).toBe(false)
+    }
   })
 })

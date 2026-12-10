@@ -2,6 +2,7 @@ package no.nav.etterlatte.behandling.domain
 
 import no.nav.etterlatte.behandling.ViderefoertOpphoer
 import no.nav.etterlatte.behandling.revurdering.RevurderingInfoMedBegrunnelse
+import no.nav.etterlatte.behandling.revurdering.kanMangleVirkningstidspunkt
 import no.nav.etterlatte.libs.common.Vedtaksloesning
 import no.nav.etterlatte.libs.common.behandling.BehandlingOpprinnelse
 import no.nav.etterlatte.libs.common.behandling.BehandlingStatus
@@ -100,7 +101,9 @@ data class ManuellRevurdering(
     override fun tilOpprettet() = hvisRedigerbar { endreTilStatus(BehandlingStatus.OPPRETTET) }
 
     override fun tilVilkaarsvurdert(): Revurdering {
-        if (!erFyltUt()) {
+        // Forlenget OMS kan vilkårsvurderes uten virkningstidspunkt.
+        // VilkaarsvurderingService krever det når utfallet lagres.
+        if (!erFyltUt() && !kanMangleVirkningstidspunkt()) {
             throw TilstandException.IkkeFyltUt(
                 "Behandling ($id) må ha satt virkningstidspunkt " +
                     "for å settes til vilkårsvurdert",

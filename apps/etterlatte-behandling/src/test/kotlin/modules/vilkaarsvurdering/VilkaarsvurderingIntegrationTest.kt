@@ -54,6 +54,7 @@ import no.nav.etterlatte.modules.vilkaarsvurdering.service.VilkaarsvurderingServ
 import no.nav.etterlatte.nyKontekstMedBrukerOgDatabase
 import no.nav.etterlatte.opprettBehandling
 import no.nav.etterlatte.saksbehandler.SaksbehandlerService
+import no.nav.etterlatte.vilkaarsvurdering.hentVilkaarMedHovedvilkaarType
 import org.junit.jupiter.api.AfterAll
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -158,7 +159,14 @@ internal class VilkaarsvurderingIntegrationTest(
 
     private fun opprettSakOgBehandling(): UUID {
         val sakid =
-            inTransaction { applicationContext.sakSkrivDao.opprettSak("123", SakType.BARNEPENSJON, Enheter.defaultEnhet.enhetNr).id }
+            inTransaction {
+                applicationContext.sakSkrivDao
+                    .opprettSak(
+                        "123",
+                        SakType.BARNEPENSJON,
+                        Enheter.defaultEnhet.enhetNr,
+                    ).id
+            }
         val opprettBehandlingMedPersongalleri =
             opprettBehandling(
                 type = BehandlingType.FØRSTEGANGSBEHANDLING,
@@ -223,7 +231,8 @@ internal class VilkaarsvurderingIntegrationTest(
                 }
 
             val vilkaarsvurdering = objectMapper.readValue(response.bodyAsText(), VilkaarsvurderingDto::class.java)
-            val vilkaar = vilkaarsvurdering.vilkaar.first { it.hovedvilkaar.type == VilkaarType.BP_DOEDSFALL_FORELDER_2024 }
+            val vilkaar =
+                vilkaarsvurdering.vilkaar.first { it.hovedvilkaar.type == VilkaarType.BP_DOEDSFALL_FORELDER_2024 }
 
             assertEquals(HttpStatusCode.OK, response.status)
             assertEquals(behandlingId, vilkaarsvurdering.behandlingId)
@@ -312,7 +321,11 @@ internal class VilkaarsvurderingIntegrationTest(
             val behandlingId = opprettSakOgBehandling()
             inTransaction {
                 vilkaarsvurderingServiceImpl.opprettVilkaarsvurdering(behandlingId, sbBrukertokenInfo)
-                vilkaarsvurderingServiceImpl.oppdaterTotalVurdering(behandlingId, sbBrukertokenInfo, vilkaarsvurderingResultat())
+                vilkaarsvurderingServiceImpl.oppdaterTotalVurdering(
+                    behandlingId,
+                    sbBrukertokenInfo,
+                    vilkaarsvurderingResultat(),
+                )
             }
             client.post("/api/vilkaarsvurdering/$behandlingId/oppdater-status") {
                 header(HttpHeaders.ContentType, ContentType.Application.Json.toString())
@@ -325,7 +338,8 @@ internal class VilkaarsvurderingIntegrationTest(
                 }
 
             val vilkaarsvurdering = objectMapper.readValue(response.bodyAsText(), VilkaarsvurderingDto::class.java)
-            val vilkaar = vilkaarsvurdering.vilkaar.first { it.hovedvilkaar.type == VilkaarType.BP_DOEDSFALL_FORELDER_2024 }
+            val vilkaar =
+                vilkaarsvurdering.vilkaar.first { it.hovedvilkaar.type == VilkaarType.BP_DOEDSFALL_FORELDER_2024 }
 
             assertEquals(HttpStatusCode.OK, response.status)
             assertEquals(behandlingId, vilkaarsvurdering.behandlingId)
@@ -480,7 +494,13 @@ internal class VilkaarsvurderingIntegrationTest(
 
             val behandlingId = opprettSakOgBehandling()
 
-            val (_) = inTransaction { vilkaarsvurderingServiceImpl.opprettVilkaarsvurdering(behandlingId, sbBrukertokenInfo) }
+            val (_) =
+                inTransaction {
+                    vilkaarsvurderingServiceImpl.opprettVilkaarsvurdering(
+                        behandlingId,
+                        sbBrukertokenInfo,
+                    )
+                }
 
             val response =
                 client.delete("/api/vilkaarsvurdering/$behandlingId") {

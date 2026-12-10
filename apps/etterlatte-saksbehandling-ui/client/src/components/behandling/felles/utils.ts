@@ -1,10 +1,11 @@
 import { differenceInYears, isAfter, parse } from 'date-fns'
 import { IAdresse } from '~shared/types/IAdresse'
-import { IBehandlingStatus, IDetaljertBehandling } from '~shared/types/IDetaljertBehandling'
+import { IBehandlingStatus, IBehandlingsType, IDetaljertBehandling } from '~shared/types/IDetaljertBehandling'
 import { SakType } from '~shared/types/sak'
 import { JaNei } from '~shared/types/ISvar'
 import { IHendelse, IHendelseType } from '~shared/types/IHendelse'
 import { DatoFormat } from '~utils/formatering/dato'
+import { Revurderingaarsak } from '~shared/types/Revurderingaarsak'
 
 export const hentAlderForDato = (dato: Date) =>
   differenceInYears(new Date(), parse(String(dato), DatoFormat.AAR_MAANED_DAG, new Date()))
@@ -26,6 +27,12 @@ export function soeknadsoversiktErFerdigUtfylt(behandling: IDetaljertBehandling)
     return false
   }
 }
+
+// Speiler backend: kun forlenget OMS kan mangle virkningstidspunkt, og bare frem til utfallet er lagret.
+export const kanMangleVirkningstidspunkt = (behandling: IDetaljertBehandling): boolean =>
+  behandling.sakType === SakType.OMSTILLINGSSTOENAD &&
+  behandling.behandlingType === IBehandlingsType.REVURDERING &&
+  behandling.revurderingsaarsak === Revurderingaarsak.FORLENGET_OMS
 
 export function hentAdresserEtterDoedsdato(adresser: IAdresse[], doedsdato: Date | undefined): IAdresse[] {
   if (doedsdato == null) {

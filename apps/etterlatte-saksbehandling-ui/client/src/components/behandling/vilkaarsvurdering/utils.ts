@@ -7,6 +7,7 @@ import {
 import { ISvar } from '~shared/types/ISvar'
 import { IDetaljertBehandling } from '~shared/types/IDetaljertBehandling'
 import { SakType } from '~shared/types/sak'
+import { kanMangleVirkningstidspunkt } from '~components/behandling/felles/utils'
 
 export const svarTilTotalResultat = (svar: ISvar) => {
   switch (svar) {
@@ -55,6 +56,18 @@ export function behandlingGjelderBarnepensjonPaaNyttRegelverk(behandling: IDetal
     new Date(behandling.virkningstidspunkt!!.dato) >= new Date('2024-01-01')
   )
 }
+
+// Speiler backend: kun forlenget OMS kan mangle virkningstidspunkt, og bare frem til utfallet er lagret.
+export const manglerPaakrevdVirkningstidspunkt = (
+  behandling: IDetaljertBehandling,
+  vilkaarsvurdering: IVilkaarsvurdering
+): boolean =>
+  !vilkaarsvurdering.virkningstidspunkt && (!kanMangleVirkningstidspunkt(behandling) || !!vilkaarsvurdering.resultat)
+
+export const virkningstidspunktSamsvarer = (
+  vilkaarsvurdering: IVilkaarsvurdering,
+  virkningstidspunktDato: string | null | undefined
+): boolean => vilkaarsvurdering.virkningstidspunkt === (virkningstidspunktDato ?? null)
 
 export const formatertLovreferanse = (lovreferanse: Lovreferanse) => {
   let formatertStr = lovreferanse.paragraf

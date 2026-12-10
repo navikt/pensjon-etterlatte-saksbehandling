@@ -79,6 +79,7 @@ import no.nav.etterlatte.modules.vilkaarsvurdering.vilkaar.BarnepensjonVilkaar20
 import no.nav.etterlatte.modules.vilkaarsvurdering.vilkaar.OmstillingstoenadVilkaar
 import no.nav.etterlatte.nyKontekstMedBrukerOgDatabase
 import no.nav.etterlatte.revurdering
+import no.nav.etterlatte.vilkaarsvurdering.hentVilkaarMedHovedvilkaarType
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.BeforeAll
@@ -87,6 +88,10 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestInstance
 import org.junit.jupiter.api.assertThrows
 import org.junit.jupiter.api.extension.RegisterExtension
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.Arguments
+import org.junit.jupiter.params.provider.EnumSource
+import org.junit.jupiter.params.provider.MethodSource
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.Month

@@ -6,6 +6,10 @@ import { NesteOgTilbake } from '~components/behandling/handlinger/NesteOgTilbake
 import { useBehandling } from '~components/behandling/useBehandling'
 import { OppdatertGrunnlagAlert } from '~components/behandling/trygdetid/Grunnlagopplysninger'
 import { VilkaarsvurderingResultat } from '~shared/api/vilkaarsvurdering'
+import {
+  manglerPaakrevdVirkningstidspunkt,
+  virkningstidspunktSamsvarer,
+} from '~components/behandling/vilkaarsvurdering/utils'
 import { isPending, mapFailure } from '~shared/api/apiUtils'
 import { ApiErrorAlert } from '~ErrorBoundary'
 import { useForlengetOms } from './ForlengetOmsContext'
@@ -34,7 +38,12 @@ export const ResultatForlengetOms = () => {
   } = useForlengetOms()
   const { next } = useContext(BehandlingRouteContext)
   const behandling = useBehandling()
-  const virkningstidspunktSamsvarer = behandling?.virkningstidspunkt?.dato === vilkaarsvurdering?.virkningstidspunkt
+  const manglerVirkningstidspunkt =
+    !!behandling && !!vilkaarsvurdering?.resultat && manglerPaakrevdVirkningstidspunkt(behandling, vilkaarsvurdering)
+  const virkningstidspunktErEndret =
+    !!vilkaarsvurdering?.resultat &&
+    !manglerVirkningstidspunkt &&
+    !virkningstidspunktSamsvarer(vilkaarsvurdering, behandling?.virkningstidspunkt?.dato)
   const [valideringsfeil, settValideringsfeil] = useState<string[]>([])
   const [vedtakStatus, oppdaterVedtak] = useApiCall(upsertVedtak)
 
@@ -66,6 +75,9 @@ export const ResultatForlengetOms = () => {
       feil.push('Fyll ut tiltak, omfang og om bruker har en aktivitetsplan.')
     }
     if (!utfall) feil.push('Velg om forlenget OMS innvilges eller avslås.')
+    if (!behandling?.virkningstidspunkt) {
+      feil.push('Virkningstidspunkt må settes i revurderingsoversikten før utfallet kan lagres.')
+    }
     if (!begrunnelse.trim()) feil.push('Oppgi en begrunnelse.')
     if (utfall === 'INNVILGELSE') {
       if (!periode.fom || !periode.tom) {
@@ -149,7 +161,12 @@ export const ResultatForlengetOms = () => {
       {mapFailure(lagreStatus, (error) => (
         <ApiErrorAlert>Kunne ikke lagre vurderingen av aktivitet: {error.detail}</ApiErrorAlert>
       ))}
-      {vilkaarsvurdering?.resultat && !virkningstidspunktSamsvarer && (
+      {manglerVirkningstidspunkt && (
+        <OppdatertGrunnlagAlert variant="error">
+          Utfallet mangler virkningstidspunkt. Velg &quot;Rediger vurdering&quot; og lagre utfallet på nytt.
+        </OppdatertGrunnlagAlert>
+      )}
+      {virkningstidspunktErEndret && (
         <OppdatertGrunnlagAlert variant="warning">
           Virkningstidspunktet er endret siden vilkårene ble vurdert sist. Du må se over vurderingene og sjekke at de
           fortsatt er riktige. Velg &quot;Rediger vurdering&quot; for å gjøre dette.

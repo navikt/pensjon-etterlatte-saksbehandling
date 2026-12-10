@@ -13,7 +13,11 @@ import {
 import { Vedtaksbrev } from './brev/Vedtaksbrev'
 import { IBehandlingReducer } from '~store/reducers/BehandlingReducer'
 import { Revurderingsoversikt } from '~components/behandling/revurderingsoversikt/Revurderingsoversikt'
-import { hentGyldigeNavigeringsStatuser, soeknadsoversiktErFerdigUtfylt } from '~components/behandling/felles/utils'
+import {
+  hentGyldigeNavigeringsStatuser,
+  kanMangleVirkningstidspunkt,
+  soeknadsoversiktErFerdigUtfylt,
+} from '~components/behandling/felles/utils'
 import { useBehandling } from '~components/behandling/useBehandling'
 import { Aktivitetsplikt } from '~components/behandling/aktivitetsplikt/Aktivitetsplikt'
 import { SakType } from '~shared/types/sak'
@@ -80,7 +84,7 @@ export const behandlingroutes: Record<string, BehandlingRouteType> = {
     description: 'Vilkårsvurdering',
     element: (behandling: IBehandlingReducer) => <Vilkaarsvurdering behandling={behandling} />,
     kreverBehandlingsstatus: (behandling: IDetaljertBehandling) => {
-      if (behandling.revurderingsaarsak === Revurderingaarsak.FORLENGET_OMS && behandling.virkningstidspunkt) {
+      if (kanMangleVirkningstidspunkt(behandling)) {
         return IBehandlingStatus.OPPRETTET
       }
       return soeknadsoversiktErFerdigUtfylt(behandling)

@@ -33,7 +33,7 @@ export const ForlengetOmsPeriode = ({
   })
 
   return (
-    <VStack paddingInline="space-64 space-32" paddingBlock="space-24 space-32" gap="space-24">
+    <VStack gap="space-24">
       <VStack gap="space-16" maxWidth="30rem">
         <HGrid columns={2} gap="space-16">
           {kanRedigere ? (

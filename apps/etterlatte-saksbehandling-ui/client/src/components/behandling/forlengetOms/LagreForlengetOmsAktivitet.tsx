@@ -1,0 +1,78 @@
+import { useState } from 'react'
+import { Alert, Box, Button, VStack } from '@navikt/ds-react'
+import { isPending, mapFailure } from '~shared/api/apiUtils'
+import { ApiErrorAlert } from '~ErrorBoundary'
+import { useForlengetOms } from './ForlengetOmsContext'
+
+export const LagreForlengetOmsAktivitet = () => {
+  const {
+    aktivitetType,
+    aktivitetUtdanning,
+    arbeidsrettetTiltak,
+    periode,
+    begrunnelse,
+    harTilgang,
+    kanRedigere,
+    lagreAktivitet,
+    lagreAktivitetStatus,
+    vilkaarsvurdering,
+  } = useForlengetOms()
+  const [valideringsfeil, settValideringsfeil] = useState<string[]>([])
+
+  const validerOgLagre = () => {
+    if (!kanRedigere) return
+    const feil: string[] = []
+    if (!aktivitetType) {
+      feil.push('Velg om bruker tar utdanning eller deltar i arbeidsrettet tiltak.')
+    } else if (
+      aktivitetType === 'UTDANNING' &&
+      (!aktivitetUtdanning.skole.trim() ||
+        !aktivitetUtdanning.studium.trim() ||
+        !aktivitetUtdanning.studererMinst50Prosent)
+    ) {
+      feil.push('Fyll ut skole, studium og om bruker studerer minst 50 prosent.')
+    } else if (
+      aktivitetType === 'ARBEIDSRETTET_TILTAK' &&
+      (!arbeidsrettetTiltak.tiltak.trim() || !arbeidsrettetTiltak.omfang || !arbeidsrettetTiltak.aktivitetsplan)
+    ) {
+      feil.push('Fyll ut tiltak, omfang og om bruker har en aktivitetsplan.')
+    }
+    if (!begrunnelse.trim()) feil.push('Oppgi en begrunnelse.')
+    if (!periode.fom) {
+      feil.push('Velg fra dato. Den blir virkningstidspunktet for revurderingen.')
+    } else if (aktivitetType !== 'NEI' && periode.tom && periode.tom < periode.fom) {
+      feil.push('Til og med-måneden må være lik eller etter fra og med-måneden.')
+    }
+    settValideringsfeil(feil)
+    if (feil.length === 0) lagreAktivitet()
+  }
+
+  return (
+    <VStack gap="space-16" maxWidth="30rem">
+      {harTilgang && !vilkaarsvurdering?.resultat && (
+        <Box>
+          <Button
+            size="small"
+            onClick={validerOgLagre}
+            loading={isPending(lagreAktivitetStatus)}
+            disabled={!kanRedigere}
+          >
+            Lagre
+          </Button>
+        </Box>
+      )}
+      {valideringsfeil.length > 0 && (
+        <Alert variant="error">
+          <ul>
+            {valideringsfeil.map((feil) => (
+              <li key={feil}>{feil}</li>
+            ))}
+          </ul>
+        </Alert>
+      )}
+      {mapFailure(lagreAktivitetStatus, (error) => (
+        <ApiErrorAlert>Kunne ikke lagre vurderingen av aktivitet: {error.detail}</ApiErrorAlert>
+      ))}
+    </VStack>
+  )
+}

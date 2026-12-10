@@ -32,10 +32,10 @@ Ingen endringer i beregningstabellene, spørringene, reglene eller CRUD-kontrakt
 De øvrige kildeendringene gjelder manifestene og delte biblioteker. Unleash er ikke kontrollert.
 
 I `dev-gcp` var behandling og alle fem konsumenter deployet med `BRUK_INTERN_BEREGNING=true`
-før databasebyttet. Dataflyttingen i preprod er meldt ferdig. Dev-manifestet for behandling
-bytter til lokal lagring. Skaler den frittstående beregningsappen til null først etter at
-behandling er ferdig rullet ut og lokal lesing og skriving er kontrollert. Manifestet
-dokumenterer ikke at dette er gjort.
+før databasebyttet. Dataflyttingen i preprod er meldt ferdig. Dev-manifestene bytter til
+lokal lagring og skalerer den frittstående beregningsappen til null. De to deploy-jobbene
+kan gå parallelt. Hold beregningsflytene i preprod på pause under byttet, og kontroller
+lokal lesing og skriving etter utrulling. Manifestene dokumenterer ikke at dette er gjort.
 Prod-manifestene konfigurerer CRUD-rutene i beregning og intern beregning i behandling med `BRUK_INTERN_BEREGNING=true`.
 Prod-manifestene for UI-BFF, beregning-kafka, brev-api og statistikk konfigurerer også `BRUK_INTERN_BEREGNING=true`.
 Egen database beholder `false` i prod. CRUD-aktiveringen i beregning er merget i #9138 og behandling sin

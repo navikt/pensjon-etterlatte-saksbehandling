@@ -12,8 +12,10 @@ import io.mockk.slot
 import kotlinx.coroutines.runBlocking
 import no.nav.etterlatte.brev.BrevKlient
 import no.nav.etterlatte.brev.BrevRequest
+import no.nav.etterlatte.brev.Brevkoder
 import no.nav.etterlatte.brev.model.FeilutbetalingType
 import no.nav.etterlatte.brev.model.oms.OmstillingsstoenadBeregningRedigerbartVedleggData
+import no.nav.etterlatte.brev.model.oms.OmstillingsstoenadForlengetVedtakBrevData
 import no.nav.etterlatte.brev.model.oms.OmstillingsstoenadRevurderingVedtakBrevData
 import no.nav.etterlatte.common.Enheter
 import no.nav.etterlatte.ktor.token.simpleSaksbehandler
@@ -24,6 +26,7 @@ import no.nav.etterlatte.libs.common.behandling.BehandlingType
 import no.nav.etterlatte.libs.common.behandling.DetaljertBehandling
 import no.nav.etterlatte.libs.common.behandling.Klage
 import no.nav.etterlatte.libs.common.behandling.Prosesstype
+import no.nav.etterlatte.libs.common.behandling.RevurderingInfo
 import no.nav.etterlatte.libs.common.behandling.Revurderingaarsak
 import no.nav.etterlatte.libs.common.behandling.SakType
 import no.nav.etterlatte.libs.common.behandling.Virkningstidspunkt
@@ -42,6 +45,7 @@ import no.nav.etterlatte.libs.common.vilkaarsvurdering.VilkaarsvurderingResultat
 import no.nav.etterlatte.libs.common.vilkaarsvurdering.VilkaarsvurderingUtfall
 import no.nav.etterlatte.libs.testdata.behandling.VirkningstidspunktTestData
 import no.nav.etterlatte.libs.testdata.grunnlag.GrunnlagTestData
+import no.nav.etterlatte.modules.behandling.behandlinginfo.BehandlingInfoService
 import no.nav.etterlatte.modules.behandling.klage.KlageService
 import no.nav.etterlatte.modules.behandling.klienter.BeregningKlient
 import no.nav.etterlatte.modules.behandling.klienter.TrygdetidKlient
@@ -56,6 +60,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.EnumSource
 import java.security.SecureRandom
+import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.Month
 import java.time.YearMonth
@@ -74,6 +79,7 @@ internal class VedtaksbrevServiceTest {
 
     private val grunnlagService = mockk<GrunnlagService>()
     private val brevKlient = mockk<BrevKlient>()
+    private val behandlingInfoService = mockk<BehandlingInfoService>(relaxed = true)
 
     private val service =
         VedtaksbrevService(
@@ -82,7 +88,7 @@ internal class VedtaksbrevServiceTest {
             brevKlient = brevKlient,
             behandlingService = behandlingServiceMock,
             beregningKlient = beregningKlient,
-            behandlingInfoService = mockk(relaxed = true),
+            behandlingInfoService = behandlingInfoService,
             trygdetidKlient = trygdetidKlient,
             vilkaarsvurderingService = vilkaarsvurderingService,
             sakService = sakService,
@@ -243,6 +249,139 @@ internal class VedtaksbrevServiceTest {
     }
 
     @Test
+    fun `oppretter vedtaksbrev for innvilgelse av forlenget omstillingsstoenad`() {
+        val sakType = SakType.OMSTILLINGSSTOENAD
+        val sakId = SakId(1336)
+        val sak = Sak("fnr", sakType, sakId, Enheter.defaultEnhet.enhetNr, null, null)
+        val virkningstidspunkt = VirkningstidspunktTestData.virkningstidsunkt(dato = YearMonth.of(2024, Month.MARCH))
+        val revurdering =
+            lagDetaljertBehandling(
+                type = BehandlingType.REVURDERING,
+                sakId = sak.id,
+                virkningstidspunkt = virkningstidspunkt,
+                aarsak = Revurderingaarsak.FORLENGET_OMS,
+                revurderingInfo = RevurderingInfo.ForlengetOms(YearMonth.of(2024, Month.MARCH), YearMonth.of(2024, Month.AUGUST)),
+            )
+        val vedtak =
+            vedtak(
+                id = SecureRandom().nextLong(),
+                virkningstidspunkt = virkningstidspunkt.dato,
+                sakId = sakId,
+                sakType = sakType,
+                behandlingId = revurdering.id,
+                type = VedtakType.INNVILGELSE,
+            )
+        every { sakService.finnSak(sakId) } returns sak
+        every { behandlingInfoService.hentEtterbetaling(revurdering.id) } returns null
+        every { behandlingServiceMock.hentDetaljertBehandling(revurdering.id, brukerTokenInfo) } returns revurdering
+        coEvery { vedtakInternalService.hentVedtak(revurdering.id, brukerTokenInfo) } returns vedtak.toDto()
+        coEvery {
+            vilkaarsvurderingService.hentVilkaarsvurdering(revurdering.id)
+        } returns
+            vilkaarsvurdering(
+                behandlingId = revurdering.id,
+                virkningstidspunkt = virkningstidspunkt.dato,
+                utfall = VilkaarsvurderingUtfall.OPPFYLT,
+            ).copy(vilkaar = emptyList())
+        coEvery {
+            beregningKlient.hentBeregningOgAvkorting(revurdering.id, brukerTokenInfo)
+        } returns beregningOgAvkortingDto(behandling = revurdering, metode = BeregningsMetode.NASJONAL)
+        coEvery {
+            trygdetidKlient.hentTrygdetid(revurdering.id, brukerTokenInfo)
+        } returns listOf(mockk(relaxed = true))
+
+        runBlocking {
+            service.opprettVedtaksbrev(revurdering.id, bruker = brukerTokenInfo)
+        }
+
+        val brevSlot = slot<BrevRequest>()
+        coVerify {
+            brevKlient.opprettStrukturertBrev(
+                revurdering.id,
+                capture(brevSlot),
+                eq(brukerTokenInfo),
+            )
+        }
+
+        with(brevSlot.captured) {
+            this.sak.id shouldBe sakId
+            brevFastInnholdData.brevKode shouldBe Brevkoder.OMS_FORLENGET_INNVILGELSE
+            (this.brevFastInnholdData as OmstillingsstoenadForlengetVedtakBrevData.Vedtak).let {
+                it.erEtterbetaling shouldBe false
+                it.bosattUtland shouldBe false
+                it.tidligereFamiliepleier shouldBe false
+                it.beregning.beregningsperioder shouldHaveSize 1
+            }
+            (this.brevRedigerbarInnholdData as OmstillingsstoenadForlengetVedtakBrevData.VedtakInnhold).let {
+                it.virkningsdato shouldBe virkningstidspunkt.dato.atDay(1)
+                it.tilOgMed shouldBe LocalDate.of(2024, Month.AUGUST, 31)
+                it.tidligereFamiliepleier shouldBe false
+            }
+            (this.brevVedleggData.single().data as OmstillingsstoenadBeregningRedigerbartVedleggData).let {
+                it.omstillingsstoenadBeregning.virkningsdato shouldBe virkningstidspunkt.dato.atDay(1)
+            }
+        }
+    }
+
+    @Test
+    fun `oppretter vedtaksbrev for avslag paa forlenget omstillingsstoenad uten brevutfall`() {
+        val sakType = SakType.OMSTILLINGSSTOENAD
+        val sakId = SakId(1336)
+        val sak = Sak("fnr", sakType, sakId, Enheter.defaultEnhet.enhetNr, null, null)
+        val virkningstidspunkt = VirkningstidspunktTestData.virkningstidsunkt(dato = YearMonth.of(2024, Month.MARCH))
+        val revurdering =
+            lagDetaljertBehandling(
+                type = BehandlingType.REVURDERING,
+                sakId = sak.id,
+                virkningstidspunkt = virkningstidspunkt,
+                aarsak = Revurderingaarsak.FORLENGET_OMS,
+            )
+        val vedtak =
+            vedtak(
+                id = SecureRandom().nextLong(),
+                virkningstidspunkt = virkningstidspunkt.dato,
+                sakId = sakId,
+                sakType = sakType,
+                behandlingId = revurdering.id,
+                type = VedtakType.AVSLAG,
+            )
+        every { sakService.finnSak(sakId) } returns sak
+        every { behandlingInfoService.hentEtterbetaling(revurdering.id) } returns null
+        every { behandlingInfoService.hentBrevutfall(revurdering.id) } returns null
+        every { behandlingServiceMock.hentDetaljertBehandling(revurdering.id, brukerTokenInfo) } returns revurdering
+        coEvery { vedtakInternalService.hentVedtak(revurdering.id, brukerTokenInfo) } returns vedtak.toDto()
+        coEvery {
+            vilkaarsvurderingService.hentVilkaarsvurdering(revurdering.id)
+        } returns
+            vilkaarsvurdering(
+                behandlingId = revurdering.id,
+                virkningstidspunkt = virkningstidspunkt.dato,
+                utfall = VilkaarsvurderingUtfall.IKKE_OPPFYLT,
+            ).copy(vilkaar = emptyList())
+
+        runBlocking {
+            service.opprettVedtaksbrev(revurdering.id, bruker = brukerTokenInfo)
+        }
+
+        val brevSlot = slot<BrevRequest>()
+        coVerify {
+            brevKlient.opprettStrukturertBrev(
+                revurdering.id,
+                capture(brevSlot),
+                eq(brukerTokenInfo),
+            )
+        }
+
+        with(brevSlot.captured) {
+            this.sak.id shouldBe sakId
+            brevFastInnholdData.brevKode shouldBe Brevkoder.OMS_FORLENGET_AVSLAG
+            brevFastInnholdData shouldBe OmstillingsstoenadForlengetVedtakBrevData.Avslag(bosattUtland = false)
+            brevRedigerbarInnholdData shouldBe null
+            brevVedleggData shouldBe emptyList()
+        }
+    }
+
+    @Test
     fun `oppretter vedtaksbrev for opphoer`() {
         val sakType = SakType.OMSTILLINGSSTOENAD
         val sakId = SakId(1336)
@@ -305,6 +444,7 @@ internal class VedtaksbrevServiceTest {
         relatertBehandlingId: UUID? = null,
         sakId: SakId = SAK_ID,
         virkningstidspunkt: Virkningstidspunkt? = null,
+        revurderingInfo: RevurderingInfo? = null,
     ) = DetaljertBehandling(
         id = UUID.randomUUID(),
         sak = sakId,
@@ -317,7 +457,7 @@ internal class VedtaksbrevServiceTest {
         utlandstilknytning = null,
         revurderingsaarsak = aarsak,
         prosesstype = Prosesstype.MANUELL,
-        revurderingInfo = null,
+        revurderingInfo = revurderingInfo,
         vedtaksloesning = Vedtaksloesning.GJENNY,
         sendeBrev = true,
         opphoerFraOgMed = null,

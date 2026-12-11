@@ -16,7 +16,8 @@ import { Revurderingaarsak } from '~shared/types/Revurderingaarsak'
 import { SakType } from '~shared/types/sak'
 import { KildeType } from '~shared/types/kilde'
 import { VilkaarsvurderingResultat } from '~shared/api/vilkaarsvurdering'
-import { useBehandlingRoutes } from './BehandlingRoutes'
+import { behandlingroutes, useBehandlingRoutes } from './BehandlingRoutes'
+import { Vedtaksbrev } from './brev/Vedtaksbrev'
 import { useVedtaksResultat } from './useVedtaksResultat'
 
 const behandling: IBehandlingReducer = {
@@ -69,15 +70,15 @@ const renderStegOgUtfall = () =>
     </Provider>
   )
 
+const vilkaarsvurdering = (utfall: VilkaarsvurderingResultat) => ({
+  vilkaar: [],
+  virkningstidspunkt: '2027-01-01',
+  isYrkesskade: false,
+  resultat: { utfall, saksbehandler: 'Z123456', tidspunkt: new Date('2026-11-16T12:00:00Z') },
+})
+
 function settUtfall(utfall: VilkaarsvurderingResultat) {
-  store.dispatch(
-    updateVilkaarsvurdering({
-      vilkaar: [],
-      virkningstidspunkt: '2027-01-01',
-      isYrkesskade: false,
-      resultat: { utfall, saksbehandler: 'Z123456', tidspunkt: new Date('2026-11-16T12:00:00Z') },
-    })
-  )
+  store.dispatch(updateVilkaarsvurdering(vilkaarsvurdering(utfall)))
 }
 
 describe('Revurderingsflyt', () => {
@@ -93,6 +94,12 @@ describe('Revurderingsflyt', () => {
       '<output>revurderingsoversikt,vilkaarsvurdering,forlenget-oms-aktivitet,trygdetid,beregningsgrunnlag,beregne,brev</output>'
     )
     expect(html).toContain('<output>true</output>')
+  })
+
+  it('forlenget OMS har tilgjengelig vilkårsvurdering uten virkningstidspunkt', () => {
+    store.dispatch(setBehandling({ ...behandling, virkningstidspunkt: null }))
+
+    expect(renderStegOgUtfall()).toContain('<output>true</output>')
   })
 
   it('oppfylte vilkår gir innvilgelse for forlenget OMS', () => {
@@ -124,5 +131,29 @@ describe('Revurderingsflyt', () => {
     store.dispatch(setBehandling({ ...behandling, revurderingsaarsak: Revurderingaarsak.ETTEROPPGJOER }))
 
     expect(renderStegOgUtfall()).toContain('<output>etteroppgjoeroversikt,beregne,brev</output>')
+  })
+})
+
+describe('Brevsteg', () => {
+  it('viser vedtaksbrev ved innvilgelse av forlenget OMS', () => {
+    const innvilgelse = { ...behandling, vilkaarsvurdering: vilkaarsvurdering(VilkaarsvurderingResultat.OPPFYLT) }
+
+    expect(behandlingroutes.brev.element(innvilgelse).type).toBe(Vedtaksbrev)
+  })
+
+  it('viser vedtaksbrev ved avslag på forlenget OMS', () => {
+    const avslag = { ...behandling, vilkaarsvurdering: vilkaarsvurdering(VilkaarsvurderingResultat.IKKE_OPPFYLT) }
+
+    expect(behandlingroutes.brev.element(avslag).type).toBe(Vedtaksbrev)
+  })
+
+  it('viser vedtaksbrev ved avslag på andre revurderinger', () => {
+    const avslag = {
+      ...behandling,
+      revurderingsaarsak: Revurderingaarsak.NY_SOEKNAD,
+      vilkaarsvurdering: vilkaarsvurdering(VilkaarsvurderingResultat.IKKE_OPPFYLT),
+    }
+
+    expect(behandlingroutes.brev.element(avslag).type).toBe(Vedtaksbrev)
   })
 })

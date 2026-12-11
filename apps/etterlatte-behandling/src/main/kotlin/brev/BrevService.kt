@@ -27,7 +27,6 @@ import no.nav.etterlatte.modules.behandling.etteroppgjoer.brev.EtteroppgjoerForb
 import no.nav.etterlatte.modules.behandling.etteroppgjoer.brev.EtteroppgjoerRevurderingBrevService
 import no.nav.etterlatte.modules.behandling.klienter.BrevApiKlient
 import no.nav.etterlatte.modules.behandling.klienter.VedtakInternalService
-import no.nav.etterlatte.modules.behandling.revurdering.ForlengetOmsUnderUtvikling
 import no.nav.etterlatte.modules.behandling.vedtaksbehandling.BehandlingMedBrevService
 import no.nav.etterlatte.modules.behandling.vedtaksbehandling.BehandlingMedBrevType
 import org.slf4j.LoggerFactory
@@ -105,10 +104,12 @@ class BrevService(
         brukerTokenInfo: BrukerTokenInfo,
     ): Boolean {
         val behandling = behandlingService.hentBehandling(behandlingId)
-        if (behandling?.revurderingsaarsak() == Revurderingaarsak.FORLENGET_OMS) {
-            throw ForlengetOmsUnderUtvikling()
-        }
         val vedtak = vedtakInternalService.hentVedtak(behandlingId, brukerTokenInfo)
+        if (behandling?.revurderingsaarsak() == Revurderingaarsak.FORLENGET_OMS &&
+            vedtak?.type in listOf(VedtakType.INNVILGELSE, VedtakType.AVSLAG)
+        ) {
+            return true
+        }
         if (behandling?.sak?.sakType != SakType.OMSTILLINGSSTOENAD) {
             return false
         }

@@ -223,7 +223,7 @@ class VilkaarsvurderingDao(
     ): Vilkaarsvurdering {
         vilkaarsvurderingResultatQuery(
             nyVilkaarsvurdering.id,
-            nyVilkaarsvurdering.virkningstidspunkt.atDay(1),
+            nyVilkaarsvurdering.virkningstidspunkt?.atDay(1),
             nyVilkaarsvurdering.resultat!!,
         ).let {
             tx.run(it.asExecute)
@@ -233,7 +233,7 @@ class VilkaarsvurderingDao(
 
     private fun vilkaarsvurderingResultatQuery(
         vilkaarsvurderingId: UUID,
-        virkningstidspunkt: LocalDate,
+        virkningstidspunkt: LocalDate?,
         resultat: VilkaarsvurderingResultat,
     ) = queryOf(
         statement = Queries.LAGRE_VILKAARSVURDERING_RESULTAT,
@@ -264,7 +264,11 @@ class VilkaarsvurderingDao(
                     .map { (vilkaarId, alleDelvilkaar) ->
 
                         val hovedvilkaar = alleDelvilkaar.first { it.hovedvilkaar }
-                        val unntaksvilkaar = alleDelvilkaar.filter { !it.hovedvilkaar }.map { it.delvilkaar }
+                        val unntaksvilkaar =
+                            alleDelvilkaar
+                                .filter { !it.hovedvilkaar }
+                                .map { it.delvilkaar }
+                                .sortedBy { it.type.rekkefoelge }
                         Vilkaar(
                             id = vilkaarId,
                             kopiertFraVilkaarId = hovedvilkaar.kopiertFraVilkaarId,
@@ -285,7 +289,7 @@ class VilkaarsvurderingDao(
                 mapOf(
                     "id" to vilkaarsvurdering.id,
                     "behandling_id" to vilkaarsvurdering.behandlingId,
-                    "virkningstidspunkt" to vilkaarsvurdering.virkningstidspunkt.atDay(1),
+                    "virkningstidspunkt" to vilkaarsvurdering.virkningstidspunkt?.atDay(1),
                     "grunnlag_versjon" to vilkaarsvurdering.grunnlagVersjon,
                 ),
         ).let { tx.run(it.asUpdate) }
@@ -323,7 +327,7 @@ class VilkaarsvurderingDao(
             id = uuid("id"),
             behandlingId = uuid("behandling_id"),
             grunnlagVersjon = long("grunnlag_versjon"),
-            virkningstidspunkt = YearMonth.from(localDate("virkningstidspunkt")),
+            virkningstidspunkt = localDateOrNull("virkningstidspunkt")?.let { YearMonth.from(it) },
             vilkaar = vilkaar,
             resultat =
                 stringOrNull("resultat_utfall")?.let { utfall ->

@@ -1,15 +1,21 @@
 import { useContext, useState } from 'react'
-import { Alert, BodyShort, Box, Button, Label, Radio, RadioGroup, Textarea, VStack } from '@navikt/ds-react'
+import { Alert, BodyShort, Box, Button, Label, Radio, RadioGroup, VStack } from '@navikt/ds-react'
 import { BehandlingRouteContext } from '~components/behandling/BehandlingRoutes'
 import { BehandlingHandlingKnapper } from '~components/behandling/handlinger/BehandlingHandlingKnapper'
 import { NesteOgTilbake } from '~components/behandling/handlinger/NesteOgTilbake'
 import { useBehandling } from '~components/behandling/useBehandling'
 import { OppdatertGrunnlagAlert } from '~components/behandling/trygdetid/Grunnlagopplysninger'
 import { VilkaarsvurderingResultat } from '~shared/api/vilkaarsvurdering'
+import {
+  manglerPaakrevdVirkningstidspunkt,
+  virkningstidspunktSamsvarer,
+} from '~components/behandling/vilkaarsvurdering/utils'
 import { isPending, mapFailure } from '~shared/api/apiUtils'
 import { ApiErrorAlert } from '~ErrorBoundary'
 import { useForlengetOms } from './ForlengetOmsContext'
 import { ForlengetOmsUtfall } from '~shared/api/forlengetOms'
+import { useApiCall } from '~shared/hooks/useApiCall'
+import { upsertVedtak } from '~shared/api/vedtaksvurdering'
 
 export const ResultatForlengetOms = () => {
   const {
@@ -20,7 +26,6 @@ export const ResultatForlengetOms = () => {
     utfall,
     settUtfall,
     begrunnelse,
-    settBegrunnelse,
     harTilgang,
     kanRedigere,
     lagreVurdering,
@@ -32,8 +37,23 @@ export const ResultatForlengetOms = () => {
   } = useForlengetOms()
   const { next } = useContext(BehandlingRouteContext)
   const behandling = useBehandling()
-  const virkningstidspunktSamsvarer = behandling?.virkningstidspunkt?.dato === vilkaarsvurdering?.virkningstidspunkt
+  const manglerVirkningstidspunkt =
+    !!behandling && !!vilkaarsvurdering?.resultat && manglerPaakrevdVirkningstidspunkt(behandling, vilkaarsvurdering)
+  const virkningstidspunktErEndret =
+    !!vilkaarsvurdering?.resultat &&
+    !manglerVirkningstidspunkt &&
+    !virkningstidspunktSamsvarer(vilkaarsvurdering, behandling?.virkningstidspunkt?.dato)
   const [valideringsfeil, settValideringsfeil] = useState<string[]>([])
+  const [vedtakStatus, oppdaterVedtak] = useApiCall(upsertVedtak)
+
+  const gaaVidere = () => {
+    if (!kanGaaVidere || !behandling || isPending(vedtakStatus)) return
+    if (vilkaarsvurdering?.resultat?.utfall === VilkaarsvurderingResultat.IKKE_OPPFYLT) {
+      oppdaterVedtak(behandling.id, () => next())
+    } else {
+      next()
+    }
+  }
 
   const validerOgLagre = () => {
     if (!kanRedigere) return
@@ -54,6 +74,9 @@ export const ResultatForlengetOms = () => {
       feil.push('Fyll ut tiltak, omfang og om bruker har en aktivitetsplan.')
     }
     if (!utfall) feil.push('Velg om forlenget OMS innvilges eller avslås.')
+    if (!behandling?.virkningstidspunkt) {
+      feil.push('Virkningstidspunkt må settes i revurderingsoversikten før utfallet kan lagres.')
+    }
     if (!begrunnelse.trim()) feil.push('Oppgi en begrunnelse.')
     if (utfall === 'INNVILGELSE') {
       if (!periode.fom || !periode.tom) {
@@ -67,16 +90,7 @@ export const ResultatForlengetOms = () => {
   }
 
   return (
-    <VStack paddingInline="space-64 space-32" gap="space-16">
-      <VStack gap="space-16" maxWidth="30rem">
-        <Textarea
-          label="Begrunnelse"
-          value={begrunnelse}
-          onChange={(event) => settBegrunnelse(event.target.value)}
-          minRows={6}
-          readOnly={!kanRedigere}
-        />
-      </VStack>
+    <VStack gap="space-16">
       <Box background="meta-purple-soft" borderRadius="12" padding="space-16">
         <VStack gap="space-16">
           <Label as="p">Utfall for forlenget omstillingsstønad</Label>
@@ -93,7 +107,7 @@ export const ResultatForlengetOms = () => {
                   size="small"
                   onClick={redigerVurdering}
                   loading={isPending(redigerStatus)}
-                  disabled={isPending(lagreStatus)}
+                  disabled={isPending(lagreStatus) || isPending(vedtakStatus)}
                 >
                   Rediger vurdering
                 </Button>
@@ -137,7 +151,12 @@ export const ResultatForlengetOms = () => {
       {mapFailure(lagreStatus, (error) => (
         <ApiErrorAlert>Kunne ikke lagre vurderingen av aktivitet: {error.detail}</ApiErrorAlert>
       ))}
-      {vilkaarsvurdering?.resultat && !virkningstidspunktSamsvarer && (
+      {manglerVirkningstidspunkt && (
+        <OppdatertGrunnlagAlert variant="error">
+          Utfallet mangler virkningstidspunkt. Velg &quot;Rediger vurdering&quot; og lagre utfallet på nytt.
+        </OppdatertGrunnlagAlert>
+      )}
+      {virkningstidspunktErEndret && (
         <OppdatertGrunnlagAlert variant="warning">
           Virkningstidspunktet er endret siden vilkårene ble vurdert sist. Du må se over vurderingene og sjekke at de
           fortsatt er riktige. Velg &quot;Rediger vurdering&quot; for å gjøre dette.
@@ -152,9 +171,16 @@ export const ResultatForlengetOms = () => {
       {mapFailure(redigerStatus, (error) => (
         <ApiErrorAlert>Kunne ikke åpne utfallet for redigering: {error.detail}</ApiErrorAlert>
       ))}
+      {mapFailure(vedtakStatus, (error) => (
+        <ApiErrorAlert>Kunne ikke opprette eller oppdatere vedtak: {error.detail}</ApiErrorAlert>
+      ))}
       {harTilgang ? (
         <BehandlingHandlingKnapper>
-          <Button onClick={next} disabled={!kanGaaVidere}>
+          <Button
+            onClick={gaaVidere}
+            loading={isPending(vedtakStatus)}
+            disabled={!kanGaaVidere || isPending(vedtakStatus)}
+          >
             Neste
           </Button>
         </BehandlingHandlingKnapper>

@@ -8,7 +8,12 @@ import {
   VilkaarsvurderingResultat,
 } from '~shared/api/vilkaarsvurdering'
 import { BodyShort, Box, Button, Heading, HStack, Radio, RadioGroup, Textarea, VStack } from '@navikt/ds-react'
-import { svarTilTotalResultat, totalResultatTilSvar } from './utils'
+import {
+  manglerPaakrevdVirkningstidspunkt,
+  svarTilTotalResultat,
+  totalResultatTilSvar,
+  virkningstidspunktSamsvarer,
+} from './utils'
 import { PencilWritingIcon } from '@navikt/aksel-icons'
 import { StatusIcon } from '~shared/icons/statusIcon'
 import { formaterDato } from '~utils/formatering/dato'
@@ -16,8 +21,7 @@ import { ISvar } from '~shared/types/ISvar'
 import { useApiCall } from '~shared/hooks/useApiCall'
 import { useAppDispatch } from '~store/Store'
 import { oppdaterBehandlingsstatus } from '~store/reducers/BehandlingReducer'
-import { IBehandlingStatus, IBehandlingsType } from '~shared/types/IDetaljertBehandling'
-import { SakType } from '~shared/types/sak'
+import { IBehandlingStatus, IBehandlingsType, IDetaljertBehandling } from '~shared/types/IDetaljertBehandling'
 import { isPending } from '~shared/api/apiUtils'
 import { OppdatertGrunnlagAlert } from '~components/behandling/trygdetid/Grunnlagopplysninger'
 import { formaterSakstype } from '~utils/formatering/formatering'
@@ -25,30 +29,18 @@ import { NesteOgTilbake } from '~components/behandling/handlinger/NesteOgTilbake
 import { Revurderingaarsak } from '~shared/types/Revurderingaarsak'
 
 type Props = {
-  virkningstidspunktDato: string | undefined
-  sakstype: SakType
+  behandling: IDetaljertBehandling
   vilkaarsvurdering: IVilkaarsvurdering
   oppdaterVilkaar: (vilkaarsvurdering: IVilkaarsvurdering) => void
   behandlingId: string
   redigerbar: boolean
-  behandlingstype: IBehandlingsType
   redigerTotalvurdering: boolean
   setRedigerTotalvurdering: Dispatch<SetStateAction<boolean>>
-  revurderingsaarsak: Revurderingaarsak | null
 }
 
 export const Resultat = (props: Props) => {
-  const {
-    virkningstidspunktDato,
-    sakstype,
-    vilkaarsvurdering,
-    oppdaterVilkaar,
-    behandlingId,
-    redigerbar,
-    behandlingstype,
-    setRedigerTotalvurdering,
-    revurderingsaarsak,
-  } = props
+  const { behandling, vilkaarsvurdering, oppdaterVilkaar, behandlingId, redigerbar, setRedigerTotalvurdering } = props
+  const { sakType: sakstype, behandlingType: behandlingstype, revurderingsaarsak } = behandling
   const [svar, setSvar] = useState<ISvar>()
   const [radioError, setRadioError] = useState<string>()
   const [kommentar, setKommentar] = useState<string>('')
@@ -95,7 +87,10 @@ export const Resultat = (props: Props) => {
   }
 
   const status = vilkaarsvurdering?.resultat?.utfall == VilkaarsvurderingResultat.OPPFYLT ? 'success' : 'error'
-  const virkningstidspunktSamsvarer = virkningstidspunktDato === vilkaarsvurdering.virkningstidspunkt
+  const vurdertVirkningstidspunkt = vilkaarsvurdering.virkningstidspunkt
+  const manglerVirkningstidspunkt = manglerPaakrevdVirkningstidspunkt(behandling, vilkaarsvurdering)
+  const virkningstidspunktErEndret =
+    !manglerVirkningstidspunkt && !virkningstidspunktSamsvarer(vilkaarsvurdering, behandling.virkningstidspunkt?.dato)
   const erRevurdering = behandlingstype === IBehandlingsType.REVURDERING
   const nySoeknad = revurderingsaarsak === Revurderingaarsak.NY_SOEKNAD
 
@@ -118,9 +113,8 @@ export const Resultat = (props: Props) => {
                 {vilkaarsvurdering?.resultat?.utfall == VilkaarsvurderingResultat.OPPFYLT && (
                   <BodyShort textColor="subtle">
                     {!erRevurdering &&
-                      `${formaterSakstype(sakstype)} er innvilget f.o.m ${formaterDato(
-                        vilkaarsvurdering.virkningstidspunkt
-                      )}`}
+                      vurdertVirkningstidspunkt &&
+                      `${formaterSakstype(sakstype)} er innvilget f.o.m ${formaterDato(vurdertVirkningstidspunkt)}`}
                   </BodyShort>
                 )}
               </Box>
@@ -195,7 +189,13 @@ export const Resultat = (props: Props) => {
           )}
         </VStack>
       </Box>
-      {vilkaarsvurdering.resultat && !virkningstidspunktSamsvarer && (
+      {manglerVirkningstidspunkt && (
+        <OppdatertGrunnlagAlert variant="error">
+          Vilkårsvurderingen mangler virkningstidspunkt. Kontroller virkningstidspunktet for behandlingen og lagre
+          utfallet på nytt.
+        </OppdatertGrunnlagAlert>
+      )}
+      {vilkaarsvurdering.resultat && virkningstidspunktErEndret && (
         <OppdatertGrunnlagAlert variant="warning">
           Virkningstidspunktet er endret siden vilkårene ble vurdert sist. Du må se over vurderingene og sjekke at de
           fortsatt er riktige. Velg &quot;Rediger vurdering&quot; for å gjøre dette.

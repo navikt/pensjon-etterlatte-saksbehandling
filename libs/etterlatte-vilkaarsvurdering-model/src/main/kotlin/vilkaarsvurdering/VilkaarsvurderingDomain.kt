@@ -21,7 +21,7 @@ data class Vilkaarsvurdering(
     val id: UUID = UUID.randomUUID(),
     val behandlingId: UUID,
     val grunnlagVersjon: Long,
-    val virkningstidspunkt: YearMonth,
+    val virkningstidspunkt: YearMonth?,
     val vilkaar: List<Vilkaar>,
     val resultat: VilkaarsvurderingResultat? = null,
 ) {

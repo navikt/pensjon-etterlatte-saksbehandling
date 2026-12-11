@@ -4,7 +4,8 @@ import { ForlengetOmsPeriode } from './ForlengetOmsPeriode'
 import { JaNei } from '~shared/types/ISvar'
 
 export const ForlengetOmsUtdanning = () => {
-  const { kanRedigere, aktivitetUtdanning, oppdaterUtdanning } = useForlengetOms()
+  const { kanRedigereAktivitet, aktivitetUtdanning, oppdaterUtdanning, aktivitetsperiode, settAktivitetsperiode } =
+    useForlengetOms()
   const { skole, studium, studererMinst50Prosent } = aktivitetUtdanning
 
   return (
@@ -15,7 +16,7 @@ export const ForlengetOmsUtdanning = () => {
             label="Hvilken skole skal bruker studere ved?"
             value={skole}
             onChange={(event) => oppdaterUtdanning({ skole: event.target.value })}
-            readOnly={!kanRedigere}
+            readOnly={!kanRedigereAktivitet}
           />
         </VStack>
         <VStack gap="space-16" maxWidth="30rem">
@@ -23,31 +24,35 @@ export const ForlengetOmsUtdanning = () => {
             label="Hva skal bruker studere?"
             value={studium}
             onChange={(event) => oppdaterUtdanning({ studium: event.target.value })}
-            readOnly={!kanRedigere}
+            readOnly={!kanRedigereAktivitet}
           />
         </VStack>
       </VStack>
-      <ForlengetOmsPeriode>
-        <VStack gap="space-16">
-          <RadioGroup
-            legend="Studerer bruker minst 50 %?"
-            value={studererMinst50Prosent}
-            onChange={(verdi: JaNei) => oppdaterUtdanning({ studererMinst50Prosent: verdi })}
-            disabled={!kanRedigere}
-          >
-            <Radio value="JA">Ja, bruker studerer minst 50 %</Radio>
-            <Radio value="NEI">Nei, prosenten er lavere</Radio>
-          </RadioGroup>
-          {studererMinst50Prosent === 'NEI' && (
-            <Alert variant="error">
-              <Heading size="small" level="3" spacing>
-                Ikke rett til forlenget omstillingstønad
-              </Heading>
-              <BodyShort>Personen må studere minst 50% for å få stønad</BodyShort>
-            </Alert>
-          )}
-        </VStack>
-      </ForlengetOmsPeriode>
+      <ForlengetOmsPeriode
+        id="aktivitet"
+        periode={aktivitetsperiode}
+        settPeriode={settAktivitetsperiode}
+        kanRedigere={kanRedigereAktivitet}
+      />
+      <VStack gap="space-16">
+        <RadioGroup
+          legend="Studerer bruker minst 50 %?"
+          value={studererMinst50Prosent}
+          onChange={(verdi: JaNei) => oppdaterUtdanning({ studererMinst50Prosent: verdi })}
+          disabled={!kanRedigereAktivitet}
+        >
+          <Radio value="JA">Ja, bruker studerer minst 50 %</Radio>
+          <Radio value="NEI">Nei, prosenten er lavere</Radio>
+        </RadioGroup>
+        {studererMinst50Prosent === 'NEI' && (
+          <Alert variant="error">
+            <Heading size="small" level="3" spacing>
+              Ikke rett til forlenget omstillingstønad
+            </Heading>
+            <BodyShort>Personen må studere minst 50% for å få stønad</BodyShort>
+          </Alert>
+        )}
+      </VStack>
     </>
   )
 }

@@ -4,13 +4,15 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo
 import com.fasterxml.jackson.annotation.JsonTypeName
 import no.nav.etterlatte.libs.common.behandling.JaNei
 import no.nav.etterlatte.libs.common.grunnlag.Grunnlagsopplysning
+import java.time.YearMonth
 import java.util.UUID
 
 data class AktivitetOgUtfall(
     val behandlingId: UUID,
     val aktivitet: ForlengetOmsAktivitet,
     val begrunnelse: String,
-    val utfall: ForlengetOmsUtfall,
+    val utfall: ForlengetOmsUtfall?,
+    val vedtaksperiodeBegrunnelse: String?,
     val opprettet: Grunnlagsopplysning.Saksbehandler,
     val endret: Grunnlagsopplysning.Saksbehandler,
 )
@@ -22,6 +24,8 @@ sealed class ForlengetOmsAktivitet {
         val skole: String,
         val studium: String,
         val studererMinst50Prosent: JaNei,
+        val fom: YearMonth,
+        val tom: YearMonth,
     ) : ForlengetOmsAktivitet()
 
     @JsonTypeName("ARBEIDSRETTET_TILTAK")
@@ -29,6 +33,8 @@ sealed class ForlengetOmsAktivitet {
         val tiltak: String,
         val omfang: Tiltaksomfang,
         val aktivitetsplan: JaNei,
+        val fom: YearMonth,
+        val tom: YearMonth,
     ) : ForlengetOmsAktivitet()
 
     @JsonTypeName("NEI")

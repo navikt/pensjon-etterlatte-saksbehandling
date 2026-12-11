@@ -152,10 +152,10 @@ class RevurderingService(
                     revurderingInfoMedBegrunnelse.revurderingInfo as? RevurderingInfo.ForlengetOms
                         ?: throw UgyldigForespoerselException(
                             "MANGLER_FORLENGET_OMS_PERIODE",
-                            "Forlenget OMS må ha en fra og med- og til og med-måned.",
+                            "Forlenget omstillingsstønad må ha en fra og med- og til og med-måned.",
                         )
                 sjekk(behandling.status == BehandlingStatus.OPPRETTET) {
-                    "Utfallet må åpnes for redigering før perioden for forlenget OMS kan endres."
+                    "Utfallet må åpnes for redigering før perioden for forlenget omstillingsstønad kan endres."
                 }
                 sjekk(periode.tom >= periode.fom) {
                     "Til og med må være lik eller etter fra og med."
@@ -163,7 +163,7 @@ class RevurderingService(
                 behandlingDao.lagreOpphoerFom(behandlingId, periode.tom.plusMonths(1))
             } else {
                 sjekk(revurderingInfoMedBegrunnelse.revurderingInfo !is RevurderingInfo.ForlengetOms) {
-                    "Perioden for forlenget OMS kan bare lagres på en revurdering med årsak FORLENGET_OMS."
+                    "Perioden for forlenget omstillingsstønad kan bare lagres på en revurdering med årsak FORLENGET_OMS."
                 }
             }
         } else if (behandling.revurderingsaarsak == Revurderingaarsak.FORLENGET_OMS ||
@@ -185,7 +185,7 @@ class RevurderingService(
             featureToggleService.isEnabled(RevurderingToggle.FORLENGET_OMS, false) &&
                 behandling.revurderingsaarsak == Revurderingaarsak.FORLENGET_OMS &&
                 behandling.status == BehandlingStatus.OPPRETTET,
-        ) { "Perioden kan bare fjernes på en redigerbar revurdering for forlenget OMS." }
+        ) { "Perioden kan bare fjernes på en redigerbar revurdering for forlenget omstillingsstønad." }
         val periode = behandling.revurderingInfo?.revurderingInfo as? RevurderingInfo.ForlengetOms ?: return
         if (behandling.opphoerFraOgMed == periode.tom.plusMonths(1)) {
             behandlingDao.lagreOpphoerFom(behandlingId, null)
@@ -363,7 +363,11 @@ class RevurderingService(
             loggHvisViderefoertOpphoerIkkeViderefoerer(viderefoertOpphoer)
 
             if (viderefoertOpphoer != null && viderefoertOpphoer.skalViderefoere == JaNei.JA) {
-                sjekkAtOpphoersdatoStemmerMedViderefoertOpphoer(viderefoertOpphoer, opphoerFraTidligereBehandling, opprettBehandling.id)
+                sjekkAtOpphoersdatoStemmerMedViderefoertOpphoer(
+                    viderefoertOpphoer,
+                    opphoerFraTidligereBehandling,
+                    opprettBehandling.id,
+                )
                 logger.info("Lagrer tidligere opprettet videreført opphør i behandling ${opprettBehandling.id}")
                 behandlingDao.lagreViderefoertOpphoer(
                     opprettBehandling.id,

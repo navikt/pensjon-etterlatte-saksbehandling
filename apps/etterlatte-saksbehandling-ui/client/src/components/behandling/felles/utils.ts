@@ -28,7 +28,7 @@ export function soeknadsoversiktErFerdigUtfylt(behandling: IDetaljertBehandling)
   }
 }
 
-// Speiler backend: kun forlenget OMS kan mangle virkningstidspunkt, og bare frem til utfallet er lagret.
+// Speiler backend: kun forlenget omstillingsstønad kan mangle virkningstidspunkt, og bare frem til utfallet er lagret.
 export const kanMangleVirkningstidspunkt = (behandling: IDetaljertBehandling): boolean =>
   behandling.sakType === SakType.OMSTILLINGSSTOENAD &&
   behandling.behandlingType === IBehandlingsType.REVURDERING &&

@@ -1,6 +1,7 @@
 package no.nav.etterlatte.uttrekk
 
 import org.postgresql.ds.PGSimpleDataSource
+import java.time.YearMonth
 import javax.sql.DataSource
 
 class LoependeSaker(
@@ -49,10 +50,13 @@ class LoependeSaker(
         }
 }
 
+private val nesteAar = YearMonth.now().year + 1
+private val innevaerendeAar = YearMonth.now().year
+
 private val medSanksjon = """select distinct s.sak_id
 from sanksjon s
-left outer join avkorting_aarsoppgjoer a on a.behandling_id = s.behandling_id and a.aar = 2027
-where s.fom > date '2026-01-01'
+left outer join avkorting_aarsoppgjoer a on a.behandling_id = s.behandling_id and a.aar = $nesteAar
+where s.fom > date '$innevaerendeAar-01-01'
 and a.id is null
 limit 100
 """
@@ -61,8 +65,8 @@ private val utenSanksjon = """
     select distinct bp.sakid sak_id
     from beregningsperiode bp
          left outer join sanksjon s on s.sak_id = bp.sakid
-         left outer join avkorting_aarsoppgjoer a on a.behandling_id = bp.behandlingid and a.aar = 2027
-where bp.datofom >= '2026-05-01'
+         left outer join avkorting_aarsoppgjoer a on a.behandling_id = bp.behandlingid and a.aar = $nesteAar
+where bp.datofom >= '$innevaerendeAar-05-01'
   and a.id is null
 and s.id is null
 limit 100
@@ -70,7 +74,7 @@ limit 100
 
 private val opphoerINesteAar = """
   select sakid, vedtak.saktype from
-    vedtak where datovirkfom > '2027-01-01'
+    vedtak where datovirkfom > '$nesteAar-01-01'
 and type = 'OPPHOER' 
 """
 
@@ -97,15 +101,10 @@ private val loepende = """with RECURSIVE gjeldende_vedtak AS (
     loepende as (SELECT dISTINCT gjeldende_vedtak.sakid sak_id
                  FROM gjeldende_vedtak
                  WHERE gjeldende_vedtak.type IN ('INNVILGELSE', 'ENDRING', 'INGEN_ENDRING')
-                   AND (opphoer_fom IS NULL OR opphoer_fom > '2027-01-01'))
+                   AND (opphoer_fom IS NULL OR opphoer_fom > '$nesteAar-01-01'))
 select sak_id from loepende
 where sak_id = ANY(?);
 """
-
-private val tidligereFamiliepleier =
-    """
-    
-    """.trimIndent()
 
 /**
  * * Saker som har sanksjon

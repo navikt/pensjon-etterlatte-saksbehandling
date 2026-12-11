@@ -1,5 +1,5 @@
 import { useContext, useState } from 'react'
-import { Alert, BodyShort, Box, Button, Label, Radio, RadioGroup, VStack } from '@navikt/ds-react'
+import { Alert, BodyShort, Box, Button, Label, Radio, RadioGroup, Textarea, VStack } from '@navikt/ds-react'
 import { BehandlingRouteContext } from '~components/behandling/BehandlingRoutes'
 import { BehandlingHandlingKnapper } from '~components/behandling/handlinger/BehandlingHandlingKnapper'
 import { NesteOgTilbake } from '~components/behandling/handlinger/NesteOgTilbake'
@@ -16,17 +16,21 @@ import { useForlengetOms } from './ForlengetOmsContext'
 import { ForlengetOmsUtfall } from '~shared/api/forlengetOms'
 import { useApiCall } from '~shared/hooks/useApiCall'
 import { upsertVedtak } from '~shared/api/vedtaksvurdering'
+import { ForlengetOmsPeriode } from './ForlengetOmsPeriode'
 
 export const ResultatForlengetOms = () => {
   const {
     utfall,
     settUtfall,
+    vedtaksperiode,
+    settVedtaksperiode,
+    vedtaksperiodeBegrunnelse,
+    settVedtaksperiodeBegrunnelse,
     harTilgang,
     kanRedigere,
     lagreAktivitetStatus,
     harLagretAktivitet,
     harUlagredeEndringer,
-    harLagretTilDato,
     lagreUtfall,
     lagreUtfallStatus,
     redigerVurdering,
@@ -45,6 +49,9 @@ export const ResultatForlengetOms = () => {
   const [utfallValideringsfeil, settUtfallValideringsfeil] = useState<string[]>([])
   const [vedtakStatus, oppdaterVedtak] = useApiCall(upsertVedtak)
   const lagrer = isPending(lagreAktivitetStatus) || isPending(lagreUtfallStatus) || isPending(redigerStatus)
+  const erAvslag = vilkaarsvurdering?.resultat
+    ? vilkaarsvurdering.resultat.utfall === VilkaarsvurderingResultat.IKKE_OPPFYLT
+    : utfall === 'AVSLAG'
 
   const gaaVidere = () => {
     if (!kanGaaVidere || !behandling || isPending(vedtakStatus)) return
@@ -61,9 +68,18 @@ export const ResultatForlengetOms = () => {
     if (!utfall) feil.push('Velg om forlenget OMS innvilges eller avslås.')
     if (!harLagretAktivitet || harUlagredeEndringer) {
       feil.push('Lagre vurderingen av aktivitet før utfallet lagres.')
-    } else if (utfall === 'INNVILGELSE' && !harLagretTilDato) {
-      feil.push('Innvilgelse krever til og med-måned. Lagre vurderingen av aktivitet med til dato.')
     }
+    if (!vedtaksperiode.fom) {
+      feil.push('Velg fra dato for vedtaksperioden. Den blir virkningstidspunktet for revurderingen.')
+    }
+    if (utfall === 'INNVILGELSE') {
+      if (!vedtaksperiode.tom) {
+        feil.push('Innvilgelse krever til dato for vedtaksperioden.')
+      } else if (vedtaksperiode.fom && vedtaksperiode.tom < vedtaksperiode.fom) {
+        feil.push('Til dato for vedtaksperioden må være lik eller etter fra dato.')
+      }
+    }
+    if (!vedtaksperiodeBegrunnelse.trim()) feil.push('Oppgi en begrunnelse for vedtaksperioden.')
     settUtfallValideringsfeil(feil)
     if (feil.length === 0) lagreUtfall()
   }
@@ -104,6 +120,27 @@ export const ResultatForlengetOms = () => {
               <Radio value="AVSLAG">Avslå forlenget OMS</Radio>
             </RadioGroup>
           )}
+          <VStack gap="space-16">
+            <Label as="p">Oppgi vedtaksperiode</Label>
+            <ForlengetOmsPeriode
+              id="vedtaksperiode"
+              periode={vedtaksperiode}
+              settPeriode={settVedtaksperiode}
+              kanRedigere={kanRedigere}
+              visTilDato={!erAvslag}
+            />
+            <VStack maxWidth="30rem">
+              <Textarea
+                id="vedtaksperiode-begrunnelse"
+                label="Begrunnelse"
+                value={vedtaksperiodeBegrunnelse}
+                onChange={(event) => settVedtaksperiodeBegrunnelse(event.target.value)}
+                minRows={6}
+                readOnly={!kanRedigere}
+              />
+            </VStack>
+          </VStack>
+          {!vilkaarsvurdering && <Alert variant="info">Vilkårene må vurderes på vilkårsvurderingssiden først.</Alert>}
           {harTilgang && !vilkaarsvurdering?.resultat && (
             <Box>
               <Button
@@ -132,8 +169,8 @@ export const ResultatForlengetOms = () => {
       ))}
       {manglerVirkningstidspunkt && (
         <OppdatertGrunnlagAlert variant="error">
-          Utfallet mangler virkningstidspunkt. Velg &quot;Rediger vurdering&quot;, lagre vurderingen av aktivitet med
-          fra dato og lagre utfallet på nytt.
+          Utfallet mangler virkningstidspunkt. Velg &quot;Rediger vurdering&quot;, oppgi fra dato for vedtaksperioden og
+          lagre utfallet på nytt.
         </OppdatertGrunnlagAlert>
       )}
       {virkningstidspunktErEndret && (

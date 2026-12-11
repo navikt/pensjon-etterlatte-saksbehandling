@@ -1,17 +1,26 @@
-import { Alert, HGrid, MonthPicker, TextField, useMonthpicker, VStack } from '@navikt/ds-react'
+import { HGrid, MonthPicker, TextField, useMonthpicker } from '@navikt/ds-react'
 import { format } from 'date-fns'
-import { ReactNode } from 'react'
+import { Dispatch, SetStateAction } from 'react'
 import { formaterMaanedAar } from '~utils/formatering/dato'
-import { useForlengetOms } from './ForlengetOmsContext'
+
+export interface Periode {
+  fom: string
+  tom: string
+}
 
 export const ForlengetOmsPeriode = ({
-  children,
+  id,
+  periode,
+  settPeriode,
+  kanRedigere,
   visTilDato = true,
 }: {
-  children?: ReactNode
+  id: string
+  periode: Periode
+  settPeriode: Dispatch<SetStateAction<Periode>>
+  kanRedigere: boolean
   visTilDato?: boolean
 }) => {
-  const { periode, settPeriode, kanRedigereAktivitet, vilkaarsvurdering } = useForlengetOms()
   const { fom, tom } = periode
   const { monthpickerProps: fomMonthpickerProps, inputProps: fomInputProps } = useMonthpicker({
     defaultSelected: fom ? new Date(`${fom}-01`) : undefined,
@@ -33,28 +42,22 @@ export const ForlengetOmsPeriode = ({
   })
 
   return (
-    <VStack gap="space-24">
-      <VStack gap="space-16" maxWidth="30rem">
-        <HGrid columns={2} gap="space-16">
-          {kanRedigereAktivitet ? (
-            <MonthPicker {...fomMonthpickerProps}>
-              <MonthPicker.Input {...fomInputProps} id="fom" label="Fra dato" />
-            </MonthPicker>
-          ) : (
-            <TextField label="Fra dato" value={fom ? formaterMaanedAar(fom) : ''} readOnly />
-          )}
-          {visTilDato &&
-            (kanRedigereAktivitet ? (
-              <MonthPicker {...tomMonthpickerProps}>
-                <MonthPicker.Input {...tomInputProps} id="tom" label="Til dato" />
-              </MonthPicker>
-            ) : (
-              <TextField label="Til dato" value={tom ? formaterMaanedAar(tom) : ''} readOnly />
-            ))}
-        </HGrid>
-      </VStack>
-      {children}
-      {!vilkaarsvurdering && <Alert variant="info">Vilkårene må vurderes på vilkårsvurderingssiden først.</Alert>}
-    </VStack>
+    <HGrid columns={2} gap="space-16" maxWidth="30rem">
+      {kanRedigere ? (
+        <MonthPicker {...fomMonthpickerProps}>
+          <MonthPicker.Input {...fomInputProps} id={`${id}-fom`} label="Fra dato" />
+        </MonthPicker>
+      ) : (
+        <TextField id={`${id}-fom`} label="Fra dato" value={fom ? formaterMaanedAar(fom) : ''} readOnly />
+      )}
+      {visTilDato &&
+        (kanRedigere ? (
+          <MonthPicker {...tomMonthpickerProps}>
+            <MonthPicker.Input {...tomInputProps} id={`${id}-tom`} label="Til dato" />
+          </MonthPicker>
+        ) : (
+          <TextField id={`${id}-tom`} label="Til dato" value={tom ? formaterMaanedAar(tom) : ''} readOnly />
+        ))}
+    </HGrid>
   )
 }

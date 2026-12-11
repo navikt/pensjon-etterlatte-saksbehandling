@@ -20,6 +20,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import org.junit.jupiter.api.extension.ExtendWith
 import java.sql.SQLException
+import java.time.YearMonth
 import java.time.temporal.ChronoUnit
 import java.util.UUID
 import javax.sql.DataSource
@@ -38,7 +39,8 @@ class ForlengetOmsDaoTest(
             connection,
         )
     private val kilde = Grunnlagsopplysning.Saksbehandler("Z123456", Tidspunkt.now())
-    private val utdanning = ForlengetOmsAktivitet.Utdanning("Skole", "Studium", JaNei.JA)
+    private val utdanning =
+        ForlengetOmsAktivitet.Utdanning("Skole", "Studium", JaNei.JA, YearMonth.of(2027, 1), YearMonth.of(2027, 6))
 
     @Test
     fun `lagrer og henter relevante svar for alle aktivitetstyper`() {
@@ -57,12 +59,12 @@ class ForlengetOmsDaoTest(
             dao.lagreAktivitet(behandlingId, aktivitet, "Begrunnelse", kilde)
 
             dao.hentAktivitetOgUtfall(behandlingId) shouldBe
-                AktivitetOgUtfall(behandlingId, aktivitet, "Begrunnelse", null, kilde, kilde)
+                AktivitetOgUtfall(behandlingId, aktivitet, "Begrunnelse", null, null, kilde, kilde)
 
-            dao.lagreUtfall(behandlingId, utfall, kilde)
+            dao.lagreUtfall(behandlingId, utfall, "Vedtaksperiode", kilde)
 
             dao.hentAktivitetOgUtfall(behandlingId) shouldBe
-                AktivitetOgUtfall(behandlingId, aktivitet, "Begrunnelse", utfall, kilde, kilde)
+                AktivitetOgUtfall(behandlingId, aktivitet, "Begrunnelse", utfall, "Vedtaksperiode", kilde, kilde)
         }
     }
 
@@ -70,7 +72,7 @@ class ForlengetOmsDaoTest(
     fun `ny vurdering av aktivitet fjerner utfall, oppdaterer endret og beholder opprettet`() {
         val behandlingId = nyBehandling()
         dao.lagreAktivitet(behandlingId, utdanning, "Begrunnelse", kilde)
-        dao.lagreUtfall(behandlingId, ForlengetOmsUtfall.INNVILGELSE, kilde)
+        dao.lagreUtfall(behandlingId, ForlengetOmsUtfall.INNVILGELSE, "Vedtaksperiode", kilde)
 
         val lagretAv = Grunnlagsopplysning.Saksbehandler("Z654321", kilde.tidspunkt.plus(1, ChronoUnit.HOURS))
         dao.lagreAktivitet(behandlingId, ForlengetOmsAktivitet.IngenAktivitet, "Ny begrunnelse", lagretAv)
@@ -81,6 +83,7 @@ class ForlengetOmsDaoTest(
                 ForlengetOmsAktivitet.IngenAktivitet,
                 "Ny begrunnelse",
                 null,
+                "Vedtaksperiode",
                 kilde,
                 lagretAv,
             )
@@ -101,7 +104,7 @@ class ForlengetOmsDaoTest(
         val behandlingId = nyBehandling()
 
         assertThrows<Exception> {
-            dao.lagreUtfall(behandlingId, ForlengetOmsUtfall.AVSLAG, kilde)
+            dao.lagreUtfall(behandlingId, ForlengetOmsUtfall.AVSLAG, "Vedtaksperiode", kilde)
         }
         dao.hentAktivitetOgUtfall(behandlingId) shouldBe null
     }

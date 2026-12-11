@@ -27,15 +27,15 @@ internal fun Route.forlengetOmsRoutes(service: ForlengetOmsService) {
         post {
             kunSaksbehandlerMedSkrivetilgang {
                 val request = call.receive<LagreForlengetOmsUtfall>()
-                val vurdering = inTransaction { service.lagreUtfall(behandlingId, request, brukerTokenInfo) }
+                val vurdering =
+                    inTransaction { runBlocking { service.lagreUtfall(behandlingId, request, brukerTokenInfo) } }
                 call.respond(vurdering)
             }
         }
         post("/aktivitet") {
             kunSaksbehandlerMedSkrivetilgang {
                 val request = call.receive<LagreForlengetOmsAktivitet>()
-                val aktivitet =
-                    inTransaction { runBlocking { service.lagreAktivitet(behandlingId, request, brukerTokenInfo) } }
+                val aktivitet = inTransaction { service.lagreAktivitet(behandlingId, request, brukerTokenInfo) }
                 call.respond(aktivitet)
             }
         }

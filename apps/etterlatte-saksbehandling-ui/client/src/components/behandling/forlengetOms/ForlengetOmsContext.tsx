@@ -5,7 +5,6 @@ import {
   ForlengetOmsAktivitet,
   ForlengetOmsUtfall,
   hentAktivitetOgUtfall,
-  LagretForlengetOmsAktivitet,
   LagretForlengetOmsVurdering,
   lagreForlengetOmsAktivitet,
   lagreForlengetOmsUtfall,
@@ -31,11 +30,9 @@ import {
 import { IBehandlingStatus } from '~shared/types/IDetaljertBehandling'
 import { JaNei } from '~shared/types/ISvar'
 import { ApiErrorAlert } from '~ErrorBoundary'
+import { Periode } from './ForlengetOmsPeriode'
 
-interface Periode {
-  fom: string
-  tom: string
-}
+const tomPeriode: Periode = { fom: '', tom: '' }
 
 interface AktivitetUtdanning {
   skole: string
@@ -55,14 +52,17 @@ interface ForlengetOmsContextValue {
   settUtfall: Dispatch<SetStateAction<ForlengetOmsUtfall | ''>>
   begrunnelse: string
   settBegrunnelse: Dispatch<SetStateAction<string>>
-  periode: Periode
-  settPeriode: Dispatch<SetStateAction<Periode>>
+  aktivitetsperiode: Periode
+  settAktivitetsperiode: Dispatch<SetStateAction<Periode>>
+  vedtaksperiode: Periode
+  settVedtaksperiode: Dispatch<SetStateAction<Periode>>
+  vedtaksperiodeBegrunnelse: string
+  settVedtaksperiodeBegrunnelse: Dispatch<SetStateAction<string>>
   settAktivitetType: Dispatch<SetStateAction<ForlengetOmsAktivitet['type'] | ''>>
   lagreAktivitet: () => void
-  lagreAktivitetStatus: Result<LagretForlengetOmsAktivitet>
+  lagreAktivitetStatus: Result<AktivitetOgUtfall>
   harLagretAktivitet: boolean
   harUlagredeEndringer: boolean
-  harLagretTilDato: boolean
   lagreUtfall: () => void
   lagreUtfallStatus: Result<LagretForlengetOmsVurdering>
   redigerVurdering: () => void
@@ -91,8 +91,11 @@ const ForlengetOmsContext = createContext<ForlengetOmsContextValue | undefined>(
 const tilAktivitet = (
   aktivitetType: ForlengetOmsAktivitet['type'] | '',
   aktivitetUtdanning: AktivitetUtdanning,
-  arbeidsrettetTiltak: ArbeidsrettetTiltak
+  arbeidsrettetTiltak: ArbeidsrettetTiltak,
+  aktivitetsperiode: Periode
 ): ForlengetOmsAktivitet | undefined => {
+  const fom = aktivitetsperiode.fom || undefined
+  const tom = aktivitetsperiode.tom || undefined
   switch (aktivitetType) {
     case 'UTDANNING':
       return aktivitetUtdanning.studererMinst50Prosent
@@ -101,6 +104,8 @@ const tilAktivitet = (
             skole: aktivitetUtdanning.skole,
             studium: aktivitetUtdanning.studium,
             studererMinst50Prosent: aktivitetUtdanning.studererMinst50Prosent,
+            fom,
+            tom,
           }
         : undefined
     case 'ARBEIDSRETTET_TILTAK':
@@ -110,6 +115,8 @@ const tilAktivitet = (
             tiltak: arbeidsrettetTiltak.tiltak,
             omfang: arbeidsrettetTiltak.omfang,
             aktivitetsplan: arbeidsrettetTiltak.aktivitetsplan,
+            fom,
+            tom,
           }
         : undefined
     case 'NEI':
@@ -126,14 +133,18 @@ const erSammeAktivitet = (a: ForlengetOmsAktivitet, b: ForlengetOmsAktivitet) =>
         b.type === 'UTDANNING' &&
         a.skole === b.skole &&
         a.studium === b.studium &&
-        a.studererMinst50Prosent === b.studererMinst50Prosent
+        a.studererMinst50Prosent === b.studererMinst50Prosent &&
+        a.fom === b.fom &&
+        a.tom === b.tom
       )
     case 'ARBEIDSRETTET_TILTAK':
       return (
         b.type === 'ARBEIDSRETTET_TILTAK' &&
         a.tiltak === b.tiltak &&
         a.omfang === b.omfang &&
-        a.aktivitetsplan === b.aktivitetsplan
+        a.aktivitetsplan === b.aktivitetsplan &&
+        a.fom === b.fom &&
+        a.tom === b.tom
       )
     case 'NEI':
       return b.type === 'NEI'
@@ -162,10 +173,9 @@ export const ForlengetOmsProvider = ({ behandling, children }: Props) => {
     omfang: '',
     aktivitetsplan: '',
   })
-  const [periode, settPeriode] = useState<Periode>({
-    fom: '',
-    tom: '',
-  })
+  const [aktivitetsperiode, settAktivitetsperiode] = useState<Periode>(tomPeriode)
+  const [vedtaksperiode, settVedtaksperiode] = useState<Periode>(tomPeriode)
+  const [vedtaksperiodeBegrunnelse, settVedtaksperiodeBegrunnelse] = useState('')
   const [begrunnelse, settBegrunnelse] = useState('')
   const [utfall, settUtfall] = useState<ForlengetOmsUtfall | ''>('')
   const [redigererAktivitet, settRedigererAktivitet] = useState(false)
@@ -193,10 +203,15 @@ export const ForlengetOmsProvider = ({ behandling, children }: Props) => {
           aktivitetsplan: aktivitet?.type === 'ARBEIDSRETTET_TILTAK' ? aktivitet.aktivitetsplan : '',
         })
 
-        settPeriode({
+        settAktivitetsperiode({
+          fom: (aktivitet?.type !== 'NEI' && aktivitet?.fom) || '',
+          tom: (aktivitet?.type !== 'NEI' && aktivitet?.tom) || '',
+        })
+        settVedtaksperiode({
           fom: behandling.virkningstidspunkt?.dato.slice(0, 7) ?? '',
           tom: lagretTilDato(behandling),
         })
+        settVedtaksperiodeBegrunnelse(response.data?.vedtaksperiodeBegrunnelse ?? '')
 
         settBegrunnelse(response.data?.begrunnelse ?? behandling.vilkaarsvurdering?.resultat?.kommentar ?? '')
         settUtfall(response.data?.utfall ?? '')
@@ -210,8 +225,7 @@ export const ForlengetOmsProvider = ({ behandling, children }: Props) => {
   const harTilgang = erBehandlingRedigerbar(behandling.status, behandling.sakEnhetId, saksbehandler.skriveEnheter)
   const lagrer = isPending(lagreAktivitetStatus) || isPending(lagreUtfallStatus) || isPending(redigerStatus)
   const kanRedigere = harTilgang && !vilkaarsvurdering?.resultat && !lagrer
-  const aktivitet = tilAktivitet(aktivitetType, aktivitetUtdanning, arbeidsrettetTiltak)
-  const tilDato = aktivitetType === 'NEI' ? '' : periode.tom
+  const aktivitet = tilAktivitet(aktivitetType, aktivitetUtdanning, arbeidsrettetTiltak, aktivitetsperiode)
   const lagretAktivitet = isSuccess(hentAktivitetOgUtfallStatus) ? hentAktivitetOgUtfallStatus.data : null
   const aktivitetErLaast = !!vilkaarsvurdering?.resultat || (!!lagretAktivitet && !redigererAktivitet)
   const kanRedigereAktivitet = kanRedigere && !aktivitetErLaast
@@ -219,9 +233,7 @@ export const ForlengetOmsProvider = ({ behandling, children }: Props) => {
     !lagretAktivitet ||
     !aktivitet ||
     !erSammeAktivitet(aktivitet, lagretAktivitet.aktivitet) ||
-    begrunnelse !== lagretAktivitet.begrunnelse ||
-    periode.fom !== (behandling.virkningstidspunkt?.dato.slice(0, 7) ?? '') ||
-    tilDato !== lagretTilDato(behandling)
+    begrunnelse !== lagretAktivitet.begrunnelse
 
   const oppdaterUtdanning = (endringer: Partial<AktivitetUtdanning>) => {
     settAktivitetUtdanning((forrige) => ({ ...forrige, ...endringer }))
@@ -232,37 +244,33 @@ export const ForlengetOmsProvider = ({ behandling, children }: Props) => {
   }
 
   const lagreAktivitet = () => {
-    if (!kanRedigereAktivitet || !aktivitet || !periode.fom) return
-    lagreAktivitetKall(
-      {
-        behandlingId: behandling.id,
-        aktivitet,
-        begrunnelse,
-        fom: periode.fom,
-        tom: tilDato || undefined,
-      },
-      (lagret) => {
-        settHentAktivitetOgUtfallStatus({ status: 'success', data: lagret.vurdering })
-        settRedigererAktivitet(false)
-        dispatch(oppdaterVirkningstidspunkt(lagret.virkningstidspunkt))
-        dispatch(
-          oppdaterRevurderingInfo(lagret.periode ? { revurderingInfo: lagret.periode, begrunnelse: undefined } : null)
-        )
-        dispatch(oppdaterBehandlingsstatus(IBehandlingStatus.OPPRETTET))
-      }
-    )
+    if (!kanRedigereAktivitet || !aktivitet) return
+    lagreAktivitetKall({ behandlingId: behandling.id, aktivitet, begrunnelse }, (lagret) => {
+      settHentAktivitetOgUtfallStatus({ status: 'success', data: lagret })
+      settRedigererAktivitet(false)
+    })
   }
 
   const lagreUtfall = () => {
-    if (!kanRedigere || !utfall || harUlagredeEndringer) return
-    lagreUtfallKall({ behandlingId: behandling.id, utfall }, (lagret) => {
-      settHentAktivitetOgUtfallStatus({ status: 'success', data: lagret.vurdering })
-      dispatch(updateVilkaarsvurdering(lagret.vilkaarsvurdering))
-      dispatch(
-        oppdaterRevurderingInfo(lagret.periode ? { revurderingInfo: lagret.periode, begrunnelse: undefined } : null)
-      )
-      dispatch(oppdaterBehandlingsstatus(IBehandlingStatus.VILKAARSVURDERT))
-    })
+    if (!kanRedigere || !utfall || !vedtaksperiode.fom || harUlagredeEndringer) return
+    lagreUtfallKall(
+      {
+        behandlingId: behandling.id,
+        utfall,
+        fom: vedtaksperiode.fom,
+        tom: utfall === 'INNVILGELSE' ? vedtaksperiode.tom || undefined : undefined,
+        begrunnelse: vedtaksperiodeBegrunnelse,
+      },
+      (lagret) => {
+        settHentAktivitetOgUtfallStatus({ status: 'success', data: lagret.vurdering })
+        dispatch(oppdaterVirkningstidspunkt(lagret.virkningstidspunkt))
+        dispatch(updateVilkaarsvurdering(lagret.vilkaarsvurdering))
+        dispatch(
+          oppdaterRevurderingInfo(lagret.periode ? { revurderingInfo: lagret.periode, begrunnelse: undefined } : null)
+        )
+        dispatch(oppdaterBehandlingsstatus(IBehandlingStatus.VILKAARSVURDERT))
+      }
+    )
   }
 
   const redigerAktivitet = () => {
@@ -275,7 +283,7 @@ export const ForlengetOmsProvider = ({ behandling, children }: Props) => {
     settAktivitetType('')
     settAktivitetUtdanning({ skole: '', studium: '', studererMinst50Prosent: '' })
     settArbeidsrettetTiltak({ tiltak: '', omfang: '', aktivitetsplan: '' })
-    settPeriode({ fom: '', tom: '' })
+    settAktivitetsperiode(tomPeriode)
     settBegrunnelse('')
   }
 
@@ -296,13 +304,16 @@ export const ForlengetOmsProvider = ({ behandling, children }: Props) => {
     settUtfall,
     begrunnelse,
     settBegrunnelse,
-    periode,
-    settPeriode,
+    aktivitetsperiode,
+    settAktivitetsperiode,
+    vedtaksperiode,
+    settVedtaksperiode,
+    vedtaksperiodeBegrunnelse,
+    settVedtaksperiodeBegrunnelse,
     lagreAktivitet,
     lagreAktivitetStatus,
     harLagretAktivitet: !!lagretAktivitet,
     harUlagredeEndringer,
-    harLagretTilDato: !!lagretTilDato(behandling),
     lagreUtfall,
     lagreUtfallStatus,
     redigerVurdering,

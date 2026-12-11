@@ -11,7 +11,6 @@ import {
   AktivitetOgUtfall,
   ForlengetOmsAktivitet,
   ForlengetOmsUtfall,
-  LagretForlengetOmsAktivitet,
   LagretForlengetOmsVurdering,
 } from '~shared/api/forlengetOms'
 import { VilkaarsvurderingResultat } from '~shared/api/vilkaarsvurdering'
@@ -73,6 +72,11 @@ const behandling: IBehandlingReducer = {
 }
 
 const alleUtfall: ForlengetOmsUtfall[] = ['INNVILGELSE', 'AVSLAG']
+const avslagRequest = { utfall: 'AVSLAG', fom: '2027-01', begrunnelse: 'Vedtaksperiode' }
+const innvilgelseRequest = { utfall: 'INNVILGELSE', fom: '2027-01', tom: '2027-06', begrunnelse: 'Vedtaksperiode' }
+const aktivitetsperiode = { fom: '2026-08', tom: '2027-06' }
+const ikkeVedtaksperiode = 'input[type="text"]:not([id^="vedtaksperiode"])'
+const aktivitetBegrunnelseSelector = 'textarea:not(#vedtaksperiode-begrunnelse)'
 
 describe('Lagre vurdering av aktivitet', () => {
   let container: HTMLDivElement
@@ -119,13 +123,29 @@ describe('Lagre vurdering av aktivitet', () => {
     return get
   }
 
-  function response(aktivitet: ForlengetOmsAktivitet, utfall: 'INNVILGELSE' | 'AVSLAG'): LagretForlengetOmsVurdering {
+  function response(
+    aktivitet: ForlengetOmsAktivitet,
+    utfall: 'INNVILGELSE' | 'AVSLAG',
+    fom = '2027-01'
+  ): LagretForlengetOmsVurdering {
     const data: LagretForlengetOmsVurdering = {
-      vurdering: { behandlingId: behandling.id, aktivitet, begrunnelse: 'Begrunnelse', utfall },
-      periode: utfall === 'INNVILGELSE' ? { type: 'FORLENGET_OMS', fom: '2027-01', tom: '2027-06' } : null,
+      vurdering: {
+        behandlingId: behandling.id,
+        aktivitet,
+        begrunnelse: 'Begrunnelse',
+        utfall,
+        vedtaksperiodeBegrunnelse: 'Vedtaksperiode',
+      },
+      periode: utfall === 'INNVILGELSE' ? { type: 'FORLENGET_OMS', fom, tom: '2027-06' } : null,
+      virkningstidspunkt: {
+        dato: `${fom}-01`,
+        kilde: { type: KildeType.saksbehandler, ident: 'Z123456', tidspunkt: '2026-11-16T12:00:00Z' },
+        begrunnelse: 'Fra og med-måneden i vedtaksperioden for forlenget omstillingsstønad.',
+        kravdato: null,
+      },
       vilkaarsvurdering: {
         vilkaar: [],
-        virkningstidspunkt: '2027-01-01',
+        virkningstidspunkt: `${fom}-01`,
         isYrkesskade: false,
         resultat: {
           utfall: utfall === 'INNVILGELSE' ? VilkaarsvurderingResultat.OPPFYLT : VilkaarsvurderingResultat.IKKE_OPPFYLT,
@@ -138,20 +158,13 @@ describe('Lagre vurdering av aktivitet', () => {
     return JSON.parse(JSON.stringify(data))
   }
 
-  function aktivitetResponse(
-    aktivitet: ForlengetOmsAktivitet,
-    periode: LagretForlengetOmsAktivitet['periode'] = null,
-    fom = '2027-01'
-  ): LagretForlengetOmsAktivitet {
+  function aktivitetResponse(aktivitet: ForlengetOmsAktivitet): AktivitetOgUtfall {
     return {
-      vurdering: { behandlingId: behandling.id, aktivitet, begrunnelse: 'Begrunnelse', utfall: null },
-      periode,
-      virkningstidspunkt: {
-        dato: `${fom}-01`,
-        kilde: { type: KildeType.saksbehandler, ident: 'Z123456', tidspunkt: '2026-11-16T12:00:00Z' },
-        begrunnelse: 'Fra og med-måneden i vurderingen av aktivitet for forlenget omstillingsstønad.',
-        kravdato: null,
-      },
+      behandlingId: behandling.id,
+      aktivitet,
+      begrunnelse: 'Begrunnelse',
+      utfall: null,
+      vedtaksperiodeBegrunnelse: null,
     }
   }
 
@@ -167,6 +180,16 @@ describe('Lagre vurdering av aktivitet', () => {
     })
   }
 
+  async function settMaaned(id: string, verdi: string) {
+    const maaned = container.querySelector<HTMLInputElement>(`#${id}`)!
+    await skriv(maaned, verdi)
+    await act(async () => maaned.dispatchEvent(new FocusEvent('focusout', { bubbles: true })))
+  }
+
+  function vedtaksperiodeBegrunnelse() {
+    return container.querySelector<HTMLTextAreaElement>('#vedtaksperiode-begrunnelse')!
+  }
+
   async function lagreAktivitet() {
     await act(async () => knapp('Lagre').click())
   }
@@ -178,6 +201,10 @@ describe('Lagre vurdering av aktivitet', () => {
   async function velgOgLagre(utfall: ForlengetOmsUtfall) {
     const radio = container.querySelector<HTMLInputElement>(`input[value="${utfall}"]`)!
     await act(async () => radio.click())
+    const begrunnelse = vedtaksperiodeBegrunnelse()
+    if (!begrunnelse.value && !begrunnelse.readOnly) await skriv(begrunnelse, 'Vedtaksperiode')
+    const tom = container.querySelector<HTMLInputElement>('#vedtaksperiode-tom')
+    if (tom && !tom.value && !tom.readOnly) await settMaaned('vedtaksperiode-tom', 'juni 2027')
     await act(async () => knapp('Lagre utfall').click())
   }
 
@@ -272,35 +299,37 @@ describe('Lagre vurdering av aktivitet', () => {
     expect(nesteSteg).toHaveBeenCalledExactlyOnceWith()
   })
 
-  it('lagrer aktivitet med fra dato som virkningstidspunkt og deretter utfall', async () => {
+  it('lagrer aktivitetsperioden med aktiviteten og vedtaksperioden med utfallet', async () => {
     const aktivitet: ForlengetOmsAktivitet = {
       type: 'ARBEIDSRETTET_TILTAK',
       tiltak: 'Tiltak',
       omfang: 'DELTID',
       aktivitetsplan: JaNei.NEI,
+      fom: '2027-03',
+      tom: '2027-06',
     }
-    const periode = { type: 'FORLENGET_OMS', fom: '2027-03', tom: '2027-06' } as const
+    const periode = { type: 'FORLENGET_OMS', fom: '2027-03', tom: '2027-09' } as const
     const post = vi
       .spyOn(apiClient, 'post')
-      .mockResolvedValueOnce({ ok: true, status: 200, data: aktivitetResponse(aktivitet, periode, '2027-03') })
+      .mockResolvedValueOnce({ ok: true, status: 200, data: aktivitetResponse(aktivitet) })
       .mockResolvedValueOnce({
         ok: true,
         status: 200,
-        data: { ...response(aktivitet, 'INNVILGELSE'), periode },
+        data: { ...response(aktivitet, 'INNVILGELSE', '2027-03'), periode },
       })
-    await renderAktivitet({ ...response(aktivitet, 'INNVILGELSE').vurdering, utfall: null })
-    expect(container.querySelector('#fom')).toBeNull()
+    await renderAktivitet({
+      ...response({ ...aktivitet, ...aktivitetsperiode }, 'INNVILGELSE').vurdering,
+      utfall: null,
+      vedtaksperiodeBegrunnelse: null,
+    })
+    expect(container.querySelector<HTMLInputElement>('#aktivitet-fom')!.readOnly).toBe(true)
     await redigerAktivitet()
-    const fra = container.querySelector<HTMLInputElement>('#fom')!
-    expect(fra.value).toBe('januar 2027')
-    for (const [felt, verdi] of [
-      ['fom', 'mars 2027'],
-      ['tom', 'juni 2027'],
-    ]) {
-      const maaned = container.querySelector<HTMLInputElement>(`#${felt}`)!
-      await skriv(maaned, verdi)
-      await act(async () => maaned.dispatchEvent(new FocusEvent('focusout', { bubbles: true })))
-    }
+    expect(container.querySelector<HTMLInputElement>('#aktivitet-fom')!.value).toBe('august 2026')
+    expect(container.querySelector<HTMLInputElement>('#vedtaksperiode-fom')!.value).toBe('januar 2027')
+    await settMaaned('aktivitet-fom', 'mars 2027')
+    await settMaaned('aktivitet-tom', 'juni 2027')
+    await settMaaned('vedtaksperiode-fom', 'mars 2027')
+    await settMaaned('vedtaksperiode-tom', 'september 2027')
 
     await velgOgLagre('INNVILGELSE')
     expect(post).not.toHaveBeenCalled()
@@ -311,41 +340,48 @@ describe('Lagre vurdering av aktivitet', () => {
     expect(post).toHaveBeenCalledExactlyOnceWith('/behandling/behandling-id/forlenget-oms/aktivitet', {
       aktivitet,
       begrunnelse: 'Begrunnelse',
-      fom: '2027-03',
-      tom: '2027-06',
     })
-    expect(store.getState().behandlingReducer.behandling?.virkningstidspunkt?.dato).toBe('2027-03-01')
-    expect(store.getState().behandlingReducer.behandling?.revurderinginfo?.revurderingInfo).toEqual(periode)
+    expect(store.getState().behandlingReducer.behandling?.virkningstidspunkt?.dato).toBe('2027-01-01')
+    expect(store.getState().behandlingReducer.behandling?.revurderinginfo).toBeNull()
     expect(store.getState().behandlingReducer.behandling?.status).toBe(IBehandlingStatus.OPPRETTET)
-    expect(container.querySelector<HTMLTextAreaElement>('textarea')!.readOnly).toBe(true)
+    expect(container.querySelector<HTMLTextAreaElement>(aktivitetBegrunnelseSelector)!.readOnly).toBe(true)
     expect(container.querySelector<HTMLInputElement>('input[value="ARBEIDSRETTET_TILTAK"]')!.disabled).toBe(true)
     expect(knapp('Rediger')).toBeDefined()
     expect(knapp('Lagre')).toBeUndefined()
 
     await velgOgLagre('INNVILGELSE')
 
-    expect(post).toHaveBeenLastCalledWith('/behandling/behandling-id/forlenget-oms', { utfall: 'INNVILGELSE' })
+    expect(post).toHaveBeenLastCalledWith('/behandling/behandling-id/forlenget-oms', {
+      utfall: 'INNVILGELSE',
+      fom: '2027-03',
+      tom: '2027-09',
+      begrunnelse: 'Vedtaksperiode',
+    })
+    expect(store.getState().behandlingReducer.behandling?.virkningstidspunkt?.dato).toBe('2027-03-01')
+    expect(store.getState().behandlingReducer.behandling?.revurderinginfo?.revurderingInfo).toEqual(periode)
     expect(store.getState().behandlingReducer.behandling?.status).toBe(IBehandlingStatus.VILKAARSVURDERT)
     expect(container.textContent).toContain('Forlenget OMS innvilges')
     expect(container.textContent).toContain('Rediger vurdering')
     for (const felt of container.querySelectorAll<HTMLInputElement>('input[type="text"]')) {
       expect(felt.readOnly).toBe(true)
     }
+    expect(vedtaksperiodeBegrunnelse().readOnly).toBe(true)
   })
 
-  it('lagrer avslag med bare utfallet og viser feil uten aa laase ved mislykket lagring', async () => {
+  it('lagrer avslag uten til dato og viser feil uten aa laase ved mislykket lagring', async () => {
     const aktivitet: ForlengetOmsAktivitet = { type: 'NEI' }
     const post = vi.spyOn(apiClient, 'post').mockResolvedValue({ ok: false, status: 400, detail: 'Kunne ikke lagre' })
     await renderAktivitet(response(aktivitet, 'AVSLAG').vurdering)
     await velgOgLagre('AVSLAG')
 
-    expect(post).toHaveBeenCalledExactlyOnceWith('/behandling/behandling-id/forlenget-oms', { utfall: 'AVSLAG' })
+    expect(post).toHaveBeenCalledExactlyOnceWith('/behandling/behandling-id/forlenget-oms', avslagRequest)
+    expect(container.querySelector('#vedtaksperiode-tom')).toBeNull()
     expect(container.textContent).toContain('Kunne ikke lagre utfallet: Kunne ikke lagre')
     expect(store.getState().behandlingReducer.behandling?.status).toBe(IBehandlingStatus.OPPRETTET)
     expect(knapp('Lagre utfall').disabled).toBe(false)
   })
 
-  it('viser bare fra dato og fjerner en tidligere periode naar bruker ikke er i aktivitet', async () => {
+  it('viser ikke aktivitetsperiode naar bruker ikke er i aktivitet og fjerner periode ved avslag', async () => {
     const aktivitet: ForlengetOmsAktivitet = { type: 'NEI' }
     const behandlingMedPeriode: IBehandlingReducer = {
       ...behandling,
@@ -361,9 +397,9 @@ describe('Lagre vurdering av aktivitet', () => {
       .mockResolvedValueOnce({ ok: true, status: 200, data: response(aktivitet, 'AVSLAG') })
     await renderAktivitet(null)
     await act(async () => container.querySelector<HTMLInputElement>('input[value="NEI"]')!.click())
-    expect(container.querySelector('#fom')).not.toBeNull()
-    expect(container.querySelector('#tom')).toBeNull()
-    const begrunnelse = container.querySelector('textarea')!
+    expect(container.querySelector('#aktivitet-fom')).toBeNull()
+    expect(container.querySelector('#aktivitet-tom')).toBeNull()
+    const begrunnelse = container.querySelector<HTMLTextAreaElement>(aktivitetBegrunnelseSelector)!
     await skriv(begrunnelse, 'Begrunnelse')
     expect(knapp('Neste').disabled).toBe(true)
 
@@ -372,13 +408,13 @@ describe('Lagre vurdering av aktivitet', () => {
     expect(post).toHaveBeenCalledExactlyOnceWith('/behandling/behandling-id/forlenget-oms/aktivitet', {
       aktivitet,
       begrunnelse: 'Begrunnelse',
-      fom: '2027-01',
     })
-    expect(store.getState().behandlingReducer.behandling?.revurderinginfo).toBeNull()
+    expect(store.getState().behandlingReducer.behandling?.revurderinginfo).toEqual(behandlingMedPeriode.revurderinginfo)
 
     await velgOgLagre('AVSLAG')
 
-    expect(post).toHaveBeenLastCalledWith('/behandling/behandling-id/forlenget-oms', { utfall: 'AVSLAG' })
+    expect(post).toHaveBeenLastCalledWith('/behandling/behandling-id/forlenget-oms', avslagRequest)
+    expect(store.getState().behandlingReducer.behandling?.revurderinginfo).toBeNull()
     expect(container.textContent).toContain('Forlenget OMS avslås')
     expect(begrunnelse.readOnly).toBe(true)
     expect(knapp('Neste').disabled).toBe(false)
@@ -432,7 +468,7 @@ describe('Lagre vurdering av aktivitet', () => {
     const post = vi.spyOn(apiClient, 'post')
     await renderAktivitet(response({ type: 'NEI' }, 'AVSLAG').vurdering)
     await redigerAktivitet()
-    await skriv(container.querySelector('textarea')!, 'Ulagret begrunnelse')
+    await skriv(container.querySelector<HTMLTextAreaElement>(aktivitetBegrunnelseSelector)!, 'Ulagret begrunnelse')
 
     await velgOgLagre('AVSLAG')
 
@@ -441,18 +477,18 @@ describe('Lagre vurdering av aktivitet', () => {
     expect(store.getState().behandlingReducer.behandling?.status).toBe(IBehandlingStatus.OPPRETTET)
   })
 
-  it('krever fra dato ved lagring av aktivitet naar virkningstidspunkt mangler', async () => {
+  it('krever fra dato for vedtaksperioden naar virkningstidspunkt mangler', async () => {
     const post = vi.spyOn(apiClient, 'post')
     store.dispatch(setBehandling({ ...behandling, virkningstidspunkt: null }))
-    await renderAktivitet(null)
-    await act(async () => container.querySelector<HTMLInputElement>('input[value="NEI"]')!.click())
-    await skriv(container.querySelector('textarea')!, 'Begrunnelse')
-    expect(container.querySelector<HTMLInputElement>('#fom')!.value).toBe('')
+    await renderAktivitet({ ...response({ type: 'NEI' }, 'AVSLAG').vurdering, utfall: null })
+    expect(container.querySelector<HTMLInputElement>('#vedtaksperiode-fom')!.value).toBe('')
 
-    await lagreAktivitet()
+    await velgOgLagre('AVSLAG')
 
     expect(post).not.toHaveBeenCalled()
-    expect(container.textContent).toContain('Velg fra dato. Den blir virkningstidspunktet for revurderingen.')
+    expect(container.textContent).toContain(
+      'Velg fra dato for vedtaksperioden. Den blir virkningstidspunktet for revurderingen.'
+    )
   })
 
   it('beholder lagrede svar laast til backend har aapnet vurderingen for redigering', async () => {
@@ -482,7 +518,7 @@ describe('Lagre vurdering av aktivitet', () => {
 
     expect(get).toHaveBeenCalledExactlyOnceWith('/behandling/behandling-id/forlenget-oms')
     expect(container.querySelector<HTMLInputElement>('input[value="NEI"]')?.checked).toBe(true)
-    const begrunnelse = container.querySelector('textarea')!
+    const begrunnelse = container.querySelector<HTMLTextAreaElement>(aktivitetBegrunnelseSelector)!
     expect(begrunnelse.value).toBe('Begrunnelse')
     expect(begrunnelse.readOnly).toBe(true)
 
@@ -537,9 +573,10 @@ describe('Lagre vurdering av aktivitet', () => {
 
     expect(post).toHaveBeenCalledTimes(1)
     const aktivitetsvalg = container.querySelector<HTMLInputElement>('input[value="NEI"]')!
-    const begrunnelse = container.querySelector('textarea')!
+    const begrunnelse = container.querySelector<HTMLTextAreaElement>(aktivitetBegrunnelseSelector)!
     expect(aktivitetsvalg.disabled).toBe(true)
     expect(begrunnelse.readOnly).toBe(true)
+    expect(vedtaksperiodeBegrunnelse().readOnly).toBe(true)
     expect(container.querySelector<HTMLInputElement>('input[value="AVSLAG"]')?.disabled).toBe(true)
     for (const felt of container.querySelectorAll<HTMLInputElement>('input[type="text"]')) {
       expect(felt.readOnly).toBe(true)
@@ -551,38 +588,52 @@ describe('Lagre vurdering av aktivitet', () => {
 
     expect(aktivitetsvalg.disabled).toBe(true)
     expect(begrunnelse.readOnly).toBe(true)
+    expect(vedtaksperiodeBegrunnelse().readOnly).toBe(false)
     expect(container.querySelector<HTMLInputElement>('input[value="AVSLAG"]')?.disabled).toBe(false)
-    for (const felt of container.querySelectorAll<HTMLInputElement>('input[type="text"]')) {
+    for (const felt of container.querySelectorAll<HTMLInputElement>(ikkeVedtaksperiode)) {
       expect(felt.readOnly).toBe(true)
     }
     expect(container.textContent).toContain('Kunne ikke lagre')
     expect(store.getState().behandlingReducer.behandling?.status).toBe(IBehandlingStatus.OPPRETTET)
   })
 
-  it('validerer periode ved innvilgelse og lagrer avslag uten periode', async () => {
+  it('validerer vedtaksperioden ved innvilgelse og lagrer avslag uten til dato', async () => {
     const aktivitet: ForlengetOmsAktivitet = {
       type: 'UTDANNING',
       skole: 'Skole',
       studium: 'Studium',
       studererMinst50Prosent: JaNei.JA,
+      ...aktivitetsperiode,
     }
     const post = vi.spyOn(apiClient, 'post').mockResolvedValue({
       ok: true,
       status: 200,
       data: response(aktivitet, 'AVSLAG'),
     })
-    await renderAktivitet(response(aktivitet, 'INNVILGELSE').vurdering)
-    await velgOgLagre('INNVILGELSE')
+    await renderAktivitet({
+      ...response(aktivitet, 'INNVILGELSE').vurdering,
+      utfall: null,
+      vedtaksperiodeBegrunnelse: null,
+    })
+    await act(async () => container.querySelector<HTMLInputElement>('input[value="INNVILGELSE"]')!.click())
+    await act(async () => knapp('Lagre utfall').click())
 
     expect(post).not.toHaveBeenCalled()
-    expect(container.textContent).toContain(
-      'Innvilgelse krever til og med-måned. Lagre vurderingen av aktivitet med til dato.'
-    )
+    expect(container.textContent).toContain('Innvilgelse krever til dato for vedtaksperioden.')
+    expect(container.textContent).toContain('Oppgi en begrunnelse for vedtaksperioden.')
+
+    await settMaaned('vedtaksperiode-tom', 'desember 2026')
+    await act(async () => knapp('Lagre utfall').click())
+
+    expect(post).not.toHaveBeenCalled()
+    expect(container.textContent).toContain('Til dato for vedtaksperioden må være lik eller etter fra dato.')
     expect(store.getState().behandlingReducer.behandling?.status).toBe(IBehandlingStatus.OPPRETTET)
 
+    await act(async () => container.querySelector<HTMLInputElement>('input[value="AVSLAG"]')!.click())
+    expect(container.querySelector('#vedtaksperiode-tom')).toBeNull()
     await velgOgLagre('AVSLAG')
 
-    expect(post).toHaveBeenCalledExactlyOnceWith('/behandling/behandling-id/forlenget-oms', { utfall: 'AVSLAG' })
+    expect(post).toHaveBeenCalledExactlyOnceWith('/behandling/behandling-id/forlenget-oms', avslagRequest)
     expect(container.textContent).toContain('Forlenget OMS avslås')
   })
 
@@ -592,21 +643,28 @@ describe('Lagre vurdering av aktivitet', () => {
       tiltak: 'Nytt tiltak',
       omfang: 'HELTID',
       aktivitetsplan: JaNei.JA,
+      ...aktivitetsperiode,
     }
     const post = vi.spyOn(apiClient, 'post').mockResolvedValue({
       ok: true,
       status: 200,
-      data: response(aktivitet, 'AVSLAG'),
+      data: aktivitetResponse(aktivitet),
     })
     await renderAktivitet(
       response(
-        { type: 'ARBEIDSRETTET_TILTAK', tiltak: 'Lagret tiltak', omfang: 'DELTID', aktivitetsplan: JaNei.NEI },
+        {
+          type: 'ARBEIDSRETTET_TILTAK',
+          tiltak: 'Lagret tiltak',
+          omfang: 'DELTID',
+          aktivitetsplan: JaNei.NEI,
+          ...aktivitetsperiode,
+        },
         'AVSLAG'
       ).vurdering
     )
     await redigerAktivitet()
     const tiltak = container.querySelector<HTMLInputElement>('input[type="text"]')!
-    const begrunnelse = container.querySelector('textarea')!
+    const begrunnelse = container.querySelector<HTMLTextAreaElement>(aktivitetBegrunnelseSelector)!
     expect(tiltak.value).toBe('Lagret tiltak')
     expect(begrunnelse.value).toBe('Begrunnelse')
     expect(container.querySelector<HTMLInputElement>('input[value="DELTID"]')!.checked).toBe(true)
@@ -628,10 +686,9 @@ describe('Lagre vurdering av aktivitet', () => {
     expect(post).toHaveBeenCalledExactlyOnceWith('/behandling/behandling-id/forlenget-oms/aktivitet', {
       aktivitet,
       begrunnelse: 'Oppdatert begrunnelse',
-      fom: '2027-01',
     })
-    expect(container.textContent).toContain('Fra dato')
-    expect(container.textContent).toContain('Til dato')
+    expect(container.querySelector<HTMLInputElement>('#aktivitet-fom')!.value).toBe('08.2026')
+    expect(container.querySelector<HTMLInputElement>('#aktivitet-tom')!.value).toBe('06.2027')
   })
 
   it('lagrer endrede utdanningssvar fra skjemaet', async () => {
@@ -640,15 +697,22 @@ describe('Lagre vurdering av aktivitet', () => {
       skole: 'Ny skole',
       studium: 'Nytt studium',
       studererMinst50Prosent: JaNei.NEI,
+      ...aktivitetsperiode,
     }
     const post = vi.spyOn(apiClient, 'post').mockResolvedValue({
       ok: true,
       status: 200,
-      data: response(aktivitet, 'AVSLAG'),
+      data: aktivitetResponse(aktivitet),
     })
     await renderAktivitet(
       response(
-        { type: 'UTDANNING', skole: 'Lagret skole', studium: 'Lagret studium', studererMinst50Prosent: JaNei.JA },
+        {
+          type: 'UTDANNING',
+          skole: 'Lagret skole',
+          studium: 'Lagret studium',
+          studererMinst50Prosent: JaNei.JA,
+          ...aktivitetsperiode,
+        },
         'AVSLAG'
       ).vurdering
     )
@@ -664,7 +728,7 @@ describe('Lagre vurdering av aktivitet', () => {
       })
     }
     await act(async () => container.querySelectorAll<HTMLInputElement>('input[value="NEI"]')[1].click())
-    const begrunnelse = container.querySelector('textarea')!
+    const begrunnelse = container.querySelector<HTMLTextAreaElement>(aktivitetBegrunnelseSelector)!
     await act(async () => {
       Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')!.set!.call(
         begrunnelse,
@@ -677,25 +741,19 @@ describe('Lagre vurdering av aktivitet', () => {
     expect(post).toHaveBeenCalledExactlyOnceWith('/behandling/behandling-id/forlenget-oms/aktivitet', {
       aktivitet,
       begrunnelse: 'Oppdatert begrunnelse',
-      fom: '2027-01',
     })
   })
 
-  it('nullstiller alle aktivitetssvar ved avbryt', async () => {
+  it('nullstiller alle aktivitetssvar ved avbryt uten aa endre vedtaksperioden', async () => {
     const aktivitet: ForlengetOmsAktivitet = {
       type: 'UTDANNING',
       skole: 'Lagret skole',
       studium: 'Lagret studium',
       studererMinst50Prosent: JaNei.JA,
+      ...aktivitetsperiode,
     }
-    store.dispatch(
-      oppdaterRevurderingInfo({
-        revurderingInfo: { type: 'FORLENGET_OMS', fom: '2027-01', tom: '2027-06' },
-        begrunnelse: undefined,
-      })
-    )
     const post = vi.spyOn(apiClient, 'post')
-    await renderAktivitet(response(aktivitet, 'AVSLAG').vurdering)
+    await renderAktivitet({ ...response(aktivitet, 'AVSLAG').vurdering, utfall: null })
     expect(knapp('Avbryt')).toBeUndefined()
 
     await redigerAktivitet()
@@ -708,21 +766,23 @@ describe('Lagre vurdering av aktivitet', () => {
     for (const type of ['UTDANNING', 'ARBEIDSRETTET_TILTAK', 'NEI']) {
       expect(container.querySelector<HTMLInputElement>(`input[value="${type}"]`)!.checked).toBe(false)
     }
-    expect(container.querySelector('textarea')!.value).toBe('')
-    expect(container.querySelector('#fom')).toBeNull()
+    expect(container.querySelector<HTMLTextAreaElement>(aktivitetBegrunnelseSelector)!.value).toBe('')
+    expect(container.querySelector('#aktivitet-fom')).toBeNull()
+    expect(container.querySelector<HTMLInputElement>('#vedtaksperiode-fom')!.value).toBe('januar 2027')
+    expect(vedtaksperiodeBegrunnelse().value).toBe('Vedtaksperiode')
 
     await act(async () => container.querySelector<HTMLInputElement>('input[value="UTDANNING"]')!.click())
-    for (const felt of container.querySelectorAll<HTMLInputElement>('input[type="text"]')) {
+    for (const felt of container.querySelectorAll<HTMLInputElement>(ikkeVedtaksperiode)) {
       expect(felt.value).toBe('')
     }
-    expect(container.querySelector<HTMLInputElement>('#fom')!.value).toBe('')
-    expect(container.querySelector<HTMLInputElement>('#tom')!.value).toBe('')
+    expect(container.querySelector<HTMLInputElement>('#aktivitet-fom')!.value).toBe('')
+    expect(container.querySelector<HTMLInputElement>('#aktivitet-tom')!.value).toBe('')
     expect(container.querySelector<HTMLInputElement>('input[value="JA"]')!.checked).toBe(false)
   })
 
   it('viser begrunnelse uten at aktivitetssvar er valgt', async () => {
     await renderAktivitet(null)
-    const begrunnelse = container.querySelector('textarea')!
+    const begrunnelse = container.querySelector<HTMLTextAreaElement>(aktivitetBegrunnelseSelector)!
     expect(begrunnelse.readOnly).toBe(false)
     await act(async () => {
       Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')!.set!.call(
@@ -735,10 +795,13 @@ describe('Lagre vurdering av aktivitet', () => {
     await act(async () => container.querySelector<HTMLInputElement>('input[value="UTDANNING"]')!.click())
 
     expect(container.querySelector<HTMLInputElement>('input[value="JA"]')!.checked).toBe(false)
-    expect(container.querySelector('textarea')!.value).toBe('Selvstendig begrunnelse')
+    expect(container.querySelector<HTMLTextAreaElement>(aktivitetBegrunnelseSelector)!.value).toBe(
+      'Selvstendig begrunnelse'
+    )
     expect(
       Array.from(container.querySelectorAll('label')).filter((label) => label.textContent === 'Begrunnelse')
-    ).toHaveLength(1)
+    ).toHaveLength(2)
+    expect(vedtaksperiodeBegrunnelse().value).toBe('')
   })
 
   it('tillater valg av utfall foer aktivitet og viser manglende svar ved lagring', async () => {
@@ -759,6 +822,7 @@ describe('Lagre vurdering av aktivitet', () => {
     expect(post).not.toHaveBeenCalled()
     expect(container.textContent).toContain('Velg om forlenget OMS innvilges eller avslås.')
     expect(container.textContent).toContain('Lagre vurderingen av aktivitet før utfallet lagres.')
+    expect(container.textContent).toContain('Oppgi en begrunnelse for vedtaksperioden.')
 
     await act(async () => container.querySelector<HTMLInputElement>('input[value="AVSLAG"]')!.click())
     expect(container.querySelector<HTMLInputElement>('input[value="AVSLAG"]')!.checked).toBe(true)
@@ -774,7 +838,7 @@ describe('Lagre vurdering av aktivitet', () => {
     await renderAktivitet(response(aktivitet, 'AVSLAG').vurdering)
     await redigerAktivitet()
     const skole = container.querySelector<HTMLInputElement>('input[type="text"]')!
-    const begrunnelse = container.querySelector('textarea')!
+    const begrunnelse = container.querySelector<HTMLTextAreaElement>(aktivitetBegrunnelseSelector)!
     await act(async () => {
       Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(skole, 'Ulagret skole')
       skole.dispatchEvent(new Event('input', { bubbles: true }))
@@ -787,12 +851,12 @@ describe('Lagre vurdering av aktivitet', () => {
 
     await act(async () => container.querySelector<HTMLInputElement>('input[value="ARBEIDSRETTET_TILTAK"]')!.click())
     expect(container.querySelector<HTMLInputElement>('input[type="text"]')!.value).toBe('')
-    expect(container.querySelector('textarea')!.value).toBe('Ulagret begrunnelse')
+    expect(begrunnelse.value).toBe('Ulagret begrunnelse')
     expect(container.querySelector<HTMLInputElement>('input[value="AVSLAG"]')!.checked).toBe(true)
 
     await act(async () => container.querySelector<HTMLInputElement>('input[value="UTDANNING"]')!.click())
     expect(container.querySelector<HTMLInputElement>('input[type="text"]')!.value).toBe('Ulagret skole')
-    expect(container.querySelector('textarea')!.value).toBe('Ulagret begrunnelse')
+    expect(begrunnelse.value).toBe('Ulagret begrunnelse')
   })
 
   it('henter nye svar og nullstiller utkast naar behandling endres', async () => {
@@ -806,7 +870,8 @@ describe('Lagre vurdering av aktivitet', () => {
     expect(get).toHaveBeenLastCalledWith('/behandling/ny-behandling-id/forlenget-oms')
     expect(container.querySelector<HTMLInputElement>('input[value="NEI"]')!.checked).toBe(false)
     expect(container.querySelector<HTMLInputElement>('input[value="AVSLAG"]')!.checked).toBe(false)
-    expect(container.querySelector('textarea')!.value).toBe('')
+    expect(container.querySelector<HTMLTextAreaElement>(aktivitetBegrunnelseSelector)!.value).toBe('')
+    expect(vedtaksperiodeBegrunnelse().value).toBe('')
     const lagre = Array.from(container.querySelectorAll('button')).find((button) => button.textContent === 'Lagre')!
     expect(lagre.disabled).toBe(false)
   })
@@ -814,12 +879,13 @@ describe('Lagre vurdering av aktivitet', () => {
   it.each([
     ['2026-12', 'desember 2026'],
     ['2027-02', 'februar 2027'],
-  ])('henter fra dato fra virkningstidspunktet og ikke fra lagret periode: %s', async (dato, visning) => {
+  ])('henter vedtaksperiodens fra dato fra virkningstidspunktet: %s', async (dato, visning) => {
     const aktivitet: ForlengetOmsAktivitet = {
       type: 'UTDANNING',
       skole: 'Skole',
       studium: 'Studium',
       studererMinst50Prosent: JaNei.JA,
+      ...aktivitetsperiode,
     }
     store.dispatch(
       setBehandling({
@@ -832,39 +898,35 @@ describe('Lagre vurdering av aktivitet', () => {
       })
     )
     await renderAktivitet({ ...response(aktivitet, 'INNVILGELSE').vurdering, utfall: null })
-    await redigerAktivitet()
 
-    const fra = container.querySelector<HTMLInputElement>('#fom')!
+    const fra = container.querySelector<HTMLInputElement>('#vedtaksperiode-fom')!
     expect(fra.readOnly).toBe(false)
     expect(fra.value).toBe(visning)
-    expect(container.querySelector<HTMLInputElement>('#tom')!.value).toBe('juni 2027')
+    expect(container.querySelector<HTMLInputElement>('#vedtaksperiode-tom')!.value).toBe('juni 2027')
+    expect(vedtaksperiodeBegrunnelse().value).toBe('Vedtaksperiode')
+    expect(container.querySelector<HTMLInputElement>('#aktivitet-fom')!.value).toBe('08.2026')
   })
 
   it.each([
-    { felt: 'fom', verdi: '', melding: 'Velg fra dato. Den blir virkningstidspunktet for revurderingen.' },
-    { felt: 'tom', verdi: 'desember 2026', melding: 'Til og med-måneden må være lik eller etter fra og med-måneden.' },
-  ])('validerer en endret periode ved lagring av aktivitet: $felt $verdi', async ({ felt, verdi, melding }) => {
+    { felt: 'aktivitet-fom', verdi: '', melding: 'Velg fra dato og til dato for aktiviteten.' },
+    { felt: 'aktivitet-tom', verdi: '', melding: 'Velg fra dato og til dato for aktiviteten.' },
+    {
+      felt: 'aktivitet-tom',
+      verdi: 'juli 2026',
+      melding: 'Til dato for aktiviteten må være lik eller etter fra dato.',
+    },
+  ])('validerer aktivitetsperioden ved lagring av aktivitet: $felt $verdi', async ({ felt, verdi, melding }) => {
     const aktivitet: ForlengetOmsAktivitet = {
       type: 'ARBEIDSRETTET_TILTAK',
       tiltak: 'Tiltak',
       omfang: 'HELTID',
       aktivitetsplan: JaNei.JA,
+      ...aktivitetsperiode,
     }
-    store.dispatch(
-      oppdaterRevurderingInfo({
-        revurderingInfo: { type: 'FORLENGET_OMS', fom: '2027-01', tom: '2027-06' },
-        begrunnelse: undefined,
-      })
-    )
     const post = vi.spyOn(apiClient, 'post')
     await renderAktivitet(response(aktivitet, 'INNVILGELSE').vurdering)
     await redigerAktivitet()
-    const maaned = container.querySelector<HTMLInputElement>(`#${felt}`)!
-    await act(async () => {
-      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(maaned, verdi)
-      maaned.dispatchEvent(new Event('input', { bubbles: true }))
-      maaned.dispatchEvent(new FocusEvent('focusout', { bubbles: true }))
-    })
+    await settMaaned(felt, verdi)
     await lagreAktivitet()
 
     expect(post).not.toHaveBeenCalled()
@@ -893,8 +955,10 @@ describe('Lagre vurdering av aktivitet', () => {
     }
     await act(async () => container.querySelector<HTMLInputElement>('input[value="JA"]')!.click())
     expect(lagre.disabled).toBe(false)
+    await settMaaned('aktivitet-fom', 'august 2026')
+    await settMaaned('aktivitet-tom', 'juni 2027')
 
-    const begrunnelse = container.querySelector('textarea')!
+    const begrunnelse = container.querySelector<HTMLTextAreaElement>(aktivitetBegrunnelseSelector)!
     for (const tekst of [' ', 'Begrunnelse']) {
       await act(async () => {
         Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')!.set!.call(begrunnelse, tekst)
@@ -910,9 +974,14 @@ describe('Lagre vurdering av aktivitet', () => {
     await lagreAktivitet()
 
     expect(post).toHaveBeenCalledExactlyOnceWith('/behandling/behandling-id/forlenget-oms/aktivitet', {
-      aktivitet: { type: 'UTDANNING', skole: 'Svar', studium: 'Svar', studererMinst50Prosent: JaNei.JA },
+      aktivitet: {
+        type: 'UTDANNING',
+        skole: 'Svar',
+        studium: 'Svar',
+        studererMinst50Prosent: JaNei.JA,
+        ...aktivitetsperiode,
+      },
       begrunnelse: 'Begrunnelse',
-      fom: '2027-01',
     })
     expect(container.textContent).toContain(
       'Kunne ikke lagre vurderingen av aktivitet: Vilkårene må vurderes før vurderingen av aktivitet kan lagres.'
@@ -933,6 +1002,7 @@ describe('Lagre vurdering av aktivitet', () => {
 
     expect(post).not.toHaveBeenCalled()
     expect(container.textContent).toContain(melding)
+    expect(container.textContent).toContain('Velg fra dato og til dato for aktiviteten.')
   })
 
   it('validerer ufullstendige tiltakssvar ved lagring', async () => {
@@ -991,26 +1061,37 @@ describe('Lagre vurdering av aktivitet', () => {
     await renderAktivitet({ ...lagret.vurdering, utfall: null })
 
     await velgOgLagre('INNVILGELSE')
-    expect(post).toHaveBeenCalledExactlyOnceWith('/behandling/behandling-id/forlenget-oms', {
-      utfall: 'INNVILGELSE',
-    })
+    expect(post).toHaveBeenCalledExactlyOnceWith('/behandling/behandling-id/forlenget-oms', innvilgelseRequest)
     expect(container.textContent).toContain('Kunne ikke lagre utfallet: Ugyldig innvilgelse')
     expect(store.getState().behandlingReducer.behandling?.status).toBe(IBehandlingStatus.OPPRETTET)
 
     await velgOgLagre('AVSLAG')
-    expect(post).toHaveBeenNthCalledWith(2, '/behandling/behandling-id/forlenget-oms', { utfall: 'AVSLAG' })
+    expect(post).toHaveBeenNthCalledWith(2, '/behandling/behandling-id/forlenget-oms', avslagRequest)
   })
 
-  it('blokkerer innvilgelse uten til dato naar aktivitet er nei', async () => {
-    const aktivitet: ForlengetOmsAktivitet = { type: 'NEI' }
-    const post = vi.spyOn(apiClient, 'post')
-    await renderAktivitet({ ...response(aktivitet, 'AVSLAG').vurdering, utfall: null })
-
-    await velgOgLagre('INNVILGELSE')
-
-    expect(post).not.toHaveBeenCalled()
-    expect(container.textContent).toContain(
-      'Innvilgelse krever til og med-måned. Lagre vurderingen av aktivitet med til dato.'
+  it.each(alleUtfall)('viser lagret vedtaksperiode skrivebeskyttet etter lagret utfall: %s', async (utfall) => {
+    const lagret = response({ type: 'NEI' }, utfall)
+    store.dispatch(
+      setBehandling({
+        ...behandling,
+        status: IBehandlingStatus.VILKAARSVURDERT,
+        revurderinginfo: lagret.periode ? { revurderingInfo: lagret.periode, begrunnelse: undefined } : null,
+      })
     )
+    store.dispatch(updateVilkaarsvurdering(lagret.vilkaarsvurdering))
+    await renderAktivitet(lagret.vurdering)
+
+    const fra = container.querySelector<HTMLInputElement>('#vedtaksperiode-fom')!
+    expect(fra.readOnly).toBe(true)
+    expect(fra.value).toBe('01.2027')
+    const til = container.querySelector<HTMLInputElement>('#vedtaksperiode-tom')
+    if (utfall === 'INNVILGELSE') {
+      expect(til!.readOnly).toBe(true)
+      expect(til!.value).toBe('06.2027')
+    } else {
+      expect(til).toBeNull()
+    }
+    expect(vedtaksperiodeBegrunnelse().value).toBe('Vedtaksperiode')
+    expect(vedtaksperiodeBegrunnelse().readOnly).toBe(true)
   })
 })

@@ -8,8 +8,15 @@ export type Tiltaksomfang = 'HELTID' | 'DELTID'
 export type ForlengetOmsUtfall = 'INNVILGELSE' | 'AVSLAG'
 
 export type ForlengetOmsAktivitet =
-  | { type: 'UTDANNING'; skole: string; studium: string; studererMinst50Prosent: JaNei }
-  | { type: 'ARBEIDSRETTET_TILTAK'; tiltak: string; omfang: Tiltaksomfang; aktivitetsplan: JaNei }
+  | { type: 'UTDANNING'; skole: string; studium: string; studererMinst50Prosent: JaNei; fom?: string; tom?: string }
+  | {
+      type: 'ARBEIDSRETTET_TILTAK'
+      tiltak: string
+      omfang: Tiltaksomfang
+      aktivitetsplan: JaNei
+      fom?: string
+      tom?: string
+    }
   | { type: 'NEI' }
 
 export interface AktivitetOgUtfall {
@@ -17,25 +24,26 @@ export interface AktivitetOgUtfall {
   aktivitet: ForlengetOmsAktivitet
   begrunnelse: string
   utfall: ForlengetOmsUtfall | null
+  vedtaksperiodeBegrunnelse: string | null
 }
 
 export interface LagreForlengetOmsAktivitet {
   aktivitet: ForlengetOmsAktivitet
   begrunnelse: string
-  fom: string
-  tom?: string
 }
 
-export interface LagretForlengetOmsAktivitet {
-  vurdering: AktivitetOgUtfall
-  periode: ForlengetOmsInfo | null
-  virkningstidspunkt: Virkningstidspunkt
+export interface LagreForlengetOmsUtfall {
+  utfall: ForlengetOmsUtfall
+  fom: string
+  tom?: string
+  begrunnelse: string
 }
 
 export interface LagretForlengetOmsVurdering {
   vurdering: AktivitetOgUtfall
   vilkaarsvurdering: IVilkaarsvurdering
   periode: ForlengetOmsInfo | null
+  virkningstidspunkt: Virkningstidspunkt
 }
 
 export const hentAktivitetOgUtfall = (behandlingId: string): Promise<ApiResponse<AktivitetOgUtfall | null>> =>
@@ -44,14 +52,11 @@ export const hentAktivitetOgUtfall = (behandlingId: string): Promise<ApiResponse
 export const lagreForlengetOmsAktivitet = ({
   behandlingId,
   ...request
-}: LagreForlengetOmsAktivitet & { behandlingId: string }): Promise<ApiResponse<LagretForlengetOmsAktivitet>> =>
+}: LagreForlengetOmsAktivitet & { behandlingId: string }): Promise<ApiResponse<AktivitetOgUtfall>> =>
   apiClient.post(`/behandling/${behandlingId}/forlenget-oms/aktivitet`, request)
 
 export const lagreForlengetOmsUtfall = ({
   behandlingId,
-  utfall,
-}: {
-  behandlingId: string
-  utfall: ForlengetOmsUtfall
-}): Promise<ApiResponse<LagretForlengetOmsVurdering>> =>
-  apiClient.post(`/behandling/${behandlingId}/forlenget-oms`, { utfall })
+  ...request
+}: LagreForlengetOmsUtfall & { behandlingId: string }): Promise<ApiResponse<LagretForlengetOmsVurdering>> =>
+  apiClient.post(`/behandling/${behandlingId}/forlenget-oms`, request)

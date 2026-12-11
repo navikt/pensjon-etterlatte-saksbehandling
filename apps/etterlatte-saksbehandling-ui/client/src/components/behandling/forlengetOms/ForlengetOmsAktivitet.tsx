@@ -6,7 +6,6 @@ import { usePersonopplysningerOmsAvdoede } from '~components/person/usePersonopp
 import { ForlengetOmsUtdanning } from './ForlengetOmsUtdanning'
 import { ForlengetOmsArbeidsrettetTiltak } from './ForlengetOmsArbeidsrettetTiltak'
 import { ResultatForlengetOms } from './ResultatForlengetOms'
-import { ForlengetOmsPeriode } from './ForlengetOmsPeriode'
 import { LagreForlengetOmsAktivitet } from './LagreForlengetOmsAktivitet'
 import { ForlengetOmsProvider, useForlengetOms } from './ForlengetOmsContext'
 
@@ -63,7 +62,6 @@ const ForlengetOmsAktivitetInnhold = () => {
             </RadioGroup>
             {aktivitetType === 'UTDANNING' && <ForlengetOmsUtdanning />}
             {aktivitetType === 'ARBEIDSRETTET_TILTAK' && <ForlengetOmsArbeidsrettetTiltak />}
-            {aktivitetType === 'NEI' && <ForlengetOmsPeriode visTilDato={false} />}
             <VStack maxWidth="30rem">
               <Textarea
                 label="Begrunnelse"

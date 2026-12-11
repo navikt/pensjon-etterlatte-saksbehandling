@@ -42,19 +42,44 @@ class ForlengetOmsService(
     }
 
     /**
-     * Lagrer vurderingen av aktivitet og fra og med-måneden som virkningstidspunkt.
-     * Til og med-måneden lagres som periode for en eventuell innvilgelse.
+     * Lagrer vurderingen av aktivitet. Perioden for utdanning og tiltak lagres som en del av aktiviteten, men styrer
+     * ikke virkningstidspunkt eller opphør. Det gjør vedtaksperioden som lagres sammen med utfallet.
      */
-    suspend fun lagreAktivitet(
+    fun lagreAktivitet(
         behandlingId: UUID,
         request: LagreForlengetOmsAktivitet,
         brukerTokenInfo: BrukerTokenInfo,
-    ): LagretForlengetOmsAktivitet {
+    ): AktivitetOgUtfall {
+        hentRedigerbarForlengetOms(behandlingId)
+        request.valider()
+        val kilde = Grunnlagsopplysning.Saksbehandler.create(brukerTokenInfo.ident())
+        return dao.lagreAktivitet(behandlingId, request.aktivitet, request.begrunnelse, kilde)
+    }
+
+    /**
+     * Lagrer utfallet sammen med vedtaksperioden. Fra og med-måneden blir virkningstidspunkt, og til og med-måneden
+     * gir opphør ved innvilgelse.
+     */
+    suspend fun lagreUtfall(
+        behandlingId: UUID,
+        request: LagreForlengetOmsUtfall,
+        brukerTokenInfo: BrukerTokenInfo,
+    ): LagretForlengetOmsVurdering {
         val behandling = hentRedigerbarForlengetOms(behandlingId)
         request.valider()
+        val vilkaarsvurdering =
+            vilkaarsvurderingService.hentVilkaarsvurdering(behandlingId)
+                ?: throw UgyldigForlengetOmsVurdering("Vilkårene må vurderes før utfallet kan lagres.")
+        if (vilkaarsvurdering.vilkaar.any { it.vurdering == null }) {
+            throw UgyldigForlengetOmsVurdering("Alle vilkår må vurderes før utfallet kan lagres.")
+        }
+        val aktivitet =
+            dao.hentAktivitetOgUtfall(behandlingId)
+                ?: throw UgyldigForlengetOmsVurdering("Lagre vurderingen av aktivitet før utfallet lagres.")
+        validerUtfall(aktivitet.aktivitet, request.utfall)
         val periode =
-            if (request.tom != null) {
-                RevurderingInfo.ForlengetOms(fom = request.fom, tom = request.tom).also {
+            if (request.utfall == ForlengetOmsUtfall.INNVILGELSE) {
+                RevurderingInfo.ForlengetOms(fom = request.fom, tom = request.tom!!).also {
                     revurderingService.lagreRevurderingInfo(
                         behandlingId,
                         RevurderingInfoMedBegrunnelse(it, null),
@@ -68,10 +93,8 @@ class ForlengetOmsService(
         // Perioden må være lagret før sjekken, fordi virkningstidspunktet ikke kan være etter opphøret den gir.
         val virkningstidspunktRequest = VirkningstidspunktRequest(request.fom.toString(), VIRKNINGSTIDSPUNKT_BEGRUNNELSE)
         if (!behandlingService.erGyldigVirkningstidspunkt(behandlingId, virkningstidspunktRequest, overstyr = false)) {
-            throw UgyldigForlengetOmsVurdering("Fra og med-måneden er ikke et gyldig virkningstidspunkt.")
+            throw UgyldigForlengetOmsVurdering("Fra og med-måneden i vedtaksperioden er ikke et gyldig virkningstidspunkt.")
         }
-        val kilde = Grunnlagsopplysning.Saksbehandler.create(brukerTokenInfo.ident())
-        val vurdering = dao.lagreAktivitet(behandlingId, request.aktivitet, request.begrunnelse, kilde)
         // Oppdatering av virkningstidspunkt sletter avkorting for OMS, så det gjøres bare når måneden er endret.
         val virkningstidspunkt =
             behandling.virkningstidspunkt?.takeIf { it.dato == request.fom }
@@ -81,40 +104,9 @@ class ForlengetOmsService(
                     brukerTokenInfo,
                     VIRKNINGSTIDSPUNKT_BEGRUNNELSE,
                 )
-        return LagretForlengetOmsAktivitet(vurdering = vurdering, periode = periode, virkningstidspunkt = virkningstidspunkt)
-    }
-
-    fun lagreUtfall(
-        behandlingId: UUID,
-        request: LagreForlengetOmsUtfall,
-        brukerTokenInfo: BrukerTokenInfo,
-    ): LagretForlengetOmsVurdering {
-        val behandling = hentRedigerbarForlengetOms(behandlingId)
-        val vilkaarsvurdering =
-            vilkaarsvurderingService.hentVilkaarsvurdering(behandlingId)
-                ?: throw UgyldigForlengetOmsVurdering("Vilkårene må vurderes før utfallet kan lagres.")
-        if (vilkaarsvurdering.vilkaar.any { it.vurdering == null }) {
-            throw UgyldigForlengetOmsVurdering("Alle vilkår må vurderes før utfallet kan lagres.")
-        }
-        val aktivitet =
-            dao.hentAktivitetOgUtfall(behandlingId)
-                ?: throw UgyldigForlengetOmsVurdering("Lagre vurderingen av aktivitet før utfallet lagres.")
-        if (behandling.virkningstidspunkt == null) {
-            throw UgyldigForlengetOmsVurdering("Lagre vurderingen av aktivitet med fra og med-måned før utfallet lagres.")
-        }
-        validerUtfall(aktivitet.aktivitet, request.utfall)
-        val periode =
-            if (request.utfall == ForlengetOmsUtfall.INNVILGELSE) {
-                (behandling as Revurdering).revurderingInfo?.revurderingInfo as? RevurderingInfo.ForlengetOms
-                    ?: throw UgyldigForlengetOmsVurdering(
-                        "Innvilgelse krever til og med-måned. Lagre vurderingen av aktivitet med til dato.",
-                    )
-            } else {
-                revurderingService.slettForlengetOmsPeriode(behandlingId, brukerTokenInfo.ident())
-                null
-            }
         val kilde = Grunnlagsopplysning.Saksbehandler.create(brukerTokenInfo.ident())
-        val aktivitetOgUtfall = dao.lagreUtfall(behandlingId, request.utfall, kilde)
+        val aktivitetOgUtfall = dao.lagreUtfall(behandlingId, request.utfall, request.begrunnelse, kilde)
+        // Totalvurderingen leser virkningstidspunktet fra behandlingen, så det må være oppdatert først.
         val (oppdatertVilkaarsvurdering, grunnlagsversjon) =
             vilkaarsvurderingService.oppdaterTotalVurdering(
                 behandlingId,
@@ -134,6 +126,7 @@ class ForlengetOmsService(
             vurdering = aktivitetOgUtfall,
             vilkaarsvurdering = oppdatertVilkaarsvurdering.toDto(grunnlagsversjon),
             periode = periode,
+            virkningstidspunkt = virkningstidspunkt,
         )
     }
 
@@ -186,15 +179,13 @@ class ForlengetOmsService(
 
     private companion object {
         const val VIRKNINGSTIDSPUNKT_BEGRUNNELSE =
-            "Fra og med-måneden i vurderingen av aktivitet for forlenget omstillingsstønad."
+            "Fra og med-måneden i vedtaksperioden for forlenget omstillingsstønad."
     }
 }
 
 data class LagreForlengetOmsAktivitet(
     val aktivitet: ForlengetOmsAktivitet,
     val begrunnelse: String,
-    val fom: YearMonth,
-    val tom: YearMonth? = null,
 ) {
     fun valider() {
         if (begrunnelse.isBlank()) {
@@ -207,40 +198,71 @@ data class LagreForlengetOmsAktivitet(
                         "Oppgi hvilken skole bruker skal studere ved og hva bruker skal studere.",
                     )
                 }
+                validerAktivitetsperiode(aktivitet.fom, aktivitet.tom)
             }
 
             is ForlengetOmsAktivitet.ArbeidsrettetTiltak -> {
                 if (aktivitet.tiltak.isBlank()) {
                     throw UgyldigForlengetOmsVurdering("Oppgi hvilket tiltak bruker deltar i.")
                 }
+                validerAktivitetsperiode(aktivitet.fom, aktivitet.tom)
             }
 
-            ForlengetOmsAktivitet.IngenAktivitet -> {
-                if (tom != null) {
-                    throw UgyldigForlengetOmsVurdering("Til og med-måned kan bare oppgis når bruker er i aktivitet.")
-                }
-            }
+            ForlengetOmsAktivitet.IngenAktivitet -> {}
         }
-        if (tom != null && tom < fom) {
-            throw UgyldigForlengetOmsVurdering("Til og med-måneden må være lik eller etter fra og med-måneden.")
+    }
+
+    private fun validerAktivitetsperiode(
+        fom: YearMonth?,
+        tom: YearMonth?,
+    ) {
+        if (fom == null || tom == null) {
+            throw UgyldigForlengetOmsVurdering("Oppgi fra og med- og til og med-måned for aktiviteten.")
+        }
+        if (tom < fom) {
+            throw UgyldigForlengetOmsVurdering(
+                "Til og med-måneden for aktiviteten må være lik eller etter fra og med-måneden.",
+            )
         }
     }
 }
 
-data class LagretForlengetOmsAktivitet(
-    val vurdering: AktivitetOgUtfall,
-    val periode: RevurderingInfo.ForlengetOms?,
-    val virkningstidspunkt: Virkningstidspunkt,
-)
-
 data class LagreForlengetOmsUtfall(
     val utfall: ForlengetOmsUtfall,
-)
+    val fom: YearMonth,
+    val tom: YearMonth? = null,
+    val begrunnelse: String,
+) {
+    fun valider() {
+        if (begrunnelse.isBlank()) {
+            throw UgyldigForlengetOmsVurdering("Oppgi en begrunnelse for vedtaksperioden.")
+        }
+        when (utfall) {
+            ForlengetOmsUtfall.INNVILGELSE -> {
+                if (tom == null) {
+                    throw UgyldigForlengetOmsVurdering("Innvilgelse krever til og med-måned for vedtaksperioden.")
+                }
+                if (tom < fom) {
+                    throw UgyldigForlengetOmsVurdering(
+                        "Til og med-måneden i vedtaksperioden må være lik eller etter fra og med-måneden.",
+                    )
+                }
+            }
+
+            ForlengetOmsUtfall.AVSLAG -> {
+                if (tom != null) {
+                    throw UgyldigForlengetOmsVurdering("Til og med-måned kan bare oppgis ved innvilgelse.")
+                }
+            }
+        }
+    }
+}
 
 data class LagretForlengetOmsVurdering(
     val vurdering: AktivitetOgUtfall,
     val vilkaarsvurdering: VilkaarsvurderingDto,
     val periode: RevurderingInfo.ForlengetOms?,
+    val virkningstidspunkt: Virkningstidspunkt,
 )
 
 class UgyldigForlengetOmsVurdering(

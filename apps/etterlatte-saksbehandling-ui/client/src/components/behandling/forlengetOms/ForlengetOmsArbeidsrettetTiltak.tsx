@@ -5,7 +5,13 @@ import { Tiltaksomfang } from '~shared/api/forlengetOms'
 import { JaNei } from '~shared/types/ISvar'
 
 export const ForlengetOmsArbeidsrettetTiltak = () => {
-  const { kanRedigereAktivitet, arbeidsrettetTiltak, oppdaterArbeidsrettetTiltak } = useForlengetOms()
+  const {
+    kanRedigereAktivitet,
+    arbeidsrettetTiltak,
+    oppdaterArbeidsrettetTiltak,
+    aktivitetsperiode,
+    settAktivitetsperiode,
+  } = useForlengetOms()
   const { tiltak, omfang, aktivitetsplan } = arbeidsrettetTiltak
 
   return (
@@ -42,7 +48,12 @@ export const ForlengetOmsArbeidsrettetTiltak = () => {
           </RadioGroup>
         </VStack>
       </VStack>
-      <ForlengetOmsPeriode />
+      <ForlengetOmsPeriode
+        id="aktivitet"
+        periode={aktivitetsperiode}
+        settPeriode={settAktivitetsperiode}
+        kanRedigere={kanRedigereAktivitet}
+      />
     </>
   )
 }

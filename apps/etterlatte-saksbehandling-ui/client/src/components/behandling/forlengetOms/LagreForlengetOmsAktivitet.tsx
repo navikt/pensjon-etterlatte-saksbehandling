@@ -9,7 +9,7 @@ export const LagreForlengetOmsAktivitet = () => {
     aktivitetType,
     aktivitetUtdanning,
     arbeidsrettetTiltak,
-    periode,
+    aktivitetsperiode,
     begrunnelse,
     harTilgang,
     kanRedigere,
@@ -42,10 +42,12 @@ export const LagreForlengetOmsAktivitet = () => {
       feil.push('Fyll ut tiltak, omfang og om bruker har en aktivitetsplan.')
     }
     if (!begrunnelse.trim()) feil.push('Oppgi en begrunnelse.')
-    if (!periode.fom) {
-      feil.push('Velg fra dato. Den blir virkningstidspunktet for revurderingen.')
-    } else if (aktivitetType !== 'NEI' && periode.tom && periode.tom < periode.fom) {
-      feil.push('Til og med-måneden må være lik eller etter fra og med-måneden.')
+    if (aktivitetType === 'UTDANNING' || aktivitetType === 'ARBEIDSRETTET_TILTAK') {
+      if (!aktivitetsperiode.fom || !aktivitetsperiode.tom) {
+        feil.push('Velg fra dato og til dato for aktiviteten.')
+      } else if (aktivitetsperiode.tom < aktivitetsperiode.fom) {
+        feil.push('Til dato for aktiviteten må være lik eller etter fra dato.')
+      }
     }
     settValideringsfeil(feil)
     if (feil.length === 0) lagreAktivitet()

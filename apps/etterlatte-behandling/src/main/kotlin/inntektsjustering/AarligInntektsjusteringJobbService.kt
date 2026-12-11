@@ -182,10 +182,6 @@ class AarligInntektsjusteringJobbService(
 
         val aapneOppgaver = oppgaveService.harSakAapenBehandlingOppgave(sakId)
 
-        if (sak.id.sakId == 28226L) {
-            nyOppgaveOgOppdaterKjoering(sakId, forrigeBehandling.id, kjoering, ANNEN)
-            return true
-        }
         if (aapneOppgaver) {
             nyOppgaveOgOppdaterKjoering(sakId, forrigeBehandling.id, kjoering, AAPEN_BEHANDLING)
             return true

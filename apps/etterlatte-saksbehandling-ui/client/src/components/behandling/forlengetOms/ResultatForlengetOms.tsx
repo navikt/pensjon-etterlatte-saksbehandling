@@ -137,7 +137,7 @@ export const ResultatForlengetOms = () => {
                 loading={isPending(redigerStatus)}
                 disabled={lagrer || isPending(vedtakStatus)}
               >
-                Rediger vurdering
+                Rediger
               </Button>
             </Box>
           )}

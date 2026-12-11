@@ -51,7 +51,7 @@ export enum Revurderingaarsak {
 
 // se også behandlingsslistemappere.ts
 export const tekstRevurderingsaarsak: Record<Revurderingaarsak, string> = {
-  FORLENGET_OMS: 'Forlenget OMS',
+  FORLENGET_OMS: 'Forlenget omstillingsstønad',
   REGULERING: 'Regulering',
   OMREGNING: 'Omregning',
   ANSVARLIGE_FORELDRE: 'Ansvarlige foreldre',

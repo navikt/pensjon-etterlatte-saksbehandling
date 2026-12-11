@@ -25,8 +25,28 @@ object OmstillingstoenadVilkaar {
 
     fun forlengetOmsVilkaar() =
         listOf(
+            sammenhengendePeriode(),
             gjenlevendesMedlemskap(),
             dagensSivilstand(),
+        )
+
+    private fun sammenhengendePeriode() =
+        Vilkaar(
+            hovedvilkaar =
+                Delvilkaar(
+                    type = VilkaarType.OMS_SAMMENHENGENDE_PERIODE,
+                    beskrivelse =
+                        """
+                        For å få forlenget stønadstiden, må periodene være sammenhengende. Det betyr at bruker må ha søkt senest 3 måneder etter forrige stønadsperiode.
+                        """.trimIndent(),
+                    spoersmaal = "Er vilkåret oppfylt?",
+                    lovreferanse =
+                        Lovreferanse(
+                            paragraf = "§ 17-5",
+                            ledd = 2,
+                            lenke = "https://lovdata.no/pro/lov/1997-02-28-19/§17-5",
+                        ),
+                ),
         )
 
     private fun dagensSivilstand() =

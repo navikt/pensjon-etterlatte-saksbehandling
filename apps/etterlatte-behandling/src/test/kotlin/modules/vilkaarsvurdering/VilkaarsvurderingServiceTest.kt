@@ -616,6 +616,7 @@ internal class VilkaarsvurderingServiceTest(
 
         vilkaarsvurdering.vilkaar.map { it.hovedvilkaar.type } shouldContainExactlyInAnyOrder
             listOf(
+                VilkaarType.OMS_SAMMENHENGENDE_PERIODE,
                 VilkaarType.OMS_GJENLEVENDES_MEDLEMSKAP,
                 VilkaarType.OMS_DAGENS_SIVILSTAND,
             )
@@ -690,6 +691,7 @@ internal class VilkaarsvurderingServiceTest(
             }
         kopiert.vilkaar.map { it.hovedvilkaar.type } shouldContainExactlyInAnyOrder
             listOf(
+                VilkaarType.OMS_SAMMENHENGENDE_PERIODE,
                 VilkaarType.OMS_DAGENS_SIVILSTAND,
                 VilkaarType.OMS_GJENLEVENDES_MEDLEMSKAP,
             )

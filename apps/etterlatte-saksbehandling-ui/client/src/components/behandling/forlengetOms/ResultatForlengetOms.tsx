@@ -65,7 +65,7 @@ export const ResultatForlengetOms = () => {
   const validerOgLagreUtfall = () => {
     if (!kanRedigere) return
     const feil: string[] = []
-    if (!utfall) feil.push('Velg om forlenget OMS innvilges eller avslås.')
+    if (!utfall) feil.push('Velg om forlenget omstillingsstønad innvilges eller avslås.')
     if (!harLagretAktivitet || harUlagredeEndringer) {
       feil.push('Lagre vurderingen av aktivitet før utfallet lagres.')
     }
@@ -96,8 +96,8 @@ export const ResultatForlengetOms = () => {
             onChange={(verdi: ForlengetOmsUtfall) => settUtfall(verdi)}
             disabled={!kanRedigere}
           >
-            <Radio value="INNVILGELSE">Innvilg forlenget OMS</Radio>
-            <Radio value="AVSLAG">Avslå forlenget OMS</Radio>
+            <Radio value="INNVILGELSE">Innvilgelse</Radio>
+            <Radio value="AVSLAG">Avslag</Radio>
           </RadioGroup>
           <VStack gap="space-16">
             {utfall !== '' && (

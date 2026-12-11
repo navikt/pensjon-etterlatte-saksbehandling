@@ -863,7 +863,7 @@ describe('Lagre vurdering av aktivitet', () => {
     await act(async () => lagreUtfallKnapp()!.click())
 
     expect(post).not.toHaveBeenCalled()
-    expect(container.textContent).toContain('Velg om forlenget OMS innvilges eller avslås.')
+    expect(container.textContent).toContain('Velg om forlenget omstillingsstønad innvilges eller avslås.')
     expect(container.textContent).toContain('Lagre vurderingen av aktivitet før utfallet lagres.')
     expect(container.textContent).toContain('Oppgi en begrunnelse for vedtaksperioden.')
 

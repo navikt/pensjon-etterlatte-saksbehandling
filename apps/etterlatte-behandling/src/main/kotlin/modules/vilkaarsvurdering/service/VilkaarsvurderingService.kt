@@ -84,7 +84,7 @@ class VilkaarsvurderingService(
         if (behandling.revurderingsaarsak() == Revurderingaarsak.FORLENGET_OMS) {
             throw UgyldigForespoerselException(
                 "FORLENGET_OMS_KREVER_AKTIVITETSVURDERING",
-                "Utfallet for forlenget OMS må lagres sammen med vurderingen av aktivitet.",
+                "Utfallet for forlenget omstillingsstønad må lagres sammen med vurderingen av aktivitet.",
             )
         }
     }
@@ -319,7 +319,8 @@ class VilkaarsvurderingService(
                 BehandlingType.REVURDERING -> {
                     if (kopierVedRevurdering) {
                         logger.info("Kopierer vilkårsvurdering for behandling $behandlingId fra forrige behandling")
-                        val sisteIverksatteBehandling = behandlingService.hentSisteIverksatteBehandling(behandling.sak.id)!!
+                        val sisteIverksatteBehandling =
+                            behandlingService.hentSisteIverksatteBehandling(behandling.sak.id)!!
                         VilkaarsvurderingMedBehandlingGrunnlagsversjon(
                             kopierVilkaarsvurdering(
                                 behandlingId,

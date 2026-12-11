@@ -81,7 +81,8 @@ class ForlengetOmsServiceTest(
             aktivitetspliktKopierService = mockk(),
             featureToggleService = toggles,
         )
-    private val service = ForlengetOmsService(dao, behandlingService, revurderingService, vilkaarsvurderingService, toggles)
+    private val service =
+        ForlengetOmsService(dao, behandlingService, revurderingService, vilkaarsvurderingService, toggles)
     private val periode = RevurderingInfo.ForlengetOms(YearMonth.of(2027, 1), YearMonth.of(2027, 6))
     private val utdanning =
         ForlengetOmsAktivitet.Utdanning("Skole", "Studium", JaNei.JA, YearMonth.of(2026, 8), YearMonth.of(2027, 6))
@@ -140,7 +141,12 @@ class ForlengetOmsServiceTest(
             behandlingService.oppdaterVirkningstidspunkt(behandlingId, any(), bruker, any(), any())
         } answers {
             val virkningstidspunkt =
-                Virkningstidspunkt.create(secondArg(), arg(3), null, Grunnlagsopplysning.Saksbehandler.create("Z123456"))
+                Virkningstidspunkt.create(
+                    secondArg(),
+                    arg(3),
+                    null,
+                    Grunnlagsopplysning.Saksbehandler.create("Z123456"),
+                )
             val behandling = behandlingDao.hentBehandling(behandlingId)!!.oppdaterVirkningstidspunkt(virkningstidspunkt)
             behandlingDao.lagreNyttVirkningstidspunkt(behandlingId, virkningstidspunkt)
             behandlingDao.lagreStatus(behandling)
@@ -217,13 +223,29 @@ class ForlengetOmsServiceTest(
         aapneForRedigering()
         lagreUtfall(innvilgelse.copy(begrunnelse = "Ny begrunnelse"))
 
-        coVerify(exactly = 1) { behandlingService.oppdaterVirkningstidspunkt(behandlingId, periode.fom, bruker, any(), any()) }
+        coVerify(exactly = 1) {
+            behandlingService.oppdaterVirkningstidspunkt(
+                behandlingId,
+                periode.fom,
+                bruker,
+                any(),
+                any(),
+            )
+        }
 
         val nyFom = periode.fom.plusMonths(1)
         aapneForRedigering()
         lagreUtfall(innvilgelse.copy(fom = nyFom))
 
-        coVerify(exactly = 1) { behandlingService.oppdaterVirkningstidspunkt(behandlingId, nyFom, bruker, any(), any()) }
+        coVerify(exactly = 1) {
+            behandlingService.oppdaterVirkningstidspunkt(
+                behandlingId,
+                nyFom,
+                bruker,
+                any(),
+                any(),
+            )
+        }
         hentRevurdering().virkningstidspunkt?.dato shouldBe nyFom
     }
 
@@ -380,7 +402,7 @@ class ForlengetOmsServiceTest(
     }
 
     @Test
-    fun `vanlig revurdering kan ikke lagre vurdering for forlenget OMS`() {
+    fun `vanlig revurdering kan ikke lagre vurdering for forlenget omstillingsstønad`() {
         val sakId = inTransaction { behandlingDao.hentBehandling(behandlingId)!!.sak.id }
         every { behandlingService.hentBehandling(behandlingId) } returns
             revurdering(

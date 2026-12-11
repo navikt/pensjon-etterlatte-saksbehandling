@@ -152,7 +152,7 @@ class ForlengetOmsService(
 
             ForlengetOmsAktivitet.IngenAktivitet -> {
                 throw UgyldigForlengetOmsVurdering(
-                    "Forlenget OMS kan bare avslås når bruker verken tar utdanning eller deltar i tiltak.",
+                    "Forlenget omstillingsstønad kan bare avslås når bruker verken tar utdanning eller deltar i tiltak.",
                 )
             }
         }
@@ -160,13 +160,13 @@ class ForlengetOmsService(
 
     private fun validerForlengetOms(behandling: Behandling) {
         if (!featureToggleService.isEnabled(RevurderingToggle.FORLENGET_OMS, false)) {
-            throw UgyldigForlengetOmsVurdering("Forlenget OMS er ikke aktivert.")
+            throw UgyldigForlengetOmsVurdering("Forlenget omstillingsstønad er ikke aktivert.")
         }
         if (behandling !is Revurdering ||
             behandling.revurderingsaarsak != Revurderingaarsak.FORLENGET_OMS ||
             behandling.sak.sakType != SakType.OMSTILLINGSSTOENAD
         ) {
-            throw UgyldigForlengetOmsVurdering("Vurdering av aktivitet gjelder bare revurdering for forlenget OMS.")
+            throw UgyldigForlengetOmsVurdering("Vurdering av aktivitet gjelder bare revurdering for forlenget omstillingsstønad.")
         }
     }
 

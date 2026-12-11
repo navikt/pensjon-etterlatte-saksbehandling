@@ -11,11 +11,11 @@ import no.nav.etterlatte.libs.common.feilhaandtering.UgyldigForespoerselExceptio
 class ForlengetOmsUnderUtvikling :
     UgyldigForespoerselException(
         "FORLENGET_OMS_UNDER_UTVIKLING",
-        "Forlenget OMS kan ikke ferdigstilles før nye aktivitets- og vilkårsregler og vedtaksbrev er på plass.",
+        "Forlenget omstillingsstønad kan ikke ferdigstilles før nye aktivitets- og vilkårsregler og vedtaksbrev er på plass.",
     )
 
 /**
- * Forlenget OMS er den eneste behandlingen som kan mangle virkningstidspunkt, og bare mens vilkår og aktivitet vurderes.
+ * Forlenget omstillingsstønad er den eneste behandlingen som kan mangle virkningstidspunkt, og bare mens vilkår og aktivitet vurderes.
  * Virkningstidspunkt kreves når utfallet lagres, både ved innvilgelse og avslag.
  */
 fun Behandling.kanMangleVirkningstidspunkt(): Boolean =
@@ -36,7 +36,7 @@ fun Behandling.validerForlengetOmsPeriode() {
     ) {
         throw UgyldigForespoerselException(
             "UGYLDIG_FORLENGET_OMS_PERIODE",
-            "Forlenget OMS må ha en gyldig lagret periode som starter på virkningstidspunktet, " +
+            "Forlenget omstillingsstønad må ha en gyldig lagret periode som starter på virkningstidspunktet, " +
                 "og opphør fra måneden etter siste stønadsmåned.",
         )
     }
@@ -46,7 +46,7 @@ fun Behandling.sjekkAtVirkningstidspunktKanSettesDirekte() {
     if (revurderingsaarsak() == Revurderingaarsak.FORLENGET_OMS) {
         throw UgyldigForespoerselException(
             "FORLENGET_OMS_VIRKNINGSTIDSPUNKT_FRA_AKTIVITET",
-            "Virkningstidspunkt for forlenget OMS settes fra fra og med-måneden i vurderingen av aktivitet.",
+            "Virkningstidspunkt for forlenget omstillingsstønad settes fra fra og med-måneden i vurderingen av aktivitet.",
         )
     }
 }

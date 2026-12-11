@@ -161,8 +161,8 @@ describe('OMSTILLINGSSTOENAD: utfylt søknad er gyldig', () => {
   })
 })
 
-describe('Virkningstidspunkt kan bare mangle for forlenget OMS', () => {
-  it('kun revurdering av omstillingsstønad med årsak forlenget OMS kan mangle virkningstidspunkt', () => {
+describe('Virkningstidspunkt kan bare mangle for forlenget omstillingsstønad', () => {
+  it('kun revurdering av omstillingsstønad med årsak forlenget omstillingsstønad kan mangle virkningstidspunkt', () => {
     const alleBehandlinger = Object.values(SakType).flatMap((sakType): IDetaljertBehandling[] => {
       const behandling = opprettBehandling(sakType, null, null, null)
       return [

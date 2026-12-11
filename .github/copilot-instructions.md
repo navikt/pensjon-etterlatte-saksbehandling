@@ -34,7 +34,7 @@ Backend:
 
 ```sh
 ./gradlew :apps:etterlatte-behandling:test
-./gradlew :apps:etterlatte-behandling:test --tests "no.nav.etterlatte.behandling.BehandlingServiceTest"
+./gradlew :apps:etterlatte-behandling:test --tests "no.nav.etterlatte.modules.behandling.BehandlingServiceImplTest"
 ```
 
 Docker må kjøre for Testcontainers. Interne pakker krever `GITHUB_TOKEN` med `read:packages`.

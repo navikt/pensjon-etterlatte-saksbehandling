@@ -1,9 +1,6 @@
 package no.nav.etterlatte.inntektsjustering.selvbetjening
 
 import kotlinx.coroutines.runBlocking
-import no.nav.etterlatte.behandling.BehandlingService
-import no.nav.etterlatte.behandling.klienter.BeregningKlient
-import no.nav.etterlatte.behandling.klienter.VedtakInternalService
 import no.nav.etterlatte.funksjonsbrytere.FeatureToggle
 import no.nav.etterlatte.funksjonsbrytere.FeatureToggleService
 import no.nav.etterlatte.inTransaction
@@ -21,6 +18,9 @@ import no.nav.etterlatte.libs.common.tidspunkt.Tidspunkt
 import no.nav.etterlatte.libs.inntektsjustering.MottattInntektsjustering
 import no.nav.etterlatte.libs.inntektsjustering.MottattInntektsjusteringHendelseType
 import no.nav.etterlatte.libs.ktor.token.HardkodaSystembruker
+import no.nav.etterlatte.modules.behandling.BehandlingService
+import no.nav.etterlatte.modules.behandling.klienter.BeregningKlient
+import no.nav.etterlatte.modules.behandling.klienter.VedtakInternalService
 import no.nav.etterlatte.modules.oppgave.OppgaveService
 import no.nav.etterlatte.omregning.OmregningData
 import no.nav.etterlatte.omregning.OmregningDataPacket

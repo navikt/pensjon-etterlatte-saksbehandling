@@ -1,7 +1,6 @@
 package no.nav.etterlatte.modules.vedtaksvurdering.service
 
 import io.ktor.server.plugins.NotFoundException
-import no.nav.etterlatte.behandling.klienter.BeregningKlient
 import no.nav.etterlatte.libs.common.behandling.SakType
 import no.nav.etterlatte.libs.common.feilhaandtering.sjekk
 import no.nav.etterlatte.libs.common.person.Folkeregisteridentifikator
@@ -10,6 +9,7 @@ import no.nav.etterlatte.libs.common.vedtak.LoependeYtelseDTO
 import no.nav.etterlatte.libs.common.vedtak.VedtakStatus
 import no.nav.etterlatte.libs.common.vedtak.VedtakType
 import no.nav.etterlatte.libs.ktor.token.BrukerTokenInfo
+import no.nav.etterlatte.modules.behandling.klienter.BeregningKlient
 import no.nav.etterlatte.modules.vedtaksvurdering.InnvilgetPeriode
 import no.nav.etterlatte.modules.vedtaksvurdering.LoependeYtelse
 import no.nav.etterlatte.modules.vedtaksvurdering.Vedtak

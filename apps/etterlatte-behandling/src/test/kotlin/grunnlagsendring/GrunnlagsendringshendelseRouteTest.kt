@@ -19,9 +19,6 @@ import kotlinx.coroutines.asContextElement
 import no.nav.etterlatte.BehandlingIntegrationTest
 import no.nav.etterlatte.Context
 import no.nav.etterlatte.Kontekst
-import no.nav.etterlatte.behandling.domain.GrunnlagsendringStatus
-import no.nav.etterlatte.behandling.domain.GrunnlagsendringsType
-import no.nav.etterlatte.behandling.domain.Grunnlagsendringshendelse
 import no.nav.etterlatte.institusjonsopphold.model.InstitusjonsoppholdHendelseBeriket
 import no.nav.etterlatte.institusjonsopphold.model.InstitusjonsoppholdKilde
 import no.nav.etterlatte.institusjonsopphold.model.InstitusjonsoppholdsType
@@ -42,6 +39,9 @@ import no.nav.etterlatte.libs.testdata.grunnlag.AVDOED_FOEDSELSNUMMER
 import no.nav.etterlatte.libs.testdata.grunnlag.INNSENDER_FOEDSELSNUMMER
 import no.nav.etterlatte.mockSaksbehandler
 import no.nav.etterlatte.module
+import no.nav.etterlatte.modules.behandling.domain.GrunnlagsendringStatus
+import no.nav.etterlatte.modules.behandling.domain.GrunnlagsendringsType
+import no.nav.etterlatte.modules.behandling.domain.Grunnlagsendringshendelse
 import no.nav.etterlatte.nyKontekstMedBrukerOgDatabase
 import no.nav.etterlatte.soeker
 import org.junit.jupiter.api.AfterEach

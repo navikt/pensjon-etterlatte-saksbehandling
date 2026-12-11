@@ -105,7 +105,7 @@ internal class BeregningIsolasjonTest {
     @ValueSource(
         strings = [
             "apps/etterlatte-behandling/src/main/kotlin/config/modules/ServiceModule.kt",
-            "apps/etterlatte-behandling/src/main/kotlin/behandling/klienter/KlientModule.kt",
+            "apps/etterlatte-behandling/src/main/kotlin/modules/behandling/klienter/KlientModule.kt",
             "apps/etterlatte-beregning/src/main/kotlin/config/modules/KlientModule.kt",
             "apps/etterlatte-beregning/src/main/kotlin/config/modules/BeregningModule.kt",
         ],

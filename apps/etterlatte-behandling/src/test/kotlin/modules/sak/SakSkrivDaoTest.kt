@@ -15,13 +15,7 @@ import no.nav.etterlatte.ConnectionAutoclosingTest
 import no.nav.etterlatte.DatabaseExtension
 import no.nav.etterlatte.KONTANT_FOT
 import no.nav.etterlatte.SaksbehandlerMedEnheterOgRoller
-import no.nav.etterlatte.behandling.BehandlingDao
-import no.nav.etterlatte.behandling.domain.Foerstegangsbehandling
-import no.nav.etterlatte.behandling.kommerbarnettilgode.KommerBarnetTilGodeDao
-import no.nav.etterlatte.behandling.objectMapper
-import no.nav.etterlatte.behandling.omregning.OmregningDao
 import no.nav.etterlatte.behandling.randomSakId
-import no.nav.etterlatte.behandling.revurdering.RevurderingDao
 import no.nav.etterlatte.common.Enheter
 import no.nav.etterlatte.grunnlagsendring.SakMedEnhet
 import no.nav.etterlatte.libs.common.Enhetsnummer
@@ -43,6 +37,12 @@ import no.nav.etterlatte.libs.database.singleOrNull
 import no.nav.etterlatte.libs.database.toList
 import no.nav.etterlatte.libs.testdata.grunnlag.SOEKER2_FOEDSELSNUMMER
 import no.nav.etterlatte.libs.testdata.grunnlag.SOEKER_FOEDSELSNUMMER
+import no.nav.etterlatte.modules.behandling.BehandlingDao
+import no.nav.etterlatte.modules.behandling.domain.Foerstegangsbehandling
+import no.nav.etterlatte.modules.behandling.kommerbarnettilgode.KommerBarnetTilGodeDao
+import no.nav.etterlatte.modules.behandling.objectMapper
+import no.nav.etterlatte.modules.behandling.omregning.OmregningDao
+import no.nav.etterlatte.modules.behandling.revurdering.RevurderingDao
 import no.nav.etterlatte.nyKontekstMedBruker
 import no.nav.etterlatte.opprettBehandling
 import org.junit.jupiter.api.AfterEach
@@ -699,7 +699,7 @@ internal class SakSkrivDaoTest(
                             enhet = Enhetsnummer(getString("enhet")),
                             flyktning =
                                 getString("flyktning")?.let {
-                                    no.nav.etterlatte.behandling.objectMapper
+                                    no.nav.etterlatte.modules.behandling.objectMapper
                                         .readValue(it)
                                 },
                             opprettet = getTidspunktOrNull("opprettet"),

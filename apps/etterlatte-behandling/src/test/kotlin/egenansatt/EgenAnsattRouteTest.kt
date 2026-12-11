@@ -20,8 +20,6 @@ import no.nav.etterlatte.Context
 import no.nav.etterlatte.Kontekst
 import no.nav.etterlatte.PdltjenesterKlientTest
 import no.nav.etterlatte.SkjermingKlientTest
-import no.nav.etterlatte.behandling.domain.ArbeidsFordelingEnhet
-import no.nav.etterlatte.behandling.klienter.Norg2Klient
 import no.nav.etterlatte.common.Enheter
 import no.nav.etterlatte.inTransaction
 import no.nav.etterlatte.ktor.runServerWithModule
@@ -43,6 +41,8 @@ import no.nav.etterlatte.libs.ktor.route.FoedselsnummerDTO
 import no.nav.etterlatte.libs.testdata.grunnlag.INNSENDER_FOEDSELSNUMMER
 import no.nav.etterlatte.mockSaksbehandler
 import no.nav.etterlatte.module
+import no.nav.etterlatte.modules.behandling.domain.ArbeidsFordelingEnhet
+import no.nav.etterlatte.modules.behandling.klienter.Norg2Klient
 import no.nav.etterlatte.modules.sak.SakSkrivDao
 import no.nav.etterlatte.nyKontekstMedBrukerOgDatabase
 import org.junit.jupiter.api.AfterEach

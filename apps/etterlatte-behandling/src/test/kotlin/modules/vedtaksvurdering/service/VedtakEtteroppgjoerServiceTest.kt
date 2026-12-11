@@ -8,7 +8,6 @@ import io.mockk.every
 import io.mockk.mockk
 import io.mockk.slot
 import io.mockk.verify
-import no.nav.etterlatte.behandling.etteroppgjoer.EtteroppgjoerToggles
 import no.nav.etterlatte.behandling.randomSakId
 import no.nav.etterlatte.funksjonsbrytere.DummyFeatureToggleService
 import no.nav.etterlatte.libs.common.behandling.BehandlingType
@@ -21,6 +20,7 @@ import no.nav.etterlatte.libs.common.vedtak.VedtakSamordningDto
 import no.nav.etterlatte.libs.common.vedtak.VedtakSamordningPeriode
 import no.nav.etterlatte.libs.common.vedtak.VedtakStatus
 import no.nav.etterlatte.libs.common.vedtak.VedtakType
+import no.nav.etterlatte.modules.behandling.etteroppgjoer.EtteroppgjoerToggles
 import no.nav.etterlatte.modules.vedtaksvurdering.Vedtak
 import no.nav.etterlatte.modules.vedtaksvurdering.VedtaksvurderingRepository
 import no.nav.etterlatte.modules.vedtaksvurdering.vedtak

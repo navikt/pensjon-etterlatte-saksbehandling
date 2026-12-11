@@ -10,7 +10,6 @@ import io.mockk.mockk
 import io.mockk.verify
 import no.nav.etterlatte.JOVIAL_LAMA
 import no.nav.etterlatte.KONTANT_FOT
-import no.nav.etterlatte.behandling.BehandlingService
 import no.nav.etterlatte.behandling.sakId1
 import no.nav.etterlatte.common.Enheter
 import no.nav.etterlatte.common.klienter.PesysKlient
@@ -27,6 +26,7 @@ import no.nav.etterlatte.libs.common.pdlhendelse.Endringstype
 import no.nav.etterlatte.libs.common.sak.Sak
 import no.nav.etterlatte.libs.common.sak.SakId
 import no.nav.etterlatte.mockDoedshendelsePerson
+import no.nav.etterlatte.modules.behandling.BehandlingService
 import org.junit.jupiter.api.Test
 import java.time.LocalDate
 

@@ -4,8 +4,6 @@ import io.ktor.util.toLowerCasePreservingASCIIRules
 import kotlinx.coroutines.runBlocking
 import no.nav.etterlatte.Kontekst
 import no.nav.etterlatte.SaksbehandlerMedEnheterOgRoller
-import no.nav.etterlatte.behandling.BrukerService
-import no.nav.etterlatte.behandling.domain.Navkontor
 import no.nav.etterlatte.brev.model.Spraak
 import no.nav.etterlatte.common.Enheter
 import no.nav.etterlatte.common.klienter.PdlTjenesterKlient
@@ -38,6 +36,8 @@ import no.nav.etterlatte.libs.common.toJsonNode
 import no.nav.etterlatte.libs.ktor.token.BrukerTokenInfo
 import no.nav.etterlatte.libs.ktor.token.Fagsaksystem
 import no.nav.etterlatte.libs.ktor.token.Systembruker
+import no.nav.etterlatte.modules.behandling.BrukerService
+import no.nav.etterlatte.modules.behandling.domain.Navkontor
 import no.nav.etterlatte.modules.grunnlag.GrunnlagService
 import no.nav.etterlatte.modules.grunnlag.GrunnlagUtils.opplysningsbehov
 import no.nav.etterlatte.modules.grunnlag.aldersovergang.AldersovergangService

@@ -7,13 +7,13 @@ import io.ktor.server.routing.Route
 import io.ktor.server.routing.get
 import io.ktor.server.routing.post
 import io.ktor.server.routing.route
-import no.nav.etterlatte.behandling.generellbehandling.SakParameterStemmerIkkeException
 import no.nav.etterlatte.libs.common.feilhaandtering.GenerellIkkeFunnetException
 import no.nav.etterlatte.libs.common.grunnlag.NyeSaksopplysninger
 import no.nav.etterlatte.libs.common.grunnlag.OppdaterGrunnlagRequest
 import no.nav.etterlatte.libs.common.grunnlag.Opplysningsbehov
 import no.nav.etterlatte.libs.ktor.route.SAKID_CALL_PARAMETER
 import no.nav.etterlatte.libs.ktor.route.sakId
+import no.nav.etterlatte.modules.behandling.generellbehandling.SakParameterStemmerIkkeException
 import no.nav.etterlatte.tilgangsstyring.kunSkrivetilgang
 
 fun Route.sakGrunnlagRoute(grunnlagService: GrunnlagService) {

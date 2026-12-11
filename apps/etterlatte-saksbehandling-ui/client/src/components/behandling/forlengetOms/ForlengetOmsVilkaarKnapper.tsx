@@ -1,5 +1,5 @@
 import { useContext } from 'react'
-import { Alert, Button, VStack } from '@navikt/ds-react'
+import { Button, VStack } from '@navikt/ds-react'
 import { BehandlingRouteContext } from '~components/behandling/BehandlingRoutes'
 import { BehandlingHandlingKnapper } from '~components/behandling/handlinger/BehandlingHandlingKnapper'
 import { NesteOgTilbake } from '~components/behandling/handlinger/NesteOgTilbake'
@@ -17,10 +17,6 @@ export const ForlengetOmsVilkaarKnapper = ({
 
   return (
     <VStack paddingInline="space-64 space-32" gap="space-16">
-      <Alert variant="info">
-        Utfallet for forlenget OMS velges på aktivitetssiden. For å endre vilkårene etter at et utfall er valgt, åpne
-        aktivitetssiden og velg «Rediger vurdering».
-      </Alert>
       {redigerbar ? (
         <BehandlingHandlingKnapper>
           <Button onClick={next} disabled={!alleVilkaarErVurdert}>

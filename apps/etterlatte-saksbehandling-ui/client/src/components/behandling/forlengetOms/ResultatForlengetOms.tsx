@@ -169,14 +169,14 @@ export const ResultatForlengetOms = () => {
       ))}
       {manglerVirkningstidspunkt && (
         <OppdatertGrunnlagAlert variant="error">
-          Utfallet mangler virkningstidspunkt. Velg &quot;Rediger vurdering&quot;, oppgi fra dato for vedtaksperioden og
-          lagre utfallet på nytt.
+          Utfallet mangler virkningstidspunkt. Velg &quot;Rediger&quot; under utfallet, oppgi fra dato for
+          vedtaksperioden og lagre utfallet på nytt.
         </OppdatertGrunnlagAlert>
       )}
       {virkningstidspunktErEndret && (
         <OppdatertGrunnlagAlert variant="warning">
           Virkningstidspunktet er endret siden vilkårene ble vurdert sist. Du må se over vurderingene og sjekke at de
-          fortsatt er riktige. Velg &quot;Rediger vurdering&quot; for å gjøre dette.
+          fortsatt er riktige. Velg &quot;Rediger&quot; under utfallet for å gjøre dette.
         </OppdatertGrunnlagAlert>
       )}
       {harTilgang && vilkaarsvurdering?.isGrunnlagUtdatert && (

@@ -226,9 +226,7 @@ describe('Lagre vurdering av aktivitet', () => {
     )
     await renderAktivitet(lagret.vurdering)
     const neste = Array.from(container.querySelectorAll('button')).find((button) => button.textContent === 'Neste')!
-    const rediger = Array.from(container.querySelectorAll('button')).find(
-      (button) => button.textContent === 'Rediger vurdering'
-    )!
+    const rediger = knapp('Rediger')
 
     await act(async () => neste.click())
 
@@ -361,7 +359,7 @@ describe('Lagre vurdering av aktivitet', () => {
     expect(store.getState().behandlingReducer.behandling?.revurderinginfo?.revurderingInfo).toEqual(periode)
     expect(store.getState().behandlingReducer.behandling?.status).toBe(IBehandlingStatus.VILKAARSVURDERT)
     expect(container.textContent).toContain('Forlenget OMS innvilges')
-    expect(container.textContent).toContain('Rediger vurdering')
+    expect(knapp('Rediger')).toBeDefined()
     for (const felt of container.querySelectorAll<HTMLInputElement>('input[type="text"]')) {
       expect(felt.readOnly).toBe(true)
     }
@@ -522,9 +520,7 @@ describe('Lagre vurdering av aktivitet', () => {
     expect(begrunnelse.value).toBe('Begrunnelse')
     expect(begrunnelse.readOnly).toBe(true)
 
-    const rediger = Array.from(container.querySelectorAll('button')).find(
-      (button) => button.textContent === 'Rediger vurdering'
-    )!
+    const rediger = knapp('Rediger')
     await act(async () => rediger.click())
 
     expect(slett).toHaveBeenCalledExactlyOnceWith('/vilkaarsvurdering/resultat/behandling-id')
@@ -1095,7 +1091,7 @@ describe('Lagre vurdering av aktivitet', () => {
     expect(vedtaksperiodeBegrunnelse().readOnly).toBe(true)
     expect(knapp('Lagre utfall')).toBeUndefined()
     expect(
-      vedtaksperiodeBegrunnelse().compareDocumentPosition(knapp('Rediger vurdering')) & Node.DOCUMENT_POSITION_FOLLOWING
+      vedtaksperiodeBegrunnelse().compareDocumentPosition(knapp('Rediger')) & Node.DOCUMENT_POSITION_FOLLOWING
     ).toBeTruthy()
   })
 })

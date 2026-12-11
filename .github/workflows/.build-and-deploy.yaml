@@ -57,7 +57,6 @@ jobs:
   license-check:
     name: License check
     runs-on: ubuntu-latest-8-cores
-    needs: build-and-publish
     timeout-minutes: 10
     permissions:
       contents: read
@@ -77,6 +76,7 @@ jobs:
       - name: Validate licenses
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          READER_TOKEN: ${{ secrets.READER_TOKEN }}
         run: ./gradlew checkLicense --no-parallel --no-configuration-cache
   deploy-to-dev-gcp:
     name: dev-gcp
@@ -90,7 +90,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # ratchet:actions/checkout@v7.0.1
       - uses: nais/deploy/actions/deploy@427e29c94d911626a023a76f402f6dcae1f840b7 # ratchet:nais/deploy/actions/deploy@v3
         env:
-          TELEMETRY: ${{ steps.docker-build-push.outputs.telemetry }}
           CLUSTER: dev-gcp
           RESOURCE: apps/${{ github.workflow }}/.nais/dev.yaml
           VAR: image=${{ needs.build-and-publish.outputs.image }}
@@ -113,7 +112,6 @@ jobs:
       - uses: nais/deploy/actions/deploy@427e29c94d911626a023a76f402f6dcae1f840b7 # ratchet:nais/deploy/actions/deploy@v3
         if: steps.check_files.outputs.files_exists == 'true'
         env:
-          TELEMETRY: ${{ steps.docker-build-push.outputs.telemetry }}
           CLUSTER: prod-gcp
           RESOURCE: apps/${{ github.workflow }}/.nais/prod.yaml
           VAR: image=${{ needs.build-and-publish.outputs.image }}

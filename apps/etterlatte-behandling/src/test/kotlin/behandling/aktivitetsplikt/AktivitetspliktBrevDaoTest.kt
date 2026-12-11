@@ -3,6 +3,8 @@ package no.nav.etterlatte.behandling.aktivitetsplikt
 import io.kotest.matchers.shouldBe
 import no.nav.etterlatte.ConnectionAutoclosingTest
 import no.nav.etterlatte.DatabaseExtension
+import no.nav.etterlatte.Kontekst
+import no.nav.etterlatte.Self
 import no.nav.etterlatte.brev.model.Spraak
 import no.nav.etterlatte.common.Enheter
 import no.nav.etterlatte.libs.common.behandling.SakType
@@ -11,6 +13,9 @@ import no.nav.etterlatte.modules.oppgave.OppgaveDaoImpl
 import no.nav.etterlatte.modules.oppgave.lagNyOppgave
 import no.nav.etterlatte.modules.sak.SakSkrivDao
 import no.nav.etterlatte.modules.sak.SakendringerDao
+import no.nav.etterlatte.nyKontekstMedBruker
+import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith
 import java.util.UUID
@@ -23,6 +28,12 @@ class AktivitetspliktBrevDaoTest(
     private val dao = AktivitetspliktBrevDao(ConnectionAutoclosingTest(ds))
     private val sakSkrivDao = SakSkrivDao(SakendringerDao(ConnectionAutoclosingTest(ds)))
     private val oppgaveDao = OppgaveDaoImpl(ConnectionAutoclosingTest(ds))
+
+    @BeforeEach
+    fun settKontekst() = nyKontekstMedBruker(Self("aktivitetsplikt-brev-test"))
+
+    @AfterEach
+    fun fjernKontekst() = Kontekst.remove()
 
     @Test
     fun `Kan lagre, hente og oppdatere brevdata for aktivitetsplikt`() {

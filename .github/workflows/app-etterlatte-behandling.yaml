@@ -36,6 +36,9 @@ on:
     branches:
       - main
     paths:
+      - .github/workflows/app-etterlatte-behandling.yaml
+      - .github/workflows/.test.yaml
+      - .github/workflows/.build-and-deploy.yaml
       - docker/**
       - apps/etterlatte-behandling/**
       - "!apps/etterlatte-behandling/.nais/*"
@@ -61,16 +64,21 @@ on:
       - gradle/libs.versions.toml
 
 permissions:
-  contents: write
-  id-token: write
+  contents: read
 
 jobs:
   test:
     if: github.event_name == 'pull_request'
+    concurrency:
+      group: etterlatte-behandling-pr-${{ github.event.pull_request.number }}
+      cancel-in-progress: true
     uses: ./.github/workflows/.test.yaml
     secrets: inherit
 
   build-and-deploy:
     if: github.event_name != 'pull_request'
+    permissions:
+      contents: write
+      id-token: write
     uses: ./.github/workflows/.build-and-deploy.yaml
     secrets: inherit

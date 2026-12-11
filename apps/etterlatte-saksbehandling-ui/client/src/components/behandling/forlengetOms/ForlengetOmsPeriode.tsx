@@ -54,12 +54,6 @@ export const ForlengetOmsPeriode = ({
         </HGrid>
       </VStack>
       {children}
-      {!vilkaarsvurdering?.resultat && (
-        <Alert variant="info">
-          Fra dato blir virkningstidspunktet for revurderingen når du lagrer vurderingen av aktivitet.
-          {visTilDato && ' Innvilgelse krever også en til dato. Avslag krever ingen til dato.'}
-        </Alert>
-      )}
       {!vilkaarsvurdering && <Alert variant="info">Vilkårene må vurderes på vilkårsvurderingssiden først.</Alert>}
     </VStack>
   )

@@ -41,7 +41,7 @@ app.get('/api*splat', (req: Request, _: Response, next: NextFunction) => {
 
 app.use('/api/logg', loggerRouter)
 app.use('/api/feature', unleashRouter)
-app.use('/internal/selftest', selftestRouter)
+app.use('/internal/selftest', selftestRouter(ApiConfig))
 
 app.get(
   '/internal/selftest/behandling',

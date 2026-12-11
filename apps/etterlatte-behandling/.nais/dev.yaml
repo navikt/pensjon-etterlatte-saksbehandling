@@ -67,8 +67,8 @@ spec:
     scalingStrategy:
       cpu:
         thresholdPercentage: 90
-    max: 2
-    min: 1
+    max: 2 #2
+    min: 1 #1
   env:
     - name: JAVA_TOOL_OPTIONS
       value: "-XX:MaxRAMPercentage=50"
@@ -97,7 +97,7 @@ spec:
     - name: ETTERLATTE_BEREGNING_URL
       value: http://etterlatte-beregning
     - name: BRUK_EGEN_DATABASE_FOR_BEREGNING
-      value: "false"
+      value: "true"
     - name: BRUK_INTERN_BEREGNING
       value: "true"
     - name: ETTERLATTE_TILBAKEKREVING_URL

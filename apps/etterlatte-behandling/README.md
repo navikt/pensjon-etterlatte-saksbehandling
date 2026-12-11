@@ -137,7 +137,7 @@ Manifestene setter disse verdiene:
 | Statistikk | `BRUK_INTERN_BEREGNING` | `true` | `true` |
 | Testdata-behandler | `BRUK_INTERN_BEREGNING` | `true` | Ikke deployet |
 | Beregning (CRUD-ruter) | `BRUK_INTERN_BEREGNING` | `true` | `true` |
-| Behandling | `BRUK_EGEN_DATABASE_FOR_BEREGNING` | `false` | `false` |
+| Behandling | `BRUK_EGEN_DATABASE_FOR_BEREGNING` | `true` | `true` |
 
 `BeregningRepositoryModule` velger database ved oppstart med miljøvariabelen
 `BRUK_EGEN_DATABASE_FOR_BEREGNING`. Standardverdien er `false`: når de flyttede tjenestene
@@ -171,19 +171,16 @@ Resultatavhengig lokal lagring og hendelser i etteroppgjørsforbehandlingen skje
 etter beregningen. For øvrige flertrinnsflyter og gjenstående risiko, se
 [migreringsstatusen](../../.github/domenekontekst/beregning-migrering.md).
 
-Hold `BRUK_EGEN_DATABASE_FOR_BEREGNING=false` i prod gjennom CRUD-mellomsteget.
 Før lokal database aktiveres må dataflytting og de lokale transaksjonsgrensene avklares.
 Med `true` bruker alle seks repositories behandling sin database, uten HTTP-kall.
 Endringen krever deployment og omstart. Det finnes ingen automatisk fallback eller
 dobbeltskriving; ved bytte må dataene være oppdaterte i databasen som tas i bruk.
 
-Dev-manifestene konfigurerer beregning i behandling og lar UI og øvrige konsumenter bruke
-behandling. Prod-manifestene konfigurerer intern beregning i behandling, CRUD-rutene i
-beregningsappen og UI og øvrige konsumenter med `true`. Backend-aktiveringene må være
-ferdig deployet før konsumentendringen merges. `BRUK_EGEN_DATABASE_FOR_BEREGNING` forblir
-`false`. Manifestverdiene bekrefter ikke aktivering i et kjørende miljø.
+Dev- og prod-manifestene lar UI og øvrige konsumenter bruke behandling. Behandling bruker
+lokal lagring i `sakogbehandlinger` når appen starter med disse manifestene.
+Manifestverdiene bekrefter ikke aktivering i et kjørende miljø.
 
-Ved aktivering deployer du først beregning med CRUD-rutene aktivert,
+Ved aktivering med ekstern database deployer du først beregning med CRUD-rutene aktivert,
 deretter behandling med `BRUK_INTERN_BEREGNING=true`. Aktiver så én konsument om gangen
 med samme verdi i konsumentens eget manifest. URL og scope byttes samlet. Ved rollback
 må konsumentene flyttes tilbake før rutene i behandling deaktiveres.

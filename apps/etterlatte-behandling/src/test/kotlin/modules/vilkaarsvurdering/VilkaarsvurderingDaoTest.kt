@@ -121,6 +121,15 @@ internal class VilkaarsvurderingDaoTest(
 
         kopiert.virkningstidspunkt shouldBe null
         kopiert.resultat shouldBe vurdert.resultat
+        kopiert.vilkaar
+            .single { it.hovedvilkaar.type == VilkaarType.OMS_GJENLEVENDES_MEDLEMSKAP }
+            .unntaksvilkaar
+            .map { it.type } shouldBe
+            listOf(
+                VilkaarType.OMS_GJENLEVENDES_MEDLEMSKAP_UNNTAK_BOTID,
+                VilkaarType.OMS_GJENLEVENDES_MEDLEMSKAP_UNNTAK_PENSJON,
+                VilkaarType.OMS_GJENLEVENDES_MEDLEMSKAP_UNNTAK_YRKESSKADE,
+            )
         vilkaarsvurderingDao.hent(kopiert.behandlingId) shouldBe nyVilkaarsvurdering
         vilkaarsvurderingDao.hent(vurdert.behandlingId) shouldBe vurdert
     }

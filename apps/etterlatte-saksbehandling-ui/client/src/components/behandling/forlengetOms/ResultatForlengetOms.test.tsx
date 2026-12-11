@@ -1093,5 +1093,9 @@ describe('Lagre vurdering av aktivitet', () => {
     }
     expect(vedtaksperiodeBegrunnelse().value).toBe('Vedtaksperiode')
     expect(vedtaksperiodeBegrunnelse().readOnly).toBe(true)
+    expect(knapp('Lagre utfall')).toBeUndefined()
+    expect(
+      vedtaksperiodeBegrunnelse().compareDocumentPosition(knapp('Rediger vurdering')) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy()
   })
 })

@@ -90,24 +90,11 @@ export const ResultatForlengetOms = () => {
         <VStack gap="space-16">
           <Label as="p">Utfall for forlenget omstillingsstønad</Label>
           {vilkaarsvurdering?.resultat ? (
-            <>
-              <BodyShort>
-                {vilkaarsvurdering.resultat.utfall === VilkaarsvurderingResultat.OPPFYLT
-                  ? 'Forlenget OMS innvilges'
-                  : 'Forlenget OMS avslås'}
-              </BodyShort>
-              {harTilgang && (
-                <Button
-                  variant="tertiary"
-                  size="small"
-                  onClick={redigerVurdering}
-                  loading={isPending(redigerStatus)}
-                  disabled={lagrer || isPending(vedtakStatus)}
-                >
-                  Rediger vurdering
-                </Button>
-              )}
-            </>
+            <BodyShort>
+              {vilkaarsvurdering.resultat.utfall === VilkaarsvurderingResultat.OPPFYLT
+                ? 'Forlenget OMS innvilges'
+                : 'Forlenget OMS avslås'}
+            </BodyShort>
           ) : (
             <RadioGroup
               legend="Innvilg eller avslå forlenget OMS"
@@ -141,6 +128,19 @@ export const ResultatForlengetOms = () => {
             </VStack>
           </VStack>
           {!vilkaarsvurdering && <Alert variant="info">Vilkårene må vurderes på vilkårsvurderingssiden først.</Alert>}
+          {harTilgang && vilkaarsvurdering?.resultat && (
+            <Box>
+              <Button
+                variant="secondary"
+                size="small"
+                onClick={redigerVurdering}
+                loading={isPending(redigerStatus)}
+                disabled={lagrer || isPending(vedtakStatus)}
+              >
+                Rediger vurdering
+              </Button>
+            </Box>
+          )}
           {harTilgang && !vilkaarsvurdering?.resultat && (
             <Box>
               <Button

@@ -41,10 +41,6 @@ class ForlengetOmsService(
         return dao.hentAktivitetOgUtfall(behandlingId)
     }
 
-    /**
-     * Lagrer vurderingen av aktivitet. Perioden for utdanning og tiltak lagres som en del av aktiviteten, men styrer
-     * ikke virkningstidspunkt eller opphør. Det gjør vedtaksperioden som lagres sammen med utfallet.
-     */
     fun lagreAktivitet(
         behandlingId: UUID,
         request: LagreForlengetOmsAktivitet,
@@ -56,10 +52,6 @@ class ForlengetOmsService(
         return dao.lagreAktivitet(behandlingId, request.aktivitet, request.begrunnelse, kilde)
     }
 
-    /**
-     * Lagrer utfallet sammen med vedtaksperioden. Fra og med-måneden blir virkningstidspunkt, og til og med-måneden
-     * gir opphør ved innvilgelse.
-     */
     suspend fun lagreUtfall(
         behandlingId: UUID,
         request: LagreForlengetOmsUtfall,
@@ -91,7 +83,8 @@ class ForlengetOmsService(
                 null
             }
         // Perioden må være lagret før sjekken, fordi virkningstidspunktet ikke kan være etter opphøret den gir.
-        val virkningstidspunktRequest = VirkningstidspunktRequest(request.fom.toString(), VIRKNINGSTIDSPUNKT_BEGRUNNELSE)
+        val virkningstidspunktRequest =
+            VirkningstidspunktRequest(request.fom.toString(), VIRKNINGSTIDSPUNKT_BEGRUNNELSE)
         if (!behandlingService.erGyldigVirkningstidspunkt(behandlingId, virkningstidspunktRequest, overstyr = false)) {
             throw UgyldigForlengetOmsVurdering("Fra og med-måneden i vedtaksperioden er ikke et gyldig virkningstidspunkt.")
         }

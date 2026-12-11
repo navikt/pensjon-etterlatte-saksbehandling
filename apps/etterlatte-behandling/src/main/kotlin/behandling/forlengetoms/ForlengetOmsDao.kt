@@ -14,7 +14,8 @@ import java.util.UUID
 class ForlengetOmsDao(
     private val connectionAutoclosing: ConnectionAutoclosing,
 ) {
-    private val kolonner = "behandling_id, aktivitet, begrunnelse, utfall, vedtaksperiode_begrunnelse, opprettet, endret"
+    private val kolonner =
+        "behandling_id, aktivitet, begrunnelse, utfall, vedtaksperiode_begrunnelse, opprettet, endret"
 
     fun hentAktivitetOgUtfall(behandlingId: UUID): AktivitetOgUtfall? =
         connectionAutoclosing.hentConnection { connection ->
@@ -33,9 +34,6 @@ class ForlengetOmsDao(
                 }
         }
 
-    /**
-     * Lagrer vurderingen av aktivitet. Et tidligere lagret utfall fjernes, fordi det gjaldt en annen vurdering.
-     */
     fun lagreAktivitet(
         behandlingId: UUID,
         aktivitet: ForlengetOmsAktivitet,

@@ -1,5 +1,5 @@
 import { useContext, useState } from 'react'
-import { Alert, BodyShort, Box, Button, Label, Radio, RadioGroup, Textarea, VStack } from '@navikt/ds-react'
+import { Alert, Box, Button, Label, Radio, RadioGroup, Textarea, VStack } from '@navikt/ds-react'
 import { BehandlingRouteContext } from '~components/behandling/BehandlingRoutes'
 import { BehandlingHandlingKnapper } from '~components/behandling/handlinger/BehandlingHandlingKnapper'
 import { NesteOgTilbake } from '~components/behandling/handlinger/NesteOgTilbake'
@@ -88,44 +88,42 @@ export const ResultatForlengetOms = () => {
     <VStack gap="space-16">
       <Box background="meta-purple-soft" borderRadius="12" padding="space-16">
         <VStack gap="space-16">
-          <Label as="p">Utfall for forlenget omstillingsstønad</Label>
-          {vilkaarsvurdering?.resultat ? (
-            <BodyShort>
-              {vilkaarsvurdering.resultat.utfall === VilkaarsvurderingResultat.OPPFYLT
-                ? 'Forlenget OMS innvilges'
-                : 'Forlenget OMS avslås'}
-            </BodyShort>
-          ) : (
-            <RadioGroup
-              legend="Innvilg eller avslå forlenget OMS"
-              hideLegend
-              value={utfall}
-              onChange={(verdi: ForlengetOmsUtfall) => settUtfall(verdi)}
-              disabled={!kanRedigere}
-            >
-              <Radio value="INNVILGELSE">Innvilg forlenget OMS</Radio>
-              <Radio value="AVSLAG">Avslå forlenget OMS</Radio>
-            </RadioGroup>
-          )}
+          <Label as="p">Velg vedtaksresultat</Label>
+          <RadioGroup
+            legend="Innvilg eller avslå forlenget omstillingsstønad"
+            hideLegend
+            value={utfall}
+            onChange={(verdi: ForlengetOmsUtfall) => settUtfall(verdi)}
+            disabled={!kanRedigere}
+          >
+            <Radio value="INNVILGELSE">Innvilg forlenget OMS</Radio>
+            <Radio value="AVSLAG">Avslå forlenget OMS</Radio>
+          </RadioGroup>
           <VStack gap="space-16">
-            <Label as="p">Oppgi vedtaksperiode</Label>
-            <ForlengetOmsPeriode
-              id="vedtaksperiode"
-              periode={vedtaksperiode}
-              settPeriode={settVedtaksperiode}
-              kanRedigere={kanRedigere}
-              visTilDato={!erAvslag}
-            />
-            <VStack maxWidth="30rem">
-              <Textarea
-                id="vedtaksperiode-begrunnelse"
-                label="Begrunnelse"
-                value={vedtaksperiodeBegrunnelse}
-                onChange={(event) => settVedtaksperiodeBegrunnelse(event.target.value)}
-                minRows={6}
-                readOnly={!kanRedigere}
-              />
-            </VStack>
+            {utfall !== '' && (
+              <>
+                <Label as="p">Oppgi vedtaksperiode</Label>
+                <ForlengetOmsPeriode
+                  id="vedtaksperiode"
+                  periode={vedtaksperiode}
+                  settPeriode={settVedtaksperiode}
+                  kanRedigere={kanRedigere}
+                  visTilDato={!erAvslag}
+                />
+              </>
+            )}
+            {utfall !== '' && !!vedtaksperiode.fom && (erAvslag || !!vedtaksperiode.tom) && (
+              <VStack maxWidth="30rem">
+                <Textarea
+                  id="vedtaksperiode-begrunnelse"
+                  label={utfall == 'INNVILGELSE' ? 'Begrunnelse' : 'Begrunnelse for avslag'}
+                  value={vedtaksperiodeBegrunnelse}
+                  onChange={(event) => settVedtaksperiodeBegrunnelse(event.target.value)}
+                  minRows={6}
+                  readOnly={!kanRedigere}
+                />
+              </VStack>
+            )}
           </VStack>
           {!vilkaarsvurdering && <Alert variant="info">Vilkårene må vurderes på vilkårsvurderingssiden først.</Alert>}
           {harTilgang && vilkaarsvurdering?.resultat && (

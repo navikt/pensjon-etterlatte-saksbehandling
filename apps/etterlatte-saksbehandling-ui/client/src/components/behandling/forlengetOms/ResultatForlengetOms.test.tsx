@@ -190,8 +190,18 @@ describe('Lagre vurdering av aktivitet', () => {
     return container.querySelector<HTMLTextAreaElement>('#vedtaksperiode-begrunnelse')!
   }
 
+  function lagreAktivitetKnapp() {
+    return knapp('Avbryt')?.nextElementSibling as HTMLButtonElement | undefined
+  }
+
+  function lagreUtfallKnapp() {
+    return Array.from(container.querySelectorAll('button'))
+      .filter((button) => button.textContent === 'Lagre')
+      .find((button) => button !== lagreAktivitetKnapp())
+  }
+
   async function lagreAktivitet() {
-    await act(async () => knapp('Lagre').click())
+    await act(async () => lagreAktivitetKnapp()!.click())
   }
 
   async function redigerAktivitet() {
@@ -205,7 +215,7 @@ describe('Lagre vurdering av aktivitet', () => {
     if (!begrunnelse.value && !begrunnelse.readOnly) await skriv(begrunnelse, 'Vedtaksperiode')
     const tom = container.querySelector<HTMLInputElement>('#vedtaksperiode-tom')
     if (tom && !tom.value && !tom.readOnly) await settMaaned('vedtaksperiode-tom', 'juni 2027')
-    await act(async () => knapp('Lagre utfall').click())
+    await act(async () => lagreUtfallKnapp()!.click())
   }
 
   it('oppretter vedtak ved avslag og venter paa svar foer neste steg', async () => {
@@ -345,7 +355,7 @@ describe('Lagre vurdering av aktivitet', () => {
     expect(container.querySelector<HTMLTextAreaElement>(aktivitetBegrunnelseSelector)!.readOnly).toBe(true)
     expect(container.querySelector<HTMLInputElement>('input[value="ARBEIDSRETTET_TILTAK"]')!.disabled).toBe(true)
     expect(knapp('Rediger')).toBeDefined()
-    expect(knapp('Lagre')).toBeUndefined()
+    expect(lagreAktivitetKnapp()).toBeUndefined()
 
     await velgOgLagre('INNVILGELSE')
 
@@ -376,7 +386,7 @@ describe('Lagre vurdering av aktivitet', () => {
     expect(container.querySelector('#vedtaksperiode-tom')).toBeNull()
     expect(container.textContent).toContain('Kunne ikke lagre utfallet: Kunne ikke lagre')
     expect(store.getState().behandlingReducer.behandling?.status).toBe(IBehandlingStatus.OPPRETTET)
-    expect(knapp('Lagre utfall').disabled).toBe(false)
+    expect(lagreUtfallKnapp()!.disabled).toBe(false)
   })
 
   it('viser ikke aktivitetsperiode naar bruker ikke er i aktivitet og fjerner periode ved avslag', async () => {
@@ -612,14 +622,14 @@ describe('Lagre vurdering av aktivitet', () => {
       vedtaksperiodeBegrunnelse: null,
     })
     await act(async () => container.querySelector<HTMLInputElement>('input[value="INNVILGELSE"]')!.click())
-    await act(async () => knapp('Lagre utfall').click())
+    await act(async () => lagreUtfallKnapp()!.click())
 
     expect(post).not.toHaveBeenCalled()
     expect(container.textContent).toContain('Innvilgelse krever til dato for vedtaksperioden.')
     expect(container.textContent).toContain('Oppgi en begrunnelse for vedtaksperioden.')
 
     await settMaaned('vedtaksperiode-tom', 'desember 2026')
-    await act(async () => knapp('Lagre utfall').click())
+    await act(async () => lagreUtfallKnapp()!.click())
 
     expect(post).not.toHaveBeenCalled()
     expect(container.textContent).toContain('Til dato for vedtaksperioden må være lik eller etter fra dato.')
@@ -754,7 +764,7 @@ describe('Lagre vurdering av aktivitet', () => {
 
     await redigerAktivitet()
     const avbryt = knapp('Avbryt')
-    expect(avbryt.compareDocumentPosition(knapp('Lagre')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(avbryt.compareDocumentPosition(lagreAktivitetKnapp()!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
 
     await act(async () => avbryt.click())
 
@@ -803,7 +813,7 @@ describe('Lagre vurdering av aktivitet', () => {
   it('tillater valg av utfall foer aktivitet og viser manglende svar ved lagring', async () => {
     const post = vi.spyOn(apiClient, 'post')
     await renderAktivitet(null)
-    const lagre = knapp('Lagre')
+    const lagre = lagreAktivitetKnapp()!
     expect(lagre.disabled).toBe(false)
     expect(container.querySelector<HTMLInputElement>('input[value="AVSLAG"]')!.disabled).toBe(false)
 
@@ -813,7 +823,7 @@ describe('Lagre vurdering av aktivitet', () => {
     expect(container.textContent).toContain('Velg om bruker tar utdanning eller deltar i arbeidsrettet tiltak.')
     expect(container.textContent).toContain('Oppgi en begrunnelse.')
 
-    await act(async () => knapp('Lagre utfall').click())
+    await act(async () => lagreUtfallKnapp()!.click())
 
     expect(post).not.toHaveBeenCalled()
     expect(container.textContent).toContain('Velg om forlenget OMS innvilges eller avslås.')
@@ -868,7 +878,7 @@ describe('Lagre vurdering av aktivitet', () => {
     expect(container.querySelector<HTMLInputElement>('input[value="AVSLAG"]')!.checked).toBe(false)
     expect(container.querySelector<HTMLTextAreaElement>(aktivitetBegrunnelseSelector)!.value).toBe('')
     expect(vedtaksperiodeBegrunnelse().value).toBe('')
-    const lagre = Array.from(container.querySelectorAll('button')).find((button) => button.textContent === 'Lagre')!
+    const lagre = lagreAktivitetKnapp()!
     expect(lagre.disabled).toBe(false)
   })
 
@@ -938,7 +948,7 @@ describe('Lagre vurdering av aktivitet', () => {
     })
     await renderAktivitet(null)
     await act(async () => container.querySelector<HTMLInputElement>('input[value="UTDANNING"]')!.click())
-    const lagre = knapp('Lagre')
+    const lagre = lagreAktivitetKnapp()!
     expect(lagre.disabled).toBe(false)
 
     const [skole, studium] = container.querySelectorAll<HTMLInputElement>('input[type="text"]')
@@ -1011,7 +1021,7 @@ describe('Lagre vurdering av aktivitet', () => {
     const post = vi.spyOn(apiClient, 'post')
     await renderAktivitet(response(aktivitet, 'AVSLAG').vurdering)
     await redigerAktivitet()
-    const lagre = Array.from(container.querySelectorAll('button')).find((button) => button.textContent === 'Lagre')!
+    const lagre = lagreAktivitetKnapp()!
     expect(lagre.disabled).toBe(false)
 
     await lagreAktivitet()
@@ -1028,7 +1038,7 @@ describe('Lagre vurdering av aktivitet', () => {
     const post = vi.spyOn(apiClient, 'post')
     await renderAktivitet({ ...response(aktivitet, 'AVSLAG').vurdering, begrunnelse: ' ' })
     await redigerAktivitet()
-    const lagre = Array.from(container.querySelectorAll('button')).find((button) => button.textContent === 'Lagre')!
+    const lagre = lagreAktivitetKnapp()!
     expect(lagre.disabled).toBe(false)
     await lagreAktivitet()
 
@@ -1089,7 +1099,7 @@ describe('Lagre vurdering av aktivitet', () => {
     }
     expect(vedtaksperiodeBegrunnelse().value).toBe('Vedtaksperiode')
     expect(vedtaksperiodeBegrunnelse().readOnly).toBe(true)
-    expect(knapp('Lagre utfall')).toBeUndefined()
+    expect(lagreUtfallKnapp()).toBeUndefined()
     expect(
       vedtaksperiodeBegrunnelse().compareDocumentPosition(knapp('Rediger')) & Node.DOCUMENT_POSITION_FOLLOWING
     ).toBeTruthy()

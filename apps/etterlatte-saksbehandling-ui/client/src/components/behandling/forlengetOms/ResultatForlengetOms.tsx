@@ -149,7 +149,7 @@ export const ResultatForlengetOms = () => {
                 loading={isPending(lagreUtfallStatus)}
                 disabled={!kanRedigere}
               >
-                Lagre utfall
+                Lagre
               </Button>
               {utfallValideringsfeil.length > 0 && (
                 <Alert variant="error">

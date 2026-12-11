@@ -56,7 +56,11 @@ fun Project.setupTestLogging() {
             useJUnitPlatform()
             maxParallelForks = hentAntallKjerner()
             testLogging {
-                events(TestLogEvent.PASSED, TestLogEvent.SKIPPED, TestLogEvent.FAILED)
+                if (System.getenv("CI") != null) {
+                    events(TestLogEvent.FAILED)
+                } else {
+                    events(TestLogEvent.PASSED, TestLogEvent.SKIPPED, TestLogEvent.FAILED)
+                }
                 exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
             }
         }

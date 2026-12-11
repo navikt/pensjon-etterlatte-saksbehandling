@@ -47,7 +47,13 @@ class ForlengetOmsDaoTest(
         val aktiviteter =
             listOf(
                 utdanning to ForlengetOmsUtfall.INNVILGELSE,
-                ForlengetOmsAktivitet.ArbeidsrettetTiltak("Tiltak", Tiltaksomfang.DELTID, JaNei.NEI) to
+                ForlengetOmsAktivitet.ArbeidsrettetTiltak(
+                    "Tiltak",
+                    Tiltaksomfang.DELTID,
+                    JaNei.NEI,
+                    YearMonth.of(2027, 1),
+                    YearMonth.of(2027, 6),
+                ) to
                     ForlengetOmsUtfall.INNVILGELSE,
                 ForlengetOmsAktivitet.IngenAktivitet to ForlengetOmsUtfall.AVSLAG,
             )

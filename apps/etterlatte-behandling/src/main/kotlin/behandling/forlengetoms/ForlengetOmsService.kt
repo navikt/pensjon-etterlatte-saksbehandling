@@ -213,12 +213,9 @@ data class LagreForlengetOmsAktivitet(
     }
 
     private fun validerAktivitetsperiode(
-        fom: YearMonth?,
-        tom: YearMonth?,
+        fom: YearMonth,
+        tom: YearMonth,
     ) {
-        if (fom == null || tom == null) {
-            throw UgyldigForlengetOmsVurdering("Oppgi fra og med- og til og med-måned for aktiviteten.")
-        }
         if (tom < fom) {
             throw UgyldigForlengetOmsVurdering(
                 "Til og med-måneden for aktiviteten må være lik eller etter fra og med-måneden.",

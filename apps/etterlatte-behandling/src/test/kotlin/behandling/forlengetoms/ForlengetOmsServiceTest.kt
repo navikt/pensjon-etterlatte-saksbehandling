@@ -284,11 +284,8 @@ class ForlengetOmsServiceTest(
                 aktivitetRequest.copy(begrunnelse = " "),
                 aktivitetRequest.copy(aktivitet = utdanning.copy(skole = " ")),
                 aktivitetRequest.copy(aktivitet = utdanning.copy(studium = " ")),
-                aktivitetRequest.copy(aktivitet = utdanning.copy(fom = null)),
-                aktivitetRequest.copy(aktivitet = utdanning.copy(tom = null)),
-                aktivitetRequest.copy(aktivitet = utdanning.copy(tom = utdanning.fom!!.minusMonths(1))),
+                aktivitetRequest.copy(aktivitet = utdanning.copy(tom = utdanning.fom.minusMonths(1))),
                 aktivitetRequest.copy(aktivitet = tiltak.copy(tiltak = " ")),
-                aktivitetRequest.copy(aktivitet = tiltak.copy(fom = null, tom = null)),
             )
         ugyldige.forEach {
             assertThrows<UgyldigForlengetOmsVurdering> { lagreAktivitet(it) }

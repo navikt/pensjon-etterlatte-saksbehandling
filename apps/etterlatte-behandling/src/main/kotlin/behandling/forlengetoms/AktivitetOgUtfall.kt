@@ -17,11 +17,6 @@ data class AktivitetOgUtfall(
     val endret: Grunnlagsopplysning.Saksbehandler,
 )
 
-/**
- * Perioden (fom/tom) for utdanning og tiltak beskriver aktiviteten. Den styrer ikke virkningstidspunkt eller opphør;
- * det gjør vedtaksperioden som lagres sammen med utfallet. Periodene er nullable fordi tidligere lagrede vurderinger
- * mangler dem.
- */
 @JsonTypeInfo(use = JsonTypeInfo.Id.NAME, include = JsonTypeInfo.As.PROPERTY, property = "type")
 sealed class ForlengetOmsAktivitet {
     @JsonTypeName("UTDANNING")
@@ -29,8 +24,8 @@ sealed class ForlengetOmsAktivitet {
         val skole: String,
         val studium: String,
         val studererMinst50Prosent: JaNei,
-        val fom: YearMonth? = null,
-        val tom: YearMonth? = null,
+        val fom: YearMonth,
+        val tom: YearMonth,
     ) : ForlengetOmsAktivitet()
 
     @JsonTypeName("ARBEIDSRETTET_TILTAK")
@@ -38,8 +33,8 @@ sealed class ForlengetOmsAktivitet {
         val tiltak: String,
         val omfang: Tiltaksomfang,
         val aktivitetsplan: JaNei,
-        val fom: YearMonth? = null,
-        val tom: YearMonth? = null,
+        val fom: YearMonth,
+        val tom: YearMonth,
     ) : ForlengetOmsAktivitet()
 
     @JsonTypeName("NEI")

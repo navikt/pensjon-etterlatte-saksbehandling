@@ -3,12 +3,14 @@ package no.nav.etterlatte.behandling.sak
 import com.typesafe.config.Config
 import com.typesafe.config.ConfigFactory
 import io.kotest.matchers.shouldBe
+import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
+import io.ktor.client.statement.HttpResponse
 import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
@@ -199,6 +201,74 @@ class BehandlingSakRoutesTest {
             response.status shouldBe HttpStatusCode.Unauthorized
             response.body<ExceptionResponse>().code shouldBe "GE-VALIDATE-ISSUER"
             coVerify(exactly = 0) { behandlingService.hentSakforPerson(any()) }
+        }
+    }
+
+    @Test
+    fun `skal gi 401 for maskinporten-token mot api-sak-oms-har_sak`() {
+        maskinportenTokenAvvisesPaa(
+            kall = { client, token ->
+                client.post("api/sak/oms/har_sak") {
+                    contentType(ContentType.Application.Json)
+                    setBody(FoedselsnummerDTO(fnr).toJson())
+                    header(HttpHeaders.Authorization, "Bearer $token")
+                }
+            },
+        )
+        coVerify(exactly = 0) { behandlingService.hentSakforPerson(any()) }
+    }
+
+    @Test
+    fun `skal gi 401 for maskinporten-token mot api-sak-oms-har-loepende-sak`() {
+        maskinportenTokenAvvisesPaa(
+            kall = { client, token ->
+                client.post("api/sak/oms/har-loepende-sak") {
+                    contentType(ContentType.Application.Json)
+                    setBody(FoedselsnummerDTO(fnr).toJson())
+                    header(HttpHeaders.Authorization, "Bearer $token")
+                }
+            },
+        )
+        coVerify(exactly = 0) { behandlingService.hentLopendeSakForPerson(any()) }
+    }
+
+    @Test
+    fun `skal gi 401 for maskinporten-token mot api-sak-sakId`() {
+        maskinportenTokenAvvisesPaa(
+            kall = { client, token ->
+                client.get("api/sak/12") {
+                    contentType(ContentType.Application.Json)
+                    header(HttpHeaders.Authorization, "Bearer $token")
+                }
+            },
+        )
+        coVerify(exactly = 0) { behandlingService.hentSak(any()) }
+    }
+
+    private fun maskinportenTokenAvvisesPaa(kall: suspend (HttpClient, String) -> HttpResponse) {
+        val conff = configMedRoller(ekstraIssuere = listOf(Issuer.MASKINPORTEN.issuerName))
+        val maskinportenToken =
+            mockOAuth2Server
+                .issueToken(
+                    issuerId = Issuer.MASKINPORTEN.issuerName,
+                    claims =
+                        mapOf(
+                            "consumer" to mapOf("ID" to "0192:0123456789"),
+                            "scope" to "nav:etterlatteytelser:vedtaksinformasjon.read",
+                        ),
+                ).serialize()
+        testApplication {
+            val client =
+                runServerWithConfig(applicationConfig = conff) {
+                    behandlingSakRoutes(
+                        behandlingService = behandlingService,
+                        config = conff,
+                    )
+                }
+
+            val response = kall(client, maskinportenToken)
+            response.status shouldBe HttpStatusCode.Unauthorized
+            response.body<ExceptionResponse>().code shouldBe "GE-VALIDATE-ISSUER"
         }
     }
 

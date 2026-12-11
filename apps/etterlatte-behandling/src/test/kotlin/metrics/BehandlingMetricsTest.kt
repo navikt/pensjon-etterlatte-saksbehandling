@@ -7,6 +7,8 @@ import io.micrometer.prometheusmetrics.PrometheusMeterRegistry
 import io.mockk.mockk
 import no.nav.etterlatte.ConnectionAutoclosingTest
 import no.nav.etterlatte.DatabaseExtension
+import no.nav.etterlatte.Kontekst
+import no.nav.etterlatte.Self
 import no.nav.etterlatte.behandling.BehandlingDao
 import no.nav.etterlatte.common.Enheter
 import no.nav.etterlatte.libs.common.Vedtaksloesning
@@ -19,6 +21,7 @@ import no.nav.etterlatte.libs.common.grunnlag.Grunnlagsopplysning
 import no.nav.etterlatte.libs.common.tidspunkt.Tidspunkt
 import no.nav.etterlatte.modules.sak.SakSkrivDao
 import no.nav.etterlatte.modules.sak.SakendringerDao
+import no.nav.etterlatte.nyKontekstMedBruker
 import no.nav.etterlatte.opprettBehandling
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
@@ -51,7 +54,12 @@ internal class BehandlingMetricsTest(
                 ConnectionAutoclosingTest(ds),
             )
 
-        opprettBehandlinger()
+        nyKontekstMedBruker(Self("behandling-metrikker-test"))
+        try {
+            opprettBehandlinger()
+        } finally {
+            Kontekst.remove()
+        }
 
         behandlingMetrikkerDao = BehandlingMetrikkerDao(ds)
         oppgaveDao = OppgaveMetrikkerDao(ds)

@@ -139,6 +139,7 @@ enum class VilkaarType(
     BP_FORUTGAAENDE_MEDLEMSKAP_EOES_2024(600, "Avdødes forutgående medlemskap - EØS/avtaleland", gjelderAvdoede = true),
 
     // Omstillingsstønad
+    OMS_SAMMENHENGENDE_PERIODE(80, "Sammenhengende periode"),
     OMS_ETTERLATTE_LEVER(90, "Lever den etterlatte?"),
     OMS_DOEDSFALL(100, "Dødsfall ektefelle/partner/samboer"),
     OMS_OEVRIGE_VILKAAR(105, "Øvrige vilkår for ytelser"),

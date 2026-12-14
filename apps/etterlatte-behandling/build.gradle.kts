@@ -86,6 +86,7 @@ tasks {
     }
 
     test {
+        maxParallelForks = 2
         dependsOn("beregningProduksjonsreglerTest")
         useJUnitPlatform {
             excludeTags("beregning-produksjonsregler")

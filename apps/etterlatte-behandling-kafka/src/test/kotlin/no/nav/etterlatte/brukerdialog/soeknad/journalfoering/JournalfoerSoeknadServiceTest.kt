@@ -42,7 +42,7 @@ internal class JournalfoerSoeknadServiceTest {
             )
         val service = JournalfoerSoeknadService(dokarkivKlient, pdfgenKlient)
 
-        val hendelse = objectMapper.readTree(javaClass.getResource("/innsendtsoeknad/utvidet_omstillingsstoenad.json")!!.readText())
+        val hendelse = objectMapper.readTree(javaClass.getResource("/innsendtsoeknad/forlenget_omstillingsstoenad.json")!!.readText())
         val soeknad = objectMapper.treeToValue<InnsendtSoeknad>(hendelse[SoeknadInnsendt.skjemaInfoKey])
         val sak = Sak("13848599411", SakType.OMSTILLINGSSTOENAD, randomSakId(), Enheter.PORSGRUNN.enhetNr, null, null)
 

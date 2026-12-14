@@ -1,4 +1,4 @@
-# Utvidet omstillingsstønad
+# Forlengelse av omstillingsstønad
 
 Agenten `utvidet-oms`, dokumentasjonen og statusskriptet er flyttet til søknadsrepoet `pensjon-etterlatte` mens vi bygger søknaden.
 

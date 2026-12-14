@@ -28,7 +28,7 @@
     },
     "utdanningOgTiltak": {
       "aktivitet": {
-        "spoersmaal": "Hva søker du utvidet omstillingsstønad for?",
+        "spoersmaal": "Hva gjelder for deg?",
         "svar": { "verdi": "UTDANNING", "innhold": "Utdanning" }
       },
       "utdanning": {
@@ -61,7 +61,7 @@
     "mottattDato": "2026-10-19T10:05:49.337092713"
   },
   "@lagret_soeknad_id": 43,
-  "@template": "utvidet_omstillingsstoenad",
+  "@template": "soeknad",
   "@fnr_soeker": "13848599411",
   "@hendelse_gyldig_til": "2026-10-19T12:17:34.833603804+02:00",
   "@correlation_id": "b3a8c1f2-0ee4-477d-9cf7-01262c3f263e"

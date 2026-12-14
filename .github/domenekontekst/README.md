@@ -14,7 +14,7 @@ Les bare dokumentene som gjelder oppgaven. Dokumentasjonen viser begreper, regle
 | [Eksterne repoer](eksterne-repos.md)          | Søknad, selvbetjening, felles modeller, PDF og proxy                              |
 | [Arkitektur og utvikling](arkitektur.md)      | Appansvar, kommunikasjon, kodekonvensjoner og kommandoer                          |
 | [Beregning-migrering](beregning-migrering.md) | Datert status, obligatorisk avstemming, risiko og gjenstående steg                |
-| [Utvidet OMS](../utvidet-oms/README.md)       | Agent, planer og dokumentasjon i søknadsrepoet                                    |
+| [Forlenget OMS](../utvidet-oms/README.md)       | Agent, planer og dokumentasjon i søknadsrepoet                                    |
 
 ## Hold dokumentasjonen slank
 

@@ -236,7 +236,7 @@ internal class NySoeknadRiverTest {
             melding.get(EVENT_NAME_KEY).asString(),
         )
         assertEquals(sak.id, melding.get(GyldigSoeknadVurdert.sakIdKey).tilSakId())
-        assertFalse(melding.get(FordelerFordelt.soeknadFordeltKey).asBoolean(), "Utvidet OMS skal IKKE fordeles")
+        assertFalse(melding.get(FordelerFordelt.soeknadFordeltKey).asBoolean(), "Forlenget OMS skal IKKE fordeles")
 
         val request = slot<OpprettJournalpostRequest>()
 
@@ -250,7 +250,7 @@ internal class NySoeknadRiverTest {
                 NyOppgaveDto(
                     OppgaveKilde.BRUKERDIALOG,
                     OppgaveType.TILLEGGSINFORMASJON,
-                    "Søknad om utvidet omstillingsstønad mottatt. Søknaden må behandles manuelt.",
+                    "Søknad om forlengelse av omstillingsstønad mottatt. Søknaden må behandles manuelt.",
                     journalpostId,
                     null,
                     null,
@@ -528,7 +528,7 @@ internal class NySoeknadRiverTest {
     companion object {
         val BARNEPENSJON_SOEKNAD = readFile("/innsendtsoeknad/barnepensjon.json")
         val OMSTILLINGSSTOENAD_SOEKNAD = readFile("/innsendtsoeknad/omstillingsstoenad.json")
-        val FORLENGET_OMSTILLINGSSTOENAD_SOEKNAD = readFile("/innsendtsoeknad/utvidet_omstillingsstoenad.json")
+        val FORLENGET_OMSTILLINGSSTOENAD_SOEKNAD = readFile("/innsendtsoeknad/forlenget_omstillingsstoenad.json")
         val UGYLDIG_FNR_SOEKNAD = readFile("/innsendtsoeknad/ugyldig_fnr.json")
 
         private fun readFile(file: String) = NySoeknadRiverTest::class.java.getResource(file)!!.readText()

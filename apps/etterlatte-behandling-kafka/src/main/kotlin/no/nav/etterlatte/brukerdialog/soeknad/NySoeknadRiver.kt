@@ -94,12 +94,12 @@ internal class NySoeknadRiver(
             }
 
             if (soeknad.type == SoeknadType.FORLENGET_OMSTILLINGSSTOENAD) {
-                // Behandlingsløpet for utvidet omstillingsstønad er ikke avklart ennå. Søknaden mangler bl.a. avdød,
+                // Behandlingsløpet for forlenget omstillingsstønad er ikke avklart ennå. Søknaden mangler bl.a. avdød,
                 // så vi kan ikke opprette behandling fra den. Saksbehandler får en oppgave og håndterer den manuelt.
                 opprettOppgaveTilleggsinformasjon(
                     sakId = sak.id,
                     journalpostId = journalpostResponse.journalpostId,
-                    merknad = "Søknad om utvidet omstillingsstønad mottatt. Søknaden må behandles manuelt.",
+                    merknad = "Søknad om forlengelse av omstillingsstønad mottatt. Søknaden må behandles manuelt.",
                 )
                 context.publish(packet.oppdaterMed(sak.id, false, journalpostResponse).toJson())
                 return

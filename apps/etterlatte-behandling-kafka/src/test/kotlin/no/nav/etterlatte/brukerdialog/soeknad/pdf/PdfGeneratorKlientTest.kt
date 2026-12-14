@@ -26,9 +26,9 @@ import tools.jackson.module.kotlin.treeToValue
 
 internal class PdfGeneratorKlientTest {
     @Test
-    fun `Sender begge aars inntekt til PDF-generering for utvidet OMS`() =
+    fun `Sender begge aars inntekt til PDF-generering for forlenget OMS`() =
         runBlocking {
-            val hendelse = objectMapper.readTree(javaClass.getResource("/innsendtsoeknad/utvidet_omstillingsstoenad.json")!!.readText())
+            val hendelse = objectMapper.readTree(javaClass.getResource("/innsendtsoeknad/forlenget_omstillingsstoenad.json")!!.readText())
             val original = objectMapper.treeToValue<ForlengetOmstillingsstoenad>(hendelse[SoeknadInnsendt.skjemaInfoKey])
             val soeknad =
                 original.copy(
@@ -79,7 +79,7 @@ internal class PdfGeneratorKlientTest {
         "omstillingsstoenad_v1, false, ey-pdfgen",
         "omstillingsstoenad_v1, true, ey-pdfgenrs",
     )
-    fun `bruker pdfgenrs for utvidet OMS og beholder bryterstyring for eksisterende maler`(
+    fun `bruker pdfgenrs for forlenget OMS og beholder bryterstyring for eksisterende maler`(
         mal: String,
         bryterAktiv: Boolean,
         forventetHost: String,
@@ -87,7 +87,7 @@ internal class PdfGeneratorKlientTest {
         val featureToggleService = mockk<FeatureToggleService>()
         every { featureToggleService.isEnabled(any(), false, any()) } returns bryterAktiv
         val pdf = "%PDF-1.7".toByteArray()
-        val hendelse = objectMapper.readTree(javaClass.getResource("/innsendtsoeknad/utvidet_omstillingsstoenad.json")!!.readText())
+        val hendelse = objectMapper.readTree(javaClass.getResource("/innsendtsoeknad/forlenget_omstillingsstoenad.json")!!.readText())
         val soeknad = objectMapper.treeToValue<InnsendtSoeknad>(hendelse[SoeknadInnsendt.skjemaInfoKey])
 
         HttpClient(

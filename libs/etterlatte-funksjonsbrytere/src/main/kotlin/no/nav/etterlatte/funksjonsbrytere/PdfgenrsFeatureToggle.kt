@@ -17,7 +17,7 @@ enum class PdfgenrsFeatureToggle(
             mal: String,
             featureToggleService: FeatureToggleService,
         ): Boolean =
-            // Utvidet OMS bruker pdfgenrs uten migreringsbryter.
+            // Forlenget OMS bruker pdfgenrs uten migreringsbryter.
             mal == "forlenget_omstillingsstoenad_v1" ||
                 (entries.firstOrNull { it.mal == mal }?.let { featureToggleService.isEnabled(it, false) } ?: false)
     }

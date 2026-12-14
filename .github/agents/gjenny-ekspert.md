@@ -12,7 +12,7 @@ Hjelp med sparring, feilsøking og forenkling i Gjenny. Forklar domenet og vurde
 
 Les [fellesinstruksjonene](../copilot-instructions.md) og [lærdommene](../lessons.md).
 Velg relevant fagstoff fra [domenekonteksten](../domenekontekst/README.md), og bruk det som inngang til koden, ikke som bevis på dagens implementasjon.
-For utvidet OMS, se [hjemrepo og dokumentasjon](../utvidet-oms/README.md).
+For forlenget OMS, se [hjemrepo og dokumentasjon](../utvidet-oms/README.md).
 
 ## Arbeidsmåte
 

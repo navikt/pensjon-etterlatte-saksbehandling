@@ -14,7 +14,7 @@ import no.nav.etterlatte.libs.common.innsendtsoeknad.ForventetInntektTilNesteAar
 import no.nav.etterlatte.libs.common.innsendtsoeknad.common.FritekstSvar
 import no.nav.etterlatte.libs.common.innsendtsoeknad.common.InnsendtSoeknad
 import no.nav.etterlatte.libs.common.innsendtsoeknad.common.Opplysning
-import no.nav.etterlatte.libs.common.innsendtsoeknad.utvidetomstillingsstoenad.UtvidetOmstillingsstoenad
+import no.nav.etterlatte.libs.common.innsendtsoeknad.forlengetomstillingsstoenad.ForlengetOmstillingsstoenad
 import no.nav.etterlatte.libs.common.objectMapper
 import org.junit.jupiter.api.Assertions.assertArrayEquals
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -29,7 +29,7 @@ internal class PdfGeneratorKlientTest {
     fun `Sender begge aars inntekt til PDF-generering for utvidet OMS`() =
         runBlocking {
             val hendelse = objectMapper.readTree(javaClass.getResource("/innsendtsoeknad/utvidet_omstillingsstoenad.json")!!.readText())
-            val original = objectMapper.treeToValue<UtvidetOmstillingsstoenad>(hendelse[SoeknadInnsendt.skjemaInfoKey])
+            val original = objectMapper.treeToValue<ForlengetOmstillingsstoenad>(hendelse[SoeknadInnsendt.skjemaInfoKey])
             val soeknad =
                 original.copy(
                     inntektNesteAar =

@@ -15,7 +15,7 @@
       "foedselsnummer": { "spoersmaal": "Fødselsnummer", "svar": "13848599411" }
     },
     "soeker": {
-      "type": "GJENLEVENDE_UTVIDET_OMS",
+      "type": "GJENLEVENDE_FORLENGET_OMS",
       "fornavn": { "spoersmaal": "Fornavn", "svar": "TRADISJONSBUNDEN" },
       "etternavn": { "spoersmaal": "Etternavn", "svar": "KØYESENG" },
       "foedselsnummer": { "spoersmaal": "Fødselsnummer", "svar": "13848599411" }

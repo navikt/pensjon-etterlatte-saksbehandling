@@ -42,7 +42,7 @@ Meldingsfelter på Kafka-pakken:
 
 #### Forlenget omstillingsstønad (`SoeknadType.FORLENGET_OMSTILLINGSSTOENAD`)
 
-Søknadstypen er definert i `pensjon-etterlatte-felles/common` (`UtvidetOmstillingsstoenad`). Søknaden har bare søker – ikke avdød eller barn – så den kan ikke brukes til å lage persongalleri eller opplysninger slik vanlige søknader gjør.
+Søknadstypen er definert i `pensjon-etterlatte-felles/common` (`ForlengetOmstillingsstoenad`). Søknaden har bare søker – ikke avdød eller barn – så den kan ikke brukes til å lage persongalleri eller opplysninger slik vanlige søknader gjør.
 
 Behandlingsløpet er ikke avklart ennå. Inntil videre gjør `NySoeknadRiver` dette:
 1. Finner eller oppretter OMS-sak

@@ -60,9 +60,9 @@ object OmstillingstoenadVilkaar {
                     type = VilkaarType.OMS_DAGENS_SIVILSTAND,
                     beskrivelse =
                         """
-                        De har ikke rett til omstillingsstønad hvis de er samboer med en person de har eller har hatt felles barn med, eller med en person de tidligere har vært gift med.
+                        Den gjenlevende har ikke rett til omstillingsstønad dersom hen er samboer med en person hen har eller har hatt felles barn med, eller tidligere har vært gift med.
                         """.trimIndent(),
-                    spoersmaal = "Er vilkåret oppfylt?",
+                    spoersmaal = "Er den gjenlevende fortsatt enslig/enke/enkemann?",
                     lovreferanse =
                         Lovreferanse(
                             paragraf = "§ 17-11",

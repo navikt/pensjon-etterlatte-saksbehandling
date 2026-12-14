@@ -46,7 +46,7 @@ Søknadstypen er definert i `pensjon-etterlatte-felles/common` (`ForlengetOmstil
 
 Behandlingsløpet er ikke avklart ennå. Inntil videre gjør `NySoeknadRiver` dette:
 1. Finner eller oppretter OMS-sak
-2. Journalfører søknaden på saken med tittel «Søknad om utvidet omstillingsstønad» (PDF-mal `forlenget_omstillingsstoenad_v<versjon>` i ey-pdfgen)
+2. Journalfører søknaden på saken med tittel «Søknad om forlengelse av omstillingsstønad» (PDF-mal `forlenget_omstillingsstoenad_v<versjon>` i ey-pdfgen)
 3. Oppretter en `TILLEGGSINFORMASJON`-oppgave som saksbehandler håndterer manuelt
 4. Svarer med `soeknadFordelt = false`, slik at det **ikke** opprettes behandling
 

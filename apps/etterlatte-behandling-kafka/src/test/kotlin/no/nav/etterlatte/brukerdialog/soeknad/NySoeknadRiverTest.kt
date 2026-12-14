@@ -259,7 +259,7 @@ internal class NySoeknadRiverTest {
         }
 
         with(request.captured) {
-            assertEquals("Søknad om utvidet omstillingsstønad", this.tittel)
+            assertEquals("Søknad om forlengelse av omstillingsstønad", this.tittel)
             assertEquals(sak.sakType.tema, this.tema)
             assertEquals(Bruker("13848599411"), this.bruker)
             assertEquals("etterlatte:omstillingsstoenad:43", this.eksternReferanseId)

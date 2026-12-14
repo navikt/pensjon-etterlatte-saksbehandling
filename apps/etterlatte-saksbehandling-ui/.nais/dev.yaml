@@ -73,8 +73,6 @@ spec:
       value: http://etterlatte-brev-api
     - name: BEHANDLING_API_URL
       value: http://etterlatte-behandling
-    - name: BEREGNING_API_URL
-      value: http://etterlatte-beregning
     - name: PDLTJENESTER_API_URL
       value: http://etterlatte-pdltjenester
     - name: UTBETALING_API_URL
@@ -83,10 +81,6 @@ spec:
       value: api://dev-gcp.etterlatte.etterlatte-brev-api/.default
     - name: BEHANDLING_API_SCOPE
       value: api://dev-gcp.etterlatte.etterlatte-behandling/.default
-    - name: BEREGNING_API_SCOPE
-      value: api://dev-gcp.etterlatte.etterlatte-beregning/.default
-    - name: BRUK_INTERN_BEREGNING
-      value: "true"
     - name: PDLTJENESTER_API_SCOPE
       value: api://dev-gcp.etterlatte.etterlatte-pdltjenester/.default
     - name: UTBETALING_API_SCOPE
@@ -118,7 +112,6 @@ spec:
         - host: etterlatte-unleash-api.nav.cloud.nais.io
       rules:
         - application: etterlatte-behandling
-        - application: etterlatte-beregning
         - application: etterlatte-brev-api
         - application: etterlatte-pdltjenester
         - application: etterlatte-utbetaling

@@ -113,19 +113,17 @@ export const ResultatForlengetOms = () => {
                   kanRedigere={kanRedigere}
                   visTilDato={!erAvslag}
                 />
+                <VStack maxWidth="30rem">
+                  <Textarea
+                    id="vedtaksperiode-begrunnelse"
+                    label={utfall == 'INNVILGELSE' ? 'Begrunnelse' : 'Begrunnelse for avslag'}
+                    value={vedtaksperiodeBegrunnelse}
+                    onChange={(event) => settVedtaksperiodeBegrunnelse(event.target.value)}
+                    minRows={6}
+                    readOnly={!kanRedigere}
+                  />
+                </VStack>
               </>
-            )}
-            {utfall !== '' && !!vedtaksperiode.fom && (erAvslag || !!vedtaksperiode.tom) && (
-              <VStack maxWidth="30rem">
-                <Textarea
-                  id="vedtaksperiode-begrunnelse"
-                  label={utfall == 'INNVILGELSE' ? 'Begrunnelse' : 'Begrunnelse for avslag'}
-                  value={vedtaksperiodeBegrunnelse}
-                  onChange={(event) => settVedtaksperiodeBegrunnelse(event.target.value)}
-                  minRows={6}
-                  readOnly={!kanRedigere}
-                />
-              </VStack>
             )}
           </VStack>
           {!vilkaarsvurdering && <Alert variant="info">Vilkårene må vurderes på vilkårsvurderingssiden først.</Alert>}

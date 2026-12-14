@@ -87,10 +87,11 @@ export const ResultatForlengetOms = () => {
   return (
     <VStack gap="space-16">
       <Box background="meta-purple-soft" borderRadius="12" padding="space-16">
+        <Heading size="medium" level="2">
+          Velg vedtaksresultat
+        </Heading>
         <VStack gap="space-16">
-          <Heading size="medium" level="2">
-            Velg vedtaksresultat
-          </Heading>
+          <Label as="p">Velg vedtaksresultat</Label>
           <RadioGroup
             legend="Innvilg eller avslå forlenget omstillingsstønad"
             hideLegend

@@ -13,18 +13,18 @@ import java.util.UUID
 interface DollyInterface {
     fun hentTestGruppeId(
         brukerId: String,
-        accessToken: String,
+        tilgang: DollyTilgang,
     ): Long?
 
     fun hentFamilier(
         gruppeId: Long,
-        accessToken: String,
+        tilgang: DollyTilgang,
     ): List<ForenkletFamilieModell>
 
     fun opprettBestilling(
         bestilling: String,
         gruppeId: Long,
-        accessToken: String,
+        tilgang: DollyTilgang,
     ): BestillingStatus
 
     fun sendSoeknad(
@@ -51,15 +51,15 @@ class DollyService(
      */
     override fun hentTestGruppeId(
         brukerId: String,
-        accessToken: String,
+        tilgang: DollyTilgang,
     ): Long? =
         runBlocking {
             val bruker =
-                dollyClient.hentDollyBruker(brukerId, accessToken)
+                dollyClient.hentDollyBruker(brukerId, tilgang)
                     ?: throw IllegalStateException("Bruker finnes ikke i Dolly.")
 
             dollyClient
-                .hentBrukersGrupper(bruker.brukerId!!, accessToken)
+                .hentBrukersGrupper(bruker.brukerId!!, tilgang)
                 .contents
                 .find { it.navn == testdataGruppe.navn }
                 ?.id
@@ -71,17 +71,17 @@ class DollyService(
     override fun opprettBestilling(
         bestilling: String,
         gruppeId: Long,
-        accessToken: String,
+        tilgang: DollyTilgang,
     ): BestillingStatus =
         runBlocking {
-            dollyClient.opprettBestilling(bestilling, gruppeId, accessToken)
+            dollyClient.opprettBestilling(bestilling, gruppeId, tilgang)
         }
 
     fun statusBestilling(
         bestilling: Long,
-        accessToken: String,
+        tilgang: DollyTilgang,
     ) = runBlocking {
-        dollyClient.hentStatus(bestilling, accessToken)
+        dollyClient.hentStatus(bestilling, tilgang)
     }
 
     /**
@@ -89,10 +89,10 @@ class DollyService(
      */
     override fun hentFamilier(
         gruppeId: Long,
-        accessToken: String,
+        tilgang: DollyTilgang,
     ): List<ForenkletFamilieModell> =
         runBlocking {
-            dollyClient.hentTestGruppeBestillinger(gruppeId, accessToken, 0, 10).let { bestillinger ->
+            dollyClient.hentTestGruppeBestillinger(gruppeId, tilgang, 0, 10).let { bestillinger ->
                 testnavClient
                     .hentPersonInfo(bestillinger.identer.map { it.ident })
                     .mapNotNull { personResponse ->
@@ -151,7 +151,7 @@ class DollyService(
             )
         logger.info("Publiserer melding med partisjon: $partisjon offset: $offset")
 
-        markerSomIBruk(request.avdoed, getDollyAccessToken())
+        markerSomIBruk(request.avdoed, DollyTilgang(getDollyAccessToken(), navIdent))
         return noekkel
     }
 
@@ -180,13 +180,13 @@ class DollyService(
 
     private fun markerSomIBruk(
         ident: String,
-        accessToken: String,
+        tilgang: DollyTilgang,
     ) = runBlocking {
         try {
             logger.info("Forsøker å markere testident $ident som 'i bruk'")
 
             dollyClient
-                .markerIdentIBruk(ident, accessToken)
+                .markerIdentIBruk(ident, tilgang)
                 .also { logger.info("Test ident $ident markert med 'iBruk=${it.iBruk}'") }
         } catch (e: Exception) {
             logger.warn("Klart ikke markere testident $ident som 'i bruk'", e)
@@ -205,12 +205,12 @@ class DollyService(
 class DollyMock : DollyInterface {
     override fun hentTestGruppeId(
         brukerId: String,
-        accessToken: String,
+        tilgang: DollyTilgang,
     ): Long = 0
 
     override fun hentFamilier(
         gruppeId: Long,
-        accessToken: String,
+        tilgang: DollyTilgang,
     ): List<ForenkletFamilieModell> =
         listOf(
             ForenkletFamilieModell(
@@ -230,7 +230,7 @@ class DollyMock : DollyInterface {
     override fun opprettBestilling(
         bestilling: String,
         gruppeId: Long,
-        accessToken: String,
+        tilgang: DollyTilgang,
     ): BestillingStatus =
         BestillingStatus(
             123L,

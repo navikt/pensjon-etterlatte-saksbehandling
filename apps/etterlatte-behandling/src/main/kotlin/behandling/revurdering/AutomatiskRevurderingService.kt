@@ -1,11 +1,10 @@
 package no.nav.etterlatte.behandling.revurdering
 
-import kotlinx.coroutines.runBlocking
+import io.ktor.http.HttpStatusCode
 import no.nav.etterlatte.behandling.BehandlingService
 import no.nav.etterlatte.behandling.domain.Behandling
 import no.nav.etterlatte.behandling.domain.OpphoerFraTidligereBehandling
 import no.nav.etterlatte.behandling.klienter.BeregningKlient
-import no.nav.etterlatte.behandling.klienter.VedtakInternalService
 import no.nav.etterlatte.inTransaction
 import no.nav.etterlatte.libs.common.Vedtaksloesning
 import no.nav.etterlatte.libs.common.behandling.BehandlingOpprinnelse
@@ -14,27 +13,34 @@ import no.nav.etterlatte.libs.common.behandling.Prosesstype
 import no.nav.etterlatte.libs.common.behandling.Revurderingaarsak
 import no.nav.etterlatte.libs.common.behandling.SakType
 import no.nav.etterlatte.libs.common.behandling.tilVirkningstidspunkt
+import no.nav.etterlatte.libs.common.feilhaandtering.ForespoerselException
 import no.nav.etterlatte.libs.common.feilhaandtering.UgyldigForespoerselException
 import no.nav.etterlatte.libs.common.feilhaandtering.krevIkkeNull
 import no.nav.etterlatte.libs.common.retryOgPakkUt
 import no.nav.etterlatte.libs.common.revurdering.AutomatiskRevurderingRequest
 import no.nav.etterlatte.libs.common.revurdering.AutomatiskRevurderingResponse
+import no.nav.etterlatte.libs.common.revurdering.TreAarsOpphoerKonflikt
 import no.nav.etterlatte.libs.common.sak.SakId
 import no.nav.etterlatte.libs.common.tidspunkt.Tidspunkt
-import no.nav.etterlatte.libs.common.vedtak.LoependeYtelseDTO
 import no.nav.etterlatte.libs.ktor.token.BrukerTokenInfo
 import no.nav.etterlatte.libs.ktor.token.Fagsaksystem
 import no.nav.etterlatte.libs.ktor.token.Systembruker
 import no.nav.etterlatte.modules.grunnlag.GrunnlagService
+import no.nav.etterlatte.modules.vedtaksvurdering.LoependeYtelse
+import no.nav.etterlatte.modules.vedtaksvurdering.Vedtakstidslinje
+import no.nav.etterlatte.modules.vedtaksvurdering.service.VedtaksvurderingService
+import no.nav.etterlatte.modules.vilkaarsvurdering.service.VilkaarsvurderingService
 import org.slf4j.LoggerFactory
 import java.time.LocalDate
 import java.time.LocalTime
+import java.time.YearMonth
 
 class AutomatiskRevurderingService(
     private val revurderingService: RevurderingService,
     private val behandlingService: BehandlingService,
     private val grunnlagService: GrunnlagService,
-    private val vedtakInternalService: VedtakInternalService,
+    private val vedtaksvurderingService: VedtaksvurderingService,
+    private val vilkaarsvurderingService: VilkaarsvurderingService,
     private val beregningKlient: BeregningKlient,
 ) {
     private val logger = LoggerFactory.getLogger(this::class.java)
@@ -51,21 +57,22 @@ class AutomatiskRevurderingService(
             inTransaction { revurderingService.maksEnOppgaveUnderbehandlingForKildeBehandling(request.sakId) }
         }
 
+        val erTreAarsOpphoer = request.revurderingAarsak == Revurderingaarsak.OPPHOER_3_AAR_ETTER_DOEDSFALL
         val loepende =
             inTransaction {
-                runBlocking {
-                    vedtakInternalService.sakHarLopendeVedtakPaaDato(
-                        request.sakId,
-                        request.fraDato,
-                        systembruker,
-                    )
+                val tidslinje = vedtaksvurderingService.hentVedtakstidslinje(request.sakId)
+                if (erTreAarsOpphoer) {
+                    validerTreAarsOpphoerOgHentLoependeYtelse(tidslinje, request.fraDato)
+                } else {
+                    tidslinje.harLoependeVedtakPaaEllerEtter(request.fraDato)
                 }
             }
         val forrigeBehandling = hentForrigeBehandling(loepende, request.sakId)
 
         val forrigeIverksatteBehandling =
-            inTransaction { behandlingService.hentSisteIverksatteBehandling(request.sakId) }
-                ?: throw RevurderingManglerIverksattBehandling(request.sakId)
+            inTransaction {
+                behandlingService.hentSisteIverksatteBehandling(request.sakId, krevIverksattForlengetOms = erTreAarsOpphoer)
+            } ?: throw RevurderingManglerIverksattBehandling(request.sakId)
 
         gyldigForAutomatiskRevurdering(request, loepende, forrigeIverksatteBehandling, systembruker)
 
@@ -116,9 +123,28 @@ class AutomatiskRevurderingService(
         )
     }
 
+    private fun validerTreAarsOpphoerOgHentLoependeYtelse(
+        tidslinje: Vedtakstidslinje,
+        fraDato: LocalDate,
+    ): LoependeYtelse {
+        val opphoersmaaned = YearMonth.from(fraDato)
+        val loependeYtelse = tidslinje.harLoependeVedtakForTreAarsOpphoer(fraDato)
+        val konflikt =
+            if (loependeYtelse.behandlingId?.let(vilkaarsvurderingService::harRettUtenTidsbegrensning) == true) {
+                TreAarsOpphoerKonflikt.RETT_UTEN_TIDSBEGRENSNING
+            } else {
+                tidslinje.finnTreAarsOpphoerKonflikt(opphoersmaaned)
+                    ?: TreAarsOpphoerKonflikt.INGEN_LOEPENDE_YTELSE.takeUnless { loependeYtelse.erLoepende }
+            }
+        konflikt?.let {
+            throw ForespoerselException(HttpStatusCode.Conflict.value, it.name, it.merknad)
+        }
+        return loependeYtelse
+    }
+
     private suspend fun gyldigForAutomatiskRevurdering(
         request: AutomatiskRevurderingRequest,
-        vedtak: LoependeYtelseDTO,
+        vedtak: LoependeYtelse,
         forrigeIverksattBehandling: Behandling,
         brukerTokenInfo: BrukerTokenInfo,
     ) {
@@ -192,7 +218,7 @@ class AutomatiskRevurderingService(
     }
 
     private fun hentForrigeBehandling(
-        vedtak: LoependeYtelseDTO,
+        vedtak: LoependeYtelse,
         sakId: SakId,
     ) = vedtak.sisteLoependeBehandlingId?.let {
         inTransaction {

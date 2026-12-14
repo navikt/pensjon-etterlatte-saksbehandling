@@ -9,13 +9,13 @@ import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.testing.testApplication
-import io.mockk.coEvery
 import kotlinx.coroutines.asContextElement
 import no.nav.etterlatte.BehandlingIntegrationTest
 import no.nav.etterlatte.Context
 import no.nav.etterlatte.Kontekst
 import no.nav.etterlatte.behandling.domain.Foerstegangsbehandling
 import no.nav.etterlatte.behandling.randomSakId
+import no.nav.etterlatte.common.ConnectionAutoclosingImpl
 import no.nav.etterlatte.common.Enheter
 import no.nav.etterlatte.defaultPersongalleriGydligeFnr
 import no.nav.etterlatte.gyldighetsresultatVurdering
@@ -23,19 +23,32 @@ import no.nav.etterlatte.inTransaction
 import no.nav.etterlatte.ktor.runServerWithModule
 import no.nav.etterlatte.libs.common.Vedtaksloesning
 import no.nav.etterlatte.libs.common.behandling.BehandlingOpprinnelse
+import no.nav.etterlatte.libs.common.behandling.BehandlingType
 import no.nav.etterlatte.libs.common.behandling.DetaljertBehandling
 import no.nav.etterlatte.libs.common.behandling.JaNei
 import no.nav.etterlatte.libs.common.behandling.KommerBarnetTilgode
+import no.nav.etterlatte.libs.common.behandling.RevurderingInfo
 import no.nav.etterlatte.libs.common.behandling.Revurderingaarsak
 import no.nav.etterlatte.libs.common.behandling.SakType
+import no.nav.etterlatte.libs.common.feilhaandtering.ExceptionResponse
 import no.nav.etterlatte.libs.common.grunnlag.Grunnlagsopplysning
+import no.nav.etterlatte.libs.common.person.Folkeregisteridentifikator
 import no.nav.etterlatte.libs.common.revurdering.AutomatiskRevurderingRequest
 import no.nav.etterlatte.libs.common.revurdering.AutomatiskRevurderingResponse
+import no.nav.etterlatte.libs.common.revurdering.TreAarsOpphoerKonflikt
 import no.nav.etterlatte.libs.common.sak.Sak
 import no.nav.etterlatte.libs.common.sak.SakId
-import no.nav.etterlatte.libs.common.vedtak.LoependeYtelseDTO
+import no.nav.etterlatte.libs.common.tidspunkt.Tidspunkt
+import no.nav.etterlatte.libs.common.toJsonNode
+import no.nav.etterlatte.libs.common.vedtak.Attestasjon
+import no.nav.etterlatte.libs.common.vedtak.VedtakFattet
+import no.nav.etterlatte.libs.common.vedtak.VedtakType
 import no.nav.etterlatte.mockSaksbehandler
 import no.nav.etterlatte.module
+import no.nav.etterlatte.modules.vedtaksvurdering.OpprettVedtak
+import no.nav.etterlatte.modules.vedtaksvurdering.VedtakInnhold
+import no.nav.etterlatte.modules.vedtaksvurdering.VedtaksvurderingRepository
+import no.nav.etterlatte.modules.vedtaksvurdering.opprettVedtak
 import no.nav.etterlatte.nyKontekstMedBrukerOgDatabase
 import no.nav.etterlatte.virkningstidspunktVurdering
 import org.junit.jupiter.api.AfterAll
@@ -45,10 +58,13 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestInstance
 import java.time.LocalDate
 import java.time.LocalDateTime
+import java.time.YearMonth
+import java.util.UUID
 
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class AutomatiskRevurderingIntegrationTest : BehandlingIntegrationTest() {
     val testUser = mockSaksbehandler("User")
+    private val vedtakRepository by lazy { VedtaksvurderingRepository(ConnectionAutoclosingImpl(applicationContext.dataSource)) }
 
     private lateinit var context: Context
 
@@ -114,7 +130,21 @@ class AutomatiskRevurderingIntegrationTest : BehandlingIntegrationTest() {
                 .tilAttestert()
                 .tilIverksatt()
 
-        inTransaction { applicationContext.behandlingDao.lagreStatus(iverksattBehandling) }
+        inTransaction {
+            applicationContext.behandlingDao.lagreStatus(iverksattBehandling)
+            vedtakRepository.opprettVedtak(
+                opprettVedtak(
+                    virkningstidspunkt = virkningstidspunkt.dato,
+                    soeker = Folkeregisteridentifikator.of(defaultPersongalleriGydligeFnr.soeker),
+                    sakId = sak.id,
+                    behandlingId = behandling.id,
+                ),
+            )
+            val enhet = Enheter.defaultEnhet.enhetNr
+            vedtakRepository.fattVedtak(behandling.id, VedtakFattet("saksbehandler", enhet, Tidspunkt.now()))
+            vedtakRepository.attesterVedtak(behandling.id, Attestasjon("attestant", enhet, Tidspunkt.now()))
+            vedtakRepository.iverksettVedtak(behandling.id)
+        }
     }
 
     @Test
@@ -129,19 +159,6 @@ class AutomatiskRevurderingIntegrationTest : BehandlingIntegrationTest() {
                 val dato = LocalDate.now()
                 val (sak, behandling) = opprettSakMedFoerstegangsbehandling(i.toString())
                 iverksettFoerstegangsbehandling(sak, behandling)
-                coEvery {
-                    applicationContext.vedtakInternalService.sakHarLopendeVedtakPaaDato(
-                        any(),
-                        any(),
-                        any(),
-                    )
-                } returns
-                    LoependeYtelseDTO(
-                        erLoepende = true,
-                        underSamordning = false,
-                        dato = dato,
-                        sisteLoependeBehandlingId = behandling!!.id,
-                    )
 
                 val (revurdering) =
                     client
@@ -172,6 +189,73 @@ class AutomatiskRevurderingIntegrationTest : BehandlingIntegrationTest() {
                         }
                     }
             }
+        }
+    }
+
+    @Test
+    fun `opprettelseskallet for treårsopphør finner iverksatt forlengelse etter en måned uten ytelse`() {
+        testApplication(Kontekst.asContextElement(context)) {
+            val opphoersmaaned = YearMonth.of(2027, 2)
+            val forlengelseFom = opphoersmaaned.plusMonths(1)
+            val forlengelseTom = forlengelseFom.plusYears(2).minusMonths(1)
+            val soeker = Folkeregisteridentifikator.of(defaultPersongalleriGydligeFnr.soeker)
+            val enhet = Enheter.defaultEnhet.enhetNr
+            val sak =
+                inTransaction {
+                    val sak = applicationContext.sakSkrivDao.opprettSak(soeker.value, SakType.OMSTILLINGSSTOENAD, enhet)
+                    val ordinaer =
+                        opprettVedtak(
+                            virkningstidspunkt = opphoersmaaned.minusYears(3),
+                            soeker = soeker,
+                            sakId = sak.id,
+                            sakType = sak.sakType,
+                        )
+                    val innhold = (ordinaer.innhold as VedtakInnhold.Behandling).copy(utbetalingsperioder = emptyList())
+                    val forlengelse =
+                        OpprettVedtak(
+                            soeker = soeker,
+                            sakId = sak.id,
+                            sakType = sak.sakType,
+                            behandlingId = UUID.randomUUID(),
+                            type = VedtakType.INNVILGELSE,
+                            innhold =
+                                innhold.copy(
+                                    behandlingType = BehandlingType.REVURDERING,
+                                    virkningstidspunkt = forlengelseFom,
+                                    revurderingAarsak = Revurderingaarsak.FORLENGET_OMS,
+                                    revurderingInfo = RevurderingInfo.ForlengetOms(forlengelseFom, forlengelseTom).toJsonNode(),
+                                    opphoerFraOgMed = forlengelseTom.plusMonths(1),
+                                ),
+                        )
+                    val ordinaerOms = ordinaer.copy(innhold = innhold.copy(opphoerFraOgMed = opphoersmaaned))
+                    listOf(ordinaerOms, forlengelse).forEach {
+                        vedtakRepository.opprettVedtak(it)
+                        vedtakRepository.fattVedtak(it.behandlingId, VedtakFattet("saksbehandler", enhet, Tidspunkt.now()))
+                        vedtakRepository.attesterVedtak(it.behandlingId, Attestasjon("attestant", enhet, Tidspunkt.now()))
+                        vedtakRepository.iverksettVedtak(it.behandlingId)
+                    }
+                    sak
+                }
+            val client = runServerWithModule(mockOAuth2Server) { module(applicationContext) }
+
+            val response =
+                client.post("/automatisk-revurdering") {
+                    addAuthToken(this@AutomatiskRevurderingIntegrationTest.systemBruker)
+                    header(HttpHeaders.ContentType, ContentType.Application.Json.toString())
+                    setBody(
+                        AutomatiskRevurderingRequest(
+                            sak.id,
+                            opphoersmaaned.atDay(1),
+                            Revurderingaarsak.OPPHOER_3_AAR_ETTER_DOEDSFALL,
+                        ),
+                    )
+                }
+
+            Assertions.assertEquals(HttpStatusCode.Conflict, response.status)
+            Assertions.assertEquals(
+                TreAarsOpphoerKonflikt.FORLENGET_OMS_STARTER_ETTER_OPPHOERSMAANED.name,
+                response.body<ExceptionResponse>().code,
+            )
         }
     }
 

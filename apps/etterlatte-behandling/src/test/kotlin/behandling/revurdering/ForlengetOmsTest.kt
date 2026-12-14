@@ -88,6 +88,42 @@ class ForlengetOmsTest {
     }
 
     @Test
+    fun `etter iverksatt treårsopphør må forlengelsen begynne i opphørsmåneden`() {
+        val behandling = behandling(null, null)
+        val behandlingDao = mockk<BehandlingDao>(relaxed = true)
+        val revurderingDao = mockk<RevurderingDao>(relaxed = true)
+        val opphoer =
+            revurdering(
+                sakId = behandling.sak.id,
+                sakType = SakType.OMSTILLINGSSTOENAD,
+                status = BehandlingStatus.IVERKSATT,
+                revurderingAarsak = Revurderingaarsak.OPPHOER_3_AAR_ETTER_DOEDSFALL,
+                opphoerFraOgMed = fom,
+            )
+        every { behandlingDao.hentBehandling(behandling.id) } returns behandling
+        every {
+            behandlingDao.hentAlleRevurderingerISakMedAarsak(behandling.sak.id, Revurderingaarsak.OPPHOER_3_AAR_ETTER_DOEDSFALL)
+        } returns listOf(opphoer)
+        val service = service(behandlingDao, revurderingDao)
+        val feil =
+            shouldThrow<UgyldigForespoerselException> {
+                service.lagreRevurderingInfo(
+                    behandling.id,
+                    RevurderingInfoMedBegrunnelse(RevurderingInfo.ForlengetOms(fom.plusMonths(1), tom), null),
+                    "Z123456",
+                )
+            }
+        feil.code shouldBe "FORLENGET_OMS_MAA_STARTE_I_OPPHOERSMAANEDEN"
+        verify(exactly = 0) { behandlingDao.lagreOpphoerFom(any(), any()) }
+
+        val gyldig = RevurderingInfoMedBegrunnelse(RevurderingInfo.ForlengetOms(fom, tom), null)
+        service.lagreRevurderingInfo(behandling.id, gyldig, "Z123456")
+        verify(exactly = 1) { behandlingDao.lagreOpphoerFom(behandling.id, tom.plusMonths(1)) }
+        verify(exactly = 0) { behandlingDao.lagreOpphoerFom(opphoer.id, any()) }
+        verify(exactly = 1) { revurderingDao.lagreRevurderingInfo(behandling.id, gyldig, any()) }
+    }
+
+    @Test
     fun `ugyldig periode lagres ikke`() {
         val behandling = behandling(null, null)
         val behandlingDao = mockk<BehandlingDao>(relaxed = true)

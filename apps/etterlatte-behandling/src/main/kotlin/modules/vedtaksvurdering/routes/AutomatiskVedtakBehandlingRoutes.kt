@@ -1,5 +1,6 @@
 package no.nav.etterlatte.modules.vedtaksvurdering.routes
 
+import io.ktor.http.HttpStatusCode
 import io.ktor.server.request.receive
 import io.ktor.server.response.respond
 import io.ktor.server.routing.Route
@@ -7,6 +8,8 @@ import io.ktor.server.routing.post
 import io.ktor.server.routing.route
 import kotlinx.coroutines.runBlocking
 import no.nav.etterlatte.inTransaction
+import no.nav.etterlatte.libs.common.feilhaandtering.ForespoerselException
+import no.nav.etterlatte.libs.common.revurdering.TRE_AARS_OPPHOER_AVBRUTT
 import no.nav.etterlatte.libs.ktor.route.BEHANDLINGID_CALL_PARAMETER
 import no.nav.etterlatte.libs.ktor.route.SAKID_CALL_PARAMETER
 import no.nav.etterlatte.libs.ktor.route.behandlingId
@@ -65,16 +68,32 @@ fun Route.automatiskVedtakBehandlingRoutes(automatiskVedtakBehandlingService: Au
                 val nyttVedtak =
                     withSerializableRetry {
                         inTransaction {
-                            runBlocking {
-                                automatiskVedtakBehandlingService.vedtakStegvis(
-                                    behandlingId = behandlingId,
-                                    sakId = sakId,
-                                    brukerTokenInfo = brukerTokenInfo,
-                                    kjoringVariant = MigreringKjoringVariant.FULL_KJORING,
+                            if (automatiskVedtakBehandlingService.avbrytTreAarsOpphoerVedInnvilgetForlengelse(
+                                    behandlingId,
+                                    sakId,
+                                    brukerTokenInfo,
                                 )
+                            ) {
+                                null
+                            } else {
+                                runBlocking {
+                                    automatiskVedtakBehandlingService.vedtakStegvis(
+                                        behandlingId = behandlingId,
+                                        sakId = sakId,
+                                        brukerTokenInfo = brukerTokenInfo,
+                                        kjoringVariant = MigreringKjoringVariant.FULL_KJORING,
+                                    )
+                                }
                             }
                         }
                     }
+                if (nyttVedtak == null) {
+                    throw ForespoerselException(
+                        HttpStatusCode.Conflict.value,
+                        TRE_AARS_OPPHOER_AVBRUTT,
+                        "Behandlingen for automatisk treårsopphør er avbrutt.",
+                    )
+                }
                 call.respond(nyttVedtak)
             }
         }

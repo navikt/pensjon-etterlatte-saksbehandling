@@ -20,4 +20,6 @@ enum class VedtakAldersovergangStepEvents {
      * Vedtak er fattet og attestert (og sendt videre for iverksetting)
      */
     VEDTAK_ATTESTERT,
+
+    HOPPET_OVER,
 }

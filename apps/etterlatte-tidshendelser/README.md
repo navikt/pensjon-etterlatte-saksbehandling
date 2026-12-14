@@ -11,8 +11,12 @@ Denne appen styrer jobber som kjører med jevne mellomrom for å håndtere netto
   - `AO_OMS67` Opphør omstillingsstønad ved fylte 67 år
 - Omstillingsstønad
   - `OMS_DOED_3AAR` Opphør omstillingsstønad 3 år etter dødsfall
-    - Unntak: har rett uten tidsbegrensning
-    - NB: Mangler sjekk for utvidelse med 2 år (sannsynligvis nytt vilkår) 
+    - Hopper over saker med rett uten tidsbegrensning eller en iverksatt forlengelse som gjelder i opphørsmåneden, også etter regulering.
+    - Hvis en iverksatt forlengelse først gjelder fra en senere måned, opprettes en oppgave for manuell vurdering av opphøret, også når ytelsen ikke løper i opphørsmåneden.
+    - Uten en slik forlengelse opprettes det bare en opphørsbehandling hvis ytelsen fortsatt løper. Dette avgjøres ved opprettelseskallet.
+    - Et avslag på forlengelse endrer ikke vurderingen av om ordinær omstillingsstønad fortsatt løper.
+    - En søknad om forlengelse stopper ikke treårsopphøret, heller ikke når innvilgelsen er fattet eller attestert. Om en iverksatt forlengelse dekker opphørsmåneden, sjekkes både ved opprettelse og rett før automatisk vedtak.
+    - Når treårsopphøret er iverksatt, må en eventuell senere forlengelse starte i opphørsmåneden. Den behandles som en ny revurdering på samme sak. Det gamle opphørsvedtaket endres ikke.
   - `OMS_DOED_5AAR` Opphør utvidet omstillingsstønad, (3 + 2) år etter dødsfall
     - Unntak: har rett uten tidsbegrensning  
 - Regulering
@@ -78,4 +82,3 @@ kotlin/ktor, postgres, kakfa (rapids & rivers)
 ## Lokal utvikling
 
 Les [README](../../README.md) på rot i prosjektet.
-

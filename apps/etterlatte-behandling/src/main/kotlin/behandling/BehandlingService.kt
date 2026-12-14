@@ -180,7 +180,10 @@ interface BehandlingService {
 
     fun hentSakMedBehandlinger(saker: List<Sak>): SakMedBehandlinger
 
-    fun hentSisteIverksatteBehandling(sakId: SakId): Behandling?
+    fun hentSisteIverksatteBehandling(
+        sakId: SakId,
+        krevIverksattForlengetOms: Boolean = false,
+    ): Behandling?
 
     fun hentFoersteDoedsdato(
         behandlingId: UUID,
@@ -404,11 +407,18 @@ class BehandlingServiceImpl(
         }
     }
 
-    override fun hentSisteIverksatteBehandling(sakId: SakId): Behandling? =
+    override fun hentSisteIverksatteBehandling(
+        sakId: SakId,
+        krevIverksattForlengetOms: Boolean,
+    ): Behandling? =
         hentBehandlingerForSakId(sakId)
             .filter {
                 BehandlingStatus.iverksattEllerAttestert().contains(it.status) && !it.erAvslagNySoeknad() &&
                     it.status != BehandlingStatus.ATTESTERT_INGEN_ENDRING
+            }.filterNot {
+                krevIverksattForlengetOms &&
+                    it.status != BehandlingStatus.IVERKSATT &&
+                    it.revurderingsaarsak() == Revurderingaarsak.FORLENGET_OMS
             }.maxByOrNull { it.sistEndret }
 
     override fun avbrytBehandling(

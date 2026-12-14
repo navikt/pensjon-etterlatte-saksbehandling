@@ -23,6 +23,7 @@ import no.nav.etterlatte.behandling.hendelse.LagretHendelse
 import no.nav.etterlatte.behandling.hendelse.registrerVedtakHendelseFelles
 import no.nav.etterlatte.behandling.klienter.BeregningKlient
 import no.nav.etterlatte.behandling.kommerbarnettilgode.KommerBarnetTilGodeDao
+import no.nav.etterlatte.behandling.revurdering.sjekkAtVirkningstidspunktKanSettesDirekte
 import no.nav.etterlatte.common.Enheter
 import no.nav.etterlatte.grunnlagsendring.GrunnlagsendringshendelseDao
 import no.nav.etterlatte.inTransaction
@@ -253,6 +254,8 @@ interface BehandlingService {
         request: VirkningstidspunktRequest,
         overstyr: Boolean,
     ): Boolean
+
+    fun sjekkAtVirkningstidspunktKanSettesDirekte(behandlingId: UUID)
 
     fun oppdaterGrunnlagOgStatus(
         behandlingId: UUID,
@@ -591,6 +594,12 @@ class BehandlingServiceImpl(
                 throw Exception("BehandlingType ${behandling.type} er ikke støttet")
             }
         }
+    }
+
+    override fun sjekkAtVirkningstidspunktKanSettesDirekte(behandlingId: UUID) {
+        krevIkkeNull(hentBehandling(behandlingId)) {
+            "Fant ikke behandling $behandlingId"
+        }.sjekkAtVirkningstidspunktKanSettesDirekte()
     }
 
     /*

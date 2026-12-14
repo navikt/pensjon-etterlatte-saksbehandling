@@ -6,6 +6,7 @@ import { usePersonopplysningerOmsAvdoede } from '~components/person/usePersonopp
 import { ForlengetOmsUtdanning } from './ForlengetOmsUtdanning'
 import { ForlengetOmsArbeidsrettetTiltak } from './ForlengetOmsArbeidsrettetTiltak'
 import { ResultatForlengetOms } from './ResultatForlengetOms'
+import { LagreForlengetOmsAktivitet } from './LagreForlengetOmsAktivitet'
 import { ForlengetOmsProvider, useForlengetOms } from './ForlengetOmsContext'
 
 export const ForlengetOmsAktivitet = ({ behandling }: { behandling: IBehandlingReducer }) => (
@@ -15,7 +16,7 @@ export const ForlengetOmsAktivitet = ({ behandling }: { behandling: IBehandlingR
 )
 
 const ForlengetOmsAktivitetInnhold = () => {
-  const { aktivitetType, settAktivitetType, begrunnelse, settBegrunnelse, kanRedigere } = useForlengetOms()
+  const { aktivitetType, settAktivitetType, begrunnelse, settBegrunnelse, kanRedigereAktivitet } = useForlengetOms()
   const avdoede = usePersonopplysningerOmsAvdoede()
   const doedsdato = avdoede?.opplysning.doedsdato
   const viktigeDatoer = [
@@ -53,7 +54,7 @@ const ForlengetOmsAktivitetInnhold = () => {
               description="Gjelder både hvis bruker tar eller skal ta utdanning, eller deltar eller skal delta i arbeidsrettet tiltak."
               value={aktivitetType}
               onChange={settAktivitetType}
-              disabled={!kanRedigere}
+              disabled={!kanRedigereAktivitet}
             >
               <Radio value="UTDANNING">Ja, bruker tar utdanning</Radio>
               <Radio value="ARBEIDSRETTET_TILTAK">Ja, bruker deltar i arbeidsrettet tiltak</Radio>
@@ -67,9 +68,10 @@ const ForlengetOmsAktivitetInnhold = () => {
                 value={begrunnelse}
                 onChange={(event) => settBegrunnelse(event.target.value)}
                 minRows={6}
-                readOnly={!kanRedigere}
+                readOnly={!kanRedigereAktivitet}
               />
             </VStack>
+            <LagreForlengetOmsAktivitet />
           </VStack>
         </Box>
         <ResultatForlengetOms />

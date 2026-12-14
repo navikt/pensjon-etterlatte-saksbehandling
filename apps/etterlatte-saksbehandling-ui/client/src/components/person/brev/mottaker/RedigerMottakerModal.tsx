@@ -24,6 +24,7 @@ import { useApiCall } from '~shared/hooks/useApiCall'
 import { hentKodeverkLandISO2 } from '~shared/api/kodeverk'
 import Spinner from '~shared/Spinner'
 import { ApiErrorAlert } from '~ErrorBoundary'
+import { fnrErGyldig } from '~utils/fnr'
 import { capitalize } from '~utils/formatering/formatering'
 
 enum JuridiskEnhet {
@@ -141,6 +142,7 @@ export function RedigerMottakerModal({ brevId, sakId, mottaker: initialMottaker,
                       value: /^\d{11}$/,
                       message: 'Fødselsnummer kan kun bestå av 11 siffer',
                     },
+                    validate: (value) => fnrErGyldig(value) || 'Ugyldig fødselsnummer',
                   })}
                   label="Fødselsnummer"
                   error={errors?.foedselsnummer?.value?.message}

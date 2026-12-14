@@ -43,6 +43,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.EnumSource
+import org.junit.jupiter.params.provider.ValueSource
 import java.time.temporal.ChronoUnit
 import java.util.UUID
 import kotlin.random.Random
@@ -372,6 +373,23 @@ internal class BrevServiceTest {
                 db.hentBrev(brev.id)
                 db.oppdaterMottaker(brev.id, nyMottaker, bruker)
             }
+        }
+
+        @ParameterizedTest
+        @ValueSource(strings = ["00000000000", "00000000001", "1234"])
+        fun `Avviser ugyldig fødselsnummer`(foedselsnummer: String) {
+            val brev = opprettBrev(Status.OPPDATERT, BrevProsessType.REDIGERBAR)
+            every { db.hentBrev(any()) } returns brev
+            val mottaker = brev.mottakere.single().copy(foedselsnummer = MottakerFoedselsnummer(foedselsnummer))
+
+            val exception =
+                assertThrows<UgyldigForespoerselException> {
+                    brevService.oppdaterMottaker(brev.id, mottaker, bruker)
+                }
+
+            exception.message shouldBe "Skriv inn mottakerens fødselsnummer."
+            verify { db.hentBrev(brev.id) }
+            verify(exactly = 0) { db.oppdaterMottaker(any(), any(), any()) }
         }
 
         @Test

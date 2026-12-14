@@ -301,7 +301,11 @@ class RevurderingService(
                                 kilde = OppgaveKilde.BEHANDLING,
                                 type = OppgaveType.fra(BehandlingType.REVURDERING, revurderingAarsak),
                                 merknad =
-                                    begrunnelse ?: revurderingAarsak.lesbar(),
+                                    if (revurderingAarsak == Revurderingaarsak.FORLENGET_OMS) {
+                                        "Ny søknad"
+                                    } else {
+                                        begrunnelse ?: revurderingAarsak.lesbar()
+                                    },
                                 frist = frist,
                                 gruppeId = persongalleri.avdoed.firstOrNull(),
                             )

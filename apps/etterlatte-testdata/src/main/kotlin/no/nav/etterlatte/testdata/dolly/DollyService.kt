@@ -97,15 +97,16 @@ class DollyService(
                     .hentPersonInfo(bestillinger.identer.map { it.ident })
                     .mapNotNull { personResponse ->
                         val hovedPerson = personResponse.ident
+                        val person = personResponse.person ?: return@mapNotNull null
                         val iBruk = bestillinger.identer.any { hovedPerson == it.ident && it.iBruk }
 
                         val ektefelle =
-                            personResponse.person.sivilstand
+                            person.sivilstand
                                 .firstOrNull { it.type == "GIFT" }
                                 ?.relatertVedSivilstand
 
                         val avdoed =
-                            if (personResponse.person.doedsfall.isEmpty()) {
+                            if (person.doedsfall.isEmpty()) {
                                 ektefelle
                             } else {
                                 hovedPerson
@@ -119,7 +120,7 @@ class DollyService(
                                 avdoed = avdoed,
                                 gjenlevende = ektefelle,
                                 barn =
-                                    personResponse.person.forelderBarnRelasjon
+                                    person.forelderBarnRelasjon
                                         .filter { it.relatertPersonsRolle == "BARN" }
                                         .map { it.relatertPersonsIdent },
                             )
@@ -186,7 +187,7 @@ class DollyService(
 
             dollyClient
                 .markerIdentIBruk(ident, accessToken)
-                .also { logger.info("Test ident $ident markert med 'iBruk=${it.ibruk}'") }
+                .also { logger.info("Test ident $ident markert med 'iBruk=${it.iBruk}'") }
         } catch (e: Exception) {
             logger.warn("Klart ikke markere testident $ident som 'i bruk'", e)
         }

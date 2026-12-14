@@ -35,7 +35,7 @@ data class OpprettGruppeRequest(
 @JsonIgnoreProperties(ignoreUnknown = true)
 data class DollyIBrukResponse(
     val ident: String,
-    val ibruk: Boolean,
+    val iBruk: Boolean,
     val gruppeId: Long,
 )
 
@@ -60,7 +60,8 @@ data class TestGruppeBestilling(
 @JsonIgnoreProperties(ignoreUnknown = true)
 data class DollyPersonResponse(
     val ident: String,
-    val person: DollyPerson,
+    // PDL returnerer person = null for identer den ikke finner, f.eks. ufullførte Dolly-bestillinger
+    val person: DollyPerson?,
 )
 
 @JsonIgnoreProperties(ignoreUnknown = true)

@@ -82,7 +82,7 @@ class JournalfoerSoeknadService(
         when (soeknadType) {
             SoeknadType.BARNEPENSJON -> "Søknad om barnepensjon"
             SoeknadType.OMSTILLINGSSTOENAD -> "Søknad om omstillingsstønad"
-            SoeknadType.UTVIDET_OMSTILLINGSSTOENAD -> "Søknad om utvidet omstillingsstønad"
+            SoeknadType.FORLENGET_OMSTILLINGSSTOENAD -> "Søknad om forlenget omstillingsstønad"
         }
 
     private fun opprettEksternReferanseId(

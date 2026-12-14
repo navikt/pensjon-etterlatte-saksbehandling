@@ -46,7 +46,7 @@ internal class PdfGeneratorKlientTest {
             HttpClient(
                 MockEngine { request ->
                     assertEquals(
-                        "http://ey-pdfgenrs/api/v1/genpdf/eypdfgen/utvidet_omstillingsstoenad_v1",
+                        "http://ey-pdfgenrs/api/v1/genpdf/eypdfgen/forlenget_omstillingsstoenad_v1",
                         request.url.toString(),
                     )
                     val payload = objectMapper.readTree(assertInstanceOf(TextContent::class.java, request.body).text)
@@ -67,15 +67,15 @@ internal class PdfGeneratorKlientTest {
                         httpClient,
                         "http://ey-pdfgen/api/v1/genpdf/eypdfgen",
                         "http://ey-pdfgenrs/api/v1/genpdf/eypdfgen",
-                        { it == "utvidet_omstillingsstoenad_v1" },
+                        { it == "forlenget_omstillingsstoenad_v1" },
                     )
-                assertArrayEquals(pdf, klient.genererPdf(soeknad, "utvidet_omstillingsstoenad_v1"))
+                assertArrayEquals(pdf, klient.genererPdf(soeknad, "forlenget_omstillingsstoenad_v1"))
             }
         }
 
     @ParameterizedTest
     @CsvSource(
-        "utvidet_omstillingsstoenad_v1, false, ey-pdfgenrs",
+        "forlenget_omstillingsstoenad_v1, false, ey-pdfgenrs",
         "omstillingsstoenad_v1, false, ey-pdfgen",
         "omstillingsstoenad_v1, true, ey-pdfgenrs",
     )

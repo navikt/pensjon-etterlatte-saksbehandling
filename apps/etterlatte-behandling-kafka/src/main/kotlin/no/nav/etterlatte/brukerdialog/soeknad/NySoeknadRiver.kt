@@ -68,7 +68,7 @@ internal class NySoeknadRiver(
             val sakType =
                 when (soeknad.type) {
                     SoeknadType.BARNEPENSJON -> SakType.BARNEPENSJON
-                    SoeknadType.OMSTILLINGSSTOENAD, SoeknadType.UTVIDET_OMSTILLINGSSTOENAD -> SakType.OMSTILLINGSSTOENAD
+                    SoeknadType.OMSTILLINGSSTOENAD, SoeknadType.FORLENGET_OMSTILLINGSSTOENAD -> SakType.OMSTILLINGSSTOENAD
                 }
 
             if (!Folkeregisteridentifikator.isValid(soekerFnr)) {
@@ -93,7 +93,7 @@ internal class NySoeknadRiver(
                 return // Avbryt behandling av søknad
             }
 
-            if (soeknad.type == SoeknadType.UTVIDET_OMSTILLINGSSTOENAD) {
+            if (soeknad.type == SoeknadType.FORLENGET_OMSTILLINGSSTOENAD) {
                 // Behandlingsløpet for utvidet omstillingsstønad er ikke avklart ennå. Søknaden mangler bl.a. avdød,
                 // så vi kan ikke opprette behandling fra den. Saksbehandler får en oppgave og håndterer den manuelt.
                 opprettOppgaveTilleggsinformasjon(

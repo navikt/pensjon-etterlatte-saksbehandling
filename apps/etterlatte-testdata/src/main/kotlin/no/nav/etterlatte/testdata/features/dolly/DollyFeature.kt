@@ -161,7 +161,7 @@ class DollyFeature(
                         soeker =
                             when (ytelse) {
                                 SoeknadType.BARNEPENSJON -> barnListe.first()
-                                SoeknadType.OMSTILLINGSSTOENAD, SoeknadType.UTVIDET_OMSTILLINGSSTOENAD -> gjenlevende
+                                SoeknadType.OMSTILLINGSSTOENAD, SoeknadType.FORLENGET_OMSTILLINGSSTOENAD -> gjenlevende
                             }
                     }
                     if (soeker == "" || barnListe.isEmpty() || avdoed == "") {

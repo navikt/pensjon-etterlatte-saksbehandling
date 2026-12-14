@@ -30,10 +30,10 @@ internal class JournalfoerSoeknadServiceTest {
                 HttpClient(
                     MockEngine {
                         assertEquals(
-                            "http://ey-pdfgenrs/api/v1/genpdf/eypdfgen/utvidet_omstillingsstoenad_v1",
+                            "http://ey-pdfgenrs/api/v1/genpdf/eypdfgen/forlenget_omstillingsstoenad_v1",
                             it.url.toString(),
                         )
-                        respond("Unknown path '/api/v1/genpdf/eypdfgen/utvidet_omstillingsstoenad_v1'", HttpStatusCode.NotFound)
+                        respond("Unknown path '/api/v1/genpdf/eypdfgen/forlenget_omstillingsstoenad_v1'", HttpStatusCode.NotFound)
                     },
                 ),
                 "http://ey-pdfgen/api/v1/genpdf/eypdfgen",

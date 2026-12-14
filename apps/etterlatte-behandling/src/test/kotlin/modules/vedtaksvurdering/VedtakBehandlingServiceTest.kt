@@ -27,9 +27,9 @@ import no.nav.etterlatte.Kontekst
 import no.nav.etterlatte.Self
 import no.nav.etterlatte.behandling.BehandlingService
 import no.nav.etterlatte.behandling.BehandlingStatusService
+import no.nav.etterlatte.behandling.beregning.BeregningKlientIntern
 import no.nav.etterlatte.behandling.domain.Behandling
 import no.nav.etterlatte.behandling.etteroppgjoer.revurdering.EtteroppgjoerRevurderingService
-import no.nav.etterlatte.behandling.klienter.BeregningKlient
 import no.nav.etterlatte.behandling.klienter.TrygdetidKlient
 import no.nav.etterlatte.behandling.sakId1
 import no.nav.etterlatte.common.ConnectionAutoclosingImpl
@@ -121,7 +121,7 @@ internal class VedtakBehandlingServiceTest(
     private val fellesGrunnlagVersjon: Long = 42
     private lateinit var repository: VedtaksvurderingRepository
 
-    private val beregningKlientMock = mockk<BeregningKlient>()
+    private val beregningKlientMock = mockk<BeregningKlientIntern>()
     private val samordningsKlientMock = mockk<SamordningsKlient>()
     private val trygdetidKlientMock = mockk<TrygdetidKlient>()
     private val etteroppgjoerRevurderingService = mockk<EtteroppgjoerRevurderingService>()

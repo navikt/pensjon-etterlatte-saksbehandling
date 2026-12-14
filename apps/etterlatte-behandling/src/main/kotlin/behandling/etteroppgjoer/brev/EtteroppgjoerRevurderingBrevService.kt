@@ -3,10 +3,10 @@ package no.nav.etterlatte.behandling.etteroppgjoer.brev
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import no.nav.etterlatte.behandling.BehandlingService
+import no.nav.etterlatte.behandling.beregning.BeregningKlientIntern
 import no.nav.etterlatte.behandling.etteroppgjoer.EtteroppgjoerService
 import no.nav.etterlatte.behandling.etteroppgjoer.forbehandling.DetaljertForbehandlingDto
 import no.nav.etterlatte.behandling.etteroppgjoer.forbehandling.EtteroppgjoerForbehandlingService
-import no.nav.etterlatte.behandling.klienter.BeregningKlient
 import no.nav.etterlatte.behandling.klienter.BrevApiKlient
 import no.nav.etterlatte.behandling.klienter.VedtakInternalService
 import no.nav.etterlatte.brev.BrevKlient
@@ -40,7 +40,7 @@ class EtteroppgjoerRevurderingBrevService(
     private val brevKlient: BrevKlient,
     private val behandlingService: BehandlingService,
     private val etteroppgjoerForbehandlingService: EtteroppgjoerForbehandlingService,
-    private val beregningKlient: BeregningKlient,
+    private val beregningKlient: BeregningKlientIntern,
     private val brevApiKlient: BrevApiKlient,
     private val etteroppgjoerService: EtteroppgjoerService,
 ) {

@@ -10,6 +10,7 @@ import no.nav.etterlatte.ConnectionAutoclosingTest
 import no.nav.etterlatte.DatabaseExtension
 import no.nav.etterlatte.User
 import no.nav.etterlatte.behandling.BehandlingService
+import no.nav.etterlatte.behandling.beregning.BeregningKlientIntern
 import no.nav.etterlatte.behandling.domain.Revurdering
 import no.nav.etterlatte.behandling.etteroppgjoer.Etteroppgjoer
 import no.nav.etterlatte.behandling.etteroppgjoer.EtteroppgjoerDao
@@ -19,7 +20,6 @@ import no.nav.etterlatte.behandling.etteroppgjoer.EtteroppgjoerStatus
 import no.nav.etterlatte.behandling.etteroppgjoer.forbehandling.EtteroppgjoerForbehandling
 import no.nav.etterlatte.behandling.etteroppgjoer.forbehandling.EtteroppgjoerForbehandlingDao
 import no.nav.etterlatte.behandling.etteroppgjoer.forbehandling.EtteroppgjoerForbehandlingService
-import no.nav.etterlatte.behandling.klienter.BeregningKlient
 import no.nav.etterlatte.behandling.klienter.TrygdetidKlient
 import no.nav.etterlatte.behandling.revurdering.RevurderingService
 import no.nav.etterlatte.common.Enheter
@@ -128,7 +128,7 @@ class EtteroppgjoerRevurderingEgetInitiativIntegrationTest(
                     revurderingService = mockk<RevurderingService>(),
                     vilkaarsvurderingService = mockk<VilkaarsvurderingService>(),
                     trygdetidKlient = mockk<TrygdetidKlient>(),
-                    beregningKlient = mockk<BeregningKlient>(),
+                    beregningKlient = mockk<BeregningKlientIntern>(),
                     etteroppgjoerDataService = mockk<EtteroppgjoerDataService>(),
                 ),
             )

@@ -9,6 +9,7 @@ import io.mockk.spyk
 import io.mockk.unmockkStatic
 import io.mockk.verify
 import no.nav.etterlatte.behandling.BehandlingService
+import no.nav.etterlatte.behandling.beregning.BeregningKlientIntern
 import no.nav.etterlatte.behandling.domain.Revurdering
 import no.nav.etterlatte.behandling.etteroppgjoer.Etteroppgjoer
 import no.nav.etterlatte.behandling.etteroppgjoer.EtteroppgjoerDataService
@@ -16,7 +17,6 @@ import no.nav.etterlatte.behandling.etteroppgjoer.EtteroppgjoerService
 import no.nav.etterlatte.behandling.etteroppgjoer.EtteroppgjoerStatus
 import no.nav.etterlatte.behandling.etteroppgjoer.forbehandling.EtteroppgjoerForbehandling
 import no.nav.etterlatte.behandling.etteroppgjoer.forbehandling.EtteroppgjoerForbehandlingService
-import no.nav.etterlatte.behandling.klienter.BeregningKlient
 import no.nav.etterlatte.behandling.klienter.TrygdetidKlient
 import no.nav.etterlatte.behandling.revurdering.RevurderingService
 import no.nav.etterlatte.inTransaction
@@ -57,7 +57,7 @@ class EtteroppgjoerRevurderingServiceEgetInitiativTest {
                 revurderingService = mockk<RevurderingService>(),
                 vilkaarsvurderingService = mockk<VilkaarsvurderingService>(),
                 trygdetidKlient = mockk<TrygdetidKlient>(),
-                beregningKlient = mockk<BeregningKlient>(),
+                beregningKlient = mockk<BeregningKlientIntern>(),
                 etteroppgjoerDataService = mockk<EtteroppgjoerDataService>(),
             ),
         )

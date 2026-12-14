@@ -17,7 +17,6 @@ import { ForlengetOmsUtfall } from '~shared/api/forlengetOms'
 import { useApiCall } from '~shared/hooks/useApiCall'
 import { upsertVedtak } from '~shared/api/vedtaksvurdering'
 import { ForlengetOmsPeriode } from './ForlengetOmsPeriode'
-import { TekstMedMellomrom } from '~shared/TekstMedMellomrom'
 import { formaterMaanedAar } from '~utils/formatering/dato'
 
 export const ResultatForlengetOms = () => {
@@ -144,7 +143,7 @@ export const ResultatForlengetOms = () => {
                   </BodyShort>
                   <div>
                     <Label as="p">Begrunnelse</Label>
-                    <TekstMedMellomrom>{vedtaksperiodeBegrunnelse}</TekstMedMellomrom>
+                    <BodyShort>{vedtaksperiodeBegrunnelse}</BodyShort>
                   </div>
                 </>
               )}
@@ -154,7 +153,7 @@ export const ResultatForlengetOms = () => {
           {harTilgang && vilkaarsvurdering?.resultat && (
             <Box>
               <Button
-                variant="secondary"
+                variant="primary"
                 size="small"
                 onClick={redigerVurdering}
                 loading={isPending(redigerStatus)}

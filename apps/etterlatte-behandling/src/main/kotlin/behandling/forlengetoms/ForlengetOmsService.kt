@@ -46,8 +46,8 @@ class ForlengetOmsService(
         request: LagreForlengetOmsAktivitet,
         brukerTokenInfo: BrukerTokenInfo,
     ): AktivitetOgUtfall {
-        hentRedigerbarForlengetOms(behandlingId)
         request.valider()
+        hentRedigerbarForlengetOms(behandlingId)
         val kilde = Grunnlagsopplysning.Saksbehandler.create(brukerTokenInfo.ident())
         return dao.lagreAktivitet(behandlingId, request.aktivitet, request.begrunnelse, kilde)
     }

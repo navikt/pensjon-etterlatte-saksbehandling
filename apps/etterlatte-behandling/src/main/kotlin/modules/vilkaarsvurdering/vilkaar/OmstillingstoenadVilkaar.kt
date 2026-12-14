@@ -43,7 +43,7 @@ object OmstillingstoenadVilkaar {
                          
                         Det kan gis stønad opptil 3 måneder før den måneden søknaden ble mottatt. 
                         """.trimIndent(),
-                    spoersmaal = "Er vilkåret oppfylt?",
+                    spoersmaal = "Er vilkåret om sammenhengende periode oppfylt?",
                     lovreferanse =
                         Lovreferanse(
                             paragraf = "§ 17-5",

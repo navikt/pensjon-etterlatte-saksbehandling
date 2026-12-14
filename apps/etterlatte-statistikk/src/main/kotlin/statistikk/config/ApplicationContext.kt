@@ -3,9 +3,6 @@ package no.nav.etterlatte.statistikk.config
 import io.ktor.client.HttpClient
 import no.nav.etterlatte.EnvKey.BEHANDLING_AZURE_SCOPE
 import no.nav.etterlatte.EnvKey.BEHANDLING_URL
-import no.nav.etterlatte.EnvKey.BEREGNING_AZURE_SCOPE
-import no.nav.etterlatte.EnvKey.BEREGNING_URL
-import no.nav.etterlatte.EnvKey.BRUK_INTERN_BEREGNING
 import no.nav.etterlatte.libs.common.Miljoevariabler
 import no.nav.etterlatte.libs.database.DataSourceBuilder
 import no.nav.etterlatte.libs.database.migrate
@@ -47,7 +44,6 @@ import javax.sql.DataSource
 class ApplicationContext(
     private val env: Miljoevariabler = Miljoevariabler.systemEnv(),
 ) {
-    private val brukInternBeregning = env.getOrDefault(BRUK_INTERN_BEREGNING, "false").toBooleanStrict()
     private val statistikkService: StatistikkService by lazy {
         StatistikkService(
             stoenadRepository = statistikkRepository,
@@ -94,11 +90,7 @@ class ApplicationContext(
     private val datasource: DataSource by lazy { DataSourceBuilder.createDataSource(env).also { it.migrate() } }
 
     internal val beregningKlient: BeregningKlient by lazy {
-        if (brukInternBeregning) {
-            BeregningKlientImpl(behandlingHttpClient, env.requireEnvValue(BEHANDLING_URL))
-        } else {
-            BeregningKlientImpl(beregningHttpClient, env.requireEnvValue(BEREGNING_URL))
-        }
+        BeregningKlientImpl(behandlingHttpClient, env.requireEnvValue(BEHANDLING_URL))
     }
 
     private val soeknadStatistikkRepository: SoeknadStatistikkRepository by lazy {
@@ -128,15 +120,6 @@ class ApplicationContext(
 
     private val leaderElection: LeaderElection by lazy {
         LeaderElection(env[ELECTOR_PATH])
-    }
-
-    private val beregningHttpClient: HttpClient by lazy {
-        httpClientClientCredentials(
-            azureAppClientId = env.requireEnvValue(AZURE_APP_CLIENT_ID),
-            azureAppJwk = env.requireEnvValue(AZURE_APP_JWK),
-            azureAppWellKnownUrl = env.requireEnvValue(AZURE_APP_WELL_KNOWN_URL),
-            azureAppScope = env.requireEnvValue(BEREGNING_AZURE_SCOPE),
-        )
     }
 
     private val behandlingHttpClient: HttpClient by lazy {

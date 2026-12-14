@@ -100,12 +100,6 @@ spec:
       value: https://regoppslag.dev-fss-pub.nais.io
     - name: CLAMAV_ENDPOINT_URL
       value: http://clamav.nais-system.svc.cluster.local
-    - name: ETTERLATTE_BEREGNING_CLIENT_ID
-      value: b07cf335-11fb-4efa-bd46-11f51afd5052
-    - name: ETTERLATTE_BEREGNING_URL
-      value: http://etterlatte-beregning
-    - name: BRUK_INTERN_BEREGNING
-      value: "true"
     - name: ETTERLATTE_BEHANDLING_URL
       value: http://etterlatte-behandling
     - name: ETTERLATTE_BEHANDLING_CLIENT_ID
@@ -120,7 +114,6 @@ spec:
   accessPolicy:
     outbound:
       rules:
-        - application: etterlatte-beregning
         - application: etterlatte-behandling
         - application: etterlatte-pdltjenester
         - application: ey-pdfgen

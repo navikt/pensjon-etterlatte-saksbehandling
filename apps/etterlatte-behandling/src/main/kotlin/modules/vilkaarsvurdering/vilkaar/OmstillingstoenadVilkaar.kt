@@ -37,7 +37,11 @@ object OmstillingstoenadVilkaar {
                     type = VilkaarType.OMS_SAMMENHENGENDE_PERIODE,
                     beskrivelse =
                         """
-                        For å få forlenget stønadstiden, må periodene være sammenhengende. Det betyr at bruker må ha søkt senest 3 måneder etter forrige stønadsperiode.
+                        [Folketrygdloven §22-13 tredje ledd](https://lovdata.no/lov/1997-02-28-19/§22-13)
+
+                        For å få forlenget stønadstiden, må periodene være sammenhengende. Det betyr at vilkårene for forlenget omstillingsstønad må være oppfylt senest måneden etter den forrige stønadsperioden opphørte. 
+                         
+                        Det kan gis stønad opptil 3 måneder før den måneden søknaden ble mottatt. 
                         """.trimIndent(),
                     spoersmaal = "Er vilkåret oppfylt?",
                     lovreferanse =

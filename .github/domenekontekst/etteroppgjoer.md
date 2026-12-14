@@ -64,4 +64,4 @@ Vedtaket fastsetter etterbetaling, tilbakekreving eller ingen endring og følger
 | `InntektskomponentService`          | A-inntekt fra Inntektskomponenten                  |
 
 `EtteroppgjoerService` i beregningsdomenet beregner avvik mellom faktisk og utbetalt stønad via `beregnAvkortingForbehandling`.
-Kallene går til `etterlatte-beregning` i manifestoppsettet; se [migreringsstatus](beregning-migrering.md) før du antar at kopiert kode er aktiv.
+Beregningen og lagringen skjer i `etterlatte-behandling`.

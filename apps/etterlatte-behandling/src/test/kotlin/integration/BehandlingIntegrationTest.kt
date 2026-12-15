@@ -117,7 +117,7 @@ abstract class BehandlingIntegrationTest {
                         navAnsattKlientOverride = NavAnsattKlientTest(),
                         norg2KlientOverride = norg2Klient ?: Norg2KlientTest(),
                         leaderElectionHttpClientOverride = leaderElection(),
-                        beregningKlientOverride = spyk(BeregningKlientTest()),
+                        beregningKlientOverride = beregningKlientForIntegrasjonstest(),
                         gosysOppgaveKlientOverride = GosysOppgaveKlientTest(),
                         brevApiKlientOverride = brevApiKlient ?: BrevApiKlientTest(),
                         brevKlientOverride = brevKlient ?: BrevKlientTest(),

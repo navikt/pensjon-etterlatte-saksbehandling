@@ -1,7 +1,7 @@
 package no.nav.etterlatte.modules.vedtaksvurdering.service
 
 import io.ktor.server.plugins.NotFoundException
-import no.nav.etterlatte.behandling.klienter.BeregningKlient
+import no.nav.etterlatte.behandling.beregning.BeregningKlientIntern
 import no.nav.etterlatte.libs.common.behandling.SakType
 import no.nav.etterlatte.libs.common.feilhaandtering.sjekk
 import no.nav.etterlatte.libs.common.person.Folkeregisteridentifikator
@@ -23,7 +23,7 @@ import java.util.UUID
 
 class VedtaksvurderingService(
     private val repository: VedtaksvurderingRepository,
-    private val beregningKlient: BeregningKlient,
+    private val beregningKlient: BeregningKlientIntern,
 ) {
     private val logger = LoggerFactory.getLogger(this::class.java)
 

@@ -1,4 +1,4 @@
-# etterlatte-beregning
+# Beregning i etterlatte-behandling
 
 Beregner pensjonsytelser for BP og OMS basert på trygdetid, grunnbeløp og eventuell inntekt.
 
@@ -26,7 +26,7 @@ Beregner pensjonsytelser for BP og OMS basert på trygdetid, grunnbeløp og even
 Etteroppgjør er en to-trinns prosess der beregning deltar i begge:
 
 **Trinn 1 – Forbehandling (preview)**
-- beregning mottar `EtteroppgjoerBeregnFaktiskInntektRequest` fra behandling-app
+- Behandling sender `EtteroppgjoerBeregnFaktiskInntektRequest` til den lokale beregningstjenesten
 - `EtteroppgjoerService.beregnAvkortingForbehandling` → `Avkorting.beregnEtteroppgjoer`
 - Oppretter en ny `Avkorting` for forbehandlingen med et `Etteroppgjoer`-objekt (basert på `AarsoppgjoerLoepende` fra siste iverksatte behandling) med `FaktiskInntekt`, lagret under `forbehandlingId` – originalen røres ikke
 - Deretter beregnes `BeregnetEtteroppgjoerResultat` med differanse, grense og `EtteroppgjoerResultatType`
@@ -72,7 +72,7 @@ To separate sperrer blokkerer inntektsposteringer for år som har `Etteroppgjoer
 ### Navnekollisjonen `Etteroppgjoer`
 
 Det finnes to ulike konsepter med samme navn i to apper:
-- **`avkorting.Etteroppgjoer`** (beregning-app): variant av `Aarsoppgjoer` som representerer et avsluttet år med `FaktiskInntekt`. Opprettes i `Avkorting.beregnEtteroppgjoer`.
+- **`modules.beregning.avkorting.Etteroppgjoer`** (beregningsmodulen): variant av `Aarsoppgjoer` som representerer et avsluttet år med `FaktiskInntekt`. Opprettes i `Avkorting.beregnEtteroppgjoer`.
 - **`behandling.etteroppgjoer.Etteroppgjoer`** (behandling-app): domeneentitet som tracker status for hele etteroppgjørsprosessen for en sak/år (f.eks. `MOTTATT_SKATTEOPPGJOER`, `UNDER_REVURDERING`, `FERDIGSTILT`).
 
 ### `FaktiskInntekt` vs. `ForventetInntekt` (forskriften til kap. 17 § 10)
@@ -95,7 +95,7 @@ For revurderinger med årsak `ETTEROPPGJOER` brukes `avkortingMedOppdatertAarsop
 
 ## Avhengigheter
 
-Kaller `etterlatte-behandling` for behandlingskontekst, tilgangskontroll, grunnlag, vilkårsvurdering og trygdetidsgrunnlag. Trygdetid hentes via `/api/trygdetid_v2/{behandlingId}`.
+Bruker lokale tjenester i behandling for behandlingskontekst, tilgang, grunnlag, vilkår og trygdetid.
 
 ## Regelendringer – prosess og versjonering
 

@@ -1,7 +1,5 @@
 package no.nav.etterlatte.config.modules
 
-import no.nav.etterlatte.libs.common.EnvEnum
-import no.nav.etterlatte.libs.common.Miljoevariabler
 import no.nav.etterlatte.modules.beregning.AnvendtTrygdetidRepositoryOperasjoner
 import no.nav.etterlatte.modules.beregning.AvkortingRepositoryOperasjoner
 import no.nav.etterlatte.modules.beregning.BeregningRepository
@@ -13,47 +11,33 @@ import no.nav.etterlatte.modules.beregning.anvendttrygdetid.AnvendtTrygdetidRepo
 import no.nav.etterlatte.modules.beregning.avkorting.AvkortingRepository
 import no.nav.etterlatte.modules.beregning.etteroppgjoer.EtteroppgjoerRepository
 import no.nav.etterlatte.modules.beregning.grunnlag.BeregningsGrunnlagRepository
-import no.nav.etterlatte.modules.beregning.klienter.BeregningCrudKlient
 import no.nav.etterlatte.modules.beregning.sanksjon.SanksjonRepository
 import javax.sql.DataSource
 
 class BeregningRepositoryModule(
     dataSource: DataSource,
-    env: Miljoevariabler,
-    crudKlient: () -> BeregningCrudKlient,
 ) {
-    private val brukLokalDatabase =
-        env.getOrDefault(BeregningDatabaseKey.BRUK_EGEN_DATABASE_FOR_BEREGNING, "false").toBooleanStrict()
-    private val eksternDatabase by lazy(crudKlient)
-
     val beregningRepository: BeregningRepositoryOperasjoner by lazy {
-        if (brukLokalDatabase) BeregningRepository(dataSource) else eksternDatabase
+        BeregningRepository(dataSource)
     }
 
     val beregningsGrunnlagRepository: BeregningsGrunnlagRepositoryOperasjoner by lazy {
-        if (brukLokalDatabase) BeregningsGrunnlagRepository(dataSource) else eksternDatabase
+        BeregningsGrunnlagRepository(dataSource)
     }
 
     val anvendtTrygdetidRepository: AnvendtTrygdetidRepositoryOperasjoner by lazy {
-        if (brukLokalDatabase) AnvendtTrygdetidRepository(dataSource) else eksternDatabase
+        AnvendtTrygdetidRepository(dataSource)
     }
 
     val avkortingRepository: AvkortingRepositoryOperasjoner by lazy {
-        if (brukLokalDatabase) AvkortingRepository(dataSource) else eksternDatabase
+        AvkortingRepository(dataSource)
     }
 
     val etteroppgjoerRepository: EtteroppgjoerRepositoryOperasjoner by lazy {
-        if (brukLokalDatabase) EtteroppgjoerRepository(dataSource) else eksternDatabase
+        EtteroppgjoerRepository(dataSource)
     }
 
     val sanksjonRepository: SanksjonRepositoryOperasjoner by lazy {
-        if (brukLokalDatabase) SanksjonRepository(dataSource) else eksternDatabase
+        SanksjonRepository(dataSource)
     }
-}
-
-enum class BeregningDatabaseKey : EnvEnum {
-    BRUK_EGEN_DATABASE_FOR_BEREGNING,
-    ;
-
-    override fun key() = name
 }

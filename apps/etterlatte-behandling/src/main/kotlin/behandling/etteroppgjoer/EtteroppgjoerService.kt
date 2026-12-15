@@ -2,6 +2,7 @@ package no.nav.etterlatte.behandling.etteroppgjoer
 
 import kotlinx.coroutines.runBlocking
 import no.nav.etterlatte.behandling.BehandlingService
+import no.nav.etterlatte.behandling.beregning.BeregningKlientIntern
 import no.nav.etterlatte.behandling.domain.Behandling
 import no.nav.etterlatte.behandling.etteroppgjoer.EtteroppgjoerStatus.FERDIGSTILT
 import no.nav.etterlatte.behandling.etteroppgjoer.EtteroppgjoerStatus.MANGLER_SKATTEOPPGJOER
@@ -19,7 +20,6 @@ import no.nav.etterlatte.behandling.etteroppgjoer.oppgave.EtteroppgjoerOppgaveSe
 import no.nav.etterlatte.behandling.etteroppgjoer.pensjonsgivendeinntekt.PensjonsgivendeInntektBeregning
 import no.nav.etterlatte.behandling.etteroppgjoer.sigrun.SigrunKlient
 import no.nav.etterlatte.behandling.hendelse.HendelseDao
-import no.nav.etterlatte.behandling.klienter.BeregningKlient
 import no.nav.etterlatte.behandling.klienter.VedtakInternalService
 import no.nav.etterlatte.libs.common.behandling.SakType
 import no.nav.etterlatte.libs.common.behandling.UtlandstilknytningType
@@ -54,7 +54,7 @@ class EtteroppgjoerService(
     val vedtakInternalService: VedtakInternalService,
     val forbehandlingDao: EtteroppgjoerForbehandlingDao,
     val behandlingService: BehandlingService,
-    val beregningKlient: BeregningKlient,
+    val beregningKlient: BeregningKlientIntern,
     val etteroppgjoerOppgaveService: EtteroppgjoerOppgaveService,
     val sigrunKlient: SigrunKlient,
     val inntektskomponentService: InntektskomponentService,

@@ -5,9 +5,6 @@ import no.nav.etterlatte.libs.common.EnvEnum
 enum class EnvKey : EnvEnum {
     BEHANDLING_AZURE_SCOPE,
     BEHANDLING_URL,
-    BEREGNING_AZURE_SCOPE,
-    BEREGNING_URL,
-    BRUK_INTERN_BEREGNING,
     DOKARKIV_SCOPE,
     DOKARKIV_URL,
     HTTP_PORT,

@@ -1,5 +1,5 @@
 import { useContext, useState } from 'react'
-import { Alert, Box, Button, Label, Radio, RadioGroup, Textarea, VStack } from '@navikt/ds-react'
+import { Alert, Box, Button, Heading, Label, Radio, RadioGroup, Textarea, VStack } from '@navikt/ds-react'
 import { BehandlingRouteContext } from '~components/behandling/BehandlingRoutes'
 import { BehandlingHandlingKnapper } from '~components/behandling/handlinger/BehandlingHandlingKnapper'
 import { NesteOgTilbake } from '~components/behandling/handlinger/NesteOgTilbake'
@@ -87,6 +87,9 @@ export const ResultatForlengetOms = () => {
   return (
     <VStack gap="space-16">
       <Box background="meta-purple-soft" borderRadius="12" padding="space-16">
+        <Heading size="medium" level="2">
+          Velg vedtaksresultat
+        </Heading>
         <VStack gap="space-16">
           <Label as="p">Velg vedtaksresultat</Label>
           <RadioGroup

@@ -78,7 +78,7 @@ Automatisk behandling av inntektsendring har egen logikk noen av stegene:
 * Ny inntekt blir anvendt i
   beregningsteg ([OmregningsHendelserBehandlingRiver](../../apps/etterlatte-beregning-kafka/src/main/kotlin/no/nav/etterlatte/beregningkafka/OmregningHendelserBeregningRiver.kt))
   ved å
-  bruke [MottattInntektsjusteringService](../../apps/etterlatte-beregning/src/main/kotlin/avkorting/MottattInntektsjusteringService.kt).
+  bruke [MottattInntektsjusteringService](../../apps/etterlatte-behandling/src/main/kotlin/modules/beregning/avkorting/inntektsjustering/MottattInntektsjusteringService.kt).
 * Vedtaksbrev opprettes og vedtak fattes
   i [OpprettVedtakforespoerselRiver](../../apps/etterlatte-vedtaksvurdering-kafka/src/main/kotlin/no/nav/etterlatte/regulering/OpprettVedtakforespoerselRiver.kt)
   uten å attestere.
@@ -135,7 +135,7 @@ Automatisk behandling av inntektsendring har egen logikk noen av stegene:
 * I
   beregningsteg ([OmregningsHendelserBehandlingRiver](../../apps/etterlatte-beregning-kafka/src/main/kotlin/no/nav/etterlatte/beregningkafka/OmregningHendelserBeregningRiver.kt))
   videreføres siste oppgitte inntekt til neste år ved å
-  bruke [AarligInntektsjusteringService](../../apps/etterlatte-beregning/src/main/kotlin/avkorting/AarligInntektsjusteringService.kt).
+  bruke [AarligInntektsjusteringService](../../apps/etterlatte-behandling/src/main/kotlin/modules/beregning/avkorting/inntektsjustering/AarligInntektsjusteringService.kt).
 * Vedtak og brev opprettes
   i [OpprettVedtakforespoerselRiver](../../apps/etterlatte-vedtaksvurdering-kafka/src/main/kotlin/no/nav/etterlatte/regulering/OpprettVedtakforespoerselRiver.kt).
 

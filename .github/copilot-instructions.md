@@ -22,8 +22,7 @@ Plasser sperrer på det tidligste steget der all nødvendig informasjon finnes o
 - [Arkitektur og utvikling](domenekontekst/arkitektur.md): appansvar, kodekonvensjoner, bygg og lokal kjøring.
 - [Gjenny-agenten](agents/gjenny-ekspert.md) og [lærdommer](lessons.md): arbeidsmåte og erfaringer.
 
-Før endring eller gjennomgang av beregning-migreringen: les [status og kontrollkrav](domenekontekst/beregning-migrering.md).
-Avstem endringer i den frittstående beregningsappen mot den kopierte modulen. Skill mellom kopiert, merget, deployet og aktivert kode.
+Se [status og driftssteg for avvikling](domenekontekst/beregning-migrering.md) ved opprydding etter beregningsmigreringen.
 
 ## Daglig arbeid
 

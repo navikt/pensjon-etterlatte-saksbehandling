@@ -2,7 +2,6 @@ package no.nav.etterlatte.testdata
 
 import com.typesafe.config.Config
 import com.typesafe.config.ConfigFactory
-import no.nav.etterlatte.EnvKey.BRUK_INTERN_BEREGNING
 import no.nav.etterlatte.libs.common.Miljoevariabler
 import no.nav.etterlatte.libs.ktor.httpClientClientCredentials
 import no.nav.etterlatte.libs.ktor.ktor.ktorobo.AzureAdClient
@@ -20,9 +19,6 @@ class AppBuilder(
     private val config: Config = ConfigFactory.load(),
     env: Miljoevariabler = Miljoevariabler.systemEnv(),
 ) {
-    private val beregningApp =
-        if (env.getOrDefault(BRUK_INTERN_BEREGNING, "false").toBooleanStrict()) "behandling" else "beregning"
-
     private fun settOppHttpClient(appnavn: String) =
         DownstreamResourceClient(
             httpClient =
@@ -60,9 +56,9 @@ class AppBuilder(
                 "http://etterlatte-behandling",
                 config.getString("behandling.client.id"),
             )
-        val httpClientBeregning = settOppHttpClient(beregningApp)
-        val avkortingService = lagAvkortingService(httpClientBeregning)
-        val beregningService = lagBeregningService(httpClientBeregning)
+        val behandlingHttpClient = settOppHttpClient("behandling")
+        val avkortingService = lagAvkortingService(behandlingHttpClient)
+        val beregningService = lagBeregningService(behandlingHttpClient)
         val vedtaksvurderingService =
             VedtaksvurderingService(
                 settOppHttpClient("behandling"),
@@ -91,15 +87,15 @@ class AppBuilder(
     internal fun lagAvkortingService(httpClient: DownstreamResourceClient): AvkortingService =
         AvkortingService(
             httpClient,
-            config.getString("$beregningApp.resource.url"),
-            config.getString("$beregningApp.client.id"),
+            config.getString("behandling.resource.url"),
+            config.getString("behandling.client.id"),
         )
 
     internal fun lagBeregningService(httpClient: DownstreamResourceClient): BeregningService =
         BeregningService(
             httpClient,
-            config.getString("$beregningApp.resource.url"),
-            config.getString("$beregningApp.client.id"),
+            config.getString("behandling.resource.url"),
+            config.getString("behandling.client.id"),
         )
 }
 

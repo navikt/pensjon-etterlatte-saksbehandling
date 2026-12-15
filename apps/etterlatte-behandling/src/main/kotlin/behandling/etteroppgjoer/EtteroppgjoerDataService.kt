@@ -2,9 +2,9 @@ package no.nav.etterlatte.behandling.etteroppgjoer
 
 import kotlinx.coroutines.runBlocking
 import no.nav.etterlatte.behandling.BehandlingService
+import no.nav.etterlatte.behandling.beregning.BeregningKlientIntern
 import no.nav.etterlatte.behandling.domain.Behandling
 import no.nav.etterlatte.behandling.etteroppgjoer.forbehandling.EtteroppgjoerForbehandling
-import no.nav.etterlatte.behandling.klienter.BeregningKlient
 import no.nav.etterlatte.behandling.klienter.VedtakInternalService
 import no.nav.etterlatte.libs.common.beregning.EtteroppgjoerBeregnetAvkorting
 import no.nav.etterlatte.libs.common.beregning.EtteroppgjoerBeregnetAvkortingRequest
@@ -17,7 +17,7 @@ import no.nav.etterlatte.logger
 class EtteroppgjoerDataService(
     val behandlingService: BehandlingService,
     val vedtakInternalService: VedtakInternalService,
-    val beregningKlient: BeregningKlient,
+    val beregningKlient: BeregningKlientIntern,
 ) {
     fun sisteVedtakMedAvkorting(
         sakId: SakId,

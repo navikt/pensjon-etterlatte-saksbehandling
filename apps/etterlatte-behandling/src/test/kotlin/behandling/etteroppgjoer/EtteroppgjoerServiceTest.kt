@@ -11,6 +11,7 @@ import io.mockk.mockk
 import io.mockk.verify
 import kotlinx.coroutines.runBlocking
 import no.nav.etterlatte.behandling.BehandlingService
+import no.nav.etterlatte.behandling.beregning.BeregningKlientIntern
 import no.nav.etterlatte.behandling.etteroppgjoer.forbehandling.EtteroppgjoerForbehandling
 import no.nav.etterlatte.behandling.etteroppgjoer.forbehandling.EtteroppgjoerForbehandlingDao
 import no.nav.etterlatte.behandling.etteroppgjoer.inntektskomponent.InntektskomponentService
@@ -20,7 +21,6 @@ import no.nav.etterlatte.behandling.etteroppgjoer.pensjonsgivendeinntekt.Summert
 import no.nav.etterlatte.behandling.etteroppgjoer.sigrun.PensjonsgivendeInntektAarResponse
 import no.nav.etterlatte.behandling.etteroppgjoer.sigrun.SigrunKlient
 import no.nav.etterlatte.behandling.hendelse.HendelseDao
-import no.nav.etterlatte.behandling.klienter.BeregningKlient
 import no.nav.etterlatte.behandling.klienter.VedtakInternalService
 import no.nav.etterlatte.behandling.sakId1
 import no.nav.etterlatte.foerstegangsbehandling
@@ -64,7 +64,7 @@ class EtteroppgjoerServiceTest {
         val forbehandlingDao: EtteroppgjoerForbehandlingDao = mockk()
         val sigrunKlient: SigrunKlient = mockk()
         val inntektskomponentService: InntektskomponentService = mockk()
-        val beregningKlient: BeregningKlient = mockk()
+        val beregningKlient: BeregningKlientIntern = mockk()
         val behandlingService: BehandlingService = mockk()
         val vedtakInternalService: VedtakInternalService = mockk()
         val etteroppgjoerOppgaveService: EtteroppgjoerOppgaveService = mockk()

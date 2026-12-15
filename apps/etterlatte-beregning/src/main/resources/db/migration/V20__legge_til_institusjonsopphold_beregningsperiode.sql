@@ -1,1 +1,0 @@
-ALTER TABLE beregningsperiode ADD COLUMN institusjonsopphold JSONB;

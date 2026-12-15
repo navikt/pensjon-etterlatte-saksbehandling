@@ -1,6 +1,8 @@
+@file:Suppress("UastIncorrectHttpHeaderInspection")
+
 package no.nav.etterlatte.samordning.vedtak
 
-import com.typesafe.config.Config
+import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.matchers.shouldBe
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
@@ -14,17 +16,20 @@ import io.ktor.serialization.jackson3.JacksonConverter
 import io.mockk.clearAllMocks
 import io.mockk.mockk
 import kotlinx.coroutines.runBlocking
+import no.nav.etterlatte.libs.common.feilhaandtering.InternfeilException
 import no.nav.etterlatte.libs.common.objectMapper
+import no.nav.etterlatte.libs.common.person.Folkeregisteridentifikator
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
-import java.time.Month
-import java.time.YearMonth
+import org.junit.jupiter.api.fail
+import tools.jackson.databind.exc.InvalidFormatException
 
 class TjenestepensjonKlientTest {
-    private val config: Config = mockk(relaxed = true)
-    private val headers = headersOf("Content-Type" to listOf(ContentType.Application.Json.toString()))
-    private val datoHarTpYtelse = YearMonth.of(2024, Month.MARCH).atStartOfMonth()
-    private val datoHarIkkeTpYtelse = YearMonth.of(2024, Month.FEBRUARY).atStartOfMonth()
+    private val responseHeaders = headersOf("Content-Type" to listOf(ContentType.Application.Json.toString()))
+    private val tpKlient by lazy { TjenestepensjonKlient(mockk(relaxed = true), httpClient) }
+    private val orgnr = "012345678"
+    private val fnr = "16508201382"
+    private lateinit var httpClient: HttpClient
 
     @BeforeEach
     fun setupDefaults() {
@@ -32,51 +37,58 @@ class TjenestepensjonKlientTest {
     }
 
     @Test
-    fun `har ikke TP-ytelse`() {
-        val httpClient =
-            createHttpClient { request ->
-                request.headers["fnr"] shouldBe "01018012345"
-
-                when (request.url.fullPath) {
-                    "/api/tjenestepensjon/tpNrWithYtelse?fomDate=$datoHarIkkeTpYtelse" -> {
-                        respond("{\"tpNr\": []}", headers = headers)
-                    }
-
-                    else -> {
-                        error(request.url.fullPath)
-                    }
-                }
-            }
-
-        val tpKlient = TjenestepensjonKlient(config, httpClient)
+    fun `har ikke TP-forhold`() {
+        gittAtHttpClientSvarer("{\"forhold\": false}")
 
         runBlocking {
-            tpKlient.harTpYtelseOnDate("01018012345", Tjenestepensjonnummer("3010"), datoHarIkkeTpYtelse)
+            tpKlient.harTpForhold(Folkeregisteridentifikator.of(fnr), orgnr)
         } shouldBe false
     }
 
     @Test
-    fun `har TP-ytelse`() {
-        val httpClient =
-            createHttpClient { request ->
-                request.headers["fnr"] shouldBe "01018012345"
-
-                when (request.url.fullPath) {
-                    "/api/tjenestepensjon/tpNrWithYtelse?fomDate=$datoHarTpYtelse" -> {
-                        respond("{\"tpNr\": [ \"3010\", \"4100\" ]}", headers = headers)
-                    }
-
-                    else -> {
-                        error(request.url.fullPath)
-                    }
-                }
-            }
-
-        val tpKlient = TjenestepensjonKlient(config, httpClient)
+    fun `har TP-forhold`() {
+        gittAtHttpClientSvarer("{\"forhold\": true}")
 
         runBlocking {
-            tpKlient.harTpYtelseOnDate("01018012345", Tjenestepensjonnummer("3010"), datoHarTpYtelse)
+            tpKlient.harTpForhold(Folkeregisteridentifikator.of(fnr), orgnr)
         } shouldBe true
+    }
+
+    @Test
+    fun `ugyldig respons`() {
+        gittAtHttpClientSvarer("{\"foo\": \"bar\"}")
+
+        shouldThrow<InvalidFormatException> {
+            runBlocking {
+                tpKlient.harTpForhold(Folkeregisteridentifikator.of(fnr), orgnr)
+            }
+        }
+    }
+
+    @Test
+    fun `manglende felt i respons`() {
+        gittAtHttpClientSvarer("{\"foo\": true}")
+
+        val exception =
+            shouldThrow<InternfeilException> {
+                runBlocking {
+                    tpKlient.harTpForhold(Folkeregisteridentifikator.of(fnr), orgnr)
+                }
+            }
+        exception.message shouldBe "Responsen mangler feltet 'forhold'"
+    }
+
+    private fun gittAtHttpClientSvarer(respons: String) {
+        httpClient =
+            createHttpClient { request ->
+                if (request.url.fullPath == "/api/tjenestepensjon/hasForhold?orgnr=$orgnr" &&
+                    request.headers["fnr"] == fnr
+                ) {
+                    respond(respons, headers = responseHeaders)
+                } else {
+                    fail("Requesten (${request.url.fullPath}) er ikke gyldig")
+                }
+            }
     }
 
     private fun createHttpClient(handler: MockRequestHandler): HttpClient {

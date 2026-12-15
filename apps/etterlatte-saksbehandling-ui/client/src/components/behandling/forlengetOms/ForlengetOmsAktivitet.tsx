@@ -3,6 +3,7 @@ import { addMonths, addYears } from 'date-fns'
 import { IBehandlingReducer } from '~store/reducers/BehandlingReducer'
 import { formaterDato } from '~utils/formatering/dato'
 import { usePersonopplysningerOmsAvdoede } from '~components/person/usePersonopplysninger'
+import { TekstMedMellomrom } from '~shared/TekstMedMellomrom'
 import { ForlengetOmsUtdanning } from './ForlengetOmsUtdanning'
 import { ForlengetOmsArbeidsrettetTiltak } from './ForlengetOmsArbeidsrettetTiltak'
 import { ResultatForlengetOms } from './ResultatForlengetOms'
@@ -53,27 +54,43 @@ const ForlengetOmsAktivitetInnhold = () => {
             <Heading size="medium" level="2">
               Vurdering av forlengelse av omstillingsstønad
             </Heading>
-            <RadioGroup
-              legend="Tar bruker utdanning eller deltar i arbeidsrettet tiltak?"
-              description="Gjelder både hvis bruker tar eller skal ta utdanning, eller deltar eller skal delta i arbeidsrettet tiltak."
-              value={aktivitetType}
-              onChange={settAktivitetType}
-              disabled={!kanRedigereAktivitet}
-            >
-              <Radio value="UTDANNING">Ja, bruker tar utdanning</Radio>
-              <Radio value="ARBEIDSRETTET_TILTAK">Ja, bruker deltar i arbeidsrettet tiltak</Radio>
-              <Radio value="NEI">Nei</Radio>
-            </RadioGroup>
+            {kanRedigereAktivitet ? (
+              <RadioGroup
+                legend="Tar bruker utdanning eller deltar i arbeidsrettet tiltak?"
+                description="Gjelder både hvis bruker tar eller skal ta utdanning, eller deltar eller skal delta i arbeidsrettet tiltak."
+                value={aktivitetType}
+                onChange={settAktivitetType}
+              >
+                <Radio value="UTDANNING">Ja, bruker tar utdanning</Radio>
+                <Radio value="ARBEIDSRETTET_TILTAK">Ja, bruker deltar i arbeidsrettet tiltak</Radio>
+                <Radio value="NEI">Nei</Radio>
+              </RadioGroup>
+            ) : (
+              <div>
+                <Label as="p">Tar bruker utdanning eller deltar i arbeidsrettet tiltak?</Label>
+                <BodyShort>
+                  {aktivitetType === 'UTDANNING' && 'Ja, bruker tar utdanning'}
+                  {aktivitetType === 'ARBEIDSRETTET_TILTAK' && 'Ja, bruker deltar i arbeidsrettet tiltak'}
+                  {aktivitetType === 'NEI' && 'Nei'}
+                </BodyShort>
+              </div>
+            )}
             {aktivitetType === 'UTDANNING' && <ForlengetOmsUtdanning />}
             {aktivitetType === 'ARBEIDSRETTET_TILTAK' && <ForlengetOmsArbeidsrettetTiltak />}
             <VStack maxWidth="30rem">
-              <Textarea
-                label="Begrunnelse"
-                value={begrunnelse}
-                onChange={(event) => settBegrunnelse(event.target.value)}
-                minRows={6}
-                readOnly={!kanRedigereAktivitet}
-              />
+              {kanRedigereAktivitet ? (
+                <Textarea
+                  label="Begrunnelse"
+                  value={begrunnelse}
+                  onChange={(event) => settBegrunnelse(event.target.value)}
+                  minRows={6}
+                />
+              ) : (
+                <>
+                  <Label as="p">Begrunnelse</Label>
+                  <TekstMedMellomrom>{begrunnelse}</TekstMedMellomrom>
+                </>
+              )}
             </VStack>
             <LagreForlengetOmsAktivitet />
           </VStack>

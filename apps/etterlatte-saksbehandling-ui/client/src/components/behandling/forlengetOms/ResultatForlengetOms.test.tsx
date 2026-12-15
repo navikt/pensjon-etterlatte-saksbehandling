@@ -226,6 +226,15 @@ describe('Lagre vurdering av aktivitet', () => {
     }
   }
 
+  function forventSkjultUtfallsskjema() {
+    for (const utfall of alleUtfall) {
+      expect(utfallsvalg(utfall)).toBeNull()
+    }
+    expect(container.querySelector('#vedtaksperiode-fom')).toBeNull()
+    expect(container.querySelector('#vedtaksperiode-tom')).toBeNull()
+    expect(container.querySelector(vedtaksperiodeBegrunnelseSelector)).toBeNull()
+  }
+
   async function velgUtfall(utfall: ForlengetOmsUtfall) {
     await act(async () => utfallsvalg(utfall).click())
   }
@@ -374,7 +383,7 @@ describe('Lagre vurdering av aktivitet', () => {
     expect(store.getState().behandlingReducer.behandling?.virkningstidspunkt?.dato).toBe('2027-01-01')
     expect(store.getState().behandlingReducer.behandling?.revurderinginfo).toBeNull()
     expect(store.getState().behandlingReducer.behandling?.status).toBe(IBehandlingStatus.OPPRETTET)
-    forventAktivitetssvar('Ja, bruker deltar i arbeidsrettet tiltak', 'Begrunnelse')
+    forventAktivitetssvar('Ja, bruker deltar i arbeidsrettet tiltak', '03.2027', '06.2027', 'Begrunnelse')
     expect(knapp('Rediger')).toBeDefined()
     expect(lagreAktivitetKnapp()).toBeUndefined()
 
@@ -389,14 +398,9 @@ describe('Lagre vurdering av aktivitet', () => {
     expect(store.getState().behandlingReducer.behandling?.virkningstidspunkt?.dato).toBe('2027-03-01')
     expect(store.getState().behandlingReducer.behandling?.revurderinginfo?.revurderingInfo).toEqual(periode)
     expect(store.getState().behandlingReducer.behandling?.status).toBe(IBehandlingStatus.VILKAARSVURDERT)
-    expect(utfallsvalg('INNVILGELSE').checked).toBe(true)
-    expect(utfallsvalg('INNVILGELSE').disabled).toBe(true)
+    forventSkjultUtfallsskjema()
+    forventAktivitetssvar('03.2027', '06.2027')
     expect(knapp('Rediger')).toBeDefined()
-    for (const felt of container.querySelectorAll<HTMLInputElement>('input[type="text"]')) {
-      expect(felt.readOnly).toBe(true)
-    }
-    expect(vedtaksperiodeBegrunnelse().readOnly).toBe(true)
-    forventAktivitetssvar()
   })
 
   it('lagrer avslag uten til dato og viser feil uten aa laase ved mislykket lagring', async () => {
@@ -446,9 +450,9 @@ describe('Lagre vurdering av aktivitet', () => {
 
     expect(post).toHaveBeenLastCalledWith('/behandling/behandling-id/forlenget-oms', avslagRequest)
     expect(store.getState().behandlingReducer.behandling?.revurderinginfo).toBeNull()
-    expect(utfallsvalg('AVSLAG').checked).toBe(true)
-    expect(utfallsvalg('AVSLAG').disabled).toBe(true)
+    forventSkjultUtfallsskjema()
     forventAktivitetssvar('Nei', 'Begrunnelse')
+    expect(container.textContent).not.toContain('06.2027')
     expect(knapp('Neste').disabled).toBe(false)
   })
 
@@ -551,12 +555,14 @@ describe('Lagre vurdering av aktivitet', () => {
 
     expect(get).toHaveBeenCalledExactlyOnceWith('/behandling/behandling-id/forlenget-oms')
     forventAktivitetssvar('Nei', 'Begrunnelse')
+    forventSkjultUtfallsskjema()
 
     const rediger = knapp('Rediger')
     await act(async () => rediger.click())
 
     expect(slett).toHaveBeenCalledExactlyOnceWith('/vilkaarsvurdering/resultat/behandling-id')
-    forventAktivitetssvar()
+    forventAktivitetssvar('Nei', 'Begrunnelse')
+    forventSkjultUtfallsskjema()
     const neste = Array.from(container.querySelectorAll('button')).find((button) => button.textContent === 'Neste')!
     expect(neste.disabled).toBe(true)
 
@@ -564,7 +570,8 @@ describe('Lagre vurdering av aktivitet', () => {
       fullfoer({ ok: false, status: 400, detail: 'Kunne ikke åpne vurderingen' })
     })
 
-    forventAktivitetssvar()
+    forventAktivitetssvar('Nei', 'Begrunnelse')
+    forventSkjultUtfallsskjema()
     expect(store.getState().behandlingReducer.behandling?.vilkaarsvurdering?.resultat).toEqual(
       lagret.vilkaarsvurdering.resultat
     )
@@ -573,9 +580,9 @@ describe('Lagre vurdering av aktivitet', () => {
     await act(async () => rediger.click())
 
     expect(slett).toHaveBeenCalledTimes(2)
-    forventAktivitetssvar('Begrunnelse')
-    expect(container.querySelector<HTMLInputElement>('input[value="AVSLAG"]')?.checked).toBe(true)
-    expect(container.querySelector<HTMLInputElement>('input[value="AVSLAG"]')?.disabled).toBe(false)
+    forventAktivitetssvar('Nei', 'Begrunnelse')
+    expect(utfallsvalg('AVSLAG').checked).toBe(true)
+    expect(utfallsvalg('AVSLAG').disabled).toBe(false)
     expect(store.getState().behandlingReducer.behandling?.status).toBe(IBehandlingStatus.OPPRETTET)
 
     await redigerAktivitet()
@@ -601,25 +608,23 @@ describe('Lagre vurdering av aktivitet', () => {
     await velgOgLagre('AVSLAG')
 
     expect(post).toHaveBeenCalledTimes(1)
-    forventAktivitetssvar()
-    expect(vedtaksperiodeBegrunnelse().readOnly).toBe(true)
-    expect(container.querySelector<HTMLInputElement>('input[value="AVSLAG"]')?.disabled).toBe(true)
-    for (const felt of container.querySelectorAll<HTMLInputElement>('input[type="text"]')) {
-      expect(felt.readOnly).toBe(true)
-    }
+    forventAktivitetssvar('Begrunnelse')
+    forventSkjultUtfallsskjema()
 
     await act(async () => {
       fullfoer({ ok: false, status: 400, detail: 'Kunne ikke lagre' })
     })
 
-    forventAktivitetssvar()
+    forventAktivitetssvar('Begrunnelse')
+    expect(utfallsvalg('AVSLAG').checked).toBe(true)
+    expect(utfallsvalg('AVSLAG').disabled).toBe(false)
+    expect(vedtaksperiodeBegrunnelse().value).toBe('Vedtaksperiode')
     expect(vedtaksperiodeBegrunnelse().readOnly).toBe(false)
-    expect(container.querySelector<HTMLInputElement>('input[value="AVSLAG"]')?.disabled).toBe(false)
     expect(container.textContent).toContain('Kunne ikke lagre')
     expect(store.getState().behandlingReducer.behandling?.status).toBe(IBehandlingStatus.OPPRETTET)
   })
 
-  it.each(alleUtfall)('viser vedtaksperiode og begrunnelse trinnvis ved %s', async (utfall) => {
+  it.each(alleUtfall)('viser vedtaksperiode og begrunnelse etter valg av %s', async (utfall) => {
     store.dispatch(setBehandling({ ...behandling, virkningstidspunkt: null }))
     await renderAktivitet(aktivitetResponse({ type: 'NEI' }))
 
@@ -631,14 +636,6 @@ describe('Lagre vurdering av aktivitet', () => {
 
     expect(container.querySelector('#vedtaksperiode-fom')).not.toBeNull()
     expect(!!container.querySelector('#vedtaksperiode-tom')).toBe(utfall === 'INNVILGELSE')
-    expect(container.querySelector(vedtaksperiodeBegrunnelseSelector)).toBeNull()
-
-    await settMaaned('vedtaksperiode-fom', 'januar 2027')
-    if (utfall === 'INNVILGELSE') {
-      expect(container.querySelector(vedtaksperiodeBegrunnelseSelector)).toBeNull()
-      await settMaaned('vedtaksperiode-tom', 'juni 2027')
-    }
-
     expect(vedtaksperiodeBegrunnelse().value).toBe('')
   })
 
@@ -679,8 +676,7 @@ describe('Lagre vurdering av aktivitet', () => {
     await velgOgLagre('AVSLAG')
 
     expect(post).toHaveBeenCalledExactlyOnceWith('/behandling/behandling-id/forlenget-oms', avslagRequest)
-    expect(utfallsvalg('AVSLAG').checked).toBe(true)
-    expect(utfallsvalg('AVSLAG').disabled).toBe(true)
+    forventSkjultUtfallsskjema()
   })
 
   it('lagrer endrede svar for arbeidsrettet tiltak fra skjemaet', async () => {
@@ -1135,7 +1131,7 @@ describe('Lagre vurdering av aktivitet', () => {
     expect(post).toHaveBeenNthCalledWith(2, '/behandling/behandling-id/forlenget-oms', avslagRequest)
   })
 
-  it.each(alleUtfall)('viser lagret vedtaksperiode skrivebeskyttet etter lagret utfall: %s', async (utfall) => {
+  it.each(alleUtfall)('viser lagret utfall, vedtaksperiode og begrunnelse uten skjemafelt: %s', async (utfall) => {
     const lagret = response({ type: 'NEI' }, utfall)
     store.dispatch(
       setBehandling({
@@ -1147,21 +1143,18 @@ describe('Lagre vurdering av aktivitet', () => {
     store.dispatch(updateVilkaarsvurdering(lagret.vilkaarsvurdering))
     await renderAktivitet(lagret.vurdering)
 
-    const fra = container.querySelector<HTMLInputElement>('#vedtaksperiode-fom')!
-    expect(fra.readOnly).toBe(true)
-    expect(fra.value).toBe('01.2027')
-    const til = container.querySelector<HTMLInputElement>('#vedtaksperiode-tom')
-    if (utfall === 'INNVILGELSE') {
-      expect(til!.readOnly).toBe(true)
-      expect(til!.value).toBe('06.2027')
-    } else {
-      expect(til).toBeNull()
-    }
-    expect(vedtaksperiodeBegrunnelse().value).toBe('Vedtaksperiode')
-    expect(vedtaksperiodeBegrunnelse().readOnly).toBe(true)
+    forventSkjultUtfallsskjema()
+    const avsnitt = Array.from(container.querySelectorAll('p'))
+    const innvilget = utfall === 'INNVILGELSE'
+    expect(avsnitt.map((avsnitt) => avsnitt.textContent)).toContain(innvilget ? 'Innvilgelse' : 'Avslag')
+
+    const periode = avsnitt.find((avsnitt) => avsnitt.textContent === 'Oppgi vedtaksperiode')?.nextElementSibling
+    expect(periode?.textContent).toBe(innvilget ? '01.202706.2027' : '01.2027')
+    expect(periode?.querySelectorAll('br')).toHaveLength(innvilget ? 1 : 0)
+
+    const begrunnelse = avsnitt.find((avsnitt) => avsnitt.textContent === 'Vedtaksperiode')!
+    expect(begrunnelse).toBeDefined()
     expect(lagreUtfallKnapp()).toBeUndefined()
-    expect(
-      vedtaksperiodeBegrunnelse().compareDocumentPosition(knapp('Rediger')) & Node.DOCUMENT_POSITION_FOLLOWING
-    ).toBeTruthy()
+    expect(begrunnelse.compareDocumentPosition(knapp('Rediger')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 })

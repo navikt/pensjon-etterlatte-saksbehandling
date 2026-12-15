@@ -3,7 +3,7 @@
   "@skjema_info": {
     "imageTag": "d79803f3acb657cf657ee46af1db293a665eb0d2",
     "spraak": "nb",
-    "type": "UTVIDET_OMSTILLINGSSTOENAD",
+    "type": "FORLENGET_OMSTILLINGSSTOENAD",
     "harSamtykket": {
       "spoersmaal": "Jeg vil svare så godt jeg kan på spørsmålene i søknaden.",
       "svar": true
@@ -15,7 +15,7 @@
       "foedselsnummer": { "spoersmaal": "Fødselsnummer", "svar": "13848599411" }
     },
     "soeker": {
-      "type": "GJENLEVENDE_UTVIDET_OMS",
+      "type": "GJENLEVENDE_FORLENGET_OMS",
       "fornavn": { "spoersmaal": "Fornavn", "svar": "TRADISJONSBUNDEN" },
       "etternavn": { "spoersmaal": "Etternavn", "svar": "KØYESENG" },
       "foedselsnummer": { "spoersmaal": "Fødselsnummer", "svar": "13848599411" }
@@ -28,7 +28,7 @@
     },
     "utdanningOgTiltak": {
       "aktivitet": {
-        "spoersmaal": "Hva søker du utvidet omstillingsstønad for?",
+        "spoersmaal": "Hva gjelder for deg?",
         "svar": { "verdi": "UTDANNING", "innhold": "Utdanning" }
       },
       "utdanning": {
@@ -61,7 +61,7 @@
     "mottattDato": "2026-10-19T10:05:49.337092713"
   },
   "@lagret_soeknad_id": 43,
-  "@template": "utvidet_omstillingsstoenad",
+  "@template": "soeknad",
   "@fnr_soeker": "13848599411",
   "@hendelse_gyldig_til": "2026-10-19T12:17:34.833603804+02:00",
   "@correlation_id": "b3a8c1f2-0ee4-477d-9cf7-01262c3f263e"

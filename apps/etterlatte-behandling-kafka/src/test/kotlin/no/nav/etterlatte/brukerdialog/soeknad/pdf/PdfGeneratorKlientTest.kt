@@ -14,7 +14,7 @@ import no.nav.etterlatte.libs.common.innsendtsoeknad.ForventetInntektTilNesteAar
 import no.nav.etterlatte.libs.common.innsendtsoeknad.common.FritekstSvar
 import no.nav.etterlatte.libs.common.innsendtsoeknad.common.InnsendtSoeknad
 import no.nav.etterlatte.libs.common.innsendtsoeknad.common.Opplysning
-import no.nav.etterlatte.libs.common.innsendtsoeknad.utvidetomstillingsstoenad.UtvidetOmstillingsstoenad
+import no.nav.etterlatte.libs.common.innsendtsoeknad.forlengetomstillingsstoenad.ForlengetOmstillingsstoenad
 import no.nav.etterlatte.libs.common.objectMapper
 import org.junit.jupiter.api.Assertions.assertArrayEquals
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -26,10 +26,10 @@ import tools.jackson.module.kotlin.treeToValue
 
 internal class PdfGeneratorKlientTest {
     @Test
-    fun `Sender begge aars inntekt til PDF-generering for utvidet OMS`() =
+    fun `Sender begge aars inntekt til PDF-generering for forlenget OMS`() =
         runBlocking {
-            val hendelse = objectMapper.readTree(javaClass.getResource("/innsendtsoeknad/utvidet_omstillingsstoenad.json")!!.readText())
-            val original = objectMapper.treeToValue<UtvidetOmstillingsstoenad>(hendelse[SoeknadInnsendt.skjemaInfoKey])
+            val hendelse = objectMapper.readTree(javaClass.getResource("/innsendtsoeknad/forlenget_omstillingsstoenad.json")!!.readText())
+            val original = objectMapper.treeToValue<ForlengetOmstillingsstoenad>(hendelse[SoeknadInnsendt.skjemaInfoKey])
             val soeknad =
                 original.copy(
                     inntektNesteAar =
@@ -46,7 +46,7 @@ internal class PdfGeneratorKlientTest {
             HttpClient(
                 MockEngine { request ->
                     assertEquals(
-                        "http://ey-pdfgenrs/api/v1/genpdf/eypdfgen/utvidet_omstillingsstoenad_v1",
+                        "http://ey-pdfgenrs/api/v1/genpdf/eypdfgen/forlenget_omstillingsstoenad_v1",
                         request.url.toString(),
                     )
                     val payload = objectMapper.readTree(assertInstanceOf(TextContent::class.java, request.body).text)
@@ -67,19 +67,19 @@ internal class PdfGeneratorKlientTest {
                         httpClient,
                         "http://ey-pdfgen/api/v1/genpdf/eypdfgen",
                         "http://ey-pdfgenrs/api/v1/genpdf/eypdfgen",
-                        { it == "utvidet_omstillingsstoenad_v1" },
+                        { it == "forlenget_omstillingsstoenad_v1" },
                     )
-                assertArrayEquals(pdf, klient.genererPdf(soeknad, "utvidet_omstillingsstoenad_v1"))
+                assertArrayEquals(pdf, klient.genererPdf(soeknad, "forlenget_omstillingsstoenad_v1"))
             }
         }
 
     @ParameterizedTest
     @CsvSource(
-        "utvidet_omstillingsstoenad_v1, false, ey-pdfgenrs",
+        "forlenget_omstillingsstoenad_v1, false, ey-pdfgenrs",
         "omstillingsstoenad_v1, false, ey-pdfgen",
         "omstillingsstoenad_v1, true, ey-pdfgenrs",
     )
-    fun `bruker pdfgenrs for utvidet OMS og beholder bryterstyring for eksisterende maler`(
+    fun `bruker pdfgenrs for forlenget OMS og beholder bryterstyring for eksisterende maler`(
         mal: String,
         bryterAktiv: Boolean,
         forventetHost: String,
@@ -87,7 +87,7 @@ internal class PdfGeneratorKlientTest {
         val featureToggleService = mockk<FeatureToggleService>()
         every { featureToggleService.isEnabled(any(), false, any()) } returns bryterAktiv
         val pdf = "%PDF-1.7".toByteArray()
-        val hendelse = objectMapper.readTree(javaClass.getResource("/innsendtsoeknad/utvidet_omstillingsstoenad.json")!!.readText())
+        val hendelse = objectMapper.readTree(javaClass.getResource("/innsendtsoeknad/forlenget_omstillingsstoenad.json")!!.readText())
         val soeknad = objectMapper.treeToValue<InnsendtSoeknad>(hendelse[SoeknadInnsendt.skjemaInfoKey])
 
         HttpClient(

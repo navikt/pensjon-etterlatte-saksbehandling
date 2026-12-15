@@ -138,7 +138,7 @@ class OpprettFamilie(
                     val soeker =
                         when (ytelse) {
                             SoeknadType.BARNEPENSJON -> params["barn"]!!
-                            SoeknadType.OMSTILLINGSSTOENAD, SoeknadType.UTVIDET_OMSTILLINGSSTOENAD -> gjenlevende
+                            SoeknadType.OMSTILLINGSSTOENAD, SoeknadType.FORLENGET_OMSTILLINGSSTOENAD -> gjenlevende
                         }
 
                     val request =

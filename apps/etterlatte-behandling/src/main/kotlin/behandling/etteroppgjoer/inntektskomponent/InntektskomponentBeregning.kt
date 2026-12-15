@@ -11,7 +11,6 @@ import no.nav.etterlatte.libs.regler.RegelkjoeringResultat
 import no.nav.etterlatte.libs.regler.SubsumsjonsNode
 import no.nav.etterlatte.libs.regler.eksekver
 import tools.jackson.databind.JsonNode
-import java.math.BigDecimal
 import java.time.YearMonth
 
 object InntektskomponentBeregning {

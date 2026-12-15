@@ -10,7 +10,6 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.confirmVerified
 import io.mockk.every
-import io.mockk.excludeRecords
 import io.mockk.just
 import io.mockk.mockk
 import io.mockk.slot

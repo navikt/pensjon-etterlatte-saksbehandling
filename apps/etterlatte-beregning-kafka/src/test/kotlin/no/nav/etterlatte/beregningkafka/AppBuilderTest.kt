@@ -10,9 +10,6 @@ import io.mockk.unmockkStatic
 import io.mockk.verify
 import no.nav.etterlatte.EnvKey.BEHANDLING_AZURE_SCOPE
 import no.nav.etterlatte.EnvKey.BEHANDLING_URL
-import no.nav.etterlatte.EnvKey.BEREGNING_AZURE_SCOPE
-import no.nav.etterlatte.EnvKey.BEREGNING_URL
-import no.nav.etterlatte.EnvKey.BRUK_INTERN_BEREGNING
 import no.nav.etterlatte.libs.common.EnvEnum
 import no.nav.etterlatte.libs.common.Miljoevariabler
 import no.nav.etterlatte.libs.ktor.AzureEnums.AZURE_APP_CLIENT_ID
@@ -23,9 +20,6 @@ import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
-import org.junit.jupiter.params.ParameterizedTest
-import org.junit.jupiter.params.provider.NullSource
-import org.junit.jupiter.params.provider.ValueSource
 import java.util.UUID
 
 internal class AppBuilderTest {
@@ -34,12 +28,9 @@ internal class AppBuilderTest {
         unmockkStatic(::httpClientClientCredentials)
     }
 
-    @ParameterizedTest
-    @NullSource
-    @ValueSource(booleans = [false, true])
-    fun `alle rivers bruker valgt backend og tilhoerende scope`(aktivert: Boolean?) {
-        val brukBehandling = aktivert == true
-        val app = if (brukBehandling) "behandling" else "beregning"
+    @Test
+    fun `alle rivers bruker behandling og tilhoerende scope`() {
+        val app = "behandling"
         val scope = "api://$app/.default"
         val engine = MockEngine { respond("", HttpStatusCode.NoContent) }
         HttpClient(engine).use { httpClient ->
@@ -51,9 +42,8 @@ internal class AppBuilderTest {
                         put(AZURE_APP_CLIENT_ID, "client")
                         put(AZURE_APP_JWK, "jwk")
                         put(AZURE_APP_WELL_KNOWN_URL, "well-known")
-                        put(if (brukBehandling) BEHANDLING_AZURE_SCOPE else BEREGNING_AZURE_SCOPE, scope)
-                        put(if (brukBehandling) BEHANDLING_URL else BEREGNING_URL, "http://$app")
-                        aktivert?.let { put(BRUK_INTERN_BEREGNING, it.toString()) }
+                        put(BEHANDLING_AZURE_SCOPE, scope)
+                        put(BEHANDLING_URL, "http://$app")
                     },
                 )
             val service = AppBuilder(env).createBeregningService()
@@ -84,13 +74,6 @@ internal class AppBuilderTest {
             )
             assertEquals(setOf(app), engine.requestHistory.map { it.url.host }.toSet())
             verify(exactly = 1) { httpClientClientCredentials("client", "jwk", "well-known", scope, true) }
-        }
-    }
-
-    @Test
-    fun `ugyldig bryterverdi stopper oppstart`() {
-        assertThrows<IllegalArgumentException> {
-            AppBuilder(Miljoevariabler.httpClient(mapOf(BRUK_INTERN_BEREGNING to "tru")))
         }
     }
 }

@@ -1,14 +1,11 @@
 package no.nav.etterlatte.config.modules
 
 import io.ktor.server.routing.Route
-import no.nav.etterlatte.EnvKey.BRUK_INTERN_BEREGNING
-import no.nav.etterlatte.behandling.klienter.BeregningKlient
+import no.nav.etterlatte.behandling.beregning.BeregningKlientIntern
 import no.nav.etterlatte.funksjonsbrytere.FeatureToggleService
-import no.nav.etterlatte.libs.common.Miljoevariabler
 import no.nav.etterlatte.modules.beregning.BeregnBarnepensjonService
 import no.nav.etterlatte.modules.beregning.BeregnOmstillingsstoenadService
 import no.nav.etterlatte.modules.beregning.BeregnOverstyrBeregningService
-import no.nav.etterlatte.modules.beregning.BeregningKlientIntern
 import no.nav.etterlatte.modules.beregning.BeregningService
 import no.nav.etterlatte.modules.beregning.BeregningTilgangService
 import no.nav.etterlatte.modules.beregning.avkorting.AvkortingReparerAarsoppgjoeret
@@ -30,16 +27,13 @@ import no.nav.etterlatte.modules.beregning.ytelseMedGrunnlag.BeregningOgAvkortin
 import no.nav.etterlatte.modules.beregning.ytelseMedGrunnlag.ytelseMedGrunnlag
 
 class BeregningModule(
-    env: Miljoevariabler,
     private val repositoryModule: BeregningRepositoryModule,
     private val serviceModule: ServiceModule,
     private val featureToggleService: FeatureToggleService,
 ) {
-    private val aktivert = env.getOrDefault(BRUK_INTERN_BEREGNING, "false").toBooleanStrict()
-
     private val tilgangService by lazy { BeregningTilgangService(serviceModule.tilgangService) }
 
-    val beregningKlient: BeregningKlient by lazy {
+    val beregningKlient: BeregningKlientIntern by lazy {
         BeregningKlientIntern(
             beregningService = { beregningService },
             avkortingService = { avkortingService },
@@ -177,8 +171,6 @@ class BeregningModule(
     }
 
     fun registrerRoutes(route: Route) {
-        if (!aktivert) return
-
         with(route) {
             beregning(beregningService, tilgangService)
             beregningsGrunnlag(beregningsGrunnlagService, tilgangService)

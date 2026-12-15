@@ -1,6 +1,6 @@
 # Beregning-migrering: historikk
 
-Historiske steg og kildeavstemminger. Se [migreringsstatusen](beregning-migrering.md) for brytere, risiko, aktivering og rollback.
+Historiske steg og kildeavstemminger. Se [migreringsstatusen før opprydding](https://github.com/navikt/pensjon-etterlatte-saksbehandling/blob/24c974777/.github/domenekontekst/beregning-migrering.md) for brytere, risiko, aktivering og rollback.
 Merge er ikke bevis på deployment, aktivering eller dataflytting. PostgreSQL-oppgraderinger flytter heller ikke data mellom `beregning` og `sakogbehandlinger`.
 
 ## Mergede steg

@@ -1,12 +1,9 @@
 import express from 'express'
 import type { ApiConfig } from '../config/config'
-import { beregningConfig } from '../config/beregning'
 import { logger } from '../monitoring/logger'
 
 export const selftestRouter = (apiConfig: ApiConfig) => {
-  const checks = Object.entries(apiConfig).filter(
-    ([serviceName]) => serviceName !== 'beregning' || !beregningConfig.brukBehandling
-  )
+  const checks = Object.entries(apiConfig)
 
   return express.Router().get('/', express.json(), async (_, res) => {
     const results: Promise<IPingResult>[] = checks.map(async ([serviceName, urlscope]) => {

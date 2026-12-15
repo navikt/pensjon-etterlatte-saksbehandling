@@ -221,6 +221,11 @@ class SakServiceImpl(
                 // løser dette riktig, men har denne på plass nå for å komme videre i lesing av journal-hendelser
                 return@let saker.single { it.id == SakId(19062) }
             }
+            if (sakIder.containsAll(listOf(SakId(27700), SakId(28246)))) {
+                // Feilaktig dobbel sak på samme person. Det er sak 27700 som er riktig. Vi følger opp hvordan vi
+                // løser dette riktig, men har denne på plass nå for å komme videre i lesing av journal-hendelser
+                return@let saker.single { it.id == SakId(27700) }
+            }
             throw InternfeilException(
                 "Personen har ${saker.size} saker av type $sakType. " +
                     "Dette må meldes i Porten for manuell kontroll og opprydding.",

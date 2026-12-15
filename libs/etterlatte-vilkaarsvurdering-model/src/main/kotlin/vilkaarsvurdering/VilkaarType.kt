@@ -18,12 +18,19 @@ enum class VilkaarType(
         """.trimIndent(),
     ),
     BP_FORTSATT_MEDLEMSKAP(400, "Barnets medlemskap"),
-    BP_FORTSATT_MEDLEMSKAP_UNNTAK_FORELDRE_MINST_20_AAR_SAMLET_BOTID(401, "Ja. En av foreldrene har minst 20 års samlet botid"),
+    BP_FORTSATT_MEDLEMSKAP_UNNTAK_FORELDRE_MINST_20_AAR_SAMLET_BOTID(
+        401,
+        "Ja. En av foreldrene har minst 20 års samlet botid",
+    ),
     BP_FORTSATT_MEDLEMSKAP_UNNTAK_AVDOED_MINDRE_20_AAR_BOTID_RETT_TILLEGGSPENSJON(
         402,
         "Ja. Den avdøde har mindre enn 20 års botid, men har opptjent rett til tilleggspensjon",
     ),
-    BP_FORTSATT_MEDLEMSKAP_UNNTAK_YRKESSKADE(403, "Ja. Dødsfallet skyldes en godkjent yrkes-skade/sykdom", gjelderAvdoede = true),
+    BP_FORTSATT_MEDLEMSKAP_UNNTAK_YRKESSKADE(
+        403,
+        "Ja. Dødsfallet skyldes en godkjent yrkes-skade/sykdom",
+        gjelderAvdoede = true,
+    ),
     BP_FORTSATT_MEDLEMSKAP_UNNTAK_FORELDRELOEST_BARN_I_KULL_MEDLEM_TRYGDEN(
         404,
         "Ja. Minst ett av barna i et foreldreløst barnekull er medlem i trygden",
@@ -82,14 +89,21 @@ enum class VilkaarType(
         "Ja. Bruker er innvilget barnepensjon før 01.01.2024 med yrkesskade-fordel og skal ha til fylte 21 år",
     ),
     BP_FORTSATT_MEDLEMSKAP_2024(400, "Barnets medlemskap"),
-    BP_FORTSATT_MEDLEMSKAP_UNNTAK_FORELDRE_MINST_20_AAR_SAMLET_BOTID_2024(401, "Ja. En av foreldrene har minst 20 års samlet botid"),
+    BP_FORTSATT_MEDLEMSKAP_UNNTAK_FORELDRE_MINST_20_AAR_SAMLET_BOTID_2024(
+        401,
+        "Ja. En av foreldrene har minst 20 års samlet botid",
+    ),
     BP_FORTSATT_MEDLEMSKAP_UNNTAK_AVDOED_MINDRE_20_AAR_BOTID_TRE_POENGAAR_2024(
         402,
         """
         Ja. Den avdøde har mindre enn 20 års botid, men har minimum fem poengår. Trygdetid beregnes bare etter faktiske poengår
         """.trimIndent(),
     ),
-    BP_FORTSATT_MEDLEMSKAP_UNNTAK_YRKESSKADE_2024(403, "Ja. Dødsfallet skyldes en godkjent yrkes-skade/sykdom", gjelderAvdoede = true),
+    BP_FORTSATT_MEDLEMSKAP_UNNTAK_YRKESSKADE_2024(
+        403,
+        "Ja. Dødsfallet skyldes en godkjent yrkes-skade/sykdom",
+        gjelderAvdoede = true,
+    ),
     BP_FORTSATT_MEDLEMSKAP_UNNTAK_FORELDRELOEST_BARN_I_KULL_MEDLEM_TRYGDEN_2024(
         404,
         "Ja. Minst ett av barna i et foreldreløst barnekull er medlem i trygden",
@@ -139,12 +153,13 @@ enum class VilkaarType(
     BP_FORUTGAAENDE_MEDLEMSKAP_EOES_2024(600, "Avdødes forutgående medlemskap - EØS/avtaleland", gjelderAvdoede = true),
 
     // Omstillingsstønad
+    OMS_SAMMENHENGENDE_PERIODE(80, "Sammenhengende periode"),
     OMS_ETTERLATTE_LEVER(90, "Lever den etterlatte?"),
     OMS_DOEDSFALL(100, "Dødsfall ektefelle/partner/samboer"),
     OMS_OEVRIGE_VILKAAR(105, "Øvrige vilkår for ytelser"),
     OMS_OVERLAPPENDE_YTELSER(110, "Rett til omstillingsstønad utfra § 17-11 første ledd?"),
     OMS_SIVILSTAND(120, "Rett til omstillingsstønad igjen etter § 17-11 andre ledd?"),
-    OMS_DAGENS_SIVILSTAND(130, "Situasjonen til bruker i dag"),
+    OMS_DAGENS_SIVILSTAND(310, "Situasjonen til den gjenlevende i dag"),
     OMS_YRKESSKADE(200, "Dødsfall som skyldes yrkesskade eller yrkessykdom"),
     OMS_AVDOEDES_MEDLEMSKAP(300, "Avdødes forutgående medlemskap - Folketrygden"),
     OMS_AVDOEDES_MEDLEMSKAP_UNNTAK_UNDER_26(301, "Ja, avdøde var medlem av trygden ved dødsfallet og ikke fylt 26 år"),

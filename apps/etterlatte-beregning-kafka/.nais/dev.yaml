@@ -45,22 +45,15 @@ spec:
     - name: KAFKA_RESET_POLICY
       #sette tilbake til none senere
       value: earliest
-    - name: BEREGNING_AZURE_SCOPE
-      value: api://dev-gcp.etterlatte.etterlatte-beregning/.default
-    - name: BEREGNING_URL
-      value: http://etterlatte-beregning
     - name: BEHANDLING_AZURE_SCOPE
       value: api://dev-gcp.etterlatte.etterlatte-behandling/.default
     - name: BEHANDLING_URL
       value: http://etterlatte-behandling
-    - name: BRUK_INTERN_BEREGNING
-      value: "true"
   envFrom:
     - secret: my-application-unleash-api-token
   accessPolicy:
     outbound:
       rules:
-        - application: etterlatte-beregning
         - application: etterlatte-behandling
         - application: logging
           namespace: nais-system

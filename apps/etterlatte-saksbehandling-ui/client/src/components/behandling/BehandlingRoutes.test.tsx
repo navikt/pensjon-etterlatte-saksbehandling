@@ -87,7 +87,7 @@ describe('Revurderingsflyt', () => {
     store.dispatch(setBehandling(behandling))
   })
 
-  it('forlenget OMS har eget aktivitetssteg og tilgjengelig vilkårsvurdering før utfall er valgt', () => {
+  it('forlenget omstillingsstønad har eget aktivitetssteg og tilgjengelig vilkårsvurdering før utfall er valgt', () => {
     const html = renderStegOgUtfall()
 
     expect(html).toContain(
@@ -96,13 +96,13 @@ describe('Revurderingsflyt', () => {
     expect(html).toContain('<output>true</output>')
   })
 
-  it('forlenget OMS har tilgjengelig vilkårsvurdering uten virkningstidspunkt', () => {
+  it('forlenget omstillingsstønad har tilgjengelig vilkårsvurdering uten virkningstidspunkt', () => {
     store.dispatch(setBehandling({ ...behandling, virkningstidspunkt: null }))
 
     expect(renderStegOgUtfall()).toContain('<output>true</output>')
   })
 
-  it('oppfylte vilkår gir innvilgelse for forlenget OMS', () => {
+  it('oppfylte vilkår gir innvilgelse for forlenget omstillingsstønad', () => {
     settUtfall(VilkaarsvurderingResultat.OPPFYLT)
 
     expect(renderStegOgUtfall()).toContain('<output>innvilget</output>')
@@ -135,13 +135,13 @@ describe('Revurderingsflyt', () => {
 })
 
 describe('Brevsteg', () => {
-  it('viser vedtaksbrev ved innvilgelse av forlenget OMS', () => {
+  it('viser vedtaksbrev ved innvilgelse av forlenget omstillingsstønad', () => {
     const innvilgelse = { ...behandling, vilkaarsvurdering: vilkaarsvurdering(VilkaarsvurderingResultat.OPPFYLT) }
 
     expect(behandlingroutes.brev.element(innvilgelse).type).toBe(Vedtaksbrev)
   })
 
-  it('viser vedtaksbrev ved avslag på forlenget OMS', () => {
+  it('viser vedtaksbrev ved avslag på forlenget omstillingsstønad', () => {
     const avslag = { ...behandling, vilkaarsvurdering: vilkaarsvurdering(VilkaarsvurderingResultat.IKKE_OPPFYLT) }
 
     expect(behandlingroutes.brev.element(avslag).type).toBe(Vedtaksbrev)

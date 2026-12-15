@@ -32,10 +32,25 @@ class ForlengetOmsTest {
     }
 
     @Test
-    fun `perioden kan starte foer eller etter virkningstidspunktet`() {
+    fun `perioden maa starte paa virkningstidspunktet`() {
         listOf(fom.minusMonths(1), fom.plusMonths(1)).forEach { valgtFom ->
-            behandling(RevurderingInfo.ForlengetOms(valgtFom, tom)).validerForlengetOmsPeriode()
+            shouldThrow<UgyldigForespoerselException> {
+                behandling(RevurderingInfo.ForlengetOms(valgtFom, tom)).validerForlengetOmsPeriode()
+            }
         }
+    }
+
+    @Test
+    fun `virkningstidspunkt kan ikke settes direkte paa forlenget omstillingsstønad`() {
+        shouldThrow<UgyldigForespoerselException> {
+            behandling(null).sjekkAtVirkningstidspunktKanSettesDirekte()
+        }.code shouldBe "FORLENGET_OMS_VIRKNINGSTIDSPUNKT_FRA_AKTIVITET"
+        Revurderingaarsak.entries.filter { it != Revurderingaarsak.FORLENGET_OMS }.forEach { aarsak ->
+            revurdering(sakId = sakId1, sakType = SakType.OMSTILLINGSSTOENAD, revurderingAarsak = aarsak)
+                .sjekkAtVirkningstidspunktKanSettesDirekte()
+        }
+        foerstegangsbehandling(sakId = sakId1, sakType = SakType.OMSTILLINGSSTOENAD)
+            .sjekkAtVirkningstidspunktKanSettesDirekte()
     }
 
     @Test
@@ -111,7 +126,7 @@ class ForlengetOmsTest {
     }
 
     @Test
-    fun `forlenget oms kan ikke lagres naar toggle er av`() {
+    fun `forlenget omstillingsstønad kan ikke lagres naar toggle er av`() {
         val behandling = behandling(null, null)
         val behandlingDao = mockk<BehandlingDao>(relaxed = true)
         val revurderingDao = mockk<RevurderingDao>(relaxed = true)
@@ -138,7 +153,11 @@ class ForlengetOmsTest {
             every { behandlingDao.hentBehandling(behandling.id) } returns behandling
             val info = RevurderingInfoMedBegrunnelse(RevurderingInfo.RevurderingAarsakAnnen("Begrunnelse"), null)
 
-            service(behandlingDao, revurderingDao, forlengetOmsAktivert).lagreRevurderingInfo(behandling.id, info, "Z123456")
+            service(behandlingDao, revurderingDao, forlengetOmsAktivert).lagreRevurderingInfo(
+                behandling.id,
+                info,
+                "Z123456",
+            )
 
             verify(exactly = 0) { behandlingDao.lagreOpphoerFom(any(), any()) }
             verify(exactly = 1) { revurderingDao.lagreRevurderingInfo(behandling.id, info, any()) }
@@ -146,7 +165,7 @@ class ForlengetOmsTest {
     }
 
     @Test
-    fun `periode for forlenget oms kan ikke lagres paa en annen revurderingsaarsak`() {
+    fun `periode for forlenget omstillingsstønad kan ikke lagres paa en annen revurderingsaarsak`() {
         listOf(false, true).forEach { forlengetOmsAktivert ->
             val behandling = revurdering(sakId = sakId1, revurderingAarsak = Revurderingaarsak.ANNEN)
             val behandlingDao = mockk<BehandlingDao>(relaxed = true)
@@ -167,7 +186,7 @@ class ForlengetOmsTest {
     }
 
     @Test
-    fun `kun revurdering av omstillingsstoenad med aarsak forlenget OMS kan mangle virkningstidspunkt`() {
+    fun `kun revurdering av omstillingsstoenad med aarsak forlenget omstillingsstønad kan mangle virkningstidspunkt`() {
         val alleBehandlinger =
             SakType.entries.flatMap { sakType ->
                 val revurderinger =
@@ -182,12 +201,13 @@ class ForlengetOmsTest {
                 .filter { it.kanMangleVirkningstidspunkt() }
                 .map { Triple(it.sak.sakType, it.type, it.revurderingsaarsak()) }
 
-        val forlengetOms = Triple(SakType.OMSTILLINGSSTOENAD, BehandlingType.REVURDERING, Revurderingaarsak.FORLENGET_OMS)
+        val forlengetOms =
+            Triple(SakType.OMSTILLINGSSTOENAD, BehandlingType.REVURDERING, Revurderingaarsak.FORLENGET_OMS)
         behandlingerSomKanMangleVirkningstidspunkt shouldBe listOf(forlengetOms)
     }
 
     @Test
-    fun `forlenget OMS kan vilkaarsvurderes uten virkningstidspunkt, men vedtak krever virkningstidspunkt`() {
+    fun `forlenget omstillingsstønad kan vilkaarsvurderes uten virkningstidspunkt, men vedtak krever virkningstidspunkt`() {
         val vilkaarsvurdert =
             revurdering(
                 sakId = sakId1,
@@ -208,7 +228,11 @@ class ForlengetOmsTest {
                 .forEach { aarsak ->
                     withClue("Revurdering $sakType med årsak $aarsak") {
                         shouldThrow<TilstandException.IkkeFyltUt> {
-                            revurdering(sakId = sakId1, sakType = sakType, revurderingAarsak = aarsak).tilVilkaarsvurdert()
+                            revurdering(
+                                sakId = sakId1,
+                                sakType = sakType,
+                                revurderingAarsak = aarsak,
+                            ).tilVilkaarsvurdert()
                         }
                     }
                 }

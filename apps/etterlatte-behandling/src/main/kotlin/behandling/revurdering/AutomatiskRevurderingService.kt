@@ -2,9 +2,9 @@ package no.nav.etterlatte.behandling.revurdering
 
 import kotlinx.coroutines.runBlocking
 import no.nav.etterlatte.behandling.BehandlingService
+import no.nav.etterlatte.behandling.beregning.BeregningKlientIntern
 import no.nav.etterlatte.behandling.domain.Behandling
 import no.nav.etterlatte.behandling.domain.OpphoerFraTidligereBehandling
-import no.nav.etterlatte.behandling.klienter.BeregningKlient
 import no.nav.etterlatte.behandling.klienter.VedtakInternalService
 import no.nav.etterlatte.inTransaction
 import no.nav.etterlatte.libs.common.Vedtaksloesning
@@ -35,7 +35,7 @@ class AutomatiskRevurderingService(
     private val behandlingService: BehandlingService,
     private val grunnlagService: GrunnlagService,
     private val vedtakInternalService: VedtakInternalService,
-    private val beregningKlient: BeregningKlient,
+    private val beregningKlient: BeregningKlientIntern,
 ) {
     private val logger = LoggerFactory.getLogger(this::class.java)
 

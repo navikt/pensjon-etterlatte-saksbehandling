@@ -1,8 +1,11 @@
 package no.nav.etterlatte.behandling.forlengetoms
 
 import io.kotest.matchers.shouldBe
+import io.mockk.coEvery
+import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
+import kotlinx.coroutines.runBlocking
 import no.nav.etterlatte.DatabaseExtension
 import no.nav.etterlatte.Kontekst
 import no.nav.etterlatte.behandling.BehandlingDao
@@ -11,7 +14,6 @@ import no.nav.etterlatte.behandling.domain.Revurdering
 import no.nav.etterlatte.behandling.domain.TilstandException
 import no.nav.etterlatte.behandling.kommerbarnettilgode.KommerBarnetTilGodeDao
 import no.nav.etterlatte.behandling.revurdering.RevurderingDao
-import no.nav.etterlatte.behandling.revurdering.RevurderingInfoMedBegrunnelse
 import no.nav.etterlatte.behandling.revurdering.RevurderingService
 import no.nav.etterlatte.behandling.revurdering.RevurderingToggle
 import no.nav.etterlatte.common.ConnectionAutoclosingImpl
@@ -49,8 +51,6 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import org.junit.jupiter.api.extension.ExtendWith
-import org.junit.jupiter.params.ParameterizedTest
-import org.junit.jupiter.params.provider.ValueSource
 import java.time.LocalDateTime
 import java.time.YearMonth
 import java.util.UUID
@@ -81,15 +81,17 @@ class ForlengetOmsServiceTest(
             aktivitetspliktKopierService = mockk(),
             featureToggleService = toggles,
         )
-    private val service = ForlengetOmsService(dao, behandlingService, revurderingService, vilkaarsvurderingService, toggles)
+    private val service =
+        ForlengetOmsService(dao, behandlingService, revurderingService, vilkaarsvurderingService, toggles)
     private val periode = RevurderingInfo.ForlengetOms(YearMonth.of(2027, 1), YearMonth.of(2027, 6))
-    private val request =
-        LagreForlengetOmsVurdering(
-            ForlengetOmsAktivitet.Utdanning("Skole", "Studium", JaNei.JA),
-            "Begrunnelse",
-            ForlengetOmsUtfall.INNVILGELSE,
-            periode,
-        )
+    private val utdanning =
+        ForlengetOmsAktivitet.Utdanning("Skole", "Studium", JaNei.JA, YearMonth.of(2026, 8), YearMonth.of(2027, 6))
+    private val tiltak =
+        ForlengetOmsAktivitet.ArbeidsrettetTiltak("Tiltak", Tiltaksomfang.DELTID, JaNei.NEI, periode.fom, periode.tom)
+    private val aktivitetRequest = LagreForlengetOmsAktivitet(aktivitet = utdanning, begrunnelse = "Begrunnelse")
+    private val innvilgelse =
+        LagreForlengetOmsUtfall(ForlengetOmsUtfall.INNVILGELSE, periode.fom, periode.tom, "Vedtaksperiode")
+    private val avslag = LagreForlengetOmsUtfall(ForlengetOmsUtfall.AVSLAG, periode.fom, null, "Vedtaksperiode")
     private lateinit var behandlingId: UUID
     private lateinit var vilkaarsvurdering: Vilkaarsvurdering
 
@@ -110,12 +112,7 @@ class ForlengetOmsServiceTest(
                     BehandlingType.REVURDERING,
                     sak.id,
                     revurderingAarsak = Revurderingaarsak.FORLENGET_OMS,
-                    virkningstidspunkt =
-                        Virkningstidspunkt(
-                            periode.fom,
-                            Grunnlagsopplysning.Saksbehandler.create("Z123456"),
-                            "Forlengelse",
-                        ),
+                    virkningstidspunkt = null,
                 )
             behandlingDao.opprettBehandling(behandling)
             behandlingId = behandling.id
@@ -124,7 +121,7 @@ class ForlengetOmsServiceTest(
             Vilkaarsvurdering(
                 behandlingId = behandlingId,
                 grunnlagVersjon = 1,
-                virkningstidspunkt = periode.fom,
+                virkningstidspunkt = null,
                 vilkaar =
                     listOf(
                         Vilkaar(
@@ -139,6 +136,22 @@ class ForlengetOmsServiceTest(
                     ),
             )
         every { behandlingService.hentBehandling(behandlingId) } answers { behandlingDao.hentBehandling(behandlingId) }
+        coEvery { behandlingService.erGyldigVirkningstidspunkt(behandlingId, any(), false) } returns true
+        coEvery {
+            behandlingService.oppdaterVirkningstidspunkt(behandlingId, any(), bruker, any(), any())
+        } answers {
+            val virkningstidspunkt =
+                Virkningstidspunkt.create(
+                    secondArg(),
+                    arg(3),
+                    null,
+                    Grunnlagsopplysning.Saksbehandler.create("Z123456"),
+                )
+            val behandling = behandlingDao.hentBehandling(behandlingId)!!.oppdaterVirkningstidspunkt(virkningstidspunkt)
+            behandlingDao.lagreNyttVirkningstidspunkt(behandlingId, virkningstidspunkt)
+            behandlingDao.lagreStatus(behandling)
+            virkningstidspunkt
+        }
         every { vilkaarsvurderingService.hentVilkaarsvurdering(behandlingId) } answers { vilkaarsvurdering }
         every { vilkaarsvurderingService.oppdaterTotalVurdering(behandlingId, bruker, any()) } answers {
             vilkaarsvurdering = vilkaarsvurdering.copy(resultat = thirdArg<VilkaarsvurderingResultat>())
@@ -152,151 +165,222 @@ class ForlengetOmsServiceTest(
         Kontekst.remove()
     }
 
-    @Test
-    fun `lagrer aktivitet periode og eksplisitt utfall samlet`() {
-        val lagret = inTransaction { service.lagreVurdering(behandlingId, request, bruker) }
+    private fun lagreAktivitet(request: LagreForlengetOmsAktivitet = aktivitetRequest) =
+        inTransaction { service.lagreAktivitet(behandlingId, request, bruker) }
 
-        lagret.vurdering.aktivitet shouldBe request.aktivitet
-        lagret.vurdering.begrunnelse shouldBe request.begrunnelse
+    private fun lagreUtfall(request: LagreForlengetOmsUtfall = innvilgelse) =
+        inTransaction { runBlocking { service.lagreUtfall(behandlingId, request, bruker) } }
+
+    private fun hentRevurdering() = inTransaction { behandlingDao.hentBehandling(behandlingId) as Revurdering }
+
+    private fun aapneForRedigering() =
+        inTransaction {
+            vilkaarsvurdering = vilkaarsvurdering.copy(resultat = null)
+            behandlingDao.lagreStatus(behandlingDao.hentBehandling(behandlingId)!!.tilOpprettet())
+        }
+
+    @Test
+    fun `lagring av aktivitet lagrer aktivitetsperioden uten aa endre virkningstidspunkt eller periode`() {
+        val lagret = lagreAktivitet()
+
+        lagret.aktivitet shouldBe utdanning
+        lagret.begrunnelse shouldBe aktivitetRequest.begrunnelse
+        lagret.utfall shouldBe null
+        val behandling = hentRevurdering()
+        behandling.virkningstidspunkt shouldBe null
+        behandling.opphoerFraOgMed shouldBe null
+        behandling.revurderingInfo?.revurderingInfo shouldBe null
+        coVerify(exactly = 0) { behandlingService.oppdaterVirkningstidspunkt(any(), any(), any(), any(), any()) }
+        inTransaction { service.hentAktivitetOgUtfall(behandlingId) shouldBe lagret }
+    }
+
+    @Test
+    fun `innvilgelse lagrer vedtaksperiode, virkningstidspunkt og totalvurdering`() {
+        lagreAktivitet()
+
+        val lagret = lagreUtfall()
+
+        lagret.vurdering.utfall shouldBe ForlengetOmsUtfall.INNVILGELSE
+        lagret.vurdering.vedtaksperiodeBegrunnelse shouldBe innvilgelse.begrunnelse
+        lagret.periode shouldBe periode
+        lagret.virkningstidspunkt.dato shouldBe periode.fom
+        lagret.vilkaarsvurdering.resultat?.utfall shouldBe VilkaarsvurderingUtfall.OPPFYLT
+        lagret.vilkaarsvurdering.resultat?.kommentar shouldBe aktivitetRequest.begrunnelse
         lagret.vilkaarsvurdering.vilkaar
             .single()
             .hovedvilkaar.resultat shouldBe Utfall.IKKE_OPPFYLT
-        lagret.periode shouldBe periode
-        lagret.vilkaarsvurdering.resultat?.utfall shouldBe VilkaarsvurderingUtfall.OPPFYLT
-        inTransaction {
-            service.hentAktivitetOgUtfall(behandlingId) shouldBe lagret.vurdering
-            behandlingDao.hentBehandling(behandlingId)?.opphoerFraOgMed shouldBe periode.tom.plusMonths(1)
-            behandlingDao.hentBehandling(behandlingId)?.status shouldBe BehandlingStatus.VILKAARSVURDERT
-        }
-    }
-
-    @ParameterizedTest
-    @ValueSource(ints = [-1, 1])
-    fun `perioden kan starte foer eller etter virkningstidspunktet`(maaneder: Int) {
-        val valgtPeriode = periode.copy(fom = periode.fom.plusMonths(maaneder.toLong()))
-
-        val lagret = inTransaction { service.lagreVurdering(behandlingId, request.copy(periode = valgtPeriode), bruker) }
-
-        lagret.periode shouldBe valgtPeriode
-        inTransaction {
-            val behandling = behandlingDao.hentBehandling(behandlingId) as Revurdering
-            behandling.revurderingInfo?.revurderingInfo shouldBe valgtPeriode
-            behandling.virkningstidspunkt?.dato shouldBe periode.fom
-        }
+        val behandling = hentRevurdering()
+        behandling.virkningstidspunkt?.dato shouldBe periode.fom
+        behandling.opphoerFraOgMed shouldBe periode.tom.plusMonths(1)
+        behandling.revurderingInfo?.revurderingInfo shouldBe periode
+        behandling.status shouldBe BehandlingStatus.VILKAARSVURDERT
     }
 
     @Test
-    fun `avslag krever ingen periode og fjerner en tidligere foreslaatt forlengelse`() {
-        inTransaction {
-            revurderingService.lagreRevurderingInfo(behandlingId, RevurderingInfoMedBegrunnelse(periode, null), bruker.ident())
-        }
-        val avslag =
-            request.copy(
-                aktivitet = ForlengetOmsAktivitet.IngenAktivitet,
-                utfall = ForlengetOmsUtfall.AVSLAG,
-                periode = null,
-            )
+    fun `uendret fra og med-maaned oppdaterer ikke virkningstidspunktet paa nytt`() {
+        lagreAktivitet()
+        lagreUtfall()
+        aapneForRedigering()
+        lagreUtfall(innvilgelse.copy(begrunnelse = "Ny begrunnelse"))
 
-        val lagret = inTransaction { service.lagreVurdering(behandlingId, avslag, bruker) }
+        coVerify(exactly = 1) {
+            behandlingService.oppdaterVirkningstidspunkt(
+                behandlingId,
+                periode.fom,
+                bruker,
+                any(),
+                any(),
+            )
+        }
+
+        val nyFom = periode.fom.plusMonths(1)
+        aapneForRedigering()
+        lagreUtfall(innvilgelse.copy(fom = nyFom))
+
+        coVerify(exactly = 1) {
+            behandlingService.oppdaterVirkningstidspunkt(
+                behandlingId,
+                nyFom,
+                bruker,
+                any(),
+                any(),
+            )
+        }
+        hentRevurdering().virkningstidspunkt?.dato shouldBe nyFom
+    }
+
+    @Test
+    fun `avslag fjerner en tidligere lagret periode og setter virkningstidspunkt`() {
+        lagreAktivitet()
+        lagreUtfall()
+        aapneForRedigering()
+
+        val lagret = lagreUtfall(avslag)
 
         lagret.periode shouldBe null
         lagret.vurdering.utfall shouldBe ForlengetOmsUtfall.AVSLAG
         lagret.vilkaarsvurdering.resultat?.utfall shouldBe VilkaarsvurderingUtfall.IKKE_OPPFYLT
-        inTransaction {
-            behandlingDao.hentBehandling(behandlingId)?.opphoerFraOgMed shouldBe null
-            (behandlingDao.hentBehandling(behandlingId) as Revurdering).revurderingInfo?.revurderingInfo shouldBe null
-        }
+        val behandling = hentRevurdering()
+        behandling.opphoerFraOgMed shouldBe null
+        behandling.revurderingInfo?.revurderingInfo shouldBe null
+        behandling.virkningstidspunkt?.dato shouldBe periode.fom
     }
 
     @Test
-    fun `vilkaar uten vurdering hindrer lagring av aktivitet`() {
-        vilkaarsvurdering =
-            vilkaarsvurdering.copy(vilkaar = vilkaarsvurdering.vilkaar.map { it.copy(vurdering = null) })
-
-        assertThrows<UgyldigForlengetOmsVurdering> {
-            inTransaction { service.lagreVurdering(behandlingId, request, bruker) }
-        }
-        inTransaction { dao.hentAktivitetOgUtfall(behandlingId) shouldBe null }
-    }
-
-    @Test
-    fun `feil ved lagring av utfall ruller tilbake aktivitet og periode`() {
-        every { vilkaarsvurderingService.oppdaterTotalVurdering(behandlingId, bruker, any()) } throws
-            IllegalStateException("Feil ved lagring")
-
-        assertThrows<IllegalStateException> {
-            inTransaction { service.lagreVurdering(behandlingId, request, bruker) }
-        }
-
-        inTransaction {
-            dao.hentAktivitetOgUtfall(behandlingId) shouldBe null
-            behandlingDao.hentBehandling(behandlingId)?.opphoerFraOgMed shouldBe null
-            behandlingDao.hentBehandling(behandlingId)?.status shouldBe BehandlingStatus.OPPRETTET
-            (behandlingDao.hentBehandling(behandlingId) as Revurdering).revurderingInfo?.revurderingInfo shouldBe null
-        }
-    }
-
-    @Test
-    fun `lagret utfall og deaktivert toggle hindrer endring`() {
-        inTransaction { service.lagreVurdering(behandlingId, request, bruker) }
-        assertThrows<UgyldigForlengetOmsVurdering> {
-            inTransaction { service.lagreVurdering(behandlingId, request, bruker) }
-        }
-        every { toggles.isEnabled(RevurderingToggle.FORLENGET_OMS, false) } returns false
-        assertThrows<UgyldigForlengetOmsVurdering> {
-            inTransaction { service.lagreVurdering(behandlingId, request, bruker) }
-        }
-    }
-
-    @Test
-    fun `ufullstendige svar og ugyldig innvilgelse avvises`() {
+    fun `ugyldig vedtaksperiode avvises uten at noe lagres`() {
+        lagreAktivitet()
         val ugyldige =
             listOf(
-                request.copy(begrunnelse = " "),
-                request.copy(aktivitet = ForlengetOmsAktivitet.Utdanning(" ", "Studium", JaNei.JA)),
-                request.copy(aktivitet = ForlengetOmsAktivitet.Utdanning("Skole", " ", JaNei.JA)),
-                request.copy(aktivitet = ForlengetOmsAktivitet.Utdanning("Skole", "Studium", JaNei.NEI)),
-                request.copy(aktivitet = ForlengetOmsAktivitet.IngenAktivitet),
-                request.copy(aktivitet = ForlengetOmsAktivitet.ArbeidsrettetTiltak(" ", Tiltaksomfang.HELTID, JaNei.JA)),
-                request.copy(periode = null),
-                request.copy(periode = periode.copy(tom = periode.fom.minusMonths(1))),
+                innvilgelse.copy(begrunnelse = " "),
+                innvilgelse.copy(tom = null),
+                innvilgelse.copy(tom = periode.fom.minusMonths(1)),
+                avslag.copy(tom = periode.tom),
             )
         ugyldige.forEach {
-            assertThrows<UgyldigForlengetOmsVurdering> {
-                inTransaction { service.lagreVurdering(behandlingId, it, bruker) }
-            }
+            assertThrows<UgyldigForlengetOmsVurdering> { lagreUtfall(it) }
+        }
+        inTransaction { dao.hentAktivitetOgUtfall(behandlingId)?.utfall shouldBe null }
+        val behandling = hentRevurdering()
+        behandling.virkningstidspunkt shouldBe null
+        behandling.revurderingInfo?.revurderingInfo shouldBe null
+    }
+
+    @Test
+    fun `ugyldig virkningstidspunkt lagrer ingenting`() {
+        lagreAktivitet()
+        coEvery { behandlingService.erGyldigVirkningstidspunkt(behandlingId, any(), false) } returns false
+
+        assertThrows<UgyldigForlengetOmsVurdering> { lagreUtfall() }
+
+        inTransaction { dao.hentAktivitetOgUtfall(behandlingId)?.utfall shouldBe null }
+        val behandling = hentRevurdering()
+        behandling.virkningstidspunkt shouldBe null
+        behandling.opphoerFraOgMed shouldBe null
+        behandling.revurderingInfo?.revurderingInfo shouldBe null
+    }
+
+    @Test
+    fun `ufullstendig vurdering av aktivitet avvises`() {
+        val ugyldige =
+            listOf(
+                aktivitetRequest.copy(begrunnelse = " "),
+                aktivitetRequest.copy(aktivitet = utdanning.copy(skole = " ")),
+                aktivitetRequest.copy(aktivitet = utdanning.copy(studium = " ")),
+                aktivitetRequest.copy(aktivitet = utdanning.copy(tom = utdanning.fom.minusMonths(1))),
+                aktivitetRequest.copy(aktivitet = tiltak.copy(tiltak = " ")),
+            )
+        ugyldige.forEach {
+            assertThrows<UgyldigForlengetOmsVurdering> { lagreAktivitet(it) }
         }
         inTransaction { dao.hentAktivitetOgUtfall(behandlingId) shouldBe null }
     }
 
     @Test
-    fun `utdanning under 50 prosent krever begrunnelse for avslag`() {
-        val avslag =
-            request.copy(
-                aktivitet = ForlengetOmsAktivitet.Utdanning("Skole", "Studium", JaNei.NEI),
-                begrunnelse = "",
-                utfall = ForlengetOmsUtfall.AVSLAG,
-                periode = null,
-            )
+    fun `ingen aktivitet lagres uten periode`() {
+        lagreAktivitet(aktivitetRequest.copy(aktivitet = ForlengetOmsAktivitet.IngenAktivitet)).aktivitet shouldBe
+            ForlengetOmsAktivitet.IngenAktivitet
+    }
 
-        assertThrows<UgyldigForlengetOmsVurdering> {
-            inTransaction { service.lagreVurdering(behandlingId, avslag, bruker) }
-        }
+    @Test
+    fun `utfall krever lagret aktivitet`() {
+        assertThrows<UgyldigForlengetOmsVurdering> { lagreUtfall(avslag) }
+        hentRevurdering().virkningstidspunkt shouldBe null
+    }
 
-        val lagret = inTransaction { service.lagreVurdering(behandlingId, avslag.copy(begrunnelse = "Begrunnelse"), bruker) }
+    @Test
+    fun `innvilgelse avvises uten aktivitet eller ved utdanning under 50 prosent`() {
+        lagreAktivitet(aktivitetRequest.copy(aktivitet = ForlengetOmsAktivitet.IngenAktivitet))
+        assertThrows<UgyldigForlengetOmsVurdering> { lagreUtfall() }
 
-        lagret.vurdering.begrunnelse shouldBe "Begrunnelse"
-        lagret.vurdering.utfall shouldBe ForlengetOmsUtfall.AVSLAG
+        lagreAktivitet(aktivitetRequest.copy(aktivitet = utdanning.copy(studererMinst50Prosent = JaNei.NEI)))
+        assertThrows<UgyldigForlengetOmsVurdering> { lagreUtfall() }
+
+        lagreUtfall(avslag).vurdering.utfall shouldBe ForlengetOmsUtfall.AVSLAG
     }
 
     @Test
     fun `deltid og manglende aktivitetsplan hindrer ikke innvilgelse`() {
-        val tiltak =
-            request.copy(
-                aktivitet = ForlengetOmsAktivitet.ArbeidsrettetTiltak("Tiltak", Tiltaksomfang.DELTID, JaNei.NEI),
-            )
+        lagreAktivitet(aktivitetRequest.copy(aktivitet = tiltak))
 
-        inTransaction { service.lagreVurdering(behandlingId, tiltak, bruker) }.vurdering.aktivitet shouldBe tiltak.aktivitet
+        lagreUtfall().vurdering.aktivitet shouldBe tiltak
+    }
+
+    @Test
+    fun `vilkaar uten vurdering hindrer lagring av utfall`() {
+        lagreAktivitet()
+        vilkaarsvurdering =
+            vilkaarsvurdering.copy(vilkaar = vilkaarsvurdering.vilkaar.map { it.copy(vurdering = null) })
+
+        assertThrows<UgyldigForlengetOmsVurdering> { lagreUtfall() }
+        inTransaction { dao.hentAktivitetOgUtfall(behandlingId)?.utfall shouldBe null }
+    }
+
+    @Test
+    fun `feil ved lagring av totalvurdering ruller tilbake utfall og vedtaksperiode`() {
+        lagreAktivitet()
+        every { vilkaarsvurderingService.oppdaterTotalVurdering(behandlingId, bruker, any()) } throws
+            IllegalStateException("Feil ved lagring")
+
+        assertThrows<IllegalStateException> { lagreUtfall() }
+
+        inTransaction { dao.hentAktivitetOgUtfall(behandlingId)?.utfall shouldBe null }
+        val behandling = hentRevurdering()
+        behandling.revurderingInfo?.revurderingInfo shouldBe null
+        behandling.opphoerFraOgMed shouldBe null
+        behandling.virkningstidspunkt shouldBe null
+        behandling.status shouldBe BehandlingStatus.OPPRETTET
+    }
+
+    @Test
+    fun `lagret utfall og deaktivert toggle hindrer endring`() {
+        lagreAktivitet()
+        lagreUtfall()
+        assertThrows<UgyldigForlengetOmsVurdering> { lagreAktivitet() }
+        assertThrows<UgyldigForlengetOmsVurdering> { lagreUtfall() }
+
+        every { toggles.isEnabled(RevurderingToggle.FORLENGET_OMS, false) } returns false
+        assertThrows<UgyldigForlengetOmsVurdering> { lagreAktivitet() }
+        assertThrows<UgyldigForlengetOmsVurdering> { lagreUtfall() }
     }
 
     @Test
@@ -311,15 +395,14 @@ class ForlengetOmsServiceTest(
                     status = status,
                     revurderingAarsak = Revurderingaarsak.FORLENGET_OMS,
                 )
-            assertThrows<TilstandException.KanIkkeRedigere> {
-                inTransaction { service.lagreVurdering(behandlingId, request, bruker) }
-            }
+            assertThrows<TilstandException.KanIkkeRedigere> { lagreAktivitet() }
+            assertThrows<TilstandException.KanIkkeRedigere> { lagreUtfall() }
         }
         inTransaction { dao.hentAktivitetOgUtfall(behandlingId) shouldBe null }
     }
 
     @Test
-    fun `vanlig revurdering kan ikke lagre vurdering for forlenget OMS`() {
+    fun `vanlig revurdering kan ikke lagre vurdering for forlenget omstillingsstønad`() {
         val sakId = inTransaction { behandlingDao.hentBehandling(behandlingId)!!.sak.id }
         every { behandlingService.hentBehandling(behandlingId) } returns
             revurdering(
@@ -328,9 +411,8 @@ class ForlengetOmsServiceTest(
                 sakType = SakType.OMSTILLINGSSTOENAD,
                 revurderingAarsak = Revurderingaarsak.ANNEN,
             )
-        assertThrows<UgyldigForlengetOmsVurdering> {
-            inTransaction { service.lagreVurdering(behandlingId, request, bruker) }
-        }
+        assertThrows<UgyldigForlengetOmsVurdering> { lagreAktivitet() }
+        assertThrows<UgyldigForlengetOmsVurdering> { lagreUtfall() }
         inTransaction { dao.hentAktivitetOgUtfall(behandlingId) shouldBe null }
     }
 }

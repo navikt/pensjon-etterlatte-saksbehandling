@@ -43,10 +43,6 @@ const LOKAL_API_CONFIG = () => {
       url: process.env.BREV_API_URL || 'https://etterlatte-brev-api.intern.dev.nav.no',
       scope: process.env.BREV_API_SCOPE || 'api://dev-gcp.etterlatte.etterlatte-brev-api/.default',
     },
-    beregning: {
-      url: process.env.BEREGNING_API_URL || 'https://etterlatte-beregning.intern.dev.nav.no',
-      scope: process.env.BEREGNING_API_SCOPE || 'api://dev-gcp.etterlatte.etterlatte-beregning/.default',
-    },
     utbetaling: {
       url: process.env.UTBETALING_API_URL || 'https://etterlatte-utbetaling.intern.dev.nav.no',
       scope: process.env.UTBETALING_API_SCOPE || 'api://dev-gcp.etterlatte.etterlatte-utbetaling/.default',
@@ -84,10 +80,6 @@ const API_CONFIG_FROM_ENV = (): ApiConfig => {
     brev: {
       url: requireEnvValue('BREV_API_URL'),
       scope: requireEnvValue('BREV_API_SCOPE'),
-    },
-    beregning: {
-      url: requireEnvValue('BEREGNING_API_URL'),
-      scope: requireEnvValue('BEREGNING_API_SCOPE'),
     },
     utbetaling: {
       url: requireEnvValue('UTBETALING_API_URL'),

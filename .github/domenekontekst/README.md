@@ -13,8 +13,8 @@ Les bare dokumentene som gjelder oppgaven. Dokumentasjonen viser begreper, regle
 | [Utbetaling](utbetaling.md)                   | Oppdrag, MQ, simulering, kvitteringer og avstemming                               |
 | [Eksterne repoer](eksterne-repos.md)          | Søknad, selvbetjening, felles modeller, PDF og proxy                              |
 | [Arkitektur og utvikling](arkitektur.md)      | Appansvar, kommunikasjon, kodekonvensjoner og kommandoer                          |
-| [Beregning-migrering](beregning-migrering.md) | Datert status, obligatorisk avstemming, risiko og gjenstående steg                |
-| [Forlenget OMS](../forlenget-oms/README.md)       | Agent, planer og dokumentasjon i søknadsrepoet                                    |
+| [Beregning-migrering](beregning-migrering.md) | Status og driftssteg for avvikling                                                |
+| [Forlenget OMS](../forlenget-oms/README.md)   | Agent, planer og dokumentasjon i søknadsrepoet                                    |
 
 ## Hold dokumentasjonen slank
 

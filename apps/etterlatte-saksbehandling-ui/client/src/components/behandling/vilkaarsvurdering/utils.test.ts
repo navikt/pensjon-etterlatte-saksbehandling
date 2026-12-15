@@ -121,11 +121,14 @@ describe('Påkrevd virkningstidspunkt i vilkårsvurderingen', () => {
     { virkningstidspunkt: null, utfall: VilkaarsvurderingResultat.OPPFYLT, mangler: true },
     { virkningstidspunkt: '2027-01-01', utfall: VilkaarsvurderingResultat.IKKE_OPPFYLT, mangler: false },
     { virkningstidspunkt: '2027-01-01', utfall: VilkaarsvurderingResultat.OPPFYLT, mangler: false },
-  ])('forlenget OMS krever virkningstidspunkt når utfall er satt: %j', ({ virkningstidspunkt, utfall, mangler }) => {
-    const vilkaarsvurdering = vilkaarsvurderingMed(virkningstidspunkt, utfall)
+  ])(
+    'forlenget omstillingsstønad krever virkningstidspunkt når utfall er satt: %j',
+    ({ virkningstidspunkt, utfall, mangler }) => {
+      const vilkaarsvurdering = vilkaarsvurderingMed(virkningstidspunkt, utfall)
 
-    expect(manglerPaakrevdVirkningstidspunkt(forlengetOms, vilkaarsvurdering)).toBe(mangler)
-  })
+      expect(manglerPaakrevdVirkningstidspunkt(forlengetOms, vilkaarsvurdering)).toBe(mangler)
+    }
+  )
 
   it.each([
     behandlingsart(SakType.BARNEPENSJON, null),

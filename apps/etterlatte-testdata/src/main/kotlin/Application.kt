@@ -54,6 +54,7 @@ import no.nav.etterlatte.libs.ktor.token.firstValidTokenClaims
 import no.nav.etterlatte.testdata.dolly.DollyClientImpl
 import no.nav.etterlatte.testdata.dolly.DollyMock
 import no.nav.etterlatte.testdata.dolly.DollyService
+import no.nav.etterlatte.testdata.dolly.DollyTilgang
 import no.nav.etterlatte.testdata.dolly.TestnavClient
 import no.nav.etterlatte.testdata.features.OpprettOgBehandle
 import no.nav.etterlatte.testdata.features.automatisk.Familieoppretter
@@ -195,6 +196,8 @@ private fun Route.api() {
 }
 
 fun RoutingContext.brukerIdFraToken() = call.firstValidTokenClaims()?.get("oid")?.toString()
+
+fun RoutingContext.dollyTilgang() = DollyTilgang(getDollyAccessToken(), brukerTokenInfo.ident())
 
 fun getDollyAccessToken(): String =
     runBlocking {

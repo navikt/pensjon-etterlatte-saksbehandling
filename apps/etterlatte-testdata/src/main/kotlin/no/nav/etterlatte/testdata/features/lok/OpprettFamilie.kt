@@ -9,13 +9,14 @@ import io.ktor.server.routing.get
 import io.ktor.server.routing.post
 import no.nav.etterlatte.TestDataFeature
 import no.nav.etterlatte.brukerIdFraToken
-import no.nav.etterlatte.getDollyAccessToken
+import no.nav.etterlatte.dollyTilgang
 import no.nav.etterlatte.libs.common.feilhaandtering.sjekk
 import no.nav.etterlatte.libs.common.innsendtsoeknad.common.SoeknadType
 import no.nav.etterlatte.libs.ktor.token.brukerTokenInfo
 import no.nav.etterlatte.rapidsandrivers.Behandlingssteg
 import no.nav.etterlatte.testdata.dolly.BestillingRequest
 import no.nav.etterlatte.testdata.dolly.DollyInterface
+import no.nav.etterlatte.testdata.dolly.DollyTilgang
 import no.nav.etterlatte.testdata.dolly.ForenkletFamilieModell
 import no.nav.etterlatte.testdata.features.dolly.NySoeknadRequest
 import no.nav.etterlatte.testdata.features.dolly.alderVoksenRandom
@@ -49,15 +50,15 @@ class OpprettFamilie(
 
             get("hent-familier") {
                 try {
-                    val (brukerId, accessToken) =
+                    val (brukerId, tilgang) =
                         when (dev) {
-                            true -> Pair("", "")
-                            false -> Pair(brukerIdFraToken()!!, getDollyAccessToken())
+                            true -> Pair("", DollyTilgang("", ""))
+                            false -> Pair(brukerIdFraToken()!!, dollyTilgang())
                         }
                     val gruppeId =
-                        dollyService.hentTestGruppeId(brukerId, accessToken) ?: throw Exception("Mangler grupperId")
+                        dollyService.hentTestGruppeId(brukerId, tilgang) ?: throw Exception("Mangler grupperId")
 
-                    val familier = dollyService.hentFamilier(gruppeId, accessToken)
+                    val familier = dollyService.hentFamilier(gruppeId, tilgang)
 
                     if (familier.isEmpty()) {
                         call.respond("<div>Du har ingen familier, vennligst opprett en nedenfor<div>")
@@ -89,13 +90,13 @@ class OpprettFamilie(
                     val helSoesken = params["helsoesken"]?.toInt() ?: throw Exception("Må ha helsoesken")
                     sjekk(gjenlevendeAlder >= 0) { "GjenlevendeAlder kan ikke være negativ" }
 
-                    val (brukerId, accessToken) =
+                    val (brukerId, tilgang) =
                         when (dev) {
-                            true -> Pair("", "")
-                            false -> Pair(brukerIdFraToken()!!, getDollyAccessToken())
+                            true -> Pair("", DollyTilgang("", ""))
+                            false -> Pair(brukerIdFraToken()!!, dollyTilgang())
                         }
                     val gruppeId =
-                        dollyService.hentTestGruppeId(brukerId, accessToken) ?: throw Exception("Mangler grupperId")
+                        dollyService.hentTestGruppeId(brukerId, tilgang) ?: throw Exception("Mangler grupperId")
 
                     val dollyReq =
                         BestillingRequest(
@@ -113,7 +114,7 @@ class OpprettFamilie(
                         )
 
                     val bestilling =
-                        dollyService.opprettBestilling(generererBestilling(dollyReq), gruppeId, accessToken)
+                        dollyService.opprettBestilling(generererBestilling(dollyReq), gruppeId, tilgang)
 
                     if (bestilling.ferdig) {
                         call.respond("Bestilling er fullført. Refresh side.")

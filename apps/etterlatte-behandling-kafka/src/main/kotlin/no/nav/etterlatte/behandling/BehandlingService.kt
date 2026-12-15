@@ -2,6 +2,7 @@ package no.nav.etterlatte.behandling
 
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
+import io.ktor.client.plugins.expectSuccess
 import io.ktor.client.plugins.timeout
 import io.ktor.client.request.get
 import io.ktor.client.request.post
@@ -18,6 +19,7 @@ import no.nav.etterlatte.libs.common.behandling.OpprettOppgaveForAktivitetsplikt
 import no.nav.etterlatte.libs.common.behandling.OpprettOppgaveForAktivitetspliktResponse
 import no.nav.etterlatte.libs.common.behandling.OpprettRevurderingForAktivitetspliktDto
 import no.nav.etterlatte.libs.common.behandling.OpprettRevurderingForAktivitetspliktResponse
+import no.nav.etterlatte.libs.common.behandling.Revurderingaarsak
 import no.nav.etterlatte.libs.common.behandling.SakMedBehandlinger
 import no.nav.etterlatte.libs.common.behandling.SakType
 import no.nav.etterlatte.libs.common.oppgave.NyOppgaveDto
@@ -207,6 +209,9 @@ class BehandlingServiceImpl(
         runBlocking {
             behandlingKlient
                 .post("$url/automatisk-revurdering") {
+                    if (request.revurderingAarsak == Revurderingaarsak.OPPHOER_3_AAR_ETTER_DOEDSFALL) {
+                        expectSuccess = true
+                    }
                     contentType(ContentType.Application.Json)
                     setBody(request)
                 }.body()

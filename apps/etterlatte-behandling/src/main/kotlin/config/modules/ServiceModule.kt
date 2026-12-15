@@ -328,7 +328,8 @@ class ServiceModule(
             revurderingService = revurderingService,
             behandlingService = behandlingService,
             grunnlagService = grunnlagService,
-            vedtakInternalService = vedtakInternalService,
+            vedtaksvurderingService = vedtaksvurderingService,
+            vilkaarsvurderingService = vilkaarsvurderingService,
             beregningKlient = klientModule.beregningKlient,
         )
     }

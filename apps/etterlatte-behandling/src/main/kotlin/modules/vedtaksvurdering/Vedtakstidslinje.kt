@@ -1,6 +1,11 @@
 package no.nav.etterlatte.modules.vedtaksvurdering
 
+import no.nav.etterlatte.libs.common.behandling.RevurderingInfo
+import no.nav.etterlatte.libs.common.behandling.Revurderingaarsak
+import no.nav.etterlatte.libs.common.feilhaandtering.InternfeilException
 import no.nav.etterlatte.libs.common.feilhaandtering.UgyldigForespoerselException
+import no.nav.etterlatte.libs.common.objectMapper
+import no.nav.etterlatte.libs.common.revurdering.TreAarsOpphoerKonflikt
 import no.nav.etterlatte.libs.common.vedtak.InnvilgetPeriodeDto
 import no.nav.etterlatte.libs.common.vedtak.Periode
 import no.nav.etterlatte.libs.common.vedtak.Utbetalingsperiode
@@ -23,23 +28,86 @@ class Vedtakstidslinje(
         attesterteBehandlingVedtak
             .filter { it.status == VedtakStatus.IVERKSATT }
 
-    fun harLoependeVedtakPaaEllerEtter(dato: LocalDate): LoependeYtelse {
+    fun finnTreAarsOpphoerKonflikt(opphoersmaaned: YearMonth): TreAarsOpphoerKonflikt? {
+        val forlengelser =
+            iverksatteBehandlingVedtak
+                .filter { it.type == VedtakType.INNVILGELSE }
+                .mapNotNull { vedtak ->
+                    val innhold = vedtak.innhold as VedtakInnhold.Behandling
+                    if (innhold.revurderingAarsak != Revurderingaarsak.FORLENGET_OMS) return@mapNotNull null
+
+                    vedtak.id to forlengelsesperiode(vedtak, innhold)
+                }.toMap()
+        if (forlengelser.isEmpty()) return null
+
+        val vedtakSomPaavirkerRetten =
+            iverksatteBehandlingVedtak
+                .filter { it.type in setOf(VedtakType.INNVILGELSE, VedtakType.ENDRING, VedtakType.OPPHOER) }
+                .sortedByDescending { it.attestasjon!!.tidspunkt }
+
+        fun harGjeldendeForlengelse(maaned: YearMonth): Boolean {
+            val gjeldende = vedtakSomPaavirkerRetten.firstOrNull { it.virkningstidspunkt <= maaned } ?: return false
+            if (gjeldende.type == VedtakType.OPPHOER || gjeldende.opphoerFraOgMed?.let { it <= maaned } == true) return false
+
+            val rett =
+                vedtakSomPaavirkerRetten.firstOrNull {
+                    it.virkningstidspunkt <= maaned && it.type != VedtakType.ENDRING
+                }
+            val periode = forlengelser[rett?.id] ?: return false
+            return maaned in periode.fom..periode.tom
+        }
+
+        if (harGjeldendeForlengelse(opphoersmaaned)) return TreAarsOpphoerKonflikt.FORLENGET_OMS_DEKKER_OPPHOERSMAANED
+
+        val senereStartmaaneder = forlengelser.values.map { it.fom } + vedtakSomPaavirkerRetten.map { it.virkningstidspunkt }
+        return if (senereStartmaaneder.any { it > opphoersmaaned && harGjeldendeForlengelse(it) }) {
+            TreAarsOpphoerKonflikt.FORLENGET_OMS_STARTER_ETTER_OPPHOERSMAANED
+        } else {
+            null
+        }
+    }
+
+    private fun forlengelsesperiode(
+        vedtak: Vedtak,
+        innhold: VedtakInnhold.Behandling,
+    ): RevurderingInfo.ForlengetOms =
+        objectMapper.treeToValue(innhold.revurderingInfo, RevurderingInfo::class.java) as? RevurderingInfo.ForlengetOms
+            ?: throw InternfeilException("Mangler periode for innvilget forlenget OMS [vedtakId=${vedtak.id}]")
+
+    fun harLoependeVedtakForTreAarsOpphoer(dato: LocalDate): LoependeYtelse =
+        harLoependeVedtakPaaEllerEtter(
+            dato,
+            attesterteBehandlingVedtak.filterNot { vedtak ->
+                val aarsak = (vedtak.innhold as VedtakInnhold.Behandling).revurderingAarsak
+                aarsak == Revurderingaarsak.FORLENGET_OMS &&
+                    (vedtak.status != VedtakStatus.IVERKSATT || vedtak.type == VedtakType.AVSLAG)
+            },
+        )
+
+    fun harLoependeVedtakPaaEllerEtter(dato: LocalDate): LoependeYtelse = harLoependeVedtakPaaEllerEtter(dato, attesterteBehandlingVedtak)
+
+    private fun harLoependeVedtakPaaEllerEtter(
+        dato: LocalDate,
+        attesterteVedtakForOppslag: List<Vedtak>,
+    ): LoependeYtelse {
         val erUnderSamordning =
-            attesterteBehandlingVedtak.any { listOf(VedtakStatus.TIL_SAMORDNING, VedtakStatus.SAMORDNET).contains(it.status) }
+            attesterteVedtakForOppslag.any { listOf(VedtakStatus.TIL_SAMORDNING, VedtakStatus.SAMORDNET).contains(it.status) }
 
-        if (iverksatteBehandlingVedtak.isEmpty()) return LoependeYtelse(false, erUnderSamordning, dato, sakType)
+        val iverksatteVedtakForOppslag = attesterteVedtakForOppslag.filter { it.status == VedtakStatus.IVERKSATT }
+        if (iverksatteVedtakForOppslag.isEmpty()) return LoependeYtelse(false, erUnderSamordning, dato, sakType)
 
-        val senesteVedtakPaaDato = hentSenesteVedtakSomKanLoepePaaDato(dato)
+        val foersteMuligeVedtaksdag = maxOf(dato, iverksatteVedtakForOppslag.minOf { it.virkningstidspunkt }.atDay(1))
+        val senesteVedtakPaaDato = hentSenesteVedtakSomKanLoepePaaDato(dato, foersteMuligeVedtaksdag, iverksatteVedtakForOppslag)
         val erLoepende = senesteVedtakPaaDato?.type in listOf(VedtakType.INNVILGELSE, VedtakType.ENDRING)
         return LoependeYtelse(
             erLoepende = erLoepende,
             underSamordning = erUnderSamordning,
-            dato = if (erLoepende) foersteMuligeVedtaksdag(dato) else dato,
+            dato = if (erLoepende) foersteMuligeVedtaksdag else dato,
             sakType = sakType,
             behandlingId = if (erLoepende) senesteVedtakPaaDato!!.behandlingId else null,
             sisteLoependeBehandlingId =
                 if (erLoepende) {
-                    sammenstill(YearMonth.from(dato))
+                    sammenstill(YearMonth.from(dato), attesterteVedtakForOppslag)
                         .filter { it.type != VedtakType.OPPHOER }
                         .maxByOrNull { it.attestasjon?.tidspunkt!! }
                         ?.behandlingId
@@ -53,11 +121,16 @@ class Vedtakstidslinje(
      * Oppretter en kontinuerlig, "gjeldende" tidslinje med vedtak og underliggende perioder.
      * Returnerer en liste av de vedtakene som er gjeldenede på eller etter fomDato.
      */
-    fun sammenstill(fomDato: YearMonth): List<Vedtak> {
+    fun sammenstill(fomDato: YearMonth): List<Vedtak> = sammenstill(fomDato, attesterteBehandlingVedtak)
+
+    private fun sammenstill(
+        fomDato: YearMonth,
+        attesterteVedtak: List<Vedtak>,
+    ): List<Vedtak> {
         val vedtakByVirkningsdato = mutableMapOf<Periode, Vedtak>()
         var currentVirkningstidspunkt: YearMonth? = null
 
-        for (currentVedtak in attesterteBehandlingVedtak
+        for (currentVedtak in attesterteVedtak
             .filter { it.attestasjon != null }
             .sortedByDescending { it.attestasjon!!.tidspunkt }) {
             with(currentVedtak) {
@@ -161,23 +234,15 @@ class Vedtakstidslinje(
         return innvilgedePerioder
     }
 
-    private fun foersteMuligeVedtaksdag(fraDato: LocalDate): LocalDate {
-        val foersteVirkningsdato =
-            (iverksatteBehandlingVedtak.minBy { it.virkningstidspunkt }.innhold as VedtakInnhold.Behandling)
-                .virkningstidspunkt
-                .atDay(1)
-        return maxOf(foersteVirkningsdato, fraDato)
-    }
-
-    private fun hentSenesteVedtakSomKanLoepePaaDato(dato: LocalDate): Vedtak? =
-        iverksatteBehandlingVedtak
+    private fun hentSenesteVedtakSomKanLoepePaaDato(
+        dato: LocalDate,
+        foersteMuligeVedtaksdag: LocalDate,
+        iverksatteVedtak: List<Vedtak>,
+    ): Vedtak? =
+        iverksatteVedtak
             .filter { it.type.vanligBehandling }
-            .filter {
-                it.virkningstidspunkt
-                    .atDay(1)
-                    .isAfter(foersteMuligeVedtaksdag(dato))
-                    .not()
-            }.maxByOrNull { it.attestasjon?.tidspunkt!! }
+            .filter { it.virkningstidspunkt.atDay(1) <= foersteMuligeVedtaksdag }
+            .maxByOrNull { it.attestasjon?.tidspunkt!! }
             ?.let { senesteVedtak ->
                 return if (senesteVedtak.opphoerFraOgMed == null || senesteVedtak.opphoerFraOgMed!!.atDay(1) > dato) {
                     senesteVedtak

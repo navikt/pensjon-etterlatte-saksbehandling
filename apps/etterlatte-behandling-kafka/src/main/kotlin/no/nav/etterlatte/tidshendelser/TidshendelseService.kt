@@ -1,7 +1,14 @@
 package no.nav.etterlatte.tidshendelser
 
+import io.ktor.client.call.NoTransformationFoundException
+import io.ktor.client.call.body
+import io.ktor.client.plugins.ClientRequestException
+import io.ktor.http.HttpStatusCode
+import io.ktor.serialization.ContentConvertException
+import kotlinx.coroutines.runBlocking
 import no.nav.etterlatte.behandling.BehandlingService
 import no.nav.etterlatte.libs.common.behandling.Revurderingaarsak
+import no.nav.etterlatte.libs.common.feilhaandtering.ExceptionResponse
 import no.nav.etterlatte.libs.common.feilhaandtering.InternfeilException
 import no.nav.etterlatte.libs.common.oppgave.OppgaveType
 import no.nav.etterlatte.libs.common.oppgave.OppgaveType.AKTIVITETSPLIKT
@@ -10,6 +17,7 @@ import no.nav.etterlatte.libs.common.oppgave.OppgaveType.AKTIVITETSPLIKT_INFORMA
 import no.nav.etterlatte.libs.common.oppgave.OppgaveType.AKTIVITETSPLIKT_REVURDERING
 import no.nav.etterlatte.libs.common.oppgave.OppgaveType.REVURDERING
 import no.nav.etterlatte.libs.common.revurdering.AutomatiskRevurderingRequest
+import no.nav.etterlatte.libs.common.revurdering.TreAarsOpphoerKonflikt
 import no.nav.etterlatte.libs.common.tidspunkt.Tidspunkt
 import no.nav.etterlatte.libs.tidshendelser.JobbType
 import org.slf4j.LoggerFactory
@@ -26,7 +34,7 @@ class TidshendelseService(
             return TidshendelseResult.Skipped
         }
         logger.info(
-            """Løpende ytelse: behandler tidshendelse for sak ${hendelse.sakId} 
+            """Løpende ytelse: behandler tidshendelse for sak ${hendelse.sakId}
                     behandlingsmåned=${hendelse.behandlingsmaaned}""",
         )
 
@@ -78,6 +86,24 @@ class TidshendelseService(
         }
     }
 
+    private fun haandterTreAarsOpphoerKonflikt(
+        hendelse: TidshendelsePacket,
+        konflikt: TreAarsOpphoerKonflikt,
+    ): TidshendelseResult =
+        when (konflikt) {
+            TreAarsOpphoerKonflikt.FORLENGET_OMS_STARTER_ETTER_OPPHOERSMAANED -> {
+                opprettOppgaveOpphoerYtelse(hendelse, konflikt.merknad)
+            }
+
+            TreAarsOpphoerKonflikt.FORLENGET_OMS_DEKKER_OPPHOERSMAANED,
+            TreAarsOpphoerKonflikt.INGEN_LOEPENDE_YTELSE,
+            TreAarsOpphoerKonflikt.RETT_UTEN_TIDSBEGRENSNING,
+            -> {
+                logger.info("Hopper over treårsopphør [sak={}, årsak={}]", hendelse.sakId, konflikt)
+                TidshendelseResult.Skipped
+            }
+        }
+
     private fun opprettAutomatiskRevurdering(
         hendelse: TidshendelsePacket,
         aarsak: Revurderingaarsak,
@@ -93,11 +119,27 @@ class TidshendelseService(
                     )
                 }
         } catch (e: Exception) {
-            logger.error("Kunne ikke opprette omregning [sak=${hendelse.sakId}]", e)
-            return opprettOppgaveOpphoerYtelse(hendelse)
-                .let { oppgaveId -> TidshendelseResult.OpprettetOppgave(oppgaveId) }
+            if (hendelse.jobbtype == JobbType.OMS_DOED_3AAR && e is ClientRequestException &&
+                e.response.status == HttpStatusCode.Conflict
+            ) {
+                lesTreAarsOpphoerKonflikt(e)?.let { return haandterTreAarsOpphoerKonflikt(hendelse, it) }
+                logger.warn("Ukjent eller uleselig konflikt ved treårsopphør [sak={}]. Oppretter ordinær oppgave.", hendelse.sakId)
+            } else {
+                logger.error("Kunne ikke opprette omregning [sak=${hendelse.sakId}]", e)
+            }
+            return opprettOppgaveOpphoerYtelse(hendelse, hendelse.jobbtype.beskrivelse)
         }
     }
+
+    private fun lesTreAarsOpphoerKonflikt(feil: ClientRequestException): TreAarsOpphoerKonflikt? =
+        try {
+            val kode = runBlocking { feil.response.body<ExceptionResponse>().code }
+            TreAarsOpphoerKonflikt.entries.firstOrNull { it.name == kode }
+        } catch (_: ContentConvertException) {
+            null
+        } catch (_: NoTransformationFoundException) {
+            null
+        }
 
     private fun oppdaterSkjerming(hendelse: TidshendelsePacket): TidshendelseResult {
         logger.info("Oppdaterer skjerming (hvis endringer) for sak=${hendelse.sakId}")
@@ -128,6 +170,16 @@ class TidshendelseService(
             return true
         }
         if (!hendelse.harLoependeYtelse) {
+            if (hendelse.jobbtype == JobbType.OMS_DOED_3AAR) {
+                if (hendelse.dryrun) {
+                    logger.info(
+                        "Dry run: skipper treårsopphør for sak {} behandlingsmåned={}",
+                        hendelse.sakId,
+                        hendelse.behandlingsmaaned,
+                    )
+                }
+                return hendelse.dryrun
+            }
             logger.info("Ingen løpende ytelse funnet for sak ${hendelse.sakId}")
             return true
         }
@@ -144,17 +196,20 @@ class TidshendelseService(
         oppgavefrist = hendelse.behandlingsmaaned.atEndOfMonth(),
     )
 
-    private fun opprettOppgaveOpphoerYtelse(hendelse: TidshendelsePacket): UUID {
+    private fun opprettOppgaveOpphoerYtelse(
+        hendelse: TidshendelsePacket,
+        merknad: String,
+    ): TidshendelseResult.OpprettetOppgave {
         val oppgaveId =
             behandlingService.opprettOppgave(
                 hendelse.sakId,
                 oppgaveTypeFor(hendelse.jobbtype),
-                referanse = null, // Settes til null da opprettelse av behandling feilet. Har da ingen gyldig referanse.
-                merknad = hendelse.jobbtype.beskrivelse,
+                referanse = null,
+                merknad = merknad,
                 frist = Tidspunkt.ofNorskTidssone(hendelse.behandlingsmaaned.atEndOfMonth(), LocalTime.NOON),
             )
         logger.info("Opprettet oppgave $oppgaveId [sak=${hendelse.sakId}]")
-        return oppgaveId
+        return TidshendelseResult.OpprettetOppgave(oppgaveId)
     }
 
     private fun opprettAktivitetspliktOppgave(hendelse: TidshendelsePacket): TidshendelseResult {

@@ -103,7 +103,7 @@ class ManuellRevurderingService(
                 } else {
                     BehandlingOpprinnelse.SAKSBEHANDLER
                 },
-            opphoerFraTidligereBehandling = opphoerFraTidligereBehandling,
+            opphoerFraTidligereBehandling = opphoerFraTidligereBehandling.takeUnless { aarsak == Revurderingaarsak.FORLENGET_OMS },
         )
     }
 

@@ -240,6 +240,7 @@ class HighLevelServiceModule(
             service = vedtakBehandlingService,
             oppgaveService = serviceModule.oppgaveService,
             vedtaksvurderingService = serviceModule.vedtaksvurderingService,
+            behandlingService = serviceModule.behandlingService,
         )
     }
 }

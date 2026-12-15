@@ -118,6 +118,33 @@ internal class BehandlingServiceImplTest {
         clearAllMocks()
     }
 
+    @ParameterizedTest
+    @EnumSource(BehandlingStatus::class, names = ["AVSLAG", "ATTESTERT", "TIL_SAMORDNING", "SAMORDNET"])
+    fun `oppslag for treårsopphør ser bort fra forlengelser som ikke er iverksatt`(status: BehandlingStatus) {
+        nyKontekstMedBruker(mockSaksbehandler())
+        val sistEndret = LocalDateTime.of(2027, 1, 1, 12, 0)
+        val innvilgelse =
+            foerstegangsbehandling(
+                sakId = sakId1,
+                sakType = SakType.OMSTILLINGSSTOENAD,
+                sistEndret = sistEndret,
+                status = BehandlingStatus.IVERKSATT,
+                opphoerFraOgMed = YearMonth.of(2027, 6),
+            )
+        val forlengelse =
+            revurdering(
+                sakId = sakId1,
+                sakType = SakType.OMSTILLINGSSTOENAD,
+                sistEndret = sistEndret.plusDays(1),
+                status = status,
+                revurderingAarsak = Revurderingaarsak.FORLENGET_OMS,
+            )
+        every { behandlingDaoMock.hentBehandlingerForSak(sakId1) } returns listOf(innvilgelse, forlengelse)
+
+        assertEquals(innvilgelse, behandlingService.hentSisteIverksatteBehandling(sakId1, krevIverksattForlengetOms = true))
+        assertEquals(forlengelse, behandlingService.hentSisteIverksatteBehandling(sakId1))
+    }
+
     @Test
     fun `Kan hente egne ansatte behandlínger som egen ansatt saksbehandler`() {
         nyKontekstMedBruker(mockSaksbehandler(harRolleEgenAnsatt = true))

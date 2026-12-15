@@ -3,11 +3,23 @@ package no.nav.etterlatte.vedtaksvurdering.rivers
 import com.github.navikt.tbd_libs.rapids_and_rivers.JsonMessage
 import com.github.navikt.tbd_libs.rapids_and_rivers.test_support.TestRapid
 import io.kotest.matchers.shouldBe
+import io.ktor.client.HttpClient
+import io.ktor.client.engine.mock.MockEngine
+import io.ktor.client.engine.mock.respond
+import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.http.ContentType
+import io.ktor.http.HttpStatusCode
+import io.ktor.http.headersOf
+import io.ktor.serialization.jackson3.JacksonConverter
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
 import no.nav.etterlatte.behandling.randomSakId
+import no.nav.etterlatte.libs.common.feilhaandtering.ExceptionResponse
+import no.nav.etterlatte.libs.common.objectMapper
 import no.nav.etterlatte.libs.common.rapidsandrivers.EVENT_NAME_KEY
+import no.nav.etterlatte.libs.common.revurdering.TRE_AARS_OPPHOER_AVBRUTT
+import no.nav.etterlatte.libs.common.toJson
 import no.nav.etterlatte.libs.common.vedtak.LoependeYtelseDTO
 import no.nav.etterlatte.libs.common.vedtak.VedtakAldersovergangStepEvents
 import no.nav.etterlatte.libs.common.vedtak.VedtakAldersovergangStepEvents.VURDERT_LOEPENDE_YTELSE
@@ -22,6 +34,7 @@ import no.nav.etterlatte.rapidsandrivers.TIDSHENDELSE_STEG_KEY
 import no.nav.etterlatte.rapidsandrivers.TIDSHENDELSE_TYPE_KEY
 import no.nav.etterlatte.vedtaksvurdering.VedtakOgRapid
 import no.nav.etterlatte.vedtaksvurdering.VedtakService
+import no.nav.etterlatte.vedtaksvurdering.VedtakServiceImpl
 import org.junit.jupiter.api.Test
 import java.time.LocalDate
 import java.time.Month
@@ -151,5 +164,49 @@ class TidshendelseRiverTest {
         }
 
         verify { vedtakService.opprettVedtakFattOgAttester(sakId, behandlingId) }
+    }
+
+    @Test
+    fun `avbrutt treårsopphør fullfører hendelsen uten å publisere vedtak`() {
+        val engine =
+            MockEngine { request ->
+                request.url.encodedPath shouldBe "/api/vedtak/${sakId.sakId}/$behandlingId/automatisk"
+                respond(
+                    ExceptionResponse(409, "Behandlingen er avbrutt", TRE_AARS_OPPHOER_AVBRUTT, null).toJson(),
+                    HttpStatusCode.Conflict,
+                    headersOf("Content-Type", ContentType.Application.Json.toString()),
+                )
+            }
+        HttpClient(engine) {
+            expectSuccess = true
+            install(ContentNegotiation) {
+                register(ContentType.Application.Json, JacksonConverter(objectMapper))
+            }
+        }.use { client ->
+            val rapid = TestRapid().apply { TidshendelseRiver(this, VedtakServiceImpl(client, "http://test")) }
+            val hendelseId = UUID.randomUUID().toString()
+            val melding =
+                JsonMessage.newMessage(
+                    EventNames.TIDSHENDELSE.name,
+                    mapOf(
+                        TIDSHENDELSE_STEG_KEY to VedtakAldersovergangStepEvents.VILKAARSVURDERT.name,
+                        TIDSHENDELSE_TYPE_KEY to "OMS_DOED_3AAR",
+                        TIDSHENDELSE_ID_KEY to hendelseId,
+                        SAK_ID_KEY to sakId,
+                        DATO_KEY to datoFom,
+                        DRYRUN to false,
+                        BEHANDLING_ID_KEY to behandlingId,
+                    ),
+                )
+
+            rapid.sendTestMessage(melding.toJson())
+
+            with(rapid.inspektør) {
+                size shouldBe 1
+                field(0, TIDSHENDELSE_ID_KEY).asString() shouldBe hendelseId
+                field(0, TIDSHENDELSE_STEG_KEY).asString() shouldBe VedtakAldersovergangStepEvents.HOPPET_OVER.name
+                field(0, HENDELSE_DATA_KEY)["hoppOverAarsak"].asString() shouldBe TRE_AARS_OPPHOER_AVBRUTT
+            }
+        }
     }
 }

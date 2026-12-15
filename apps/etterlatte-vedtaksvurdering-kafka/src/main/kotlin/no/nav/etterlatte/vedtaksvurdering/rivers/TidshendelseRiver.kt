@@ -3,9 +3,16 @@ package no.nav.etterlatte.vedtaksvurdering.rivers
 import com.github.navikt.tbd_libs.rapids_and_rivers.JsonMessage
 import com.github.navikt.tbd_libs.rapids_and_rivers_api.MessageContext
 import com.github.navikt.tbd_libs.rapids_and_rivers_api.RapidsConnection
+import io.ktor.client.call.body
+import io.ktor.client.plugins.ClientRequestException
+import io.ktor.http.HttpStatusCode
+import kotlinx.coroutines.runBlocking
+import no.nav.etterlatte.libs.common.feilhaandtering.ExceptionResponse
 import no.nav.etterlatte.libs.common.logging.getCorrelationId
 import no.nav.etterlatte.libs.common.logging.withLogContext
+import no.nav.etterlatte.libs.common.revurdering.TRE_AARS_OPPHOER_AVBRUTT
 import no.nav.etterlatte.libs.common.sak.SakId
+import no.nav.etterlatte.libs.common.vedtak.VedtakAldersovergangStepEvents.HOPPET_OVER
 import no.nav.etterlatte.libs.common.vedtak.VedtakAldersovergangStepEvents.IDENTIFISERT_SAK
 import no.nav.etterlatte.libs.common.vedtak.VedtakAldersovergangStepEvents.VEDTAK_ATTESTERT
 import no.nav.etterlatte.libs.common.vedtak.VedtakAldersovergangStepEvents.VILKAARSVURDERT
@@ -149,11 +156,22 @@ class TidshendelseRiver(
             logger.info("Dryrun: Fatter ikke vedtak for behandling=$behandlingIdForOpphoer")
         } else {
             logger.info("Fatter opphørsvedtak for behandling=$behandlingIdForOpphoer")
-            vedtakService
-                .opprettVedtakFattOgAttester(sakId, behandlingIdForOpphoer)
-                .let {
-                    RapidUtsender.sendUt(it, JsonMessage.newMessage(emptyMap()), context)
+            val vedtakOgRapid =
+                try {
+                    vedtakService.opprettVedtakFattOgAttester(sakId, behandlingIdForOpphoer)
+                } catch (e: ClientRequestException) {
+                    if (packet[TIDSHENDELSE_TYPE_KEY].asString() != "OMS_DOED_3AAR" ||
+                        e.response.status != HttpStatusCode.Conflict ||
+                        runBlocking { e.response.body<ExceptionResponse>().code } != TRE_AARS_OPPHOER_AVBRUTT
+                    ) {
+                        throw e
+                    }
+                    logger.info("Hopper over avbrutt treårsopphør [hendelseId={}, behandlingId={}]", packet.id, behandlingIdForOpphoer)
+                    packet[TIDSHENDELSE_STEG_KEY] = HOPPET_OVER.name
+                    packet[HENDELSE_DATA_KEY] = mapOf("hoppOverAarsak" to TRE_AARS_OPPHOER_AVBRUTT)
+                    return true
                 }
+            RapidUtsender.sendUt(vedtakOgRapid, JsonMessage.newMessage(emptyMap()), context)
         }
 
         packet[TIDSHENDELSE_STEG_KEY] = VEDTAK_ATTESTERT.name

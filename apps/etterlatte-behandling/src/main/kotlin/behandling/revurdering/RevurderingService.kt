@@ -160,6 +160,21 @@ class RevurderingService(
                 sjekk(periode.tom >= periode.fom) {
                     "Til og med må være lik eller etter fra og med."
                 }
+                val treAarsOpphoer =
+                    behandlingDao
+                        .hentAlleRevurderingerISakMedAarsak(behandling.sak.id, Revurderingaarsak.OPPHOER_3_AAR_ETTER_DOEDSFALL)
+                        .filter { it.status == BehandlingStatus.IVERKSATT }
+                        .maxByOrNull { it.sistEndret }
+                treAarsOpphoer?.opphoerFraOgMed?.let { opphoersmaaned ->
+                    if (periode.fom != opphoersmaaned ||
+                        behandling.virkningstidspunkt?.dato?.let { it != opphoersmaaned } == true
+                    ) {
+                        throw UgyldigForespoerselException(
+                            "FORLENGET_OMS_MAA_STARTE_I_OPPHOERSMAANEDEN",
+                            "Virkningstidspunkt og fra og med-måned for forlenget omstillingsstønad må være opphørsmåneden ($opphoersmaaned).",
+                        )
+                    }
+                }
                 behandlingDao.lagreOpphoerFom(behandlingId, periode.tom.plusMonths(1))
             } else {
                 sjekk(revurderingInfoMedBegrunnelse.revurderingInfo !is RevurderingInfo.ForlengetOms) {

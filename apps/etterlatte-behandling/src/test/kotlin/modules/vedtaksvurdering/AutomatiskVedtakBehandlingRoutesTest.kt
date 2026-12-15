@@ -19,26 +19,36 @@ import io.mockk.every
 import io.mockk.just
 import io.mockk.mockk
 import io.mockk.runs
+import io.mockk.verify
 import kotlinx.coroutines.asContextElement
 import no.nav.etterlatte.Context
 import no.nav.etterlatte.DatabaseExtension
 import no.nav.etterlatte.Kontekst
 import no.nav.etterlatte.SaksbehandlerMedEnheterOgRoller
+import no.nav.etterlatte.behandling.BehandlingService
 import no.nav.etterlatte.behandling.sakId1
 import no.nav.etterlatte.common.Enheter
 import no.nav.etterlatte.ktor.runServer
 import no.nav.etterlatte.ktor.startRandomPort
 import no.nav.etterlatte.ktor.token.issueSaksbehandlerToken
+import no.nav.etterlatte.libs.common.behandling.AarsakTilAvbrytelse
+import no.nav.etterlatte.libs.common.behandling.BehandlingStatus
+import no.nav.etterlatte.libs.common.behandling.Prosesstype
+import no.nav.etterlatte.libs.common.behandling.Revurderingaarsak
 import no.nav.etterlatte.libs.common.behandling.SakType
 import no.nav.etterlatte.libs.common.deserialize
 import no.nav.etterlatte.libs.common.oppgave.OppgaveIntern
 import no.nav.etterlatte.libs.common.oppgave.OppgaveType
 import no.nav.etterlatte.libs.common.oppgave.Status
+import no.nav.etterlatte.libs.common.revurdering.TreAarsOpphoerKonflikt
 import no.nav.etterlatte.libs.common.sak.SakId
 import no.nav.etterlatte.libs.common.tidspunkt.Tidspunkt
 import no.nav.etterlatte.libs.common.toJson
 import no.nav.etterlatte.libs.common.vedtak.VedtakKafkaHendelseHendelseType
+import no.nav.etterlatte.libs.common.vedtak.VedtakStatus
 import no.nav.etterlatte.libs.ktor.token.Fagsaksystem
+import no.nav.etterlatte.libs.ktor.token.Systembruker
+import no.nav.etterlatte.libs.testdata.behandling.VirkningstidspunktTestData
 import no.nav.etterlatte.migrering.MigreringKjoringVariant
 import no.nav.etterlatte.modules.oppgave.OppgaveService
 import no.nav.etterlatte.modules.vedtaksvurdering.routes.automatiskVedtakBehandlingRoutes
@@ -47,6 +57,7 @@ import no.nav.etterlatte.modules.vedtaksvurdering.service.VedtakBehandlingServic
 import no.nav.etterlatte.modules.vedtaksvurdering.service.VedtaksvurderingRapidService
 import no.nav.etterlatte.modules.vedtaksvurdering.service.VedtaksvurderingService
 import no.nav.etterlatte.nyKontekstMedBrukerOgDatabase
+import no.nav.etterlatte.revurdering
 import no.nav.etterlatte.vedtaksvurdering.RapidInfo
 import no.nav.etterlatte.vedtaksvurdering.VedtakOgRapid
 import no.nav.security.mock.oauth2.MockOAuth2Server
@@ -60,6 +71,7 @@ import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestInstance
 import org.junit.jupiter.api.extension.ExtendWith
+import java.time.YearMonth
 import java.util.UUID
 import javax.sql.DataSource
 
@@ -73,11 +85,13 @@ internal class AutomatiskVedtakBehandlingRoutesTest(
     private val vedtaksvurderingService: VedtaksvurderingService = mockk()
     private val rapidService: VedtaksvurderingRapidService = mockk()
     private val oppgaveService: OppgaveService = mockk()
+    private val behandlingService: BehandlingService = mockk()
     private val automatiskVedtakBehandlingService =
         AutomatiskVedtakBehandlingService(
             service = vedtakBehandlingService,
             oppgaveService = oppgaveService,
             vedtaksvurderingService = vedtaksvurderingService,
+            behandlingService = behandlingService,
         )
 
     private val user: SaksbehandlerMedEnheterOgRoller = mockk()
@@ -107,6 +121,48 @@ internal class AutomatiskVedtakBehandlingRoutesTest(
     @AfterAll
     fun after() {
         mockOAuth2Server.shutdown()
+    }
+
+    @Test
+    fun `treårsopphør avbrytes først når forlengelsen er iverksatt og avbrytes ikke på nytt ved gjentatt levering`() {
+        val maaned = YearMonth.of(2027, 2)
+        val opphoer =
+            revurdering(
+                sakId = SakId(1),
+                sakType = SakType.OMSTILLINGSSTOENAD,
+                prosesstype = Prosesstype.AUTOMATISK,
+                status = BehandlingStatus.VILKAARSVURDERT,
+                revurderingAarsak = Revurderingaarsak.OPPHOER_3_AAR_ETTER_DOEDSFALL,
+                virkningstidspunkt = VirkningstidspunktTestData.virkningstidsunkt(maaned),
+            )
+        val sakId = opphoer.sak.id
+        val systembruker = mockk<Systembruker>()
+        val iverksatt = lagForlengetOmsVedtak(maaned, maaned.plusMonths(4), Tidspunkt.now())
+        val attestert = iverksatt.copy(status = VedtakStatus.ATTESTERT)
+        val avbrutt =
+            revurdering(
+                id = opphoer.id,
+                sakId = sakId,
+                prosesstype = Prosesstype.AUTOMATISK,
+                status = BehandlingStatus.AVBRUTT,
+                revurderingAarsak = Revurderingaarsak.OPPHOER_3_AAR_ETTER_DOEDSFALL,
+            )
+        every { behandlingService.hentBehandling(opphoer.id) } returnsMany listOf(opphoer, opphoer, avbrutt)
+        every { vedtaksvurderingService.hentVedtakMedBehandlingId(opphoer.id) } returns null
+        every { vedtaksvurderingService.hentVedtakstidslinje(sakId) } returns
+            Vedtakstidslinje(listOf(attestert)) andThen Vedtakstidslinje(listOf(iverksatt))
+        val merknad = TreAarsOpphoerKonflikt.FORLENGET_OMS_DEKKER_OPPHOERSMAANED.merknad
+        every { behandlingService.avbrytBehandling(opphoer.id, systembruker, AarsakTilAvbrytelse.IKKE_LENGER_AKTUELL, merknad) } returns
+            Unit
+
+        assertEquals(false, automatiskVedtakBehandlingService.avbrytTreAarsOpphoerVedInnvilgetForlengelse(opphoer.id, sakId, systembruker))
+        assertEquals(true, automatiskVedtakBehandlingService.avbrytTreAarsOpphoerVedInnvilgetForlengelse(opphoer.id, sakId, systembruker))
+        assertEquals(true, automatiskVedtakBehandlingService.avbrytTreAarsOpphoerVedInnvilgetForlengelse(opphoer.id, sakId, systembruker))
+        verify(
+            exactly = 1,
+        ) { behandlingService.avbrytBehandling(opphoer.id, systembruker, AarsakTilAvbrytelse.IKKE_LENGER_AKTUELL, merknad) }
+        verify(exactly = 2) { vedtaksvurderingService.hentVedtakMedBehandlingId(opphoer.id) }
+        verify(exactly = 2) { vedtaksvurderingService.hentVedtakstidslinje(sakId) }
     }
 
     @Test

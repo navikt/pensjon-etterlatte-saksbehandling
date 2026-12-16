@@ -19,7 +19,6 @@ import no.nav.etterlatte.behandling.etteroppgjoer.EtteroppgjoerService
 import no.nav.etterlatte.behandling.etteroppgjoer.forbehandling.EtteroppgjoerForbehandlingService
 import no.nav.etterlatte.behandling.generellbehandling.GenerellBehandlingService
 import no.nav.etterlatte.behandling.hendelse.HendelseType
-import no.nav.etterlatte.behandling.revurdering.ForlengetOmsUnderUtvikling
 import no.nav.etterlatte.behandling.revurdering.RevurderingInfoMedBegrunnelse
 import no.nav.etterlatte.common.Enheter
 import no.nav.etterlatte.foerstegangsbehandling
@@ -70,7 +69,6 @@ import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestInstance
-import org.junit.jupiter.api.assertThrows
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.CsvSource
 import org.junit.jupiter.params.provider.EnumSource
@@ -138,23 +136,26 @@ internal class BehandlingStatusServiceTest {
     }
 
     @Test
-    fun `forlenget omstillingsstønad kan ikke ferdigstilles mens nye regler og brev mangler`() {
+    fun `forlenget omstillingsstønad kan fatte vedtak`() {
         val fom = YearMonth.of(2027, 1)
         val tom = YearMonth.of(2027, 12)
         val behandling =
             revurdering(
                 sakId = sakId1,
                 sakType = SakType.OMSTILLINGSSTOENAD,
+                status = BehandlingStatus.AVKORTET,
                 revurderingAarsak = Revurderingaarsak.FORLENGET_OMS,
                 virkningstidspunkt = VirkningstidspunktTestData.virkningstidsunkt(fom),
                 revurderingInfo = RevurderingInfoMedBegrunnelse(RevurderingInfo.ForlengetOms(fom, tom), null),
                 opphoerFraOgMed = tom.plusMonths(1),
             )
+        val mockResultat =
+            mockk<VilkaarsvurderingResultat> { every { utfall } returns VilkaarsvurderingUtfall.OPPFYLT }
         every { behandlingService.hentBehandling(behandling.id) } returns behandling
+        every { vilkaarsvurderingDao.hent(behandling.id) } returns
+            mockk<Vilkaarsvurdering> { every { resultat } returns mockResultat }
 
-        assertThrows<ForlengetOmsUnderUtvikling> {
-            sut.sjekkOmKanFatteVedtak(behandling.id)
-        }
+        sut.sjekkOmKanFatteVedtak(behandling.id)
 
         verify { behandlingService.hentBehandling(behandling.id) }
         verify(exactly = 0) { behandlingDao.lagreStatus(any()) }

@@ -9,7 +9,6 @@ import no.nav.etterlatte.behandling.etteroppgjoer.EtteroppgjoerStatus
 import no.nav.etterlatte.behandling.etteroppgjoer.forbehandling.EtteroppgjoerForbehandlingService
 import no.nav.etterlatte.behandling.generellbehandling.GenerellBehandlingService
 import no.nav.etterlatte.behandling.hendelse.HendelseType
-import no.nav.etterlatte.behandling.revurdering.ForlengetOmsUnderUtvikling
 import no.nav.etterlatte.behandling.revurdering.RevurderingToggle
 import no.nav.etterlatte.behandling.revurdering.validerForlengetOmsPeriode
 import no.nav.etterlatte.funksjonsbrytere.FeatureToggleService
@@ -247,9 +246,6 @@ class BehandlingStatusServiceImpl(
     private fun behandlingTilFattetVedtak(behandling: Behandling): Behandling {
         if (featureToggleService.isEnabled(RevurderingToggle.FORLENGET_OMS, false)) {
             behandling.validerForlengetOmsPeriode()
-        }
-        if (behandling.revurderingsaarsak() == Revurderingaarsak.FORLENGET_OMS) {
-            throw ForlengetOmsUnderUtvikling()
         }
         val vilkaarsvurderingIkkeOppfylt =
             vilkaarsvurderingDao.hent(behandling.id)?.resultat?.utfall == VilkaarsvurderingUtfall.IKKE_OPPFYLT

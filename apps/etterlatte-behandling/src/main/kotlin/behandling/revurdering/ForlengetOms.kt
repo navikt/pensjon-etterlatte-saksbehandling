@@ -8,12 +8,6 @@ import no.nav.etterlatte.libs.common.behandling.Revurderingaarsak
 import no.nav.etterlatte.libs.common.behandling.SakType
 import no.nav.etterlatte.libs.common.feilhaandtering.UgyldigForespoerselException
 
-class ForlengetOmsUnderUtvikling :
-    UgyldigForespoerselException(
-        "FORLENGET_OMS_UNDER_UTVIKLING",
-        "Forlenget omstillingsstønad kan ikke ferdigstilles før nye aktivitets- og vilkårsregler og vedtaksbrev er på plass.",
-    )
-
 /**
  * Forlenget omstillingsstønad er den eneste behandlingen som kan mangle virkningstidspunkt, og bare mens vilkår og aktivitet vurderes.
  * Virkningstidspunkt kreves når utfallet lagres, både ved innvilgelse og avslag.

@@ -1,4 +1,4 @@
-import { HGrid, MonthPicker, TextField, useMonthpicker } from '@navikt/ds-react'
+import { BodyShort, HGrid, Label, MonthPicker, TextField, useMonthpicker } from '@navikt/ds-react'
 import { format } from 'date-fns'
 import { Dispatch, SetStateAction } from 'react'
 import { formaterMaanedAar } from '~utils/formatering/dato'
@@ -61,3 +61,16 @@ export const ForlengetOmsPeriode = ({
     </HGrid>
   )
 }
+
+export const ForlengetOmsAktivitetsperiode = ({ periode: { fom, tom } }: { periode: Periode }) => (
+  <HGrid columns={2} gap="space-16" maxWidth="30rem">
+    <div>
+      <Label as="p">Fra dato</Label>
+      <BodyShort>{fom && formaterMaanedAar(fom)}</BodyShort>
+    </div>
+    <div>
+      <Label as="p">Til dato</Label>
+      <BodyShort>{tom && formaterMaanedAar(tom)}</BodyShort>
+    </div>
+  </HGrid>
+)

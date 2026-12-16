@@ -69,21 +69,14 @@ spec:
       value: etterlatte.etterlatteytelser
     - name: BEHANDLING_AZURE_SCOPE
       value: api://prod-gcp.etterlatte.etterlatte-behandling/.default
-    - name: BEREGNING_AZURE_SCOPE
-      value: api://prod-gcp.etterlatte.etterlatte-beregning/.default
-    - name: BEREGNING_URL
-      value: http://etterlatte-beregning
     - name: BEHANDLING_URL
       value: http://etterlatte-behandling
-    - name: BRUK_INTERN_BEREGNING
-      value: "true"
   envFrom:
     - secret: my-application-unleash-api-token
   accessPolicy:
     outbound:
       rules:
         - application: etterlatte-behandling
-        - application: etterlatte-beregning
         - application: logging
           namespace: nais-system
       external:

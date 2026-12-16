@@ -11,7 +11,7 @@ import io.ktor.server.routing.get
 import io.ktor.server.routing.post
 import no.nav.etterlatte.TestDataFeature
 import no.nav.etterlatte.brukerIdFraToken
-import no.nav.etterlatte.getDollyAccessToken
+import no.nav.etterlatte.dollyTilgang
 import no.nav.etterlatte.libs.common.feilhaandtering.UgyldigForespoerselException
 import no.nav.etterlatte.libs.common.innsendtsoeknad.common.SoeknadType
 import no.nav.etterlatte.libs.common.logging.getCorrelationId
@@ -45,9 +45,9 @@ class DollyFeature(
     override val routes: Route.() -> Unit
         get() = {
             get {
-                val accessToken = getDollyAccessToken()
+                val tilgang = dollyTilgang()
 
-                val gruppeId = dollyService.hentTestGruppeId(brukerIdFraToken()!!, accessToken)
+                val gruppeId = dollyService.hentTestGruppeId(brukerIdFraToken()!!, tilgang)
 
                 call.respond(
                     MustacheContent(
@@ -63,12 +63,12 @@ class DollyFeature(
 
             get("hent-familier") {
                 try {
-                    val accessToken = getDollyAccessToken()
+                    val tilgang = dollyTilgang()
                     val gruppeId = call.request.queryParameters["gruppeId"]!!.toLong()
 
                     val familier =
                         try {
-                            dollyService.hentFamilier(gruppeId, accessToken)
+                            dollyService.hentFamilier(gruppeId, tilgang)
                         } catch (ex: Exception) {
                             logger.error("Klarte ikke hente familier", ex)
                             emptyList()
@@ -89,7 +89,7 @@ class DollyFeature(
             post("opprett-familie") {
                 call.receiveParameters().let {
                     try {
-                        val accessToken = getDollyAccessToken()
+                        val tilgang = dollyTilgang()
                         val req =
                             BestillingRequest(
                                 erOver18 = it["barnOver18"]!!.toBoolean(),
@@ -101,7 +101,7 @@ class DollyFeature(
                             )
 
                         dollyService
-                            .opprettBestilling(generererBestilling(req), req.gruppeId, accessToken)
+                            .opprettBestilling(generererBestilling(req), req.gruppeId, tilgang)
                             .also { bestilling ->
                                 logger.info("Bestilling med id ${bestilling.id} har status ${bestilling.ferdig}")
                                 call.respond(bestilling.toJson())
@@ -161,7 +161,7 @@ class DollyFeature(
                         soeker =
                             when (ytelse) {
                                 SoeknadType.BARNEPENSJON -> barnListe.first()
-                                SoeknadType.OMSTILLINGSSTOENAD, SoeknadType.UTVIDET_OMSTILLINGSSTOENAD -> gjenlevende
+                                SoeknadType.OMSTILLINGSSTOENAD, SoeknadType.FORLENGET_OMSTILLINGSSTOENAD -> gjenlevende
                             }
                     }
                     if (soeker == "" || barnListe.isEmpty() || avdoed == "") {

@@ -1,5 +1,5 @@
 import { useContext, useState } from 'react'
-import { Alert, Box, Button, Label, Radio, RadioGroup, Textarea, VStack } from '@navikt/ds-react'
+import { Alert, BodyShort, Box, Button, Heading, Label, Radio, RadioGroup, Textarea, VStack } from '@navikt/ds-react'
 import { BehandlingRouteContext } from '~components/behandling/BehandlingRoutes'
 import { BehandlingHandlingKnapper } from '~components/behandling/handlinger/BehandlingHandlingKnapper'
 import { NesteOgTilbake } from '~components/behandling/handlinger/NesteOgTilbake'
@@ -17,6 +17,7 @@ import { ForlengetOmsUtfall } from '~shared/api/forlengetOms'
 import { useApiCall } from '~shared/hooks/useApiCall'
 import { upsertVedtak } from '~shared/api/vedtaksvurdering'
 import { ForlengetOmsPeriode } from './ForlengetOmsPeriode'
+import { formaterMaanedAar } from '~utils/formatering/dato'
 
 export const ResultatForlengetOms = () => {
   const {
@@ -49,9 +50,9 @@ export const ResultatForlengetOms = () => {
   const [utfallValideringsfeil, settUtfallValideringsfeil] = useState<string[]>([])
   const [vedtakStatus, oppdaterVedtak] = useApiCall(upsertVedtak)
   const lagrer = isPending(lagreAktivitetStatus) || isPending(lagreUtfallStatus) || isPending(redigerStatus)
-  const erAvslag = vilkaarsvurdering?.resultat
-    ? vilkaarsvurdering.resultat.utfall === VilkaarsvurderingResultat.IKKE_OPPFYLT
-    : utfall === 'AVSLAG'
+  const erInnvilgelse = vilkaarsvurdering?.resultat
+    ? vilkaarsvurdering.resultat.utfall === VilkaarsvurderingResultat.OPPFYLT
+    : utfall === 'INNVILGELSE'
 
   const gaaVidere = () => {
     if (!kanGaaVidere || !behandling || isPending(vedtakStatus)) return
@@ -87,49 +88,72 @@ export const ResultatForlengetOms = () => {
   return (
     <VStack gap="space-16">
       <Box background="meta-purple-soft" borderRadius="12" padding="space-16">
+        <Heading size="medium" level="2">
+          Velg vedtaksresultat
+        </Heading>
         <VStack gap="space-16">
           <Label as="p">Velg vedtaksresultat</Label>
-          <RadioGroup
-            legend="Innvilg eller avslå forlenget omstillingsstønad"
-            hideLegend
-            value={utfall}
-            onChange={(verdi: ForlengetOmsUtfall) => settUtfall(verdi)}
-            disabled={!kanRedigere}
-          >
-            <Radio value="INNVILGELSE">Innvilgelse</Radio>
-            <Radio value="AVSLAG">Avslag</Radio>
-          </RadioGroup>
-          <VStack gap="space-16">
-            {utfall !== '' && (
-              <>
-                <Label as="p">Oppgi vedtaksperiode</Label>
-                <ForlengetOmsPeriode
-                  id="vedtaksperiode"
-                  periode={vedtaksperiode}
-                  settPeriode={settVedtaksperiode}
-                  kanRedigere={kanRedigere}
-                  visTilDato={!erAvslag}
-                />
-              </>
-            )}
-            {utfall !== '' && !!vedtaksperiode.fom && (erAvslag || !!vedtaksperiode.tom) && (
-              <VStack maxWidth="30rem">
-                <Textarea
-                  id="vedtaksperiode-begrunnelse"
-                  label={utfall == 'INNVILGELSE' ? 'Begrunnelse' : 'Begrunnelse for avslag'}
-                  value={vedtaksperiodeBegrunnelse}
-                  onChange={(event) => settVedtaksperiodeBegrunnelse(event.target.value)}
-                  minRows={6}
-                  readOnly={!kanRedigere}
-                />
-              </VStack>
-            )}
-          </VStack>
+          {kanRedigere ? (
+            <>
+              <RadioGroup
+                legend="Innvilg eller avslå forlenget omstillingsstønad"
+                hideLegend
+                value={utfall}
+                onChange={(verdi: ForlengetOmsUtfall) => settUtfall(verdi)}
+              >
+                <Radio value="INNVILGELSE">Innvilgelse</Radio>
+                <Radio value="AVSLAG">Avslag</Radio>
+              </RadioGroup>
+              {utfall && (
+                <>
+                  <Label as="p">Oppgi vedtaksperiode</Label>
+                  <ForlengetOmsPeriode
+                    id="vedtaksperiode"
+                    periode={vedtaksperiode}
+                    settPeriode={settVedtaksperiode}
+                    kanRedigere
+                    visTilDato={erInnvilgelse}
+                  />
+                  <VStack maxWidth="30rem">
+                    <Textarea
+                      id="vedtaksperiode-begrunnelse"
+                      label={utfall === 'INNVILGELSE' ? 'Begrunnelse' : 'Begrunnelse for avslag'}
+                      value={vedtaksperiodeBegrunnelse}
+                      onChange={(event) => settVedtaksperiodeBegrunnelse(event.target.value)}
+                      minRows={6}
+                    />
+                  </VStack>
+                </>
+              )}
+            </>
+          ) : (
+            <>
+              <BodyShort>{utfall && (utfall === 'INNVILGELSE' ? 'Innvilgelse' : 'Avslag')}</BodyShort>
+              {utfall && (
+                <>
+                  <Label as="p">Oppgi vedtaksperiode</Label>
+                  <BodyShort>
+                    {vedtaksperiode.fom && formaterMaanedAar(vedtaksperiode.fom)}
+                    {erInnvilgelse && vedtaksperiode.tom && (
+                      <>
+                        <br />
+                        {formaterMaanedAar(vedtaksperiode.tom)}
+                      </>
+                    )}
+                  </BodyShort>
+                  <div>
+                    <Label as="p">Begrunnelse</Label>
+                    <BodyShort>{vedtaksperiodeBegrunnelse}</BodyShort>
+                  </div>
+                </>
+              )}
+            </>
+          )}
           {!vilkaarsvurdering && <Alert variant="info">Vilkårene må vurderes på vilkårsvurderingssiden først.</Alert>}
           {harTilgang && vilkaarsvurdering?.resultat && (
             <Box>
               <Button
-                variant="secondary"
+                variant="primary"
                 size="small"
                 onClick={redigerVurdering}
                 loading={isPending(redigerStatus)}

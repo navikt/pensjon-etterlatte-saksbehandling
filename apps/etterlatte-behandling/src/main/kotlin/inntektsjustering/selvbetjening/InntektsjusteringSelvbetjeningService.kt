@@ -2,7 +2,7 @@ package no.nav.etterlatte.inntektsjustering.selvbetjening
 
 import kotlinx.coroutines.runBlocking
 import no.nav.etterlatte.behandling.BehandlingService
-import no.nav.etterlatte.behandling.klienter.BeregningKlient
+import no.nav.etterlatte.behandling.beregning.BeregningKlientIntern
 import no.nav.etterlatte.behandling.klienter.VedtakInternalService
 import no.nav.etterlatte.funksjonsbrytere.FeatureToggle
 import no.nav.etterlatte.funksjonsbrytere.FeatureToggleService
@@ -33,7 +33,7 @@ import java.util.UUID
 class InntektsjusteringSelvbetjeningService(
     private val oppgaveService: OppgaveService,
     private val behandlingService: BehandlingService,
-    private val beregningKlient: BeregningKlient,
+    private val beregningKlient: BeregningKlientIntern,
     private val vedtakInternalService: VedtakInternalService,
     private val rapid: KafkaProdusent<String, String>,
     private val featureToggleService: FeatureToggleService,

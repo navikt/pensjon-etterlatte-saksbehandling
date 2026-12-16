@@ -10,11 +10,13 @@ import io.ktor.server.routing.get
 import io.ktor.server.routing.post
 import no.nav.etterlatte.TestDataFeature
 import no.nav.etterlatte.brukerIdFraToken
+import no.nav.etterlatte.dollyTilgang
 import no.nav.etterlatte.getDollyAccessToken
 import no.nav.etterlatte.libs.common.innsendtsoeknad.common.SoeknadType
 import no.nav.etterlatte.libs.ktor.token.brukerTokenInfo
 import no.nav.etterlatte.rapidsandrivers.Behandlingssteg
 import no.nav.etterlatte.testdata.dolly.DollyService
+import no.nav.etterlatte.testdata.dolly.DollyTilgang
 import no.nav.etterlatte.testdata.dolly.ForenkletFamilieModell
 import no.nav.etterlatte.testdata.features.automatisk.Familieoppretter
 import no.nav.etterlatte.testdata.features.dolly.NySoeknadRequest
@@ -37,9 +39,7 @@ class OpprettOgBehandle(
     override val routes: Route.() -> Unit
         get() = {
             get {
-                val accessToken = getDollyAccessToken()
-
-                val gruppeId = dollyService.hentTestGruppeId(brukerIdFraToken()!!, accessToken)
+                val gruppeId = dollyService.hentTestGruppeId(brukerIdFraToken()!!, dollyTilgang())
 
                 call.respond(
                     MustacheContent(
@@ -80,17 +80,20 @@ class OpprettOgBehandle(
         antallDagerSidenDoedsfall: Int,
         gruppeid: Long,
         soeknadType: SoeknadType,
-        navIdent: String?,
+        navIdent: String,
         behandlingssteg: Behandlingssteg,
     ) {
         thread {
+            // Henter nytt token for hvert kall, fordi tråden kan leve lenger enn tokenet
+            fun tilgang() = DollyTilgang(getDollyAccessToken(), navIdent)
+
             logger.info("Oppretter $oenskaAntall familier og sender inn søknad for hver av type ${soeknadType.name}")
             val baselineFamilier =
-                familieoppretter.hentFamilier(gruppeid, getDollyAccessToken()).also {
+                familieoppretter.hentFamilier(gruppeid, tilgang()).also {
                     logger.debug("Baseline for gruppeid $gruppeid er ${it.size} saker")
                 }
-            val bestilling = familieoppretter.opprettFamilie(getDollyAccessToken(), gruppeid, oenskaAntall, antallDagerSidenDoedsfall)
-            familieoppretter.hentFamilier(gruppeid, getDollyAccessToken(), bestilling, oenskaAntall, baselineFamilier).forEach {
+            val bestilling = familieoppretter.opprettFamilie(tilgang(), gruppeid, oenskaAntall, antallDagerSidenDoedsfall)
+            familieoppretter.hentFamilier(gruppeid, tilgang(), bestilling, oenskaAntall, baselineFamilier).forEach {
                 logger.info("Sender inn søknad for familie med avdød ${it.avdoed}")
                 sendSoeknad(it, soeknadType, navIdent, behandlingssteg)
                 logger.info("Søknad sendt for familie med avdød ${it.avdoed}")

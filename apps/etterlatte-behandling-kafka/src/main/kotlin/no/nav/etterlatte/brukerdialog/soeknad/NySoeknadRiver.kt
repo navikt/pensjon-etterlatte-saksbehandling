@@ -68,7 +68,7 @@ internal class NySoeknadRiver(
             val sakType =
                 when (soeknad.type) {
                     SoeknadType.BARNEPENSJON -> SakType.BARNEPENSJON
-                    SoeknadType.OMSTILLINGSSTOENAD, SoeknadType.UTVIDET_OMSTILLINGSSTOENAD -> SakType.OMSTILLINGSSTOENAD
+                    SoeknadType.OMSTILLINGSSTOENAD, SoeknadType.FORLENGET_OMSTILLINGSSTOENAD -> SakType.OMSTILLINGSSTOENAD
                 }
 
             if (!Folkeregisteridentifikator.isValid(soekerFnr)) {
@@ -93,13 +93,13 @@ internal class NySoeknadRiver(
                 return // Avbryt behandling av søknad
             }
 
-            if (soeknad.type == SoeknadType.UTVIDET_OMSTILLINGSSTOENAD) {
-                // Behandlingsløpet for utvidet omstillingsstønad er ikke avklart ennå. Søknaden mangler bl.a. avdød,
+            if (soeknad.type == SoeknadType.FORLENGET_OMSTILLINGSSTOENAD) {
+                // Behandlingsløpet for forlenget omstillingsstønad er ikke avklart ennå. Søknaden mangler bl.a. avdød,
                 // så vi kan ikke opprette behandling fra den. Saksbehandler får en oppgave og håndterer den manuelt.
                 opprettOppgaveTilleggsinformasjon(
                     sakId = sak.id,
                     journalpostId = journalpostResponse.journalpostId,
-                    merknad = "Søknad om utvidet omstillingsstønad mottatt. Søknaden må behandles manuelt.",
+                    merknad = "Søknad om forlengelse av omstillingsstønad mottatt. Søknaden må behandles manuelt.",
                 )
                 context.publish(packet.oppdaterMed(sak.id, false, journalpostResponse).toJson())
                 return

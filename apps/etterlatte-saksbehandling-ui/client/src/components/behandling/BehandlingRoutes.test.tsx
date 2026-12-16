@@ -55,6 +55,7 @@ function StegOgUtfall() {
   return (
     <>
       <output>{behandlingRoutes.map((route) => route.path).join(',')}</output>
+      <output>{behandlingRoutes.map((route) => route.description).join(',')}</output>
       <output>{utfall}</output>
       <output>{String(routeErGyldig('vilkaarsvurdering'))}</output>
     </>
@@ -93,6 +94,7 @@ describe('Revurderingsflyt', () => {
     expect(html).toContain(
       '<output>revurderingsoversikt,vilkaarsvurdering,forlenget-oms-aktivitet,trygdetid,beregningsgrunnlag,beregne,brev</output>'
     )
+    expect(html).toContain(',Utdanning og tiltak,')
     expect(html).toContain('<output>true</output>')
   })
 
@@ -124,6 +126,8 @@ describe('Revurderingsflyt', () => {
     expect(html).toContain(
       '<output>revurderingsoversikt,vilkaarsvurdering,aktivitetsplikt,trygdetid,beregningsgrunnlag,beregne,brev</output>'
     )
+    expect(html).toContain(',Oppfølging av aktivitet,')
+    expect(html).not.toContain('Utdanning og tiltak')
     expect(html).toContain('<output>endring</output>')
   })
 

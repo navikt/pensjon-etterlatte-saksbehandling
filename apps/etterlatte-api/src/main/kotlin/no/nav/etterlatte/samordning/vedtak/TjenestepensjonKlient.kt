@@ -31,7 +31,7 @@ class TjenestepensjonKlient(
         fnr: Folkeregisteridentifikator,
         orgnr: String,
     ): Boolean {
-        logger.info("Sjekk om det finnes tjenestepensjonsforhold for $fnr og $orgnr")
+        logger.info("Sjekker om det finnes tjenestepensjonsforhold for $fnr og $orgnr")
 
         val respons: Map<String, Boolean> =
             handleFeil(fnr, orgnr) {

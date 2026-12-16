@@ -149,7 +149,7 @@ class VedtakEtteroppgjoerServiceTest {
     ): VedtakSamordningDto =
         VedtakSamordningDto(
             vedtakId = vedtak.id,
-            fnr = Folkeregisteridentifikator.of("00000000000"),
+            fnr = Folkeregisteridentifikator.of("18498248795"),
             status = VedtakStatus.IVERKSATT,
             virkningstidspunkt = YearMonth.now(),
             sak = VedtakSak(ident = "123", SakType.OMSTILLINGSSTOENAD, id = vedtak.sakId),

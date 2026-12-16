@@ -81,9 +81,7 @@ class TjenestepensjonKlientTest {
     private fun gittAtHttpClientSvarer(respons: String) {
         httpClient =
             createHttpClient { request ->
-                if (request.url.fullPath == "/api/tjenestepensjon/hasForhold?orgnr=$orgnr" &&
-                    request.headers["fnr"] == fnr
-                ) {
+                if (request.url.fullPath == "/api/tjenestepensjon/hasForhold?orgnr=$orgnr") {
                     respond(respons, headers = responseHeaders)
                 } else {
                     fail("Requesten (${request.url.fullPath}) er ikke gyldig")

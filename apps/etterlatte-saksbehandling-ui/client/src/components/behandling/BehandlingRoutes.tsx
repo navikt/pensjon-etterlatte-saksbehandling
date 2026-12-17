@@ -101,7 +101,7 @@ export const behandlingroutes: Record<string, BehandlingRouteType> = {
   },
   forlengetOmsAktivitet: {
     path: 'forlenget-oms-aktivitet',
-    description: 'Aktivitet',
+    description: 'Utdanning og tiltak',
     element: (behandling) => <ForlengetOmsAktivitet behandling={behandling} />,
     kreverBehandlingsstatus: () => IBehandlingStatus.OPPRETTET,
     sakstype: SakType.OMSTILLINGSSTOENAD,

@@ -363,7 +363,7 @@ class BrevService(
         if (foedselsnummer != null && !FolkeregisteridentifikatorValidator.isValid(foedselsnummer)) {
             throw UgyldigForespoerselException(
                 "MOTTAKER_FOEDSELSNUMMER_IKKE_GYLDIG",
-                "Skriv inn mottakerens fødselsnummer.",
+                "Fødselsnummeret er ikke gyldig. Sjekk at du har skrevet det riktig.",
             )
         }
 

@@ -387,7 +387,7 @@ internal class BrevServiceTest {
                     brevService.oppdaterMottaker(brev.id, mottaker, bruker)
                 }
 
-            exception.message shouldBe "Skriv inn mottakerens fødselsnummer."
+            exception.message shouldBe "Fødselsnummeret er ikke gyldig. Sjekk at du har skrevet det riktig."
             verify { db.hentBrev(brev.id) }
             verify(exactly = 0) { db.oppdaterMottaker(any(), any(), any()) }
         }

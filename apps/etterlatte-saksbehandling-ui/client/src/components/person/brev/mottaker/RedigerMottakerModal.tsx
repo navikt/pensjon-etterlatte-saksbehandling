@@ -142,7 +142,8 @@ export function RedigerMottakerModal({ brevId, sakId, mottaker: initialMottaker,
                       value: /^\d{11}$/,
                       message: 'Fødselsnummer kan kun bestå av 11 siffer',
                     },
-                    validate: (value) => fnrErGyldig(value) || 'Ugyldig fødselsnummer',
+                    validate: (value) =>
+                      fnrErGyldig(value) || 'Fødselsnummeret er ikke gyldig. Sjekk at du har skrevet det riktig.',
                   })}
                   label="Fødselsnummer"
                   error={errors?.foedselsnummer?.value?.message}

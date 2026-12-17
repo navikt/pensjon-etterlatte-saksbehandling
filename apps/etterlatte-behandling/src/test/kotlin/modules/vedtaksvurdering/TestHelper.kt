@@ -122,6 +122,7 @@ fun vedtak(
     attestasjon: Attestasjon? = null,
     utbetalingsperioder: List<Utbetalingsperiode>? = null,
     type: VedtakType = VedtakType.INNVILGELSE,
+    opphoerFraOgMed: YearMonth? = null,
 ) = Vedtak(
     id = id,
     status = status,
@@ -151,6 +152,7 @@ fun vedtak(
                         ),
                     ),
             revurderingAarsak = revurderingAarsak,
+            opphoerFraOgMed = opphoerFraOgMed,
         ),
 )
 

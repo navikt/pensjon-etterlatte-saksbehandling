@@ -158,6 +158,7 @@ class VedtakEtteroppgjoerServiceTest {
             attestasjon = null,
             perioder = utbetalingsperioder,
             beregning = null,
+            opphoerFraOgMed = null,
         )
 
     private fun omsVedtak(

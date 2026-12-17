@@ -140,4 +140,5 @@ private fun samordningVedtak() =
         attestasjon = Attestasjon("SBH", ENHET_1, Tidspunkt.now().minus(1, ChronoUnit.DAYS)),
         beregning = null,
         perioder = emptyList(),
+        opphoerFraOgMed = null,
     )

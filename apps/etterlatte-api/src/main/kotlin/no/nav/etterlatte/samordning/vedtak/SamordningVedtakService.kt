@@ -9,7 +9,6 @@ import no.nav.etterlatte.libs.common.person.Folkeregisteridentifikator
 import no.nav.etterlatte.libs.common.vedtak.VedtakSamordningDto
 import no.nav.etterlatte.libs.common.vedtak.VedtakSamordningPeriode
 import no.nav.etterlatte.libs.common.vedtak.VedtakType
-import no.nav.etterlatte.vedtak.Vedtak
 import org.slf4j.LoggerFactory
 import java.time.LocalDate
 import java.time.YearMonth
@@ -92,7 +91,11 @@ class SamordningVedtakService(
             vedtakId = vedtakId,
             sakstype = "OMS",
             virkningsdato = virkningstidspunkt.atStartOfMonth(),
-            opphoersdato = virkningstidspunkt.takeIf { type == VedtakType.OPPHOER }?.atStartOfMonth(),
+            opphoersdato =
+                when (type) {
+                    VedtakType.OPPHOER -> virkningstidspunkt.atStartOfMonth()
+                    else -> opphoerFraOgMed?.atStartOfMonth()
+                },
             type = type.toSamordningsvedtakType(),
             aarsak = behandling.revurderingsaarsak?.toSamordningsvedtakAarsak(),
             anvendtTrygdetid = beregning?.beregningsperioder?.first()?.trygdetid ?: 0,

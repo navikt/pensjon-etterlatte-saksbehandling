@@ -109,6 +109,7 @@ private fun Vedtak.toSamordningsvedtakDto(avkortetYtelsePerioder: List<AvkortetY
                 // Vi har allerede fjernet overlappende utbetalingsperioder i tidslinjen for vedtak
                 .filter { it.fom in innhold.utbetalingsperioder.map { it.periode.fom } }
                 .map { it.toSamordningVedtakPeriode(innhold.utbetalingsperioder) },
+        opphoerFraOgMed = innhold.opphoerFraOgMed,
     )
 }
 

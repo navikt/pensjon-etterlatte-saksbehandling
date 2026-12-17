@@ -48,10 +48,13 @@ class VedtakSamordningServiceTest {
 
     @Test
     fun `skal hente vedtak`() {
+        val virkningstidspunkt = YearMonth.of(2024, Month.JANUARY)
+        val opphoerFraOgMed = YearMonth.of(2024, Month.OCTOBER)
         every { vedtakRepository.hentVedtak(1234) } returns
             vedtak(
                 id = 1234,
                 status = VedtakStatus.IVERKSATT,
+                virkningstidspunkt = virkningstidspunkt,
                 avkorting =
                     objectMapper.valueToTree(
                         AvkortingDto(
@@ -59,6 +62,7 @@ class VedtakSamordningServiceTest {
                             avkortetYtelse = emptyList(),
                         ),
                     ),
+                opphoerFraOgMed = opphoerFraOgMed,
             )
         every { vedtakRepository.hentAvkortetYtelsePerioder(setOf(1234)) } returns emptyList()
 
@@ -68,12 +72,15 @@ class VedtakSamordningServiceTest {
 
         resultat.status shouldBeEqual VedtakStatus.IVERKSATT
         resultat.perioder shouldBeEqual emptyList()
+        resultat.opphoerFraOgMed shouldBe opphoerFraOgMed
     }
 
     @Test
     fun `Skal hente sammenstilt tidslinje av vedtakslista`() {
         val virkFom2024Januar = YearMonth.of(2024, Month.JANUARY)
         val virkFom2024Februar = YearMonth.of(2024, Month.FEBRUARY)
+        val opphoerFraOgMed = YearMonth.of(2024, Month.MAY)
+        val sisteUtbetalingsmaaned = opphoerFraOgMed.minusMonths(1)
         val ident = Folkeregisteridentifikator.of(FNR_2)
 
         every { vedtakRepository.hentFerdigstilteVedtak(ident, SakType.OMSTILLINGSSTOENAD) } returns
@@ -111,7 +118,9 @@ class VedtakSamordningServiceTest {
                 vedtak(
                     id = 2,
                     status = VedtakStatus.IVERKSATT,
+                    type = VedtakType.ENDRING,
                     virkningstidspunkt = virkFom2024Februar,
+                    opphoerFraOgMed = opphoerFraOgMed,
                     vedtakFattet =
                         VedtakFattet(
                             "SBH",
@@ -127,7 +136,7 @@ class VedtakSamordningServiceTest {
                     utbetalingsperioder =
                         listOf(
                             Utbetalingsperiode(
-                                periode = Periode(virkFom2024Februar, null),
+                                periode = Periode(virkFom2024Februar, sisteUtbetalingsmaaned),
                                 beloep = BigDecimal(2500),
                                 type = UtbetalingsperiodeType.UTBETALING,
                                 regelverk = Regelverk.REGELVERK_FOM_JAN_2024,
@@ -154,7 +163,7 @@ class VedtakSamordningServiceTest {
                     id = UUID.randomUUID(),
                     vedtakId = 2,
                     fom = virkFom2024Februar,
-                    tom = null,
+                    tom = sisteUtbetalingsmaaned,
                     type = "FORVENTET_INNTEKT",
                     ytelseFoerAvkorting = 3200,
                     ytelseEtterAvkorting = 2900,
@@ -173,13 +182,15 @@ class VedtakSamordningServiceTest {
         assertAll(
             { resultat shouldHaveSize 2 },
             { resultat[0].virkningstidspunkt shouldBe virkFom2024Januar },
+            { resultat[0].opphoerFraOgMed shouldBe null },
             { resultat[0].perioder shouldHaveSize 1 },
             { resultat[0].perioder[0].fom shouldBe virkFom2024Januar },
             { resultat[0].perioder[0].tom shouldBe virkFom2024Januar },
             { resultat[1].virkningstidspunkt shouldBe virkFom2024Februar },
+            { resultat[1].opphoerFraOgMed shouldBe opphoerFraOgMed },
             { resultat[1].perioder shouldHaveSize 1 },
             { resultat[1].perioder[0].fom shouldBe virkFom2024Februar },
-            { resultat[1].perioder[0].tom shouldBe null },
+            { resultat[1].perioder[0].tom shouldBe sisteUtbetalingsmaaned },
         )
     }
 

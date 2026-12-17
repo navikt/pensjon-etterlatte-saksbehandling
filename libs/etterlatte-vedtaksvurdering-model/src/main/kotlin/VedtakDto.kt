@@ -151,6 +151,7 @@ data class VedtakSamordningDto(
     val attestasjon: Attestasjon?,
     val beregning: ObjectNode?,
     val perioder: List<VedtakSamordningPeriode>,
+    val opphoerFraOgMed: YearMonth?,
 )
 
 data class VedtakSamordningPeriode(

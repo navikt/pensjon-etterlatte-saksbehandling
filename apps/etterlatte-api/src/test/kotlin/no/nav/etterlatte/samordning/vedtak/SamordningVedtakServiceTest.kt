@@ -29,6 +29,7 @@ import no.nav.etterlatte.libs.common.vedtak.VedtakType
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
+import java.time.LocalDate
 import java.time.YearMonth
 import java.time.YearMonth.now
 import java.util.UUID
@@ -126,20 +127,34 @@ class SamordningVedtakServiceTest {
     }
 
     @Test
+    fun `skal bruke virkningstidspunkt som opphoersdato for opphoersvedtak - ikke  opphoerFraOgMed`() {
+        val vedtak =
+            vedtak(vedtakId = 456L, virkningstidspunkt = YearMonth.of(2024, 5))
+                .copy(type = VedtakType.OPPHOER)
+        coEvery { vedtakKlient.hentVedtak(456L, PensjonContext) } returns vedtak
+
+        val resultat = runBlocking { samordningVedtakService.hentVedtak(456L, PensjonContext) }
+
+        resultat.opphoersdato shouldBe LocalDate.of(2024, 5, 1)
+    }
+
+    @Test
     fun `skal hente to vedtak`() {
-        val fomDato = now().atStartOfMonth()
+        val fomDato = LocalDate.of(2024, 1, 1)
         val vedtakliste =
             listOf(
                 vedtak(
                     vedtakId = 123L,
+                    virkningstidspunkt = YearMonth.of(2024, 1),
                     beregning = beregning(trygdetid = 32),
                     utbetalingsperioder = emptyList(),
                 ),
                 vedtak(
                     vedtakId = 234L,
+                    virkningstidspunkt = YearMonth.of(2024, 2),
                     beregning = beregning(trygdetid = 40),
                     utbetalingsperioder = emptyList(),
-                ),
+                ).copy(type = VedtakType.ENDRING, opphoerFraOgMed = YearMonth.of(2024, 5)),
             )
 
         coEvery {
@@ -162,6 +177,8 @@ class SamordningVedtakServiceTest {
             }
 
         vedtaksliste shouldHaveSize 2
+        vedtaksliste.associate { it.vedtakId to it.opphoersdato } shouldBe
+            mapOf(123L to null, 234L to LocalDate.of(2024, 5, 1))
 
         coVerify { tpKlient.harTpYtelseOnDate(FNR, tpnr = tpnrSPK, fomDato = fomDato) }
     }
@@ -396,6 +413,7 @@ fun vedtak(
         attestasjon = null,
         perioder = utbetalingsperioder,
         beregning = beregning?.let { objectMapper.valueToTree(it) },
+        opphoerFraOgMed = null,
     )
 
 fun beregning(trygdetid: Int = 40) =

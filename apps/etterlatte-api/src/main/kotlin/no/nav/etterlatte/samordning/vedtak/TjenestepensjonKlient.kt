@@ -11,7 +11,6 @@ import io.ktor.client.request.url
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.HttpStatusCode
 import no.nav.etterlatte.libs.common.deserialize
-import no.nav.etterlatte.libs.common.feilhaandtering.krevIkkeNull
 import no.nav.etterlatte.libs.common.logging.sikkerlogger
 import no.nav.etterlatte.libs.common.objectMapper
 import no.nav.etterlatte.libs.common.person.Folkeregisteridentifikator
@@ -33,7 +32,7 @@ class TjenestepensjonKlient(
     ): Boolean {
         logger.info("Sjekker om det finnes tjenestepensjonsforhold for $fnr og $orgnr")
 
-        val respons: Map<String, Boolean> =
+        val respons: TjenestepensjonRespons =
             handleFeil(fnr, orgnr) {
                 httpClient.post {
                     url("$tjenestepensjonUrl/hasForhold")
@@ -42,7 +41,7 @@ class TjenestepensjonKlient(
                 }
             }.let { deserialize(it.body()) }
 
-        return krevIkkeNull(respons["forhold"]) { "Responsen mangler feltet 'forhold'" }
+        return respons.forhold
     }
 
     private suspend inline fun <T> handleFeil(
@@ -110,6 +109,10 @@ data class TjenestepensjonFeil(
     val message: String,
     val path: String,
     val timestamp: Tidspunkt,
+)
+
+internal data class TjenestepensjonRespons(
+    val forhold: Boolean,
 )
 
 private suspend fun ClientRequestException.toTjenestepensjonFeil() =

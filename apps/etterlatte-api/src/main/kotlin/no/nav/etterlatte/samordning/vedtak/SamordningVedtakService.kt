@@ -31,8 +31,8 @@ class SamordningVedtakService(
                 orgnr = callerContext.organisasjonsnr,
             )
         ) {
-            logger.info("Avslår forespørsel, manglende/ikke gyldig TP-ytelse")
-            throw TjenestepensjonManglendeTilgangException("Ikke gyldig tpYtelse")
+            logger.info("Avslår forespørsel, manglende/ikke gyldig TP-forhold")
+            throw TjenestepensjonManglendeTilgangException("Ikke gyldig forhold")
         }
 
         if (vedtak.sak.sakType != SakType.OMSTILLINGSSTOENAD) {

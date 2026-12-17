@@ -16,13 +16,12 @@ import io.ktor.serialization.jackson3.JacksonConverter
 import io.mockk.clearAllMocks
 import io.mockk.mockk
 import kotlinx.coroutines.runBlocking
-import no.nav.etterlatte.libs.common.feilhaandtering.InternfeilException
 import no.nav.etterlatte.libs.common.objectMapper
 import no.nav.etterlatte.libs.common.person.Folkeregisteridentifikator
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.fail
-import tools.jackson.databind.exc.InvalidFormatException
+import tools.jackson.databind.exc.MismatchedInputException
 
 class TjenestepensjonKlientTest {
     private val responseHeaders = headersOf("Content-Type" to listOf(ContentType.Application.Json.toString()))
@@ -58,24 +57,11 @@ class TjenestepensjonKlientTest {
     fun `ugyldig respons`() {
         gittAtHttpClientSvarer("{\"foo\": \"bar\"}")
 
-        shouldThrow<InvalidFormatException> {
+        shouldThrow<MismatchedInputException> {
             runBlocking {
                 tpKlient.harTpForhold(Folkeregisteridentifikator.of(fnr), orgnr)
             }
         }
-    }
-
-    @Test
-    fun `manglende felt i respons`() {
-        gittAtHttpClientSvarer("{\"foo\": true}")
-
-        val exception =
-            shouldThrow<InternfeilException> {
-                runBlocking {
-                    tpKlient.harTpForhold(Folkeregisteridentifikator.of(fnr), orgnr)
-                }
-            }
-        exception.message shouldBe "Responsen mangler feltet 'forhold'"
     }
 
     private fun gittAtHttpClientSvarer(respons: String) {

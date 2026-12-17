@@ -18,6 +18,7 @@ import { useApiCall } from '~shared/hooks/useApiCall'
 import { upsertVedtak } from '~shared/api/vedtaksvurdering'
 import { ForlengetOmsPeriode } from './ForlengetOmsPeriode'
 import { formaterMaanedAar } from '~utils/formatering/dato'
+import { TekstMedMellomrom } from '~shared/TekstMedMellomrom'
 
 export const ResultatForlengetOms = () => {
   const {
@@ -143,7 +144,7 @@ export const ResultatForlengetOms = () => {
                   </BodyShort>
                   <div>
                     <Label as="p">Begrunnelse</Label>
-                    <BodyShort>{vedtaksperiodeBegrunnelse}</BodyShort>
+                    <TekstMedMellomrom>{vedtaksperiodeBegrunnelse}</TekstMedMellomrom>
                   </div>
                 </>
               )}

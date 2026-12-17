@@ -249,7 +249,7 @@ internal class NySoeknadRiverTest {
                 sak.id,
                 NyOppgaveDto(
                     OppgaveKilde.BRUKERDIALOG,
-                    OppgaveType.TILLEGGSINFORMASJON,
+                    OppgaveType.JOURNALFOERING,
                     "Søknad om forlengelse av omstillingsstønad mottatt. Søknaden må behandles manuelt.",
                     journalpostId,
                     null,

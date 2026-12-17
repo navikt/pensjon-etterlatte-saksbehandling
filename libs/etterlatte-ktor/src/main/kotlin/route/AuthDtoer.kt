@@ -6,5 +6,4 @@ interface IFoedselsnummerDTO {
 
 data class FoedselsnummerDTO(
     override val foedselsnummer: String,
-    val orgnr: String? = null,
 ) : IFoedselsnummerDTO

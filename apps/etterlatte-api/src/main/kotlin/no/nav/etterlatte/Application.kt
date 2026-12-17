@@ -2,7 +2,6 @@ package no.nav.etterlatte
 
 import io.ktor.server.plugins.swagger.swaggerUI
 import no.nav.etterlatte.behandling.sak.behandlingSakRoutes
-import no.nav.etterlatte.behandling.sak.tempRoute
 import no.nav.etterlatte.libs.common.Miljoevariabler
 import no.nav.etterlatte.libs.common.logging.sikkerLoggOppstart
 import no.nav.etterlatte.libs.ktor.initialisering.initEmbeddedServer
@@ -52,10 +51,6 @@ class Server(
 
             oppgaveRoute(applicationContext.oppgaveService)
 
-            tempRoute(
-                samordningVedtakService = applicationContext.samordningVedtakService,
-                config = applicationContext.config,
-            )
             install(userIdMdcPlugin)
             install(serverRequestLoggerPlugin)
         }

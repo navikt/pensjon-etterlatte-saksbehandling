@@ -96,10 +96,11 @@ internal class NySoeknadRiver(
             if (soeknad.type == SoeknadType.FORLENGET_OMSTILLINGSSTOENAD) {
                 // Behandlingsløpet for forlenget omstillingsstønad er ikke avklart ennå. Søknaden mangler bl.a. avdød,
                 // så vi kan ikke opprette behandling fra den. Saksbehandler får en oppgave og håndterer den manuelt.
-                opprettOppgaveTilleggsinformasjon(
+                opprettOppgave(
                     sakId = sak.id,
                     journalpostId = journalpostResponse.journalpostId,
                     merknad = "Søknad om forlengelse av omstillingsstønad mottatt. Søknaden må behandles manuelt.",
+                    oppgaveType = OppgaveType.JOURNALFOERING,
                 )
                 context.publish(packet.oppdaterMed(sak.id, false, journalpostResponse).toJson())
                 return
@@ -114,10 +115,11 @@ internal class NySoeknadRiver(
             if (harBehandlingUnderArbeid) {
                 // Opprett oppgave for tilleggsinformasjon
                 // Sett fordelt til false slik at det ikke opprettes ny behandling.
-                opprettOppgaveTilleggsinformasjon(
+                opprettOppgave(
                     sakId = sak.id,
                     journalpostId = journalpostResponse.journalpostId,
                     merknad = "Ny søknad mottatt mens førstegangsbehandling pågår. Kontroller innholdet og vurder konsekvens.",
+                    oppgaveType = OppgaveType.TILLEGGSINFORMASJON,
                 )
                 context.publish(packet.oppdaterMed(sak.id, false, journalpostResponse).toJson())
             } else {
@@ -138,9 +140,10 @@ internal class NySoeknadRiver(
      * slik at vi unngår duplikate behandlinger i tilfeller der sluttbruker bruker ny søknad for å sende
      * tilleggsinformasjon, og for søknadstyper som ikke skal gi automatisk behandling.
      **/
-    private fun opprettOppgaveTilleggsinformasjon(
+    private fun opprettOppgave(
         sakId: SakId,
         journalpostId: String,
+        oppgaveType: OppgaveType,
         merknad: String,
     ) {
         val oppgaverForReferanse = behandlingKlient.finnOppgaverForReferanse(journalpostId)
@@ -148,13 +151,13 @@ internal class NySoeknadRiver(
             val nyOppgaveDto =
                 NyOppgaveDto(
                     oppgaveKilde = OppgaveKilde.BRUKERDIALOG,
-                    oppgaveType = OppgaveType.TILLEGGSINFORMASJON,
+                    oppgaveType = oppgaveType,
                     merknad = merknad,
                     referanse = journalpostId,
                 )
             behandlingKlient
                 .opprettOppgave(sakId, nyOppgaveDto)
-                .also { logger.info("Opprettet ny oppgave ${OppgaveType.TILLEGGSINFORMASJON} for sak=$sakId") }
+                .also { logger.info("Opprettet ny oppgave $oppgaveType for sak=$sakId") }
         } else {
             logger.info(
                 "Oppretter ikke tilleggsinformasjon for åpen behandling i sakid=$sakId for journalpost=$journalpostId da den har en behandling under behandling",

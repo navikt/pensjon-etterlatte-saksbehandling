@@ -28,6 +28,7 @@ class TjenestepensjonKlientTest {
     private val tpKlient by lazy { TjenestepensjonKlient(mockk(relaxed = true), httpClient) }
     private val orgnr = "012345678"
     private val fnr = "16508201382"
+    private val tpNummer = Tjenestepensjonnummer("123")
     private lateinit var httpClient: HttpClient
 
     @BeforeEach
@@ -40,7 +41,7 @@ class TjenestepensjonKlientTest {
         gittAtHttpClientSvarer("{\"forhold\": false}")
 
         runBlocking {
-            tpKlient.harTpForhold(Folkeregisteridentifikator.of(fnr), orgnr)
+            tpKlient.harTpForhold(Folkeregisteridentifikator.of(fnr), tpNummer, orgnr)
         } shouldBe false
     }
 
@@ -49,7 +50,7 @@ class TjenestepensjonKlientTest {
         gittAtHttpClientSvarer("{\"forhold\": true}")
 
         runBlocking {
-            tpKlient.harTpForhold(Folkeregisteridentifikator.of(fnr), orgnr)
+            tpKlient.harTpForhold(Folkeregisteridentifikator.of(fnr), tpNummer, orgnr)
         } shouldBe true
     }
 
@@ -59,7 +60,7 @@ class TjenestepensjonKlientTest {
 
         shouldThrow<MismatchedInputException> {
             runBlocking {
-                tpKlient.harTpForhold(Folkeregisteridentifikator.of(fnr), orgnr)
+                tpKlient.harTpForhold(Folkeregisteridentifikator.of(fnr), tpNummer, orgnr)
             }
         }
     }

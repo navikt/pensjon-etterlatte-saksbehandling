@@ -28,6 +28,7 @@ class SamordningVedtakService(
         if (callerContext is MaskinportenTpContext &&
             !tjenestepensjonKlient.harTpForhold(
                 fnr = vedtak.fnr,
+                tpNummer = callerContext.tpnr,
                 orgnr = callerContext.organisasjonsnr,
             )
         ) {
@@ -51,12 +52,13 @@ class SamordningVedtakService(
     ): List<SamordningVedtakDto> {
         if (context is MaskinportenTpContext &&
             !tjenestepensjonKlient.harTpForhold(
-                fnr,
-                context.organisasjonsnr,
+                fnr = fnr,
+                tpNummer = context.tpnr,
+                orgnr = context.organisasjonsnr,
             )
         ) {
-            logger.info("Avslår forespørsel, manglende/ikke gyldig TP-ytelse")
-            throw TjenestepensjonManglendeTilgangException("Ikke gyldig tpytelse")
+            logger.info("Avslår forespørsel om vedtak, manglende/ikke gyldig TP-forhold")
+            throw TjenestepensjonManglendeTilgangException("Ikke gyldig TP-forhold")
         }
 
         val tilOgMed = tomDato?.let { YearMonth.of(tomDato.year, tomDato.month) }

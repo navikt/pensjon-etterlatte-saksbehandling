@@ -59,7 +59,7 @@ class SamordningVedtakServiceTest {
         val callerContext = MaskinportenTpContext(tpnrSPK, ORGNO)
 
         coEvery { vedtakKlient.hentVedtak(123L, callerContext) } returns vedtak
-        coEvery { tpKlient.harTpForhold(any(), any()) } returns true
+        coEvery { tpKlient.harTpForhold(any(), any(), any()) } returns true
 
         shouldThrow<VedtakFeilSakstypeException> {
             runBlocking {
@@ -91,7 +91,7 @@ class SamordningVedtakServiceTest {
                     ),
             )
         coEvery { vedtakKlient.hentVedtak(456L, MaskinportenTpContext(tpnrSPK, ORGNO)) } returns vedtak
-        coEvery { tpKlient.harTpForhold(any(), any()) } returns true
+        coEvery { tpKlient.harTpForhold(any(), any(), any()) } returns true
 
         val result =
             runBlocking {
@@ -122,7 +122,7 @@ class SamordningVedtakServiceTest {
                 ),
             )
 
-        coVerify { tpKlient.harTpForhold(any(), any()) }
+        coVerify { tpKlient.harTpForhold(any(), any(), any()) }
     }
 
     @Test
@@ -150,7 +150,7 @@ class SamordningVedtakServiceTest {
                 callerContext = MaskinportenTpContext(tpnrSPK, ORGNO),
             )
         } returns vedtakliste
-        coEvery { tpKlient.harTpForhold(any(), any()) } returns true
+        coEvery { tpKlient.harTpForhold(any(), any(), any()) } returns true
 
         val vedtaksliste =
             runBlocking {
@@ -163,7 +163,7 @@ class SamordningVedtakServiceTest {
 
         vedtaksliste shouldHaveSize 2
 
-        coVerify { tpKlient.harTpForhold(any(), any()) }
+        coVerify { tpKlient.harTpForhold(any(), any(), any()) }
     }
 
     @Test

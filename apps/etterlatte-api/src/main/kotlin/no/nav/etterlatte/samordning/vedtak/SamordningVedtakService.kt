@@ -33,7 +33,7 @@ class SamordningVedtakService(
             )
         ) {
             logger.info("Avslår forespørsel, manglende/ikke gyldig TP-forhold")
-            throw TjenestepensjonManglendeTilgangException("Ikke gyldig forhold")
+            throw TjenestepensjonManglendeTilgangException("Ikke gyldig TP-forhold")
         }
 
         if (vedtak.sak.sakType != SakType.OMSTILLINGSSTOENAD) {

@@ -35,6 +35,9 @@ For interne må det legges inn i yaml filene slik som beskrevet her https://docs
 Det må foreligge et tjenestepensjonsforhold og -ytelse i Tjenestepensjonsregisteret som gjelder kallende leverandør,
 personen vedtaket gjelder og på vedtakets virkningsdato.
 
+Hver rute binder seg til utsteder via `issuers` i `AuthorizationPlugin`. Token fra en annen utsteder gir `401 GE-VALIDATE-ISSUER`.
+TokenX er bare tillatt på `api/pensjon/vedtak`, sammen med `selvbetjeningAuthorizationPlugin`.
+
 ## API
 Tjenestepensjon endepunkter(maskinporten):
 ```

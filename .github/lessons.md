@@ -82,3 +82,12 @@ Datoene viser erfaringene som er samlet i hvert punkt, ikke når koden sist ble 
 
 - Observation: Jeg leste tomme data som bevis på feil i ekstern kilde eller manglende brevdel. Jeg antok også at et utfylt felt skulle ha forrang, og leste kommentarer og nullsjekker som samtidige.
 - Action: Spor tomt svar og exception separat frem til lagring og visning. Følg feltet i riktig brevtype og perioden beregningen gjelder; skill mellom manglende og låst felt, og sjekk mal eller ferdig brev. Bruk innføringsdiffen for historisk oppførsel, og skill dagens saksflagg fra det lagrede kjøringsresultatet.
+
+**2026-12-10 — Autorisasjon som hopper over**
+
+- Observation: En autorisasjonsplugin som «hopper over» når tokenet kommer fra en annen utsteder enn
+  den konfigurerte, blir en åpen dør når alle utstederne deler samme authenticate-blokk. Kommentaren
+  «authorization should be handled elsewhere» pekte på et sted som ikke fantes.
+- Action: Les authenticate-oppsettet i felles ktor-bibliotek før en rutes autorisasjon vurderes. En
+  rute som ikke kjenner utstederen skal avvise, ikke delegere. Skriv tester som sender token fra
+  hver konfigurert utsteder mot hver rutegruppe.

@@ -141,7 +141,7 @@ data class AvkortetYtelsePeriode(
 
 data class VedtakSamordningDto(
     val vedtakId: Long,
-    val fnr: String,
+    val fnr: Folkeregisteridentifikator,
     val status: VedtakStatus,
     val virkningstidspunkt: YearMonth,
     val sak: VedtakSak,

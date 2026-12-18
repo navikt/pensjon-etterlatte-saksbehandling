@@ -90,7 +90,7 @@ private fun Vedtak.toSamordningsvedtakDto(avkortetYtelsePerioder: List<AvkortetY
 
     return VedtakSamordningDto(
         vedtakId = id,
-        fnr = soeker.value,
+        fnr = Folkeregisteridentifikator.of(soeker.value),
         status = status,
         sak = VedtakSak(soeker.value, sakType, sakId),
         type = type,

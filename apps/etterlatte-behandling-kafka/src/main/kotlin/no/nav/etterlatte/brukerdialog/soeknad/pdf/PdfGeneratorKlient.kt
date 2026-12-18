@@ -20,33 +20,23 @@ import org.slf4j.LoggerFactory
 class PdfGeneratorKlient(
     private val klient: HttpClient,
     private val apiUrl: String,
-    private val pdfgenrsUrl: String = apiUrl,
-    private val brukPdfgenrs: (String) -> Boolean = { false },
 ) {
     private val logger = LoggerFactory.getLogger(this::class.java)
 
     suspend fun genererPdf(
         payload: PDFMal,
         mal: String,
-    ) = genererPdf(TextContent(payload.toJsonNode().toPrettyString(), ContentType.Application.Json), mal, mal)
-
-    private suspend fun genererPdf(
-        body: Any,
-        mal: String,
-        sti: String,
     ): ByteArray {
-        val pdfgenrs = brukPdfgenrs(mal)
-        val url = if (pdfgenrs) pdfgenrsUrl else apiUrl
-        logger.info("Genererer PDF med ${if (pdfgenrs) "ey-pdfgenrs" else "ey-pdfgen"} (mal=$mal)")
+        logger.info("Genererer PDF med ey-pdfgenrs (mal=$mal)")
 
         val respons =
-            klient.post("$url/$sti") {
+            klient.post("$apiUrl/$mal") {
                 header(CORRELATION_ID, getCorrelationId())
                 contentType(ContentType.Application.Json)
-                setBody(body)
+                setBody(TextContent(payload.toJsonNode().toPrettyString(), ContentType.Application.Json))
             }
 
-        // Klienten forventer ikke suksess, så uten denne sjekken blir feilmeldingen fra pdfgen sendt videre som PDF
+        // Klienten forventer ikke suksess, så uten denne sjekken blir feilmeldingen fra pdfgenrs sendt videre som PDF
         if (!respons.status.isSuccess()) {
             throw ResponseException(respons, respons.bodyAsText())
         }

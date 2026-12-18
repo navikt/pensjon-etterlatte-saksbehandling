@@ -31,8 +31,10 @@ import no.nav.etterlatte.libs.common.behandling.SakType
 import no.nav.etterlatte.libs.common.behandling.Utlandstilknytning
 import no.nav.etterlatte.libs.common.behandling.UtlandstilknytningType
 import no.nav.etterlatte.libs.common.behandling.etteroppgjoer.EtteroppgjoerForbehandlingStatus
+import no.nav.etterlatte.libs.common.beregning.AvkortingDto
 import no.nav.etterlatte.libs.common.beregning.BeregnetEtteroppgjoerResultatDto
 import no.nav.etterlatte.libs.common.beregning.EtteroppgjoerBeregnFaktiskInntektRequest
+import no.nav.etterlatte.libs.common.beregning.EtteroppgjoerBeregnetAvkorting
 import no.nav.etterlatte.libs.common.beregning.EtteroppgjoerResultatType
 import no.nav.etterlatte.libs.common.beregning.MaanederMedGammelSanksjonIAvkorting
 import no.nav.etterlatte.libs.common.feilhaandtering.IkkeTillattException
@@ -56,6 +58,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.CsvSource
 import org.junit.jupiter.params.provider.EnumSource
 import org.junit.jupiter.params.provider.ValueSource
 import java.net.SocketTimeoutException
@@ -534,6 +537,36 @@ class EtteroppgjoerForbehandlingServiceTest {
         forbehandling.mottattSkatteoppgjoer shouldBe false
         verify(exactly = 0) { ctx.dao.lagrePensjonsgivendeInntekt(any(), any()) }
         verify { ctx.etteroppgjoerService.oppdaterEtteroppgjoerStatus(sakId1, 2024, EtteroppgjoerStatus.UNDER_FORBEHANDLING) }
+    }
+
+    @ParameterizedTest
+    @CsvSource("true, false, true", "false, true, true", "false, false, false")
+    fun `bekrefter skatteoppgjoer ut fra Sigrun-hendelse eller tidligere innhentet PGI`(
+        hendelseMottatt: Boolean,
+        pgiTidligereHentet: Boolean,
+        forventetBekreftet: Boolean,
+    ) {
+        val ctx = TestContext()
+        val forbehandling =
+            EtteroppgjoerForbehandling
+                .opprett(
+                    ctx.behandling.sak,
+                    Periode(YearMonth.of(2024, 1), YearMonth.of(2024, 12)),
+                    ctx.behandling.id,
+                ).copy(mottattSkatteoppgjoer = pgiTidligereHentet)
+        ctx.returnsForbehandling(forbehandling)
+        every { ctx.etteroppgjoerService.harMottattSkatteoppgjoerHendelse(forbehandling.sak.id, 2024) } returns hendelseMottatt
+        every { ctx.behandlingService.hentBehandling(ctx.behandling.id) } returns ctx.behandling
+        every { ctx.dao.hentPensjonsgivendeInntekt(forbehandling.id) } returns null
+        every { ctx.dao.hentSummertAInntekt(forbehandling.id) } returns null
+        coEvery { ctx.beregningKlient.hentBeregnetEtteroppgjoerResultat(any(), any()) } returns null
+        coEvery { ctx.beregningKlient.hentAvkortingForForbehandlingEtteroppgjoer(any(), any()) } returns
+            EtteroppgjoerBeregnetAvkorting(AvkortingDto(emptyList(), emptyList()), null)
+
+        val detalj = ctx.service.hentDetaljertForbehandling(forbehandling.id, simpleSaksbehandler())
+
+        detalj.opplysninger.erSkatteoppgjoerBekreftet shouldBe forventetBekreftet
+        detalj.opplysninger.summertPgi shouldBe null
     }
 
     @Test

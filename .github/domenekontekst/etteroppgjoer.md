@@ -23,7 +23,8 @@ PGI-404 godtas bare for `BOSATT_UTLAND` når PGI ikke er hentet tidligere. Da ka
 ## Trigger og forbehandling
 
 Skatteoppgjørhendelser fra Skatteetaten hentes via feature-togglet, cursor-basert Sigrun-polling (`LesSkatteoppgjoerHendelserJobService`).
-En desemberjobb setter `MANGLER_SKATTEOPPGJOER` og oppretter oppgave med `mottattSkatteoppgjoer = false` for saker uten oppgjør.
+Gjenny registrerer hendelsen på etteroppgjøret per sak og inntektsår, uavhengig av om PGI er hentet. Forbehandlingen viser derfor om skatteoppgjøret er bekreftet også når PGI mangler. Feltet `mottattSkatteoppgjoer` på forbehandlingen brukes fortsatt i PGI- og brevflyten.
+En desemberjobb setter `MANGLER_SKATTEOPPGJOER` og oppretter en oppgave for saker som fortsatt venter. En sen hendelse setter status til `MOTTATT_SKATTEOPPGJOER` og bruker den vanlige oppgaveflyten, som ikke oppretter en ny oppgave hvis saken allerede har en åpen oppgave for å opprette forbehandling.
 
 1. Forbehandlingen henter PGI og A-inntekt.
 2. Saksbehandler fastsetter inntekt via `EtteroppgjoerForbehandlingService.lagreOgBeregnFaktiskInntekt`, som kaller `beregningKlient.beregnAvkortingFaktiskInntekt`.

@@ -70,6 +70,11 @@ class EtteroppgjoerService(
 
     fun hentEtteroppgjoerForSak(sakId: SakId): List<Etteroppgjoer> = dao.hentEtteroppgjoerForSak(sakId)
 
+    fun harMottattSkatteoppgjoerHendelse(
+        sakId: SakId,
+        inntektsaar: Int,
+    ): Boolean = dao.hentEtteroppgjoerForInntektsaar(sakId, inntektsaar)?.erSkatteoppgjoerHendelseMottatt == true
+
     fun oppdaterEtteroppgjoerStatus(
         sakId: SakId,
         inntektsaar: Int,
@@ -134,7 +139,10 @@ class EtteroppgjoerService(
         etteroppgjoer: Etteroppgjoer,
         sak: Sak,
     ) {
+        dao.registrerMottattSkatteoppgjoerHendelse(sak.id, etteroppgjoer.inntektsaar)
+
         when (etteroppgjoer.status) {
+            MANGLER_SKATTEOPPGJOER,
             MOTTATT_SKATTEOPPGJOER,
             VENTER_PAA_SKATTEOPPGJOER,
             -> {
@@ -166,9 +174,7 @@ class EtteroppgjoerService(
                 haandterSkatteoppgjoerForFerdigstiltEtteroppgjoer(etteroppgjoer, sak)
             }
 
-            MANGLER_SKATTEOPPGJOER,
-            OMGJOERING,
-            -> {
+            OMGJOERING -> {
                 logger.error(
                     "Mottok skatteoppgjørhendelse for sakId=${sak.id}, men etteroppgjør har status som ikke håndteres: ${etteroppgjoer.status}. ",
                 )

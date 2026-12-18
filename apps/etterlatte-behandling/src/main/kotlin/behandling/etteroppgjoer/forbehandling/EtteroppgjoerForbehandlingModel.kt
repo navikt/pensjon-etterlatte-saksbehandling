@@ -246,4 +246,5 @@ data class EtteroppgjoerOpplysninger(
     val summertPgi: SummertePensjonsgivendeInntekter?,
     val summertAInntekt: SummerteInntekterAOrdningen?,
     val tidligereAvkorting: AvkortingDto?,
+    val erSkatteoppgjoerBekreftet: Boolean,
 )

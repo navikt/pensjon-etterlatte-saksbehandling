@@ -95,6 +95,7 @@ class EtteroppgjoerServiceTest {
             coEvery { etteroppgjoerOppgaveService.opprettOppgaveForOpprettForbehandling(any(), any(), any()) } just Runs
             coEvery { dao.lagreEtteroppgjoer(any()) } returns 1
             every { dao.oppdaterEtteroppgjoerStatus(any(), any(), any()) } returns Unit
+            every { dao.registrerMottattSkatteoppgjoerHendelse(any(), any()) } returns Unit
             every { dao.oppdaterFerdigstiltForbehandlingId(any(), any(), any()) } returns Unit
 
             coEvery { beregningKlient.hentSanksjoner(any(), any()) } returns emptyList()

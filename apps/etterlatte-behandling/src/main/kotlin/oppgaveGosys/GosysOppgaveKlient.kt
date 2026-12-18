@@ -5,6 +5,7 @@ import com.fasterxml.jackson.annotation.JsonInclude
 import com.github.michaelbull.result.mapBoth
 import com.typesafe.config.Config
 import io.ktor.client.HttpClient
+import io.ktor.client.network.sockets.ConnectTimeoutException
 import io.ktor.client.network.sockets.SocketTimeoutException
 import io.ktor.client.plugins.ResponseException
 import io.ktor.client.statement.bodyAsText
@@ -160,10 +161,16 @@ class GosysOppgaveKlientImpl(
                     success = { resource -> resource.response.let { objectMapper.readValue(it.toString()) } },
                     failure = { errorResponse -> throw errorResponse },
                 )
-        } catch (e: SocketTimeoutException) {
-            throw GosysTimeout()
         } catch (e: Exception) {
-            throw GosysInternalFeil(cause = e)
+            when (e) {
+                is SocketTimeoutException, is ConnectTimeoutException -> {
+                    throw GosysTimeout(e.javaClass.simpleName)
+                }
+
+                else -> {
+                    throw GosysInternalFeil(e)
+                }
+            }
         }
     }
 
@@ -188,10 +195,11 @@ class GosysOppgaveKlientImpl(
                     success = { resource -> objectMapper.readValue(resource.response.toString()) },
                     failure = { errorResponse -> throw errorResponse },
                 )
-        } catch (e: SocketTimeoutException) {
-            throw GosysTimeout()
         } catch (e: Exception) {
-            throw GosysInternalFeil(cause = e)
+            when (e) {
+                is SocketTimeoutException, is ConnectTimeoutException -> throw GosysTimeout(e.javaClass.simpleName)
+                else -> throw GosysInternalFeil(e)
+            }
         }
     }
 
@@ -212,11 +220,17 @@ class GosysOppgaveKlientImpl(
                     success = { resource -> deserialize(resource.response.toString()) },
                     failure = { errorResponse -> throw errorResponse },
                 )
-        } catch (e: SocketTimeoutException) {
-            throw GosysTimeout()
         } catch (e: Exception) {
-            logger.error("Feil ved henting av oppgave med id=$id fra Gosys", e)
-            throw e
+            when (e) {
+                is SocketTimeoutException, is ConnectTimeoutException -> {
+                    throw GosysTimeout(e.javaClass.simpleName)
+                }
+
+                else -> {
+                    logger.error("Feil ved henting av oppgave med id=$id fra Gosys", e)
+                    throw GosysInternalFeil(e)
+                }
+            }
         }
     }
 
@@ -307,12 +321,18 @@ class GosysOppgaveKlientImpl(
             } else {
                 throw re
             }
-        } catch (e: SocketTimeoutException) {
-            throw GosysTimeout()
         } catch (e: Exception) {
-            logger.error("Ukjent feil oppsto ved patching av oppgave=$oppgaveId (se sikkerlogg for body)", e)
-            sikkerlogger().error("Ukjent feil oppsto ved patching av oppgave=$oppgaveId: \n${body.toJson()}")
-            throw e
+            when (e) {
+                is SocketTimeoutException, is ConnectTimeoutException -> {
+                    throw GosysTimeout(e.javaClass.simpleName)
+                }
+
+                else -> {
+                    logger.error("Ukjent feil oppsto ved patching av oppgave=$oppgaveId (se sikkerlogg for body)", e)
+                    sikkerlogger().error("Ukjent feil oppsto ved patching av oppgave=$oppgaveId: \n${body.toJson()}")
+                    throw GosysInternalFeil(e)
+                }
+            }
         }
     }
 
@@ -357,12 +377,18 @@ class GosysOppgaveKlientImpl(
             } else {
                 throw re
             }
-        } catch (_: SocketTimeoutException) {
-            throw GosysTimeout()
         } catch (e: Exception) {
-            logger.error("Ukjent feil oppsto ved oppretting av oppgave (se sikkerlogg for body)", e)
-            sikkerlogger().error("Ukjent feil oppsto ved oppretting av oppgave=: \n${body.toJson()}")
-            throw e
+            when (e) {
+                is SocketTimeoutException, is ConnectTimeoutException -> {
+                    throw GosysTimeout(e.javaClass.simpleName)
+                }
+
+                else -> {
+                    logger.error("Ukjent feil oppsto ved oppretting av oppgave (se sikkerlogg for body)", e)
+                    sikkerlogger().error("Ukjent feil oppsto ved oppretting av oppgave=: \n${body.toJson()}")
+                    throw GosysInternalFeil(e)
+                }
+            }
         }
     }
 }
@@ -392,14 +418,16 @@ data class EndreStatusRequest(
 class GosysInternalFeil(
     override val cause: Throwable,
 ) : InternfeilException(
-        detail = "Feil ved henting av oppgaver fra Gosys",
+        detail = "Feil i kall mot Gosys",
         cause = cause,
     )
 
-class GosysTimeout :
-    TimeoutForespoerselException(
+class GosysTimeout(
+    val type: String,
+) : TimeoutForespoerselException(
         code = "GOSYS_TIMEOUT",
         detail = "Henting av oppgave(er) fra Gosys tok for lang tid. Prøv igjen senere.",
+        meta = mapOf("type" to type),
     )
 
 class GosysKonfliktException(

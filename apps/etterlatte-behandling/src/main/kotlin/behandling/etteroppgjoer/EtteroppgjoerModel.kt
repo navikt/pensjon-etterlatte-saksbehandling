@@ -16,6 +16,7 @@ data class Etteroppgjoer(
     val harUtlandstilsnitt: Boolean = false,
     val harOverstyrtBeregning: Boolean = false,
     val sisteFerdigstilteForbehandling: UUID? = null,
+    val erSkatteoppgjoerHendelseMottatt: Boolean = false,
 ) {
     fun venterPaaSkatteoppgjoer() = status == EtteroppgjoerStatus.VENTER_PAA_SKATTEOPPGJOER
 

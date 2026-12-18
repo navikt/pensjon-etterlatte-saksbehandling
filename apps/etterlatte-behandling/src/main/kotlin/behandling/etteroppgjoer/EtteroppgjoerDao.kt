@@ -1,9 +1,7 @@
 package no.nav.etterlatte.behandling.etteroppgjoer
 
-import no.nav.etterlatte.brev.model.Status
 import no.nav.etterlatte.common.ConnectionAutoclosing
 import no.nav.etterlatte.libs.common.feilhaandtering.krev
-import no.nav.etterlatte.libs.common.oppgave.OppgaveType
 import no.nav.etterlatte.libs.common.sak.SakId
 import no.nav.etterlatte.libs.common.tidspunkt.Tidspunkt
 import no.nav.etterlatte.libs.common.tidspunkt.setTidspunkt
@@ -166,6 +164,26 @@ class EtteroppgjoerDao(
         }
     }
 
+    fun registrerMottattSkatteoppgjoerHendelse(
+        sakId: SakId,
+        inntektsaar: Int,
+    ) = connectionAutoclosing.hentConnection { connection ->
+        connection
+            .prepareStatement(
+                """
+                UPDATE etteroppgjoer
+                SET skatteoppgjoer_hendelse_mottatt = TRUE
+                WHERE sak_id = ? AND inntektsaar = ?
+                """.trimIndent(),
+            ).use { statement ->
+                statement.setSakId(1, sakId)
+                statement.setInt(2, inntektsaar)
+                krev(statement.executeUpdate() == 1) {
+                    "Kunne ikke registrere mottatt skatteoppgjørshendelse for sakId=$sakId og inntektsår=$inntektsaar"
+                }
+            }
+    }
+
     fun lagreEtteroppgjoer(etteroppgjoer: Etteroppgjoer) =
         connectionAutoclosing.hentConnection {
             with(it) {
@@ -227,5 +245,6 @@ class EtteroppgjoerDao(
             harAktivitetskrav = getBoolean("har_aktivitetskrav"),
             harOverstyrtBeregning = getBoolean("har_overstyrt_beregning"),
             sisteFerdigstilteForbehandling = getObject("siste_ferdigstilte_forbehandling")?.let { it as UUID },
+            erSkatteoppgjoerHendelseMottatt = getBoolean("skatteoppgjoer_hendelse_mottatt"),
         )
 }

@@ -276,6 +276,9 @@ class EtteroppgjoerForbehandlingService(
                     summertPgi = pensjonsgivendeInntekt,
                     summertAInntekt = summertAInntekt,
                     tidligereAvkorting = avkorting?.avkortingMedForventaInntekt,
+                    erSkatteoppgjoerBekreftet =
+                        forbehandling.mottattSkatteoppgjoer ||
+                            etteroppgjoerService.harMottattSkatteoppgjoerHendelse(forbehandling.sak.id, forbehandling.aar),
                 ),
             beregnetEtteroppgjoerResultat = beregnetEtteroppgjoerResultat,
             faktiskInntekt = avkorting?.avkortingMedFaktiskInntekt?.avkortingGrunnlag?.firstOrNull() as? FaktiskInntektDto,

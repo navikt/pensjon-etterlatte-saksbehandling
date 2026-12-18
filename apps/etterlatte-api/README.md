@@ -32,8 +32,7 @@ For interne må det legges inn i yaml filene slik som beskrevet her https://docs
 
 ### Autorisasjon
 
-Det må foreligge et tjenestepensjonsforhold og -ytelse i Tjenestepensjonsregisteret som gjelder kallende leverandør,
-personen vedtaket gjelder og på vedtakets virkningsdato.
+Det må foreligge et tjenestepensjonsforhold som gjelder kallende leverandør og personen vedtaket gjelder.
 
 ## API
 Tjenestepensjon endepunkter(maskinporten):

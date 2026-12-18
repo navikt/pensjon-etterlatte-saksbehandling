@@ -77,8 +77,6 @@ spec:
       value: http://pensjon-brevbaker.pensjonsbrev
     - name: BREVBAKER_SCOPE
       value: api://prod-gcp.pensjonsbrev.pensjon-brevbaker/.default
-    - name: PDFGEN_URL
-      value: http://ey-pdfgen/api/v1/genpdf
     - name: PDFGENRS_URL
       value: http://ey-pdfgenrs/api/v1/genpdf
     - name: BRREG_URL
@@ -124,7 +122,6 @@ spec:
       rules:
         - application: etterlatte-behandling
         - application: etterlatte-pdltjenester
-        - application: ey-pdfgen
         - application: ey-pdfgenrs
         - application: clamav
           namespace: nais-system

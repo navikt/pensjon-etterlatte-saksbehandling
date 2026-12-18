@@ -13,7 +13,6 @@ import no.nav.etterlatte.BrevKey.SAF_SCOPE
 import no.nav.etterlatte.EnvKey.HTTP_PORT
 import no.nav.etterlatte.EnvKey.NORG2_URL
 import no.nav.etterlatte.EnvKey.PDFGENRS_URL
-import no.nav.etterlatte.EnvKey.PDFGEN_URL
 import no.nav.etterlatte.brev.BrevService
 import no.nav.etterlatte.brev.Brevoppretter
 import no.nav.etterlatte.brev.InnholdTilRedigerbartBrevHenter
@@ -69,7 +68,6 @@ import no.nav.etterlatte.brev.virusskanning.VirusScanService
 import no.nav.etterlatte.config.requestBrukerTokenInfo
 import no.nav.etterlatte.funksjonsbrytere.FeatureToggleProperties
 import no.nav.etterlatte.funksjonsbrytere.FeatureToggleService
-import no.nav.etterlatte.funksjonsbrytere.PdfgenrsFeatureToggle
 import no.nav.etterlatte.libs.common.EnvEnum
 import no.nav.etterlatte.libs.common.Miljoevariabler
 import no.nav.etterlatte.libs.common.feilhaandtering.krevIkkeNull
@@ -220,11 +218,7 @@ internal class ApplicationContext {
     val pdfGeneratorKlient =
         PdfGeneratorKlient(
             httpClient(),
-            env.requireEnvValue(PDFGEN_URL),
             env.requireEnvValue(PDFGENRS_URL),
-            {
-                PdfgenrsFeatureToggle.brukPdfgenrs(it, featureToggleService)
-            },
         )
     val nyNotatService = NyNotatService(notatRepository, pdfGeneratorKlient, dokarkivService, behandlingService)
     val notatService = NotatService(notatRepository, pdfGeneratorKlient, dokarkivService, grunnlagService)

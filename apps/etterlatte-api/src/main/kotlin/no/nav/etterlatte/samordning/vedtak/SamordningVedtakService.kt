@@ -9,7 +9,6 @@ import no.nav.etterlatte.libs.common.person.Folkeregisteridentifikator
 import no.nav.etterlatte.libs.common.vedtak.VedtakSamordningDto
 import no.nav.etterlatte.libs.common.vedtak.VedtakSamordningPeriode
 import no.nav.etterlatte.libs.common.vedtak.VedtakType
-import no.nav.etterlatte.vedtak.Vedtak
 import org.slf4j.LoggerFactory
 import java.time.LocalDate
 import java.time.YearMonth
@@ -27,14 +26,14 @@ class SamordningVedtakService(
         val vedtak = vedtaksvurderingKlient.hentVedtak(vedtakId, callerContext)
 
         if (callerContext is MaskinportenTpContext &&
-            !tjenestepensjonKlient.harTpYtelseOnDate(
+            !tjenestepensjonKlient.harTpForhold(
                 fnr = vedtak.fnr,
-                tpnr = callerContext.tpnr,
-                fomDato = vedtak.virkningstidspunkt.atStartOfMonth(),
+                tpNummer = callerContext.tpnr,
+                orgnr = callerContext.organisasjonsnr,
             )
         ) {
-            logger.info("Avslår forespørsel, manglende/ikke gyldig TP-ytelse")
-            throw TjenestepensjonManglendeTilgangException("Ikke gyldig tpYtelse")
+            logger.info("Avslår forespørsel, manglende/ikke gyldig TP-forhold")
+            throw TjenestepensjonManglendeTilgangException("Ikke gyldig TP-forhold")
         }
 
         if (vedtak.sak.sakType != SakType.OMSTILLINGSSTOENAD) {
@@ -52,14 +51,14 @@ class SamordningVedtakService(
         context: CallerContext,
     ): List<SamordningVedtakDto> {
         if (context is MaskinportenTpContext &&
-            !tjenestepensjonKlient.harTpYtelseOnDate(
-                fnr.value,
-                context.tpnr,
-                fomDato,
+            !tjenestepensjonKlient.harTpForhold(
+                fnr = fnr,
+                tpNummer = context.tpnr,
+                orgnr = context.organisasjonsnr,
             )
         ) {
-            logger.info("Avslår forespørsel, manglende/ikke gyldig TP-ytelse")
-            throw TjenestepensjonManglendeTilgangException("Ikke gyldig tpytelse")
+            logger.info("Avslår forespørsel om vedtak, manglende/ikke gyldig TP-forhold")
+            throw TjenestepensjonManglendeTilgangException("Ikke gyldig TP-forhold")
         }
 
         val tilOgMed = tomDato?.let { YearMonth.of(tomDato.year, tomDato.month) }

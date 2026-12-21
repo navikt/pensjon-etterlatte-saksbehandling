@@ -130,7 +130,7 @@ class SamordningsvedtakRouteTest {
 private fun samordningVedtak() =
     VedtakSamordningDto(
         vedtakId = 123456L,
-        fnr = FNR_2,
+        fnr = Folkeregisteridentifikator.of(FNR_2),
         status = VedtakStatus.IVERKSATT,
         virkningstidspunkt = YearMonth.of(2024, Month.JANUARY),
         sak = VedtakSak(FNR_2, SakType.OMSTILLINGSSTOENAD, id = randomSakId()),

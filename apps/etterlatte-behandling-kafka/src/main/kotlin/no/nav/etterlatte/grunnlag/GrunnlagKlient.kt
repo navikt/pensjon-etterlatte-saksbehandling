@@ -51,14 +51,4 @@ class GrunnlagKlient(
             }
         }
     }
-
-    fun laasVersjonForBehandling(behandlingId: UUID) {
-        logger.info("Låser grunnlagsversjon for behandling (id=$behandlingId)")
-
-        runBlocking {
-            klient.post("$url/api/grunnlag/behandling/$behandlingId/laas") {
-                contentType(ContentType.Application.Json)
-            }
-        }
-    }
 }

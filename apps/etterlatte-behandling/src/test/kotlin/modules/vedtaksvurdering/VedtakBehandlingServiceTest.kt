@@ -77,6 +77,7 @@ import no.nav.etterlatte.libs.common.vilkaarsvurdering.VilkaarsvurderingUtfall
 import no.nav.etterlatte.libs.database.transaction
 import no.nav.etterlatte.libs.testdata.grunnlag.GJENLEVENDE_FOEDSELSNUMMER
 import no.nav.etterlatte.libs.testdata.grunnlag.SOEKER_FOEDSELSNUMMER
+import no.nav.etterlatte.modules.grunnlag.GrunnlagService
 import no.nav.etterlatte.modules.grunnlag.UlikVersjonGrunnlag
 import no.nav.etterlatte.modules.sak.SakLesDao
 import no.nav.etterlatte.modules.vedtaksvurdering.klienter.SamordningsKlient
@@ -129,16 +130,9 @@ internal class VedtakBehandlingServiceTest(
     private val behandlingStatusService = mockk<BehandlingStatusService>()
     private val behandlingService = mockk<BehandlingService>()
     private val sakLesDao = mockk<SakLesDao>()
+    private val grunnlagService = mockk<GrunnlagService>()
 
     private lateinit var service: VedtakBehandlingService
-
-    @BeforeAll
-    fun beforeAll() {
-        coEvery { trygdetidKlientMock.hentTrygdetid(any(), any()) } returns trygdetidDtoUtenDiff()
-
-        repository = spyk(VedtaksvurderingRepository(ConnectionAutoclosingTest(dataSource)))
-        service = opprettService(repository)
-    }
 
     private fun opprettService(repository: VedtaksvurderingRepository) =
         VedtakBehandlingService(
@@ -151,11 +145,16 @@ internal class VedtakBehandlingServiceTest(
             vilkaarsvurderingService = vilkaarsvurderingService,
             behandlingStatusService = behandlingStatusService,
             behandlingService = behandlingService,
+            grunnlagService = grunnlagService,
         )
 
     @BeforeEach
     fun beforeEach() {
+        repository = spyk(VedtaksvurderingRepository(ConnectionAutoclosingTest(dataSource)))
+        service = opprettService(repository)
+        coEvery { trygdetidKlientMock.hentTrygdetid(any(), any()) } returns trygdetidDtoUtenDiff()
         coEvery { beregningKlientMock.hentManglendeInntektsaar(any(), any()) } returns emptyList()
+        every { grunnlagService.laasVersjonForBehandling(any()) } just runs
     }
 
     @AfterEach
@@ -1299,6 +1298,7 @@ internal class VedtakBehandlingServiceTest(
             attesterendeEnhet shouldBe ENHET_2
             tidspunkt shouldNotBe null
         }
+        verify { grunnlagService.laasVersjonForBehandling(behandlingId) }
 
         val hendelse = slot<VedtakEndringDTO>()
         coVerify(exactly = 1) { behandlingStatusService.sjekkOmKanAttestere(any()) }

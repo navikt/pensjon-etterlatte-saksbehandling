@@ -45,6 +45,7 @@ import no.nav.etterlatte.libs.common.vilkaarsvurdering.VilkaarsvurderingDto
 import no.nav.etterlatte.libs.common.vilkaarsvurdering.VilkaarsvurderingUtfall
 import no.nav.etterlatte.libs.ktor.token.BrukerTokenInfo
 import no.nav.etterlatte.migrering.KILDE_KEY
+import no.nav.etterlatte.modules.grunnlag.GrunnlagService
 import no.nav.etterlatte.modules.grunnlag.GrunnlagVersjonValidering.validerVersjon
 import no.nav.etterlatte.modules.sak.SakLesDao
 import no.nav.etterlatte.modules.vedtaksvurdering.BehandlingsopplysningerForVedtak
@@ -80,6 +81,7 @@ class VedtakBehandlingService(
     private val trygdetidKlient: TrygdetidKlient,
     private val etteroppgjorRevurderingService: EtteroppgjoerRevurderingService,
     private val sakLesDao: SakLesDao,
+    private val grunnlagService: GrunnlagService,
 ) {
     private val logger = LoggerFactory.getLogger(this::class.java)
 
@@ -314,6 +316,7 @@ class VedtakBehandlingService(
                 behandlingId,
                 attestasjon,
             )
+        grunnlagService.laasVersjonForBehandling(behandlingId)
 
         return VedtakOgRapid(
             attestertVedtak.toDto(),

@@ -154,6 +154,7 @@ internal class VedtakBehandlingServiceTest(
         service = opprettService(repository)
         coEvery { trygdetidKlientMock.hentTrygdetid(any(), any()) } returns trygdetidDtoUtenDiff()
         coEvery { beregningKlientMock.hentManglendeInntektsaar(any(), any()) } returns emptyList()
+        coEvery { beregningKlientMock.opprettOppgaveHvisTidligAlderspensjon(any(), any()) } just runs
         every { grunnlagService.laasVersjonForBehandling(any()) } just runs
     }
 

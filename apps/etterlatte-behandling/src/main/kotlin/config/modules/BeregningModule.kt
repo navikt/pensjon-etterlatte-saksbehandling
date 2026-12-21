@@ -44,6 +44,7 @@ class BeregningModule(
             etteroppgjoerService = { etteroppgjoerService },
             beregningOgAvkortingBrevService = { beregningOgAvkortingBrevService },
             behandlingTilgangsSjekk = tilgangService,
+            tidligAlderspensjonService = { tidligAlderspensjonService },
         )
     }
 
@@ -177,7 +178,6 @@ class BeregningModule(
             avkorting(
                 avkortingService,
                 tilgangService,
-                tidligAlderspensjonService,
                 aarligInntektsjusteringService,
                 mottattInntektsjusteringService,
                 etteroppgjoerService,

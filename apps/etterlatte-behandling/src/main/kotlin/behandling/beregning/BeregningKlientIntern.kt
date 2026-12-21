@@ -1,6 +1,7 @@
 package no.nav.etterlatte.behandling.beregning
 
 import no.nav.etterlatte.beregning.grunnlag.BeregningsGrunnlag
+import no.nav.etterlatte.libs.common.behandling.DetaljertBehandling
 import no.nav.etterlatte.libs.common.beregning.AvkortingDto
 import no.nav.etterlatte.libs.common.beregning.BeregnetEtteroppgjoerResultatDto
 import no.nav.etterlatte.libs.common.beregning.BeregningDTO
@@ -23,6 +24,7 @@ import no.nav.etterlatte.libs.ktor.token.Saksbehandler
 import no.nav.etterlatte.modules.beregning.BeregningService
 import no.nav.etterlatte.modules.beregning.BeregningsgrunnlagMangler
 import no.nav.etterlatte.modules.beregning.avkorting.AvkortingService
+import no.nav.etterlatte.modules.beregning.avkorting.AvkortingTidligAlderspensjonService
 import no.nav.etterlatte.modules.beregning.avkorting.inntektsjustering.AarligInntektsjusteringService
 import no.nav.etterlatte.modules.beregning.etteroppgjoer.EtteroppgjoerService
 import no.nav.etterlatte.modules.beregning.grunnbeloep.GrunnbeloepService
@@ -42,6 +44,7 @@ class BeregningKlientIntern(
     aarligInntektsjusteringService: () -> AarligInntektsjusteringService,
     etteroppgjoerService: () -> EtteroppgjoerService,
     beregningOgAvkortingBrevService: () -> BeregningOgAvkortingBrevService,
+    tidligAlderspensjonService: () -> AvkortingTidligAlderspensjonService,
     private val behandlingTilgangsSjekk: BehandlingTilgangsSjekk,
 ) {
     private val beregningService by lazy(beregningService)
@@ -52,6 +55,7 @@ class BeregningKlientIntern(
     private val aarligInntektsjusteringService by lazy(aarligInntektsjusteringService)
     private val etteroppgjoerService by lazy(etteroppgjoerService)
     private val beregningOgAvkortingBrevService by lazy(beregningOgAvkortingBrevService)
+    private val tidligAlderspensjonService by lazy(tidligAlderspensjonService)
 
     suspend fun hentBeregningOgAvkorting(
         behandlingId: UUID,
@@ -207,5 +211,12 @@ class BeregningKlientIntern(
         ) {
             throw IkkeTilgangTilBehandlingException()
         }
+    }
+
+    fun opprettOppgaveHvisTidligAlderspensjon(
+        detaljertBehandling: DetaljertBehandling,
+        brukerTokenInfo: BrukerTokenInfo
+    ) {
+        tidligAlderspensjonService.opprettOppgaveHvisTidligAlderspensjon(detaljertBehandling, brukerTokenInfo)
     }
 }

@@ -34,6 +34,7 @@ import no.nav.etterlatte.libs.ktor.route.IkkeTilgangTilBehandlingException
 import no.nav.etterlatte.libs.ktor.token.BrukerTokenInfo
 import no.nav.etterlatte.libs.ktor.token.HardkodaSystembruker
 import no.nav.etterlatte.modules.beregning.avkorting.AvkortingService
+import no.nav.etterlatte.modules.beregning.avkorting.AvkortingTidligAlderspensjonService
 import no.nav.etterlatte.modules.beregning.avkorting.inntektsjustering.AarligInntektsjusteringService
 import no.nav.etterlatte.modules.beregning.etteroppgjoer.BeregnetEtteroppgjoerResultat
 import no.nav.etterlatte.modules.beregning.etteroppgjoer.EtteroppgjoerService
@@ -60,6 +61,7 @@ class BeregningKlientInternTest {
     private val etteroppgjoerService = mockk<EtteroppgjoerService>()
     private val brevService = mockk<BeregningOgAvkortingBrevService>()
     private val tilgang = mockk<BehandlingTilgangsSjekk>()
+    private val tidligAlderspensjonService = mockk<AvkortingTidligAlderspensjonService>()
     private val klient =
         BeregningKlientIntern(
             beregningService = { beregningService },
@@ -71,6 +73,7 @@ class BeregningKlientInternTest {
             etteroppgjoerService = { etteroppgjoerService },
             beregningOgAvkortingBrevService = { brevService },
             behandlingTilgangsSjekk = tilgang,
+            tidligAlderspensjonService = {tidligAlderspensjonService}
         )
     private val behandlingId = UUID.randomUUID()
     private val forrigeBehandlingId = UUID.randomUUID()

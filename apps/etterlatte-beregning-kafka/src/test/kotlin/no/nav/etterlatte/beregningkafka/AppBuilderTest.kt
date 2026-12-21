@@ -55,7 +55,6 @@ internal class AppBuilderTest {
             service.beregn(behandlingId)
             service.opprettBeregningsgrunnlagFraForrigeBehandling(behandlingId, forrigeId)
             service.tilpassOverstyrtBeregningsgrunnlagForRegulering(behandlingId)
-            service.haandterTidligAlderpensjon(behandlingId)
             service.omregnAvkorting(behandlingId, forrigeId)
             service.hentAvkorting(behandlingId)
 
@@ -66,7 +65,6 @@ internal class AppBuilderTest {
                     "POST /api/beregning/$behandlingId",
                     "POST /api/beregning/beregningsgrunnlag/$behandlingId/fra/$forrigeId",
                     "PUT /api/beregning/beregningsgrunnlag/$behandlingId/overstyr/regulering",
-                    "POST /api/beregning/avkorting/$behandlingId/haandter-tidlig-alderspensjon",
                     "POST /api/beregning/avkorting/$behandlingId/med/$forrigeId",
                     "GET /api/beregning/avkorting/$behandlingId/ferdig",
                 ),

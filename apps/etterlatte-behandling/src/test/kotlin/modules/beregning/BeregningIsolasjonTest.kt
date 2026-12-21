@@ -16,6 +16,7 @@ internal class BeregningIsolasjonTest {
             "apps/etterlatte-behandling/src/main/kotlin/config/modules/BeregningModule.kt",
             "apps/etterlatte-behandling/src/main/kotlin/config/modules/BeregningRepositoryModule.kt",
             "apps/etterlatte-behandling/src/main/kotlin/behandling/beregning/BeregningKlientIntern.kt",
+            "apps/etterlatte-behandling/src/main/kotlin/modules/vedtaksvurdering/service/VedtakBehandlingService.kt",
         )
 
     @Test

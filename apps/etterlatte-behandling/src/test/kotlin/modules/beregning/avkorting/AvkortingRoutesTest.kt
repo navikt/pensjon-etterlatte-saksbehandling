@@ -390,27 +390,10 @@ class AvkortingRoutesTest {
         }
 
         coVerify(exactly = 0) {
-            avkortingTidligAlderspensjonService.opprettOppgaveHvisTidligAlderspensjon(any(), any())
+            avkortingTidligAlderspensjonService.opprettOppgaveHvisTidligAlderspensjon(any(), any(),)
             aarligInntektsjusteringService.kopierAarligInntektsjustering(any(), any(), any(), any())
             mottattInntektsjusteringService.opprettAvkortingMedBrukeroppgittInntekt(any(), any())
         }
-    }
-
-    @Test
-    fun `skal fortsatt opprette oppgave for systembruker`() {
-        val behandlingId = UUID.randomUUID()
-        coEvery { avkortingTidligAlderspensjonService.opprettOppgaveHvisTidligAlderspensjon(behandlingId, any()) } returns Unit
-
-        testApplication {
-            val response =
-                client.post("/api/beregning/avkorting/$behandlingId/haandter-tidlig-alderspensjon") {
-                    header(HttpHeaders.Authorization, "Bearer ${mockOAuth2Server.issueSystembrukerToken()}")
-                }
-
-            response.status shouldBe HttpStatusCode.OK
-        }
-
-        coVerify(exactly = 1) { avkortingTidligAlderspensjonService.opprettOppgaveHvisTidligAlderspensjon(behandlingId, any()) }
     }
 
     @ParameterizedTest
@@ -581,7 +564,6 @@ class AvkortingRoutesTest {
                 avkorting(
                     avkortingService,
                     behandlingTilgangsSjekk,
-                    avkortingTidligAlderspensjonService,
                     aarligInntektsjusteringService,
                     mottattInntektsjusteringService,
                     etteroppgjoerService,

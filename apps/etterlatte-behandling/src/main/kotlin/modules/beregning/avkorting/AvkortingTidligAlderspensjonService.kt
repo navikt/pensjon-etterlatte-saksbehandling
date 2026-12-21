@@ -13,7 +13,6 @@ import no.nav.etterlatte.modules.beregning.AvkortingRepositoryOperasjoner
 import no.nav.etterlatte.modules.oppgave.OppgaveService
 import org.slf4j.LoggerFactory
 import java.time.LocalTime
-import java.util.UUID
 
 class AvkortingTidligAlderspensjonService(
     private val behandlingService: BehandlingService,
@@ -31,15 +30,13 @@ class AvkortingTidligAlderspensjonService(
      * uttak av tidlig alderspensjon. Saksbehandler må derfor legge inn opphøret manuelt.
      */
     fun opprettOppgaveHvisTidligAlderspensjon(
-        behandlingId: UUID,
+        behandling: DetaljertBehandling,
         brukerTokenInfo: BrukerTokenInfo,
     ) {
-        val behandling =
-            inTransactionIfNeeded { behandlingService.hentDetaljertBehandling(behandlingId, brukerTokenInfo) }
-                ?: throw InternfeilException("Klarte ikke hente behandling med behandlingId=$behandlingId")
+        val behandling = behandling
         logger.info("Sjekker om vi skal opprette oppgave om opphør grunnen tidlig alderspensjon for sakId=${behandling.sak.sakId}")
         val avkorting =
-            avkortingRepository.hentAvkorting(behandlingId) ?: throw AvkortingFinnesIkkeException(behandlingId)
+            avkortingRepository.hentAvkorting(behandling.id) ?: throw AvkortingFinnesIkkeException(behandling.id)
 
         val (overstyrtInntektsavkorting, aarsoppgjoer) = skalHaOppgaveTidligAlderspensjon(avkorting, behandling) ?: return
 
@@ -62,7 +59,7 @@ class AvkortingTidligAlderspensjonService(
                             "Opphør må legges inn manuelt når bruker faktisk tar ut pensjonen, ellers løper saken til 67 år.",
                     frist = Tidspunkt.ofNorskTidssone(oppgaveFrist, LocalTime.now()),
                     kilde = OppgaveKilde.BEHANDLING,
-                    referanse = behandlingId.toString(),
+                    referanse = behandling.id.toString(),
                 )
             }
         } else {

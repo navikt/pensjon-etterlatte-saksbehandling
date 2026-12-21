@@ -45,6 +45,8 @@ import no.nav.etterlatte.libs.common.vilkaarsvurdering.VilkaarsvurderingDto
 import no.nav.etterlatte.libs.common.vilkaarsvurdering.VilkaarsvurderingUtfall
 import no.nav.etterlatte.libs.ktor.token.BrukerTokenInfo
 import no.nav.etterlatte.migrering.KILDE_KEY
+import no.nav.etterlatte.modules.beregning.avkorting.AvkortingFinnesIkkeException
+import no.nav.etterlatte.modules.beregning.avkorting.AvkortingTidligAlderspensjonService
 import no.nav.etterlatte.modules.grunnlag.GrunnlagService
 import no.nav.etterlatte.modules.grunnlag.GrunnlagVersjonValidering.validerVersjon
 import no.nav.etterlatte.modules.sak.SakLesDao
@@ -317,6 +319,7 @@ class VedtakBehandlingService(
                 attestasjon,
             )
         grunnlagService.laasVersjonForBehandling(behandlingId)
+        beregningKlient.opprettOppgaveHvisTidligAlderspensjon(detaljertBehandling, brukerTokenInfo)
 
         return VedtakOgRapid(
             attestertVedtak.toDto(),
@@ -404,7 +407,6 @@ class VedtakBehandlingService(
                 tekniskTid = Tidspunkt.now(),
                 behandlingId = behandlingId,
             )
-
         return VedtakOgRapid(oppdatertVedtak.toDto(), tilSamordning)
     }
 

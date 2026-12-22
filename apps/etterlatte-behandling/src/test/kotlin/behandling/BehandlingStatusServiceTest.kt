@@ -20,6 +20,7 @@ import no.nav.etterlatte.behandling.etteroppgjoer.forbehandling.EtteroppgjoerFor
 import no.nav.etterlatte.behandling.generellbehandling.GenerellBehandlingService
 import no.nav.etterlatte.behandling.hendelse.HendelseType
 import no.nav.etterlatte.behandling.revurdering.RevurderingInfoMedBegrunnelse
+import no.nav.etterlatte.behandling.revurdering.RevurderingToggle
 import no.nav.etterlatte.common.Enheter
 import no.nav.etterlatte.foerstegangsbehandling
 import no.nav.etterlatte.funksjonsbrytere.DummyFeatureToggleService
@@ -110,7 +111,7 @@ internal class BehandlingStatusServiceTest {
             etteroppgjoerForbehandlingService,
             grunnlagService,
             vilkaarsvurderingDao,
-            DummyFeatureToggleService(),
+            DummyFeatureToggleService().apply { settBryter(RevurderingToggle.FORLENGET_OMS, true) },
         )
 
     @BeforeEach
@@ -159,6 +160,29 @@ internal class BehandlingStatusServiceTest {
 
         verify { behandlingService.hentBehandling(behandling.id) }
         verify(exactly = 0) { behandlingDao.lagreStatus(any()) }
+    }
+
+    @Test
+    fun `avslag på forlenget omstillingsstønad kan fattes uten stønadsperiode`() {
+        val behandling =
+            revurdering(
+                sakId = sakId1,
+                sakType = SakType.OMSTILLINGSSTOENAD,
+                status = BehandlingStatus.VILKAARSVURDERT,
+                revurderingAarsak = Revurderingaarsak.FORLENGET_OMS,
+                virkningstidspunkt = VirkningstidspunktTestData.virkningstidsunkt(YearMonth.of(2027, 1)),
+                revurderingInfo = null,
+                opphoerFraOgMed = null,
+            )
+        val mockResultat =
+            mockk<VilkaarsvurderingResultat> { every { utfall } returns VilkaarsvurderingUtfall.IKKE_OPPFYLT }
+        every { behandlingService.hentBehandling(behandling.id) } returns behandling
+        every { vilkaarsvurderingDao.hent(behandling.id) } returns
+            mockk<Vilkaarsvurdering> { every { resultat } returns mockResultat }
+
+        sut.sjekkOmKanFatteVedtak(behandling.id)
+
+        verify { behandlingService.hentBehandling(behandling.id) }
     }
 
     @Test

@@ -14,11 +14,6 @@ import io.mockk.verify
 import kotlinx.coroutines.runBlocking
 import no.nav.etterlatte.DatabaseKontekst
 import no.nav.etterlatte.Self
-import no.nav.etterlatte.behandling.BehandlingService
-import no.nav.etterlatte.behandling.BehandlingStatusService
-import no.nav.etterlatte.behandling.domain.Behandling.BehandlingStoetterIkkeStatusEndringException
-import no.nav.etterlatte.behandling.domain.Foerstegangsbehandling
-import no.nav.etterlatte.behandling.domain.TilstandException
 import no.nav.etterlatte.behandling.sakId1
 import no.nav.etterlatte.common.DatabaseContext
 import no.nav.etterlatte.libs.common.behandling.BehandlingStatus
@@ -30,6 +25,11 @@ import no.nav.etterlatte.libs.common.beregning.OverstyrtBeregningKategori
 import no.nav.etterlatte.libs.common.feilhaandtering.InternfeilException
 import no.nav.etterlatte.libs.common.tidspunkt.Tidspunkt
 import no.nav.etterlatte.libs.testdata.behandling.VirkningstidspunktTestData
+import no.nav.etterlatte.modules.behandling.BehandlingService
+import no.nav.etterlatte.modules.behandling.BehandlingStatusService
+import no.nav.etterlatte.modules.behandling.domain.Behandling.BehandlingStoetterIkkeStatusEndringException
+import no.nav.etterlatte.modules.behandling.domain.Foerstegangsbehandling
+import no.nav.etterlatte.modules.behandling.domain.TilstandException
 import no.nav.etterlatte.modules.beregning.BeregningTestKontekst
 import no.nav.etterlatte.modules.beregning.regler.bruker
 import no.nav.etterlatte.nyKontekstMedBrukerOgDatabaseContext

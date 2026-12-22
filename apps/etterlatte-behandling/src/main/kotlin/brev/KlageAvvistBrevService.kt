@@ -2,8 +2,6 @@ package no.nav.etterlatte.brev
 
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
-import no.nav.etterlatte.behandling.klage.KlageDao
-import no.nav.etterlatte.behandling.klienter.VedtakInternalService
 import no.nav.etterlatte.brev.behandling.hentGjenlevende
 import no.nav.etterlatte.brev.behandling.mapAvdoede
 import no.nav.etterlatte.brev.behandling.mapInnsender
@@ -20,6 +18,8 @@ import no.nav.etterlatte.libs.common.feilhaandtering.InternfeilException
 import no.nav.etterlatte.libs.common.oppgave.OppgaveType
 import no.nav.etterlatte.libs.common.sak.SakId
 import no.nav.etterlatte.libs.ktor.token.BrukerTokenInfo
+import no.nav.etterlatte.modules.behandling.klage.KlageDao
+import no.nav.etterlatte.modules.behandling.klienter.VedtakInternalService
 import no.nav.etterlatte.modules.grunnlag.GrunnlagService
 import no.nav.etterlatte.modules.oppgave.OppgaveService
 import no.nav.etterlatte.modules.sak.SakService
@@ -28,7 +28,7 @@ import java.util.UUID
 class KlageAvvistBrevService(
     private val sakService: SakService,
     private val brevKlient: BrevKlient,
-    private val brevApiKlient: no.nav.etterlatte.behandling.klienter.BrevApiKlient,
+    private val brevApiKlient: no.nav.etterlatte.modules.behandling.klienter.BrevApiKlient,
     private val grunnlagService: GrunnlagService,
     private val klageDao: KlageDao,
     private val vedtakInternalService: VedtakInternalService,

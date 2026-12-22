@@ -13,11 +13,6 @@ import no.nav.etterlatte.DatabaseContextTest
 import no.nav.etterlatte.DatabaseExtension
 import no.nav.etterlatte.PdltjenesterKlientTest
 import no.nav.etterlatte.SaksbehandlerMedEnheterOgRoller
-import no.nav.etterlatte.behandling.BehandlingHendelserKafkaProducer
-import no.nav.etterlatte.behandling.BrukerServiceImpl
-import no.nav.etterlatte.behandling.domain.ArbeidsFordelingEnhet
-import no.nav.etterlatte.behandling.domain.ArbeidsFordelingRequest
-import no.nav.etterlatte.behandling.klienter.Norg2Klient
 import no.nav.etterlatte.common.Enheter
 import no.nav.etterlatte.common.klienter.SkjermingKlientImpl
 import no.nav.etterlatte.funksjonsbrytere.FeatureToggleService
@@ -32,6 +27,11 @@ import no.nav.etterlatte.libs.common.skjermet.EgenAnsattSkjermet
 import no.nav.etterlatte.libs.common.tidspunkt.Tidspunkt
 import no.nav.etterlatte.libs.testdata.grunnlag.AVDOED2_FOEDSELSNUMMER
 import no.nav.etterlatte.libs.testdata.grunnlag.AVDOED_FOEDSELSNUMMER
+import no.nav.etterlatte.modules.behandling.BehandlingHendelserKafkaProducer
+import no.nav.etterlatte.modules.behandling.BrukerServiceImpl
+import no.nav.etterlatte.modules.behandling.domain.ArbeidsFordelingEnhet
+import no.nav.etterlatte.modules.behandling.domain.ArbeidsFordelingRequest
+import no.nav.etterlatte.modules.behandling.klienter.Norg2Klient
 import no.nav.etterlatte.modules.grunnlag.GrunnlagService
 import no.nav.etterlatte.modules.oppgave.OppgaveDaoImpl
 import no.nav.etterlatte.modules.oppgave.OppgaveDaoMedEndringssporingImpl

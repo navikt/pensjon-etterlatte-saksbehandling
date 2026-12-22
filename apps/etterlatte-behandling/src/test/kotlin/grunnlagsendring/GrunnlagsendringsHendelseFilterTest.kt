@@ -10,9 +10,6 @@ import io.mockk.verify
 import no.nav.etterlatte.Context
 import no.nav.etterlatte.Kontekst
 import no.nav.etterlatte.SystemUser
-import no.nav.etterlatte.behandling.BehandlingService
-import no.nav.etterlatte.behandling.domain.GrunnlagsendringsType
-import no.nav.etterlatte.behandling.klienter.VedtakInternalService
 import no.nav.etterlatte.behandling.sakId1
 import no.nav.etterlatte.common.DatabaseContext
 import no.nav.etterlatte.foerstegangsbehandling
@@ -20,6 +17,9 @@ import no.nav.etterlatte.libs.common.behandling.BehandlingStatus
 import no.nav.etterlatte.libs.common.vedtak.LoependeYtelseDTO
 import no.nav.etterlatte.libs.ktor.token.BrukerTokenInfo
 import no.nav.etterlatte.mockedSakTilgangDao
+import no.nav.etterlatte.modules.behandling.BehandlingService
+import no.nav.etterlatte.modules.behandling.domain.GrunnlagsendringsType
+import no.nav.etterlatte.modules.behandling.klienter.VedtakInternalService
 import no.nav.security.token.support.core.context.TokenValidationContext
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertFalse

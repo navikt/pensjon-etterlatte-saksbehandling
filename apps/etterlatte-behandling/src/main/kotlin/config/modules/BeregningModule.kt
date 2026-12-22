@@ -1,8 +1,8 @@
 package no.nav.etterlatte.config.modules
 
 import io.ktor.server.routing.Route
-import no.nav.etterlatte.behandling.beregning.BeregningKlientIntern
 import no.nav.etterlatte.funksjonsbrytere.FeatureToggleService
+import no.nav.etterlatte.modules.behandling.beregning.BeregningKlientIntern
 import no.nav.etterlatte.modules.beregning.BeregnBarnepensjonService
 import no.nav.etterlatte.modules.beregning.BeregnOmstillingsstoenadService
 import no.nav.etterlatte.modules.beregning.BeregnOverstyrBeregningService

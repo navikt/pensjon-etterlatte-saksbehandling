@@ -1,7 +1,6 @@
 package no.nav.etterlatte.tilgangsstyring
 
 import kotlinx.coroutines.runBlocking
-import no.nav.etterlatte.behandling.BrukerService
 import no.nav.etterlatte.common.Enheter
 import no.nav.etterlatte.common.klienter.PdlTjenesterKlient
 import no.nav.etterlatte.common.klienter.SkjermingKlient
@@ -24,6 +23,7 @@ import no.nav.etterlatte.libs.common.person.PersonRolle
 import no.nav.etterlatte.libs.common.person.hentPrioritertGradering
 import no.nav.etterlatte.libs.common.sak.Sak
 import no.nav.etterlatte.libs.common.sak.SakId
+import no.nav.etterlatte.modules.behandling.BrukerService
 import no.nav.etterlatte.modules.oppgave.OppgaveService
 import no.nav.etterlatte.modules.sak.SakLesDao
 import no.nav.etterlatte.modules.sak.SakSkrivDao

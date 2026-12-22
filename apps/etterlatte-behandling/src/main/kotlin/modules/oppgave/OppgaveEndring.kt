@@ -1,9 +1,9 @@
 package no.nav.etterlatte.modules.oppgave
 
-import no.nav.etterlatte.behandling.hendelse.LagretHendelse
 import no.nav.etterlatte.libs.common.oppgave.OppgaveIntern
 import no.nav.etterlatte.libs.common.oppgave.Status
 import no.nav.etterlatte.libs.common.tidspunkt.Tidspunkt
+import no.nav.etterlatte.modules.behandling.hendelse.LagretHendelse
 import java.util.UUID
 
 data class OppgaveEndring(

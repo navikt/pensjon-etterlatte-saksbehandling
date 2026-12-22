@@ -1,8 +1,5 @@
 package no.nav.etterlatte.modules.oppgave
 
-import no.nav.etterlatte.behandling.hendelse.getUUID
-import no.nav.etterlatte.behandling.tilbakekreving.getIntOrNull
-import no.nav.etterlatte.behandling.tilbakekreving.setInt
 import no.nav.etterlatte.common.ConnectionAutoclosing
 import no.nav.etterlatte.libs.common.Enhetsnummer
 import no.nav.etterlatte.libs.common.behandling.PaaVentAarsak
@@ -31,6 +28,9 @@ import no.nav.etterlatte.libs.database.setSakId
 import no.nav.etterlatte.libs.database.single
 import no.nav.etterlatte.libs.database.singleOrNull
 import no.nav.etterlatte.libs.database.toList
+import no.nav.etterlatte.modules.behandling.hendelse.getUUID
+import no.nav.etterlatte.modules.behandling.tilbakekreving.getIntOrNull
+import no.nav.etterlatte.modules.behandling.tilbakekreving.setInt
 import org.slf4j.LoggerFactory
 import java.sql.PreparedStatement
 import java.sql.ResultSet

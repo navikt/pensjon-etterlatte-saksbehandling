@@ -1,11 +1,11 @@
 package no.nav.etterlatte.grunnlagsendring.doedshendelse
 
-import no.nav.etterlatte.behandling.objectMapper
 import no.nav.etterlatte.common.ConnectionAutoclosing
 import no.nav.etterlatte.libs.common.behandling.PersonUtenIdent
 import no.nav.etterlatte.libs.common.person.Sivilstand
 import no.nav.etterlatte.libs.database.setJsonb
 import no.nav.etterlatte.libs.database.singleOrNull
+import no.nav.etterlatte.modules.behandling.objectMapper
 import tools.jackson.module.kotlin.readValue
 
 class UkjentBeroertDao(

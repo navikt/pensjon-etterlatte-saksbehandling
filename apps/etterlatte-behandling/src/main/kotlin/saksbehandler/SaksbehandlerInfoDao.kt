@@ -1,7 +1,5 @@
 package no.nav.etterlatte.saksbehandler
 
-import no.nav.etterlatte.behandling.klienter.SaksbehandlerInfo
-import no.nav.etterlatte.behandling.objectMapper
 import no.nav.etterlatte.common.ConnectionAutoclosing
 import no.nav.etterlatte.libs.common.Enhetsnummer
 import no.nav.etterlatte.libs.common.oppgave.Status
@@ -9,6 +7,8 @@ import no.nav.etterlatte.libs.database.setJsonb
 import no.nav.etterlatte.libs.database.single
 import no.nav.etterlatte.libs.database.singleOrNull
 import no.nav.etterlatte.libs.database.toList
+import no.nav.etterlatte.modules.behandling.klienter.SaksbehandlerInfo
+import no.nav.etterlatte.modules.behandling.objectMapper
 import tools.jackson.module.kotlin.readValue
 
 class SaksbehandlerInfoDao(

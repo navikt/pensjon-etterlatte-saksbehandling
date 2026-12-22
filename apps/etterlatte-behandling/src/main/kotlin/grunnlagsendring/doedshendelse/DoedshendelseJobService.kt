@@ -5,10 +5,6 @@ import io.ktor.util.toLowerCasePreservingASCIIRules
 import kotlinx.coroutines.runBlocking
 import no.nav.etterlatte.Context
 import no.nav.etterlatte.Kontekst
-import no.nav.etterlatte.behandling.domain.GrunnlagsendringStatus
-import no.nav.etterlatte.behandling.domain.GrunnlagsendringsType
-import no.nav.etterlatte.behandling.domain.Grunnlagsendringshendelse
-import no.nav.etterlatte.behandling.domain.SamsvarMellomKildeOgGrunnlag
 import no.nav.etterlatte.brev.model.Spraak
 import no.nav.etterlatte.common.klienter.PdlTjenesterKlient
 import no.nav.etterlatte.grunnlagsendring.GrunnlagsendringshendelseService
@@ -36,6 +32,10 @@ import no.nav.etterlatte.libs.common.tidspunkt.toTidspunkt
 import no.nav.etterlatte.libs.common.toJsonNode
 import no.nav.etterlatte.libs.ktor.token.BrukerTokenInfo
 import no.nav.etterlatte.libs.ktor.token.Fagsaksystem
+import no.nav.etterlatte.modules.behandling.domain.GrunnlagsendringStatus
+import no.nav.etterlatte.modules.behandling.domain.GrunnlagsendringsType
+import no.nav.etterlatte.modules.behandling.domain.Grunnlagsendringshendelse
+import no.nav.etterlatte.modules.behandling.domain.SamsvarMellomKildeOgGrunnlag
 import no.nav.etterlatte.modules.grunnlag.GrunnlagService
 import no.nav.etterlatte.modules.grunnlag.GrunnlagUtils.opplysningsbehov
 import no.nav.etterlatte.modules.sak.SakService

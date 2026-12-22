@@ -1,9 +1,6 @@
 package no.nav.etterlatte.grunnlagsendring.doedshendelse
 
 import com.github.navikt.tbd_libs.rapids_and_rivers.toUUID
-import no.nav.etterlatte.behandling.doedshendelse.DoedshendelseReminder
-import no.nav.etterlatte.behandling.hendelse.setLong
-import no.nav.etterlatte.behandling.objectMapper
 import no.nav.etterlatte.common.ConnectionAutoclosing
 import no.nav.etterlatte.libs.common.behandling.DoedshendelseBrevDistribuert
 import no.nav.etterlatte.libs.common.pdlhendelse.Endringstype
@@ -14,6 +11,9 @@ import no.nav.etterlatte.libs.database.setJsonb
 import no.nav.etterlatte.libs.database.setSakId
 import no.nav.etterlatte.libs.database.single
 import no.nav.etterlatte.libs.database.toList
+import no.nav.etterlatte.modules.behandling.doedshendelse.DoedshendelseReminder
+import no.nav.etterlatte.modules.behandling.hendelse.setLong
+import no.nav.etterlatte.modules.behandling.objectMapper
 import tools.jackson.module.kotlin.readValue
 import java.sql.ResultSet
 import java.util.UUID

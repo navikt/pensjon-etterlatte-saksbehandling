@@ -5,9 +5,6 @@ import com.typesafe.config.ConfigFactory
 import com.zaxxer.hikari.HikariDataSource
 import no.nav.etterlatte.EnvKey.HTTP_PORT
 import no.nav.etterlatte.Kontekst
-import no.nav.etterlatte.behandling.BehandlingRequestLogger
-import no.nav.etterlatte.behandling.klienter.VedtakInternalService
-import no.nav.etterlatte.behandling.selftest.SelfTestService
 import no.nav.etterlatte.common.ConnectionAutoclosingImpl
 import no.nav.etterlatte.config.modules.BeregningModule
 import no.nav.etterlatte.config.modules.BeregningRepositoryModule
@@ -31,6 +28,9 @@ import no.nav.etterlatte.libs.common.appIsInGCP
 import no.nav.etterlatte.libs.database.DataSourceBuilder
 import no.nav.etterlatte.libs.ktor.token.Fagsaksystem
 import no.nav.etterlatte.libs.sporingslogg.Sporingslogg
+import no.nav.etterlatte.modules.behandling.BehandlingRequestLogger
+import no.nav.etterlatte.modules.behandling.klienter.VedtakInternalService
+import no.nav.etterlatte.modules.behandling.selftest.SelfTestService
 import no.nav.etterlatte.modules.grunnlag.GrunnlagService
 import no.nav.etterlatte.prosessering.ProsesseringAdminDao
 import no.nav.etterlatte.prosessering.SoeknadSkyggeDao

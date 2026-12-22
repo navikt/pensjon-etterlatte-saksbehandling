@@ -1,10 +1,5 @@
 package no.nav.etterlatte.grunnlagsendring
 
-import no.nav.etterlatte.behandling.domain.GrunnlagsendringStatus
-import no.nav.etterlatte.behandling.domain.GrunnlagsendringsType
-import no.nav.etterlatte.behandling.domain.Grunnlagsendringshendelse
-import no.nav.etterlatte.behandling.domain.SamsvarMellomKildeOgGrunnlag
-import no.nav.etterlatte.behandling.objectMapper
 import no.nav.etterlatte.common.ConnectionAutoclosing
 import no.nav.etterlatte.libs.common.behandling.Saksrolle
 import no.nav.etterlatte.libs.common.sak.SakId
@@ -16,6 +11,11 @@ import no.nav.etterlatte.libs.database.setJsonb
 import no.nav.etterlatte.libs.database.setSakId
 import no.nav.etterlatte.libs.database.singleOrNull
 import no.nav.etterlatte.libs.database.toList
+import no.nav.etterlatte.modules.behandling.domain.GrunnlagsendringStatus
+import no.nav.etterlatte.modules.behandling.domain.GrunnlagsendringsType
+import no.nav.etterlatte.modules.behandling.domain.Grunnlagsendringshendelse
+import no.nav.etterlatte.modules.behandling.domain.SamsvarMellomKildeOgGrunnlag
+import no.nav.etterlatte.modules.behandling.objectMapper
 import tools.jackson.module.kotlin.readValue
 import java.sql.ResultSet
 import java.util.UUID

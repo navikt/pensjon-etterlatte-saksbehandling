@@ -3,12 +3,6 @@ package no.nav.etterlatte.grunnlagsendring
 import no.nav.etterlatte.ConnectionAutoclosingTest
 import no.nav.etterlatte.DatabaseExtension
 import no.nav.etterlatte.Kontekst
-import no.nav.etterlatte.behandling.BehandlingDao
-import no.nav.etterlatte.behandling.domain.GrunnlagsendringStatus
-import no.nav.etterlatte.behandling.domain.GrunnlagsendringsType
-import no.nav.etterlatte.behandling.domain.OpprettBehandling
-import no.nav.etterlatte.behandling.kommerbarnettilgode.KommerBarnetTilGodeDao
-import no.nav.etterlatte.behandling.revurdering.RevurderingDao
 import no.nav.etterlatte.common.Enheter
 import no.nav.etterlatte.grunnlagsendringshendelseMedSamsvar
 import no.nav.etterlatte.grunnlagsinformasjonDoedshendelse
@@ -24,6 +18,12 @@ import no.nav.etterlatte.libs.common.behandling.Revurderingaarsak
 import no.nav.etterlatte.libs.common.behandling.SakType
 import no.nav.etterlatte.libs.common.tidspunkt.Tidspunkt
 import no.nav.etterlatte.libs.common.tidspunkt.toLocalDatetimeUTC
+import no.nav.etterlatte.modules.behandling.BehandlingDao
+import no.nav.etterlatte.modules.behandling.domain.GrunnlagsendringStatus
+import no.nav.etterlatte.modules.behandling.domain.GrunnlagsendringsType
+import no.nav.etterlatte.modules.behandling.domain.OpprettBehandling
+import no.nav.etterlatte.modules.behandling.kommerbarnettilgode.KommerBarnetTilGodeDao
+import no.nav.etterlatte.modules.behandling.revurdering.RevurderingDao
 import no.nav.etterlatte.modules.sak.SakSkrivDao
 import no.nav.etterlatte.modules.sak.SakendringerDao
 import no.nav.etterlatte.opprettBehandling

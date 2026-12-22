@@ -3,14 +3,18 @@ package no.nav.etterlatte.regulering
 import com.github.navikt.tbd_libs.rapids_and_rivers.JsonMessage
 import com.github.navikt.tbd_libs.rapids_and_rivers_api.MessageContext
 import com.github.navikt.tbd_libs.rapids_and_rivers_api.RapidsConnection
+import no.nav.etterlatte.klienter.BeregningKlient
 import no.nav.etterlatte.libs.common.rapidsandrivers.setEventNameForHendelseType
 import no.nav.etterlatte.omregning.OmregningDataPacket
+import no.nav.etterlatte.omregning.OmregningHendelseType
 import no.nav.etterlatte.omregning.omregningData
+import no.nav.etterlatte.rapidsandrivers.AAPNE_BEHANDLINGER_KEY
 import no.nav.etterlatte.rapidsandrivers.DATO_KEY
 import no.nav.etterlatte.rapidsandrivers.Kontekst
 import no.nav.etterlatte.rapidsandrivers.ListenerMedLoggingOgFeilhaandtering
 import no.nav.etterlatte.rapidsandrivers.ReguleringHendelseType
 import no.nav.etterlatte.rapidsandrivers.TILBAKESTILTE_BEHANDLINGER_KEY
+import no.nav.etterlatte.rapidsandrivers.aapneBehandlinger
 import no.nav.etterlatte.rapidsandrivers.dato
 import no.nav.etterlatte.rapidsandrivers.tilbakestilteBehandlinger
 import no.nav.etterlatte.vedtaksvurdering.VedtakService
@@ -19,6 +23,7 @@ import org.slf4j.LoggerFactory
 internal class LoependeYtelserforespoerselRiver(
     rapidsConnection: RapidsConnection,
     private val vedtak: VedtakService,
+    private val beregningKlient: BeregningKlient,
 ) : ListenerMedLoggingOgFeilhaandtering() {
     private val logger = LoggerFactory.getLogger(this::class.java)
 
@@ -28,6 +33,7 @@ internal class LoependeYtelserforespoerselRiver(
             validate { it.requireKey(OmregningDataPacket.SAK_ID) }
             validate { it.requireKey(DATO_KEY) }
             validate { it.requireKey(TILBAKESTILTE_BEHANDLINGER_KEY) }
+            validate { it.interestedIn(AAPNE_BEHANDLINGER_KEY) }
         }
     }
 
@@ -62,7 +68,8 @@ internal class LoependeYtelserforespoerselRiver(
         omregningData.endreFraDato(respons.dato)
         packet.omregningData = omregningData
         if (respons.erLoepende && !respons.harAktivSanksjon) {
-            packet.setEventNameForHendelseType(ReguleringHendelseType.LOEPENDE_YTELSE_FUNNET)
+            sjekkAtAapenBehandlingIkkeHarOverstyrtBeregning(packet)
+            packet.setEventNameForHendelseType(OmregningHendelseType.KLAR_FOR_OMREGNING)
             context.publish(packet.toJson())
             logger.info("Grunnbeløpsreguleringmelding ble sendt for sak $sakId. Dato=${respons.dato}")
         } else {
@@ -71,6 +78,16 @@ internal class LoependeYtelserforespoerselRiver(
             logger.info("Grunnbeløpsreguleringmelding ble ikke sendt for sak $sakId. Dato=${respons.dato}")
         }
     }
+
+    private fun sjekkAtAapenBehandlingIkkeHarOverstyrtBeregning(packet: JsonMessage) {
+        val aapenBehandling = packet.aapneBehandlinger.firstOrNull() ?: return
+        if (beregningKlient.harOverstyrtBeregning(aapenBehandling)) {
+            throw KanIkkeRegulereSakMedAapenBehandlingOverstyrtBeregning()
+        }
+    }
 }
 
 class SakErUnderSamordning : Exception("Sak er under samordning og kan ikke reguleres")
+
+class KanIkkeRegulereSakMedAapenBehandlingOverstyrtBeregning :
+    Exception("Kan ikke regulere sak med åpen behandling som er overstyrt beregning")

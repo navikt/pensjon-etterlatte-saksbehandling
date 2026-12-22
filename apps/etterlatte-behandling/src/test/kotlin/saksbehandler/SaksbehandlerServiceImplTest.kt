@@ -11,13 +11,13 @@ import no.nav.etterlatte.ConnectionAutoclosingTest
 import no.nav.etterlatte.DatabaseExtension
 import no.nav.etterlatte.SaksbehandlerMedEnheterOgRoller
 import no.nav.etterlatte.azureAdSaksbehandlerGjennyClaim
-import no.nav.etterlatte.behandling.klienter.EntraProxyKlient
-import no.nav.etterlatte.behandling.klienter.NavAnsattKlient
-import no.nav.etterlatte.behandling.klienter.SaksbehandlerInfo
 import no.nav.etterlatte.common.Enheter
 import no.nav.etterlatte.ktor.token.simpleSaksbehandler
 import no.nav.etterlatte.libs.common.Enhetsnummer
 import no.nav.etterlatte.libs.ktor.token.Claims
+import no.nav.etterlatte.modules.behandling.klienter.EntraProxyKlient
+import no.nav.etterlatte.modules.behandling.klienter.NavAnsattKlient
+import no.nav.etterlatte.modules.behandling.klienter.SaksbehandlerInfo
 import no.nav.etterlatte.nyKontekstMedBrukerOgDatabase
 import no.nav.etterlatte.tilgangsstyring.AzureGroup
 import no.nav.etterlatte.tilgangsstyring.SaksbehandlerMedRoller

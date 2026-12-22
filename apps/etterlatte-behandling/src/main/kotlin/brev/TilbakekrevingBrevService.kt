@@ -2,8 +2,6 @@ package no.nav.etterlatte.brev
 
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
-import no.nav.etterlatte.behandling.klienter.BrevApiKlient
-import no.nav.etterlatte.behandling.klienter.VedtakInternalService
 import no.nav.etterlatte.brev.behandling.Soeker
 import no.nav.etterlatte.brev.behandling.hentGjenlevende
 import no.nav.etterlatte.brev.behandling.mapAvdoede
@@ -34,6 +32,8 @@ import no.nav.etterlatte.libs.common.vedtak.VedtakDto
 import no.nav.etterlatte.libs.common.vedtak.VedtakInnholdDto
 import no.nav.etterlatte.libs.ktor.route.logger
 import no.nav.etterlatte.libs.ktor.token.BrukerTokenInfo
+import no.nav.etterlatte.modules.behandling.klienter.BrevApiKlient
+import no.nav.etterlatte.modules.behandling.klienter.VedtakInternalService
 import no.nav.etterlatte.modules.grunnlag.GrunnlagService
 import no.nav.etterlatte.modules.oppgave.OppgaveService
 import no.nav.etterlatte.modules.sak.SakService

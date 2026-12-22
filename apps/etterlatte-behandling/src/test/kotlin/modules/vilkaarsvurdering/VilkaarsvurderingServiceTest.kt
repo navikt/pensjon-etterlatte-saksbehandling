@@ -18,11 +18,6 @@ import io.mockk.verify
 import kotlinx.coroutines.runBlocking
 import no.nav.etterlatte.ConnectionAutoclosingTest
 import no.nav.etterlatte.DatabaseExtension
-import no.nav.etterlatte.behandling.BehandlingService
-import no.nav.etterlatte.behandling.BehandlingStatusService
-import no.nav.etterlatte.behandling.BehandlingStatusServiceImpl
-import no.nav.etterlatte.behandling.domain.Behandling
-import no.nav.etterlatte.behandling.domain.Foerstegangsbehandling
 import no.nav.etterlatte.behandling.sakId1
 import no.nav.etterlatte.behandling.sakId2
 import no.nav.etterlatte.foerstegangsbehandling
@@ -67,6 +62,11 @@ import no.nav.etterlatte.libs.testdata.grunnlag.GrunnlagTestData
 import no.nav.etterlatte.libs.testdata.grunnlag.SOEKER_FOEDSELSNUMMER
 import no.nav.etterlatte.libs.testdata.grunnlag.kilde
 import no.nav.etterlatte.mockSaksbehandler
+import no.nav.etterlatte.modules.behandling.BehandlingService
+import no.nav.etterlatte.modules.behandling.BehandlingStatusService
+import no.nav.etterlatte.modules.behandling.BehandlingStatusServiceImpl
+import no.nav.etterlatte.modules.behandling.domain.Behandling
+import no.nav.etterlatte.modules.behandling.domain.Foerstegangsbehandling
 import no.nav.etterlatte.modules.grunnlag.GrunnlagService
 import no.nav.etterlatte.modules.vilkaarsvurdering.dao.DelvilkaarDao
 import no.nav.etterlatte.modules.vilkaarsvurdering.dao.VilkaarsvurderingDao

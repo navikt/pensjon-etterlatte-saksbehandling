@@ -1,7 +1,6 @@
 package no.nav.etterlatte.grunnlagsendring.doedshendelse
 
 import kotlinx.coroutines.runBlocking
-import no.nav.etterlatte.behandling.sikkerLogg
 import no.nav.etterlatte.common.klienter.PdlTjenesterKlient
 import no.nav.etterlatte.libs.common.behandling.DoedshendelseBrevDistribuert
 import no.nav.etterlatte.libs.common.behandling.PersonUtenIdent
@@ -14,6 +13,7 @@ import no.nav.etterlatte.libs.common.person.PersonRolle
 import no.nav.etterlatte.libs.common.person.Sivilstand
 import no.nav.etterlatte.libs.common.person.Sivilstatus
 import no.nav.etterlatte.libs.ktor.token.HardkodaSystembruker
+import no.nav.etterlatte.modules.behandling.sikkerLogg
 import no.nav.etterlatte.oppgaveGosys.GosysOppgaveKlient
 import org.slf4j.LoggerFactory
 import java.time.LocalDate

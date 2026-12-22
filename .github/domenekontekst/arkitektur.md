@@ -68,7 +68,7 @@ Docker må kjøre for Postgres-testene. Sett `GITHUB_TOKEN` med `read:packages` 
 ./gradlew build
 ./gradlew test
 ./gradlew :apps:etterlatte-behandling:test
-./gradlew :apps:etterlatte-behandling:test --tests "no.nav.etterlatte.behandling.BehandlingServiceTest"
+./gradlew :apps:etterlatte-behandling:test --tests "no.nav.etterlatte.modules.behandling.BehandlingServiceImplTest"
 ```
 
 Backend-lint kjøres med ktlint via Husky, ikke Gradle. Installer med `brew install ktlint`.

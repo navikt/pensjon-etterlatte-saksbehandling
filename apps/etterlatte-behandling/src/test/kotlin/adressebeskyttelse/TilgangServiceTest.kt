@@ -1,18 +1,10 @@
 package no.nav.etterlatte.adressebeskyttelse
 
-import behandling.tilbakekreving.kravgrunnlag
-import behandling.tilbakekreving.tilbakekrevingVurdering
 import no.nav.etterlatte.ConnectionAutoclosingTest
 import no.nav.etterlatte.DatabaseExtension
 import no.nav.etterlatte.azureAdEgenAnsattClaim
 import no.nav.etterlatte.azureAdFortroligClaim
 import no.nav.etterlatte.azureAdStrengtFortroligClaim
-import no.nav.etterlatte.behandling.BehandlingDao
-import no.nav.etterlatte.behandling.klage.KlageDao
-import no.nav.etterlatte.behandling.klage.KlageDaoImpl
-import no.nav.etterlatte.behandling.kommerbarnettilgode.KommerBarnetTilGodeDao
-import no.nav.etterlatte.behandling.revurdering.RevurderingDao
-import no.nav.etterlatte.behandling.tilbakekreving.TilbakekrevingDao
 import no.nav.etterlatte.common.Enheter
 import no.nav.etterlatte.ktor.token.simpleSaksbehandler
 import no.nav.etterlatte.libs.common.behandling.BehandlingType
@@ -26,6 +18,14 @@ import no.nav.etterlatte.libs.common.tilbakekreving.TilbakekrevingBehandling
 import no.nav.etterlatte.libs.common.tilbakekreving.TilbakekrevingStatus
 import no.nav.etterlatte.libs.ktor.token.Claims
 import no.nav.etterlatte.libs.testdata.grunnlag.AVDOED_FOEDSELSNUMMER
+import no.nav.etterlatte.modules.behandling.BehandlingDao
+import no.nav.etterlatte.modules.behandling.klage.KlageDao
+import no.nav.etterlatte.modules.behandling.klage.KlageDaoImpl
+import no.nav.etterlatte.modules.behandling.kommerbarnettilgode.KommerBarnetTilGodeDao
+import no.nav.etterlatte.modules.behandling.revurdering.RevurderingDao
+import no.nav.etterlatte.modules.behandling.tilbakekreving.TilbakekrevingDao
+import no.nav.etterlatte.modules.behandling.tilbakekreving.kravgrunnlag
+import no.nav.etterlatte.modules.behandling.tilbakekreving.tilbakekrevingVurdering
 import no.nav.etterlatte.modules.sak.SakLesDao
 import no.nav.etterlatte.modules.sak.SakSkrivDao
 import no.nav.etterlatte.modules.sak.SakTilgang

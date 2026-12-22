@@ -24,11 +24,6 @@ import no.nav.etterlatte.LITE_BARN
 import no.nav.etterlatte.PdltjenesterKlientTest
 import no.nav.etterlatte.SaksbehandlerMedEnheterOgRoller
 import no.nav.etterlatte.SystemUser
-import no.nav.etterlatte.behandling.BrukerServiceImpl
-import no.nav.etterlatte.behandling.IngenEnhetFunnetException
-import no.nav.etterlatte.behandling.domain.ArbeidsFordelingEnhet
-import no.nav.etterlatte.behandling.domain.ArbeidsFordelingRequest
-import no.nav.etterlatte.behandling.klienter.Norg2Klient
 import no.nav.etterlatte.behandling.randomSakId
 import no.nav.etterlatte.behandling.sakId1
 import no.nav.etterlatte.common.Enheter
@@ -55,6 +50,11 @@ import no.nav.etterlatte.libs.common.sak.SakId
 import no.nav.etterlatte.libs.ktor.token.BrukerTokenInfo
 import no.nav.etterlatte.libs.ktor.token.Claims
 import no.nav.etterlatte.libs.ktor.token.Saksbehandler
+import no.nav.etterlatte.modules.behandling.BrukerServiceImpl
+import no.nav.etterlatte.modules.behandling.IngenEnhetFunnetException
+import no.nav.etterlatte.modules.behandling.domain.ArbeidsFordelingEnhet
+import no.nav.etterlatte.modules.behandling.domain.ArbeidsFordelingRequest
+import no.nav.etterlatte.modules.behandling.klienter.Norg2Klient
 import no.nav.etterlatte.modules.grunnlag.GrunnlagService
 import no.nav.etterlatte.nyKontekstMedBruker
 import no.nav.etterlatte.saksbehandler.SaksbehandlerEnhet

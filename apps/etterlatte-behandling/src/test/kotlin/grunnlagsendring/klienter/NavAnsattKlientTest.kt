@@ -10,8 +10,8 @@ import io.ktor.http.HttpStatusCode
 import io.ktor.http.fullPath
 import io.ktor.http.headersOf
 import kotlinx.coroutines.runBlocking
-import no.nav.etterlatte.behandling.klienter.NavAnsattKlientImpl
 import no.nav.etterlatte.libs.ktor.ServiceStatus
+import no.nav.etterlatte.modules.behandling.klienter.NavAnsattKlientImpl
 import org.junit.jupiter.api.Test
 
 internal class NavAnsattKlientTest {
@@ -24,14 +24,17 @@ internal class NavAnsattKlientTest {
                 engine {
                     addHandler { request ->
                         when (request.url.fullPath) {
-                            "/navansatt/ping" ->
+                            "/navansatt/ping" -> {
                                 respond(
                                     "OK",
                                     HttpStatusCode.OK,
                                     defaultHeaders,
                                 )
+                            }
 
-                            else -> error("Unhandled ${request.url.fullPath}")
+                            else -> {
+                                error("Unhandled ${request.url.fullPath}")
+                            }
                         }
                     }
                 }

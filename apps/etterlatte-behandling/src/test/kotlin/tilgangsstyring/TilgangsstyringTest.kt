@@ -21,7 +21,6 @@ import no.nav.etterlatte.SaksbehandlerMedEnheterOgRoller
 import no.nav.etterlatte.attachMockContextWithDbAndSakdao
 import no.nav.etterlatte.behandling.sakId1
 import no.nav.etterlatte.behandling.sakId2
-import no.nav.etterlatte.behandling.tilgang.tilgangRoutes
 import no.nav.etterlatte.common.Enheter
 import no.nav.etterlatte.ktor.runServer
 import no.nav.etterlatte.ktor.startRandomPort
@@ -32,6 +31,7 @@ import no.nav.etterlatte.libs.ktor.route.KLAGEID_CALL_PARAMETER
 import no.nav.etterlatte.libs.ktor.route.OPPGAVEID_CALL_PARAMETER
 import no.nav.etterlatte.libs.ktor.route.SAKID_CALL_PARAMETER
 import no.nav.etterlatte.mockSaksbehandler
+import no.nav.etterlatte.modules.behandling.tilgang.tilgangRoutes
 import no.nav.etterlatte.modules.sak.SakTilgangDao
 import no.nav.etterlatte.modules.sak.TilgangServiceSjekker
 import no.nav.etterlatte.tilgangsstyring.SpesialTilgangPlugin

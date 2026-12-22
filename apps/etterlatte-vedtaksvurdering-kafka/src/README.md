@@ -7,7 +7,8 @@ Appen har ansvar for å lytte etter:
 1. Vedtak som er blitt oversendt _Oppdrag/Utbetaling_ og skal iverksettes i Gjenny
 2. Omregningsvedtak som er attestert, og skal vurderes for samordning
 3. Saker som skal reguleres. Den sjekker opp mot vedtaksappen om en sak har en løpende
-ytelse. Dersom den har det, så sendes meldingen videre til Omregning
+ytelse. Dersom den har det, og saken ikke har en åpen behandling med overstyrt beregning, sendes meldingen
+videre til omregning som «klar for omregning». Har den åpne behandlingen overstyrt beregning, feiler kjøringen for saken.
 
 ## Konsepter
 

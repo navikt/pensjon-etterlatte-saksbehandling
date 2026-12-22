@@ -170,15 +170,17 @@ export const Revurderingsoversikt = (props: { behandling: IDetaljertBehandling }
             <RevurderingKravpakke behandling={behandling} />
           ))}
 
-        <Virkningstidspunkt
-          erBosattUtland={false}
-          redigerbar={redigerbar}
-          behandling={behandling}
-          hjemler={hjemler}
-          beskrivelse={beskrivelse}
-        >
-          <GrunnlagForVirkningstidspunkt />
-        </Virkningstidspunkt>
+        {revurderingsaarsak !== Revurderingaarsak.FORLENGET_OMS && (
+          <Virkningstidspunkt
+            erBosattUtland={false}
+            redigerbar={redigerbar}
+            behandling={behandling}
+            hjemler={hjemler}
+            beskrivelse={beskrivelse}
+          >
+            <GrunnlagForVirkningstidspunkt />
+          </Virkningstidspunkt>
+        )}
         {(erOmsNySoeknad || erBpNySoeknad) && (
           <>
             {personopplysninger && (

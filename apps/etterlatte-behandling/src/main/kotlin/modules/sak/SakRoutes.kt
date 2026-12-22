@@ -9,10 +9,10 @@ import io.ktor.server.routing.post
 import io.ktor.server.routing.route
 import no.nav.etterlatte.behandling.BehandlingRequestLogger
 import no.nav.etterlatte.behandling.BehandlingService
+import no.nav.etterlatte.behandling.beregning.BeregningKlientIntern
 import no.nav.etterlatte.behandling.domain.Grunnlagsendringshendelse
 import no.nav.etterlatte.behandling.domain.TilstandException
 import no.nav.etterlatte.behandling.hendelse.HendelseDao
-import no.nav.etterlatte.behandling.klienter.BeregningKlient
 import no.nav.etterlatte.common.Enheter
 import no.nav.etterlatte.grunnlagsendring.GrunnlagsendringsListe
 import no.nav.etterlatte.grunnlagsendring.GrunnlagsendringshendelseService
@@ -236,7 +236,7 @@ internal fun Route.sakWebRoutes(
     oppgaveService: OppgaveService,
     requestLogger: BehandlingRequestLogger,
     hendelseDao: HendelseDao,
-    beregningKlient: BeregningKlient,
+    beregningKlient: BeregningKlientIntern,
 ) {
     val logger = LoggerFactory.getLogger(this::class.java)
 

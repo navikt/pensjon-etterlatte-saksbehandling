@@ -3,8 +3,8 @@ package no.nav.etterlatte.behandling
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import no.nav.etterlatte.behandling.behandlinginfo.BehandlingInfoService
+import no.nav.etterlatte.behandling.beregning.BeregningKlientIntern
 import no.nav.etterlatte.behandling.klage.KlageService
-import no.nav.etterlatte.behandling.klienter.BeregningKlient
 import no.nav.etterlatte.behandling.klienter.TrygdetidKlient
 import no.nav.etterlatte.behandling.klienter.VedtakInternalService
 import no.nav.etterlatte.brev.BrevKlient
@@ -71,7 +71,7 @@ class VedtaksbrevService(
     private val vedtakInternalService: VedtakInternalService,
     private val brevKlient: BrevKlient,
     private val behandlingService: BehandlingService,
-    private val beregningKlient: BeregningKlient,
+    private val beregningKlient: BeregningKlientIntern,
     private val behandlingInfoService: BehandlingInfoService,
     private val trygdetidKlient: TrygdetidKlient,
     private val vilkaarsvurderingService: VilkaarsvurderingService,

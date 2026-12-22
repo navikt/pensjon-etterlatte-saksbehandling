@@ -13,8 +13,8 @@ import io.mockk.spyk
 import io.mockk.verify
 import kotlinx.coroutines.runBlocking
 import no.nav.etterlatte.behandling.BehandlingService
+import no.nav.etterlatte.behandling.beregning.BeregningKlientIntern
 import no.nav.etterlatte.behandling.etteroppgjoer.forbehandling.EtteroppgjoerForbehandlingService
-import no.nav.etterlatte.behandling.klienter.BeregningKlient
 import no.nav.etterlatte.behandling.klienter.VedtakInternalService
 import no.nav.etterlatte.behandling.omregning.OmregningService
 import no.nav.etterlatte.behandling.revurdering.RevurderingService
@@ -68,7 +68,7 @@ class AarligInntektsjusteringJobbServiceTest {
     private val aldersovergangService: AldersovergangService = mockk()
     private val revurderingService: RevurderingService = mockk()
     private val vedtakInternalService: VedtakInternalService = mockk()
-    private val beregningKlient: BeregningKlient = mockk()
+    private val beregningKlient: BeregningKlientIntern = mockk()
     private val pdlTjenesterKlient: PdlTjenesterKlient = mockk()
     private val oppgaveService = spyk(OppgaveService(mockk(), mockk(), mockk(), mockk(), mockk()))
     private val rapid: KafkaProdusent<String, String> = mockk()

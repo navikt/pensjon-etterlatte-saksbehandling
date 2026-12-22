@@ -1,6 +1,5 @@
 package no.nav.etterlatte.behandling.aktivitetsplikt
 
-import io.mockk.clearAllMocks
 import io.mockk.every
 import io.mockk.mockk
 import no.nav.etterlatte.behandling.aktivitetsplikt.vurdering.AktivitetspliktAktivitetsgradDao
@@ -10,7 +9,6 @@ import no.nav.etterlatte.behandling.aktivitetsplikt.vurdering.AktivitetspliktUnn
 import no.nav.etterlatte.behandling.sakId1
 import no.nav.etterlatte.libs.common.grunnlag.Grunnlagsopplysning
 import no.nav.etterlatte.libs.common.tidspunkt.Tidspunkt
-import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.Test
 import java.time.temporal.ChronoUnit
@@ -19,11 +17,6 @@ import java.util.UUID
 class AktivitetspliktServiceKtTest {
     private val aktivitetspliktUnntakDao: AktivitetspliktUnntakDao = mockk()
     private val aktivitetspliktAktivitetsgradDao: AktivitetspliktAktivitetsgradDao = mockk()
-
-    @AfterEach
-    fun clearMocks() {
-        clearAllMocks()
-    }
 
     @Test
     fun `hentVurderingForSakHelper henter nyeste vurdering for unntak og aktivitet`() {

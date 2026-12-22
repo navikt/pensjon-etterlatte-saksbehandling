@@ -4,6 +4,7 @@ import io.ktor.server.plugins.NotFoundException
 import io.ktor.utils.io.CancellationException
 import kotlinx.coroutines.runBlocking
 import no.nav.etterlatte.behandling.BehandlingService
+import no.nav.etterlatte.behandling.beregning.BeregningKlientIntern
 import no.nav.etterlatte.behandling.etteroppgjoer.Etteroppgjoer
 import no.nav.etterlatte.behandling.etteroppgjoer.EtteroppgjoerDataService
 import no.nav.etterlatte.behandling.etteroppgjoer.EtteroppgjoerService
@@ -13,7 +14,6 @@ import no.nav.etterlatte.behandling.etteroppgjoer.inntektskomponent.SummerteInnt
 import no.nav.etterlatte.behandling.etteroppgjoer.oppgave.EtteroppgjoerOppgaveService
 import no.nav.etterlatte.behandling.etteroppgjoer.pensjonsgivendeinntekt.PensjonsgivendeInntektService
 import no.nav.etterlatte.behandling.etteroppgjoer.pensjonsgivendeinntekt.SummertePensjonsgivendeInntekter
-import no.nav.etterlatte.behandling.klienter.BeregningKlient
 import no.nav.etterlatte.behandling.klienter.VedtakInternalService
 import no.nav.etterlatte.brev.model.Brev
 import no.nav.etterlatte.brev.model.BrevID
@@ -59,7 +59,7 @@ class EtteroppgjoerForbehandlingService(
     private val inntektskomponentService: InntektskomponentService,
     private val pensjonsgivendeInntektService: PensjonsgivendeInntektService,
     private val hendelserService: EtteroppgjoerForbehandlingHendelseService,
-    private val beregningKlient: BeregningKlient,
+    private val beregningKlient: BeregningKlientIntern,
     private val behandlingService: BehandlingService,
     private val vedtakInternalService: VedtakInternalService,
     private val etteroppgjoerOppgaveService: EtteroppgjoerOppgaveService,

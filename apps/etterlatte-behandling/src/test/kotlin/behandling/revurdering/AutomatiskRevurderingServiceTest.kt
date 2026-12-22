@@ -6,8 +6,8 @@ import io.mockk.mockk
 import kotlinx.coroutines.runBlocking
 import no.nav.etterlatte.SystemUser
 import no.nav.etterlatte.behandling.BehandlingService
+import no.nav.etterlatte.behandling.beregning.BeregningKlientIntern
 import no.nav.etterlatte.behandling.domain.Behandling
-import no.nav.etterlatte.behandling.klienter.BeregningKlient
 import no.nav.etterlatte.behandling.klienter.VedtakInternalService
 import no.nav.etterlatte.behandling.randomSakId
 import no.nav.etterlatte.behandling.revurdering.AutomatiskRevurderingService
@@ -32,7 +32,7 @@ class AutomatiskRevurderingServiceTest {
     val vedtakInternalService = mockk<VedtakInternalService>()
 
     val beregningKlient =
-        mockk<BeregningKlient> {
+        mockk<BeregningKlientIntern> {
             coEvery { harOverstyrt(any(), any()) } returns false
         }
 

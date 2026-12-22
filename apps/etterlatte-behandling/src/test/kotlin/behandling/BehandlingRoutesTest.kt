@@ -41,6 +41,7 @@ import no.nav.etterlatte.libs.common.behandling.SakType
 import no.nav.etterlatte.libs.common.behandling.TidligereFamiliepleierRequest
 import no.nav.etterlatte.libs.common.behandling.UtlandstilknytningType
 import no.nav.etterlatte.libs.common.behandling.Virkningstidspunkt
+import no.nav.etterlatte.libs.common.feilhaandtering.UgyldigForespoerselException
 import no.nav.etterlatte.libs.common.grunnlag.Grunnlagsopplysning
 import no.nav.etterlatte.libs.common.sak.Sak
 import no.nav.etterlatte.libs.common.tidspunkt.Tidspunkt
@@ -282,6 +283,35 @@ internal class BehandlingRoutesTest {
                 }
 
             assertEquals(400, response.status.value)
+        }
+    }
+
+    @Test
+    fun `Gir bad request hvis virkningstidspunkt ikke kan settes direkte`() {
+        val bodyVirkningstidspunkt = Tidspunkt.parse("2017-02-01T00:00:00Z")
+
+        mockBehandlingService(bodyVirkningstidspunkt)
+
+        every { behandlingService.sjekkAtVirkningstidspunktKanSettesDirekte(behandlingId) } throws
+            UgyldigForespoerselException("FORLENGET_OMS_VIRKNINGSTIDSPUNKT_FRA_AKTIVITET", "Settes fra aktivitet")
+
+        withTestApplication { client ->
+            val response =
+                client.post("/api/behandling/$behandlingId/virkningstidspunkt") {
+                    header(HttpHeaders.Authorization, "Bearer $systembrukertoken")
+                    contentType(ContentType.Application.Json)
+                    setBody(
+                        """
+                        {
+                        "dato":"$bodyVirkningstidspunkt",
+                        "begrunnelse":"begrunnelse"
+                        }
+                        """.trimIndent(),
+                    )
+                }
+
+            assertEquals(400, response.status.value)
+            coVerify(exactly = 0) { behandlingService.oppdaterVirkningstidspunkt(any(), any(), any(), any(), any()) }
         }
     }
 

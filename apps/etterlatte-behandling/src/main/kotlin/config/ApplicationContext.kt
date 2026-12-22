@@ -92,7 +92,7 @@ internal class ApplicationContext(
         )
 
     val beregningRepositoryModule =
-        BeregningRepositoryModule(dataSource, env) { klientModule.beregningCrudKlient }
+        BeregningRepositoryModule(dataSource)
 
     private val serviceModule: ServiceModule =
         ServiceModule(
@@ -107,7 +107,7 @@ internal class ApplicationContext(
         )
 
     val beregningModule: BeregningModule by lazy {
-        BeregningModule(env, beregningRepositoryModule, serviceModule, featureToggleService)
+        BeregningModule(beregningRepositoryModule, serviceModule, featureToggleService)
     }
 
     private val highLevelServiceModule =

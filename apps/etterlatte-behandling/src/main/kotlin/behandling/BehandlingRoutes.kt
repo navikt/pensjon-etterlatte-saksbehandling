@@ -190,6 +190,7 @@ internal fun Route.behandlingRoutes(
 
                 val erGyldigVirkningstidspunkt =
                     inTransaction {
+                        behandlingService.sjekkAtVirkningstidspunktKanSettesDirekte(behandlingId)
                         runBlocking {
                             behandlingService.erGyldigVirkningstidspunkt(
                                 behandlingId,

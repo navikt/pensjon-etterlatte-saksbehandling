@@ -4,9 +4,9 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.runBlocking
 import no.nav.etterlatte.behandling.BehandlingService
 import no.nav.etterlatte.behandling.BehandlingStatusService
+import no.nav.etterlatte.behandling.beregning.BeregningKlientIntern
 import no.nav.etterlatte.behandling.etteroppgjoer.forbehandling.EtteroppgjoerForbehandling
 import no.nav.etterlatte.behandling.etteroppgjoer.revurdering.EtteroppgjoerRevurderingService
-import no.nav.etterlatte.behandling.klienter.BeregningKlient
 import no.nav.etterlatte.behandling.klienter.TrygdetidKlient
 import no.nav.etterlatte.inTransaction
 import no.nav.etterlatte.libs.common.Regelverk
@@ -72,7 +72,7 @@ import java.util.UUID
 
 class VedtakBehandlingService(
     private val vedtaksvurderingRepository: VedtaksvurderingRepository,
-    private val beregningKlient: BeregningKlient,
+    private val beregningKlient: BeregningKlientIntern,
     private val vilkaarsvurderingService: VilkaarsvurderingService,
     private val behandlingStatusService: BehandlingStatusService,
     private val behandlingService: BehandlingService,
@@ -645,7 +645,7 @@ class VedtakBehandlingService(
 
         VedtakType.AVSLAG -> {
             if (behandling.revurderingsaarsak == Revurderingaarsak.FORLENGET_OMS) {
-                null // TODO finne ut av her. Tror beste løsning er å ikke kreve opphørsdato på avslag (flytmessig og kodemessig)
+                null
             } else {
                 behandling.opphoerFraOgMed
             }

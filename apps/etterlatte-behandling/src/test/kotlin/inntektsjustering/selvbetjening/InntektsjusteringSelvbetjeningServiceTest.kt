@@ -10,7 +10,7 @@ import io.mockk.spyk
 import io.mockk.verify
 import kotlinx.coroutines.runBlocking
 import no.nav.etterlatte.behandling.BehandlingService
-import no.nav.etterlatte.behandling.klienter.BeregningKlient
+import no.nav.etterlatte.behandling.beregning.BeregningKlientIntern
 import no.nav.etterlatte.behandling.klienter.VedtakInternalService
 import no.nav.etterlatte.funksjonsbrytere.FeatureToggleService
 import no.nav.etterlatte.kafka.KafkaProdusent
@@ -37,7 +37,7 @@ class InntektsjusteringSelvbetjeningServiceTest {
     private val rapid: KafkaProdusent<String, String> = mockk()
     private val featureToggleService: FeatureToggleService = mockk()
     private val behandlingService: BehandlingService = mockk()
-    private val beregningKlient: BeregningKlient = mockk()
+    private val beregningKlient: BeregningKlientIntern = mockk()
     private val vedtakInternalService: VedtakInternalService = mockk()
 
     val service =

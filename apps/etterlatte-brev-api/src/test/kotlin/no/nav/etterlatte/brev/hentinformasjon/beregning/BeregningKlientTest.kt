@@ -12,7 +12,6 @@ import io.mockk.coVerify
 import io.mockk.mockkConstructor
 import io.mockk.unmockkConstructor
 import kotlinx.coroutines.runBlocking
-import no.nav.etterlatte.EnvKey.BRUK_INTERN_BEREGNING
 import no.nav.etterlatte.libs.common.EnvEnum
 import no.nav.etterlatte.libs.common.Miljoevariabler
 import no.nav.etterlatte.libs.common.feilhaandtering.ForespoerselException
@@ -24,9 +23,6 @@ import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
-import org.junit.jupiter.params.ParameterizedTest
-import org.junit.jupiter.params.provider.NullSource
-import org.junit.jupiter.params.provider.ValueSource
 import java.util.UUID
 
 internal class BeregningKlientTest {
@@ -46,11 +42,9 @@ internal class BeregningKlientTest {
         server.shutdown()
     }
 
-    @ParameterizedTest
-    @NullSource
-    @ValueSource(booleans = [false, true])
-    fun `brev bruker valgt backend og client-id uten aa kreve gammel konfigurasjon`(aktivert: Boolean?) {
-        val app = if (aktivert == true) "behandling" else "beregning"
+    @Test
+    fun `brev bruker behandling og client-id uten aa kreve gammel konfigurasjon`() {
+        val app = "behandling"
         val config =
             ConfigFactory.parseMap(
                 mapOf(
@@ -59,15 +53,9 @@ internal class BeregningKlientTest {
                     "$app.resource.url" to "http://$app",
                 ),
             )
-        val env =
-            Miljoevariabler.httpClient(
-                buildMap<EnvEnum, String> {
-                    aktivert?.let { put(BRUK_INTERN_BEREGNING, it.toString()) }
-                },
-            )
         val engine = MockEngine { respond("", HttpStatusCode.NotFound) }
         HttpClient(engine) { expectSuccess = true }.use { httpClient ->
-            val klient = BeregningKlient(config, httpClient, env)
+            val klient = BeregningKlient(config, httpClient)
             val behandlingId = UUID.randomUUID()
 
             runBlocking {
@@ -92,19 +80,6 @@ internal class BeregningKlientTest {
                 anyConstructed<AzureAdClient>().hentTokenFraAD(
                     HardkodaSystembruker.testdata,
                     listOf("api://$app-client/.default"),
-                )
-            }
-        }
-    }
-
-    @Test
-    fun `ugyldig bryterverdi stopper oppstart`() {
-        HttpClient(MockEngine { respond("", HttpStatusCode.NoContent) }).use { httpClient ->
-            assertThrows<IllegalArgumentException> {
-                BeregningKlient(
-                    ConfigFactory.empty(),
-                    httpClient,
-                    Miljoevariabler.httpClient(mapOf(BRUK_INTERN_BEREGNING to "tru")),
                 )
             }
         }

@@ -215,7 +215,7 @@ internal class NySoeknadRiverTest {
     }
 
     @Test
-    fun `UTVIDET_OMSTILLINGSSTOENAD - Skal journalføre søknad og opprette oppgave uten å fordele til behandling`() {
+    fun `FORLENGET_OMSTILLINGSSTOENAD - Skal journalføre søknad og opprette oppgave uten å fordele til behandling`() {
         val sak = Sak("13848599411", SakType.OMSTILLINGSSTOENAD, randomSakId(), Enheter.PORSGRUNN.enhetNr, null, null)
         val journalpostId = "123"
 
@@ -227,7 +227,7 @@ internal class NySoeknadRiverTest {
 
         val inspector =
             testRapid {
-                sendTestMessage(UTVIDET_OMSTILLINGSSTOENAD_SOEKNAD)
+                sendTestMessage(FORLENGET_OMSTILLINGSSTOENAD_SOEKNAD)
             }
 
         val melding = inspector.message(0)
@@ -236,21 +236,21 @@ internal class NySoeknadRiverTest {
             melding.get(EVENT_NAME_KEY).asString(),
         )
         assertEquals(sak.id, melding.get(GyldigSoeknadVurdert.sakIdKey).tilSakId())
-        assertFalse(melding.get(FordelerFordelt.soeknadFordeltKey).asBoolean(), "Utvidet OMS skal IKKE fordeles")
+        assertFalse(melding.get(FordelerFordelt.soeknadFordeltKey).asBoolean(), "Forlenget OMS skal IKKE fordeles")
 
         val request = slot<OpprettJournalpostRequest>()
 
         coVerify(exactly = 1) {
             behandlingKlientMock.finnEllerOpprettSak("13848599411", SakType.OMSTILLINGSSTOENAD)
-            pdfgenKlient.genererPdf(any(), "utvidet_omstillingsstoenad_v1")
+            pdfgenKlient.genererPdf(any(), "forlenget_omstillingsstoenad_v1")
             dokarkivKlientMock.opprettJournalpost(capture(request))
             behandlingKlientMock.finnOppgaverForReferanse(journalpostId)
             behandlingKlientMock.opprettOppgave(
                 sak.id,
                 NyOppgaveDto(
                     OppgaveKilde.BRUKERDIALOG,
-                    OppgaveType.TILLEGGSINFORMASJON,
-                    "Søknad om utvidet omstillingsstønad mottatt. Søknaden må behandles manuelt.",
+                    OppgaveType.JOURNALFOERING,
+                    "Søknad om forlengelse av omstillingsstønad mottatt. Søknaden må behandles manuelt.",
                     journalpostId,
                     null,
                     null,
@@ -259,7 +259,7 @@ internal class NySoeknadRiverTest {
         }
 
         with(request.captured) {
-            assertEquals("Søknad om utvidet omstillingsstønad", this.tittel)
+            assertEquals("Søknad om forlengelse av omstillingsstønad", this.tittel)
             assertEquals(sak.sakType.tema, this.tema)
             assertEquals(Bruker("13848599411"), this.bruker)
             assertEquals("etterlatte:omstillingsstoenad:43", this.eksternReferanseId)
@@ -528,7 +528,7 @@ internal class NySoeknadRiverTest {
     companion object {
         val BARNEPENSJON_SOEKNAD = readFile("/innsendtsoeknad/barnepensjon.json")
         val OMSTILLINGSSTOENAD_SOEKNAD = readFile("/innsendtsoeknad/omstillingsstoenad.json")
-        val UTVIDET_OMSTILLINGSSTOENAD_SOEKNAD = readFile("/innsendtsoeknad/utvidet_omstillingsstoenad.json")
+        val FORLENGET_OMSTILLINGSSTOENAD_SOEKNAD = readFile("/innsendtsoeknad/forlenget_omstillingsstoenad.json")
         val UGYLDIG_FNR_SOEKNAD = readFile("/innsendtsoeknad/ugyldig_fnr.json")
 
         private fun readFile(file: String) = NySoeknadRiverTest::class.java.getResource(file)!!.readText()

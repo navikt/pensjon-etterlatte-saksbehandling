@@ -244,15 +244,15 @@ class BehandlingStatusServiceImpl(
     }
 
     private fun behandlingTilFattetVedtak(behandling: Behandling): Behandling {
-        if (featureToggleService.isEnabled(RevurderingToggle.FORLENGET_OMS, false)) {
-            behandling.validerForlengetOmsPeriode()
-        }
         val vilkaarsvurderingIkkeOppfylt =
             vilkaarsvurderingDao.hent(behandling.id)?.resultat?.utfall == VilkaarsvurderingUtfall.IKKE_OPPFYLT
         return if (vilkaarsvurderingIkkeOppfylt) {
             // I tilfeller der vi har en ikke oppfylt vilkårsvurdering krever vi ikke beregning før fatting av vedtak
             behandling.tilFattetVedtakIkkeOppfyltVilkaar()
         } else {
+            if (featureToggleService.isEnabled(RevurderingToggle.FORLENGET_OMS, false)) {
+                behandling.validerForlengetOmsPeriode()
+            }
             behandling.tilFattetVedtak()
         }
     }

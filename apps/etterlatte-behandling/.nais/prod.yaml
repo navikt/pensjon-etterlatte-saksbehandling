@@ -109,14 +109,6 @@ spec:
       value: http://etterlatte-brev-api
     - name: ETTERLATTE_BREV_API_CLIENT_ID
       value: prod-gcp.etterlatte.etterlatte-brev-api
-    - name: ETTERLATTE_BEREGNING_CLIENT_ID
-      value: prod-gcp.etterlatte.etterlatte-beregning
-    - name: ETTERLATTE_BEREGNING_URL
-      value: http://etterlatte-beregning
-    - name: BRUK_EGEN_DATABASE_FOR_BEREGNING
-      value: "false"
-    - name: BRUK_INTERN_BEREGNING
-      value: "true"
     - name: ETTERLATTE_TILBAKEKREVING_URL
       value: http://etterlatte-tilbakekreving
     - name: AZURE_SCOPE_ETTERLATTE_TILBAKEKREVING
@@ -196,7 +188,6 @@ spec:
         - application: digdir-krr-proxy
           namespace: team-rocket
           cluster: prod-gcp
-        - application: etterlatte-beregning
         - application: etterlatte-tilbakekreving
         - application: etterlatte-klage
         - application: logging
@@ -217,7 +208,6 @@ spec:
     inbound:
       rules:
         - application: etterlatte-egne-ansatte-lytter
-        - application: etterlatte-beregning
         - application: etterlatte-beregning-kafka
         - application: etterlatte-saksbehandling-ui
         - application: etterlatte-behandling-kafka

@@ -34,8 +34,8 @@ import no.nav.etterlatte.libs.common.sak.SakId
 import no.nav.etterlatte.libs.ktor.route.FoedselsnummerDTO
 import no.nav.etterlatte.modules.behandling.BehandlingRequestLogger
 import no.nav.etterlatte.modules.behandling.BehandlingService
+import no.nav.etterlatte.modules.behandling.beregning.BeregningKlientIntern
 import no.nav.etterlatte.modules.behandling.hendelse.HendelseDao
-import no.nav.etterlatte.modules.behandling.klienter.BeregningKlient
 import no.nav.etterlatte.modules.oppgave.OppgaveService
 import no.nav.security.mock.oauth2.MockOAuth2Server
 import org.junit.jupiter.api.AfterAll
@@ -58,7 +58,7 @@ internal class SakRoutesTest {
     private val oppgaveService = mockk<OppgaveService>(relaxUnitFun = true)
     private val requestLogger = mockk<BehandlingRequestLogger>()
     private val hendelseDao = mockk<HendelseDao>()
-    private val beregningKlient = mockk<BeregningKlient>()
+    private val beregningKlient = mockk<BeregningKlientIntern>()
 
     @BeforeAll
     fun before() {

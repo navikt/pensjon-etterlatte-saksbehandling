@@ -17,6 +17,7 @@ import no.nav.etterlatte.libs.ktor.token.BrukerTokenInfo
 import no.nav.etterlatte.libs.ktor.token.HardkodaSystembruker
 import no.nav.etterlatte.logger
 import no.nav.etterlatte.modules.behandling.BehandlingService
+import no.nav.etterlatte.modules.behandling.beregning.BeregningKlientIntern
 import no.nav.etterlatte.modules.behandling.domain.Behandling
 import no.nav.etterlatte.modules.behandling.etteroppgjoer.EtteroppgjoerStatus.FERDIGSTILT
 import no.nav.etterlatte.modules.behandling.etteroppgjoer.EtteroppgjoerStatus.MANGLER_SKATTEOPPGJOER
@@ -34,7 +35,6 @@ import no.nav.etterlatte.modules.behandling.etteroppgjoer.oppgave.EtteroppgjoerO
 import no.nav.etterlatte.modules.behandling.etteroppgjoer.pensjonsgivendeinntekt.PensjonsgivendeInntektBeregning
 import no.nav.etterlatte.modules.behandling.etteroppgjoer.sigrun.SigrunKlient
 import no.nav.etterlatte.modules.behandling.hendelse.HendelseDao
-import no.nav.etterlatte.modules.behandling.klienter.BeregningKlient
 import no.nav.etterlatte.modules.behandling.klienter.VedtakInternalService
 import no.nav.etterlatte.sikkerLogg
 import java.time.LocalDate
@@ -54,7 +54,7 @@ class EtteroppgjoerService(
     val vedtakInternalService: VedtakInternalService,
     val forbehandlingDao: EtteroppgjoerForbehandlingDao,
     val behandlingService: BehandlingService,
-    val beregningKlient: BeregningKlient,
+    val beregningKlient: BeregningKlientIntern,
     val etteroppgjoerOppgaveService: EtteroppgjoerOppgaveService,
     val sigrunKlient: SigrunKlient,
     val inntektskomponentService: InntektskomponentService,

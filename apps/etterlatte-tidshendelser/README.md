@@ -12,8 +12,8 @@ Denne appen styrer jobber som kjører med jevne mellomrom for å håndtere netto
 - Omstillingsstønad
   - `OMS_DOED_3AAR` Opphør omstillingsstønad 3 år etter dødsfall
     - Unntak: har rett uten tidsbegrensning
-    - NB: Mangler sjekk for utvidelse med 2 år (sannsynligvis nytt vilkår) 
-  - `OMS_DOED_5AAR` Opphør utvidet omstillingsstønad, (3 + 2) år etter dødsfall
+    - NB: Mangler sjekk for forlengelse med 2 år (sannsynligvis nytt vilkår) 
+  - `OMS_DOED_5AAR` Opphør forlenget omstillingsstønad, (3 + 2) år etter dødsfall
     - Unntak: har rett uten tidsbegrensning  
 - Regulering
   - For å trigge denne jobben gjøres følgende:
@@ -78,4 +78,3 @@ kotlin/ktor, postgres, kakfa (rapids & rivers)
 ## Lokal utvikling
 
 Les [README](../../README.md) på rot i prosjektet.
-

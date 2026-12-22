@@ -39,7 +39,7 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # ratchet:actions/checkout@v7.0.1
       - name: Setup Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # ratchet:actions/setup-node@v6
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # ratchet:actions/setup-node@v6
         with:
           node-version: '24.x'
           registry-url: "https://npm.pkg.github.com"
@@ -71,7 +71,7 @@ jobs:
         env:
           NODE_AUTH_TOKEN: ${{ secrets.READER_TOKEN }}
       - name: Build and publish Docker image
-        uses: nais/docker-build-push@588f76a6f45aeb1e75d5e8417ec6ef6d79b2b39f # ratchet:nais/docker-build-push@v0
+        uses: nais/docker-build-push@3e42fae6ac1ea2bd479af6e343f711cc0a47f6ef # ratchet:nais/docker-build-push@v1.0.1
         id: docker-build-push
         with:
           team: etterlatte

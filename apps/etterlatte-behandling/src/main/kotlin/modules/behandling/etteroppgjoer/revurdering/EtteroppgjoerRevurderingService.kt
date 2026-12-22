@@ -23,6 +23,7 @@ import no.nav.etterlatte.libs.common.vedtak.VedtakSammendragDto
 import no.nav.etterlatte.libs.common.vedtak.VedtakType
 import no.nav.etterlatte.libs.ktor.token.BrukerTokenInfo
 import no.nav.etterlatte.modules.behandling.BehandlingService
+import no.nav.etterlatte.modules.behandling.beregning.BeregningKlientIntern
 import no.nav.etterlatte.modules.behandling.domain.Behandling
 import no.nav.etterlatte.modules.behandling.domain.OpphoerFraTidligereBehandling
 import no.nav.etterlatte.modules.behandling.domain.Revurdering
@@ -33,7 +34,6 @@ import no.nav.etterlatte.modules.behandling.etteroppgjoer.EtteroppgjoerStatus
 import no.nav.etterlatte.modules.behandling.etteroppgjoer.forbehandling.BeregnFaktiskInntektRequest
 import no.nav.etterlatte.modules.behandling.etteroppgjoer.forbehandling.EtteroppgjoerForbehandling
 import no.nav.etterlatte.modules.behandling.etteroppgjoer.forbehandling.EtteroppgjoerForbehandlingService
-import no.nav.etterlatte.modules.behandling.klienter.BeregningKlient
 import no.nav.etterlatte.modules.behandling.klienter.TrygdetidKlient
 import no.nav.etterlatte.modules.behandling.revurdering.RevurderingService
 import no.nav.etterlatte.modules.grunnlag.GrunnlagService
@@ -50,7 +50,7 @@ class EtteroppgjoerRevurderingService(
     private val revurderingService: RevurderingService,
     private val vilkaarsvurderingService: VilkaarsvurderingService,
     private val trygdetidKlient: TrygdetidKlient,
-    private val beregningKlient: BeregningKlient,
+    private val beregningKlient: BeregningKlientIntern,
     private val etteroppgjoerDataService: EtteroppgjoerDataService,
 ) {
     fun opprettEtteroppgjoerRevurdering(

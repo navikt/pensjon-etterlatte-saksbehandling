@@ -9,7 +9,7 @@ import no.nav.etterlatte.libs.common.vedtak.LoependeYtelseDTO
 import no.nav.etterlatte.libs.common.vedtak.VedtakStatus
 import no.nav.etterlatte.libs.common.vedtak.VedtakType
 import no.nav.etterlatte.libs.ktor.token.BrukerTokenInfo
-import no.nav.etterlatte.modules.behandling.klienter.BeregningKlient
+import no.nav.etterlatte.modules.behandling.beregning.BeregningKlientIntern
 import no.nav.etterlatte.modules.vedtaksvurdering.InnvilgetPeriode
 import no.nav.etterlatte.modules.vedtaksvurdering.LoependeYtelse
 import no.nav.etterlatte.modules.vedtaksvurdering.Vedtak
@@ -23,7 +23,7 @@ import java.util.UUID
 
 class VedtaksvurderingService(
     private val repository: VedtaksvurderingRepository,
-    private val beregningKlient: BeregningKlient,
+    private val beregningKlient: BeregningKlientIntern,
 ) {
     private val logger = LoggerFactory.getLogger(this::class.java)
 

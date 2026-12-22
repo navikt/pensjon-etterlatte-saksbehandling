@@ -49,7 +49,7 @@ Sidespor:
 
 1. Saksbehandler åpner behandlingen i Gjenny, gjennomgår vilkårsvurdering
 2. Trygdetid fastsettes i `etterlatte-behandling` (evt. importert fra Pesys)
-3. Ytelsen beregnes i `etterlatte-beregning`; OMS avkortes mot oppgitt inntekt
+3. Ytelsen beregnes i `etterlatte-behandling`; OMS avkortes mot oppgitt inntekt
 4. Saksbehandler fatter vedtak → REST-kall mot `etterlatte-behandling`
 5. Attestant godkjenner → behandling settes `ATTESTERT`
 6. OMS-saker med samordning: `TIL_SAMORDNING` → Pesys svarer → `SAMORDNET`

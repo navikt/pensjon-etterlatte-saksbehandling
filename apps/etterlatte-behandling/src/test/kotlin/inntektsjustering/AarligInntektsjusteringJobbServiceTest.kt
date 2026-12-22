@@ -37,8 +37,8 @@ import no.nav.etterlatte.libs.common.sak.SakId
 import no.nav.etterlatte.libs.common.vedtak.LoependeYtelseDTO
 import no.nav.etterlatte.libs.inntektsjustering.AarligInntektsjusteringRequest
 import no.nav.etterlatte.modules.behandling.BehandlingService
+import no.nav.etterlatte.modules.behandling.beregning.BeregningKlientIntern
 import no.nav.etterlatte.modules.behandling.etteroppgjoer.forbehandling.EtteroppgjoerForbehandlingService
-import no.nav.etterlatte.modules.behandling.klienter.BeregningKlient
 import no.nav.etterlatte.modules.behandling.klienter.VedtakInternalService
 import no.nav.etterlatte.modules.behandling.omregning.OmregningService
 import no.nav.etterlatte.modules.behandling.revurdering.RevurderingService
@@ -68,7 +68,7 @@ class AarligInntektsjusteringJobbServiceTest {
     private val aldersovergangService: AldersovergangService = mockk()
     private val revurderingService: RevurderingService = mockk()
     private val vedtakInternalService: VedtakInternalService = mockk()
-    private val beregningKlient: BeregningKlient = mockk()
+    private val beregningKlient: BeregningKlientIntern = mockk()
     private val pdlTjenesterKlient: PdlTjenesterKlient = mockk()
     private val oppgaveService = spyk(OppgaveService(mockk(), mockk(), mockk(), mockk(), mockk()))
     private val rapid: KafkaProdusent<String, String> = mockk()

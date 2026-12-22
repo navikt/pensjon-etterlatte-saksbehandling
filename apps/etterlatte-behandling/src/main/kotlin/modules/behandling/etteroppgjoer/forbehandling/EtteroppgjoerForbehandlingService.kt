@@ -32,6 +32,7 @@ import no.nav.etterlatte.libs.common.vedtak.InnvilgetPeriodeDto
 import no.nav.etterlatte.libs.ktor.token.BrukerTokenInfo
 import no.nav.etterlatte.libs.ktor.token.Saksbehandler
 import no.nav.etterlatte.modules.behandling.BehandlingService
+import no.nav.etterlatte.modules.behandling.beregning.BeregningKlientIntern
 import no.nav.etterlatte.modules.behandling.etteroppgjoer.Etteroppgjoer
 import no.nav.etterlatte.modules.behandling.etteroppgjoer.EtteroppgjoerDataService
 import no.nav.etterlatte.modules.behandling.etteroppgjoer.EtteroppgjoerService
@@ -41,7 +42,6 @@ import no.nav.etterlatte.modules.behandling.etteroppgjoer.inntektskomponent.Summ
 import no.nav.etterlatte.modules.behandling.etteroppgjoer.oppgave.EtteroppgjoerOppgaveService
 import no.nav.etterlatte.modules.behandling.etteroppgjoer.pensjonsgivendeinntekt.PensjonsgivendeInntektService
 import no.nav.etterlatte.modules.behandling.etteroppgjoer.pensjonsgivendeinntekt.SummertePensjonsgivendeInntekter
-import no.nav.etterlatte.modules.behandling.klienter.BeregningKlient
 import no.nav.etterlatte.modules.behandling.klienter.VedtakInternalService
 import no.nav.etterlatte.modules.oppgave.OppgaveService
 import no.nav.etterlatte.modules.sak.SakLesDao
@@ -59,7 +59,7 @@ class EtteroppgjoerForbehandlingService(
     private val inntektskomponentService: InntektskomponentService,
     private val pensjonsgivendeInntektService: PensjonsgivendeInntektService,
     private val hendelserService: EtteroppgjoerForbehandlingHendelseService,
-    private val beregningKlient: BeregningKlient,
+    private val beregningKlient: BeregningKlientIntern,
     private val behandlingService: BehandlingService,
     private val vedtakInternalService: VedtakInternalService,
     private val etteroppgjoerOppgaveService: EtteroppgjoerOppgaveService,

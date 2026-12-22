@@ -1,7 +1,6 @@
 import express, { NextFunction, Request, Response } from 'express'
 import path from 'path'
 import { ApiConfig, appConf, ClientConfig } from './config/config'
-import { hentBeregningApiConfig } from './config/beregning'
 import { authenticateUser } from './middleware/auth'
 import { logger } from './monitoring/logger'
 import { tokenMiddleware } from './middleware/getOboToken'
@@ -41,7 +40,7 @@ app.get('/api*splat', (req: Request, _: Response, next: NextFunction) => {
 
 app.use('/api/logg', loggerRouter)
 app.use('/api/feature', unleashRouter)
-app.use('/internal/selftest', selftestRouter)
+app.use('/internal/selftest', selftestRouter(ApiConfig))
 
 app.get(
   '/internal/selftest/behandling',
@@ -97,8 +96,7 @@ app.use(
 
 app.use('/api/pdltjenester', tokenMiddleware(ApiConfig.pdltjenester.scope), proxy(ApiConfig.pdltjenester.url))
 
-const beregningApiConfig = hentBeregningApiConfig(ApiConfig)
-app.use('/api/beregning', tokenMiddleware(beregningApiConfig.scope), proxy(beregningApiConfig.url))
+app.use('/api/beregning', tokenMiddleware(ApiConfig.behandling.scope), proxy(ApiConfig.behandling.url))
 
 app.use('/api/vedtak', tokenMiddleware(ApiConfig.behandling.scope), proxy(ApiConfig.behandling.url))
 

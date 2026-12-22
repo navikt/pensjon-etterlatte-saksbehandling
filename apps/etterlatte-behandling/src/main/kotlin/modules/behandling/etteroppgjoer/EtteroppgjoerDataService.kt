@@ -9,15 +9,15 @@ import no.nav.etterlatte.libs.common.vedtak.VedtakType
 import no.nav.etterlatte.libs.ktor.token.BrukerTokenInfo
 import no.nav.etterlatte.logger
 import no.nav.etterlatte.modules.behandling.BehandlingService
+import no.nav.etterlatte.modules.behandling.beregning.BeregningKlientIntern
 import no.nav.etterlatte.modules.behandling.domain.Behandling
 import no.nav.etterlatte.modules.behandling.etteroppgjoer.forbehandling.EtteroppgjoerForbehandling
-import no.nav.etterlatte.modules.behandling.klienter.BeregningKlient
 import no.nav.etterlatte.modules.behandling.klienter.VedtakInternalService
 
 class EtteroppgjoerDataService(
     val behandlingService: BehandlingService,
     val vedtakInternalService: VedtakInternalService,
-    val beregningKlient: BeregningKlient,
+    val beregningKlient: BeregningKlientIntern,
 ) {
     fun sisteVedtakMedAvkorting(
         sakId: SakId,

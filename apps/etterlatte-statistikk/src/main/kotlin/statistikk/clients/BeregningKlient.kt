@@ -17,30 +17,30 @@ interface BeregningKlient {
 }
 
 class BeregningKlientImpl(
-    private val beregningHttpClient: HttpClient,
-    private val beregningUrl: String,
+    private val behandlingHttpClient: HttpClient,
+    private val behandlingUrl: String,
 ) : BeregningKlient {
     val logger = LoggerFactory.getLogger(this.javaClass)
 
     override suspend fun hentBeregningForBehandling(behandlingId: UUID): Beregning? =
         try {
-            beregningHttpClient
-                .get("$beregningUrl/api/beregning/$behandlingId")
+            behandlingHttpClient
+                .get("$behandlingUrl/api/beregning/$behandlingId")
                 .body<BeregningDTO>()
                 .let { Beregning.fraBeregningDTO(it) }
         } catch (e: Exception) {
-            logger.warn("Kunne ikke hente beregningen for behandlingen med id=$behandlingId fra beregning", e)
+            logger.warn("Kunne ikke hente beregningen for behandlingen med id=$behandlingId fra behandling", e)
             null
         }
 
     override suspend fun hentAvkortingForBehandling(behandlingId: UUID): Avkorting? =
         try {
-            beregningHttpClient
-                .get("$beregningUrl/api/beregning/avkorting/$behandlingId/ferdig")
+            behandlingHttpClient
+                .get("$behandlingUrl/api/beregning/avkorting/$behandlingId/ferdig")
                 .body<AvkortingDto>()
                 .let { Avkorting.fraDTO(it) }
         } catch (e: Exception) {
-            logger.warn("Kunne ikke hente avkorting for behandlingen med id=$behandlingId fra beregning", e)
+            logger.warn("Kunne ikke hente avkorting for behandlingen med id=$behandlingId fra behandling", e)
             null
         }
 }

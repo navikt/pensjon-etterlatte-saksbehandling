@@ -164,14 +164,11 @@ export const Vilkaarsvurdering = (props: { behandling: IBehandlingReducer }) => 
             <Resultat
               setRedigerTotalvurdering={setRedigerTotalvurdering}
               redigerTotalvurdering={redigerTotalvurdering}
-              virkningstidspunktDato={behandling.virkningstidspunkt?.dato}
-              sakstype={behandling.sakType}
+              behandling={behandling}
               vilkaarsvurdering={vilkaarsvurdering}
               oppdaterVilkaar={(vilkaarsvurdering) => dispatch(updateVilkaarsvurdering(vilkaarsvurdering))}
               behandlingId={behandlingId}
               redigerbar={redigerbar}
-              behandlingstype={behandling.behandlingType}
-              revurderingsaarsak={behandling.revurderingsaarsak}
             />
           )}
         </VStack>

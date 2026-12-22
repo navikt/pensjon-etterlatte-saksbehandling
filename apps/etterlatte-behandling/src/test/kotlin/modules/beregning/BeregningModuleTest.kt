@@ -23,9 +23,7 @@ import io.mockk.justRun
 import io.mockk.mockk
 import io.mockk.verify
 import kotlinx.coroutines.runBlocking
-import no.nav.etterlatte.EnvKey.BRUK_INTERN_BEREGNING
 import no.nav.etterlatte.attachMockContext
-import no.nav.etterlatte.config.modules.BeregningDatabaseKey.BRUK_EGEN_DATABASE_FOR_BEREGNING
 import no.nav.etterlatte.config.modules.BeregningModule
 import no.nav.etterlatte.config.modules.BeregningRepositoryModule
 import no.nav.etterlatte.config.modules.KlientModule
@@ -41,9 +39,7 @@ import no.nav.etterlatte.libs.common.beregning.Sanksjon
 import no.nav.etterlatte.libs.common.toJson
 import no.nav.etterlatte.libs.ktor.token.HardkodaSystembruker
 import no.nav.etterlatte.mockSaksbehandler
-import no.nav.etterlatte.modules.behandling.klienter.BeregningKlient
-import no.nav.etterlatte.modules.behandling.klienter.BeregningKlientImpl
-import no.nav.etterlatte.modules.beregning.klienter.BeregningCrudKlient
+import no.nav.etterlatte.modules.behandling.beregning.BeregningKlientIntern
 import no.nav.etterlatte.modules.beregning.regler.behandling
 import no.nav.etterlatte.modules.beregning.regler.lagreSanksjon
 import no.nav.etterlatte.modules.beregning.regler.sanksjon
@@ -66,10 +62,8 @@ import javax.sql.DataSource
 internal class BeregningModuleTest {
     private val server = MockOAuth2Server()
     private val dataSource = mockk<DataSource>()
-    private val crudKlient = mockk<BeregningCrudKlient>()
     private val serviceModule = mockk<ServiceModule>(relaxed = true)
     private val featureToggleService = mockk<FeatureToggleService>(relaxed = true)
-    private var antallCrudKlienter = 0
 
     @BeforeEach
     fun setup() {
@@ -81,88 +75,26 @@ internal class BeregningModuleTest {
         server.shutdown()
     }
 
-    @ParameterizedTest
-    @NullSource
-    @ValueSource(booleans = [false])
-    fun `uten aktivering registreres ingen ruter eller tjenester`(aktivert: Boolean?) {
-        val modul = modul(aktivert = aktivert)
-
-        testApplication {
-            val client = runServer(server) { modul.registrerRoutes(this) }
-            teststier.forEach { sti ->
-                client
-                    .get(sti) {
-                        header(HttpHeaders.Authorization, "Bearer ${server.issueSystembrukerToken()}")
-                    }.status shouldBe HttpStatusCode.NotFound
-            }
-        }
-
-        antallCrudKlienter shouldBe 0
-        verify {
-            serviceModule wasNot Called
-            dataSource wasNot Called
-            crudKlient wasNot Called
-        }
-    }
-
-    @ParameterizedTest
-    @NullSource
-    @ValueSource(booleans = [false])
-    fun `intern klient er deaktivert som standard og bruker HTTP-klienten naar bryteren er av`(aktivert: Boolean?) {
-        val modul = modul(aktivert = aktivert)
-
-        klientModule(modul, aktivert = aktivert).beregningKlient.shouldBeInstanceOf<BeregningKlientImpl>()
-
-        antallCrudKlienter shouldBe 0
-        verify {
-            serviceModule wasNot Called
-            dataSource wasNot Called
-            crudKlient wasNot Called
-        }
-    }
-
     @Test
     fun `intern klient opprettes uten aa initialisere tjenester som avhenger av klienten`() {
         val klient = klientModule(modul()).beregningKlient
 
         klient.shouldBeInstanceOf<BeregningKlientIntern>()
-        antallCrudKlienter shouldBe 0
         verify(exactly = 0) {
             serviceModule.behandlingService
             serviceModule.vedtaksvurderingService
             serviceModule.etteroppgjoerForbehandlingService
         }
-        verify {
-            dataSource wasNot Called
-            crudKlient wasNot Called
-        }
+        verify { dataSource wasNot Called }
     }
 
     @Test
-    fun `alle brukere av klientmodulen faar samme interne klient og den bruker valgte repositories`() =
-        runBlocking<Unit> {
-            val behandlingId = UUID.randomUUID()
-            val sanksjoner = listOf(sanksjon(behandlingId = behandlingId))
-            every { crudKlient.hentSanksjon(behandlingId) } returns sanksjoner
-            val modul = modul()
-            val klientModule = klientModule(modul)
-
-            klientModule.beregningKlient shouldBe modul.beregningKlient
-            klientModule.beregningKlient.hentSanksjoner(behandlingId, HardkodaSystembruker.testdata) shouldBe sanksjoner
-
-            antallCrudKlienter shouldBe 1
-            verify(exactly = 1) { crudKlient.hentSanksjon(behandlingId) }
-            verify { dataSource wasNot Called }
-        }
-
-    @ParameterizedTest
-    @ValueSource(booleans = [false, true])
-    fun `eksplisitt klientoverstyring beholdes og initialiserer ikke den interne klienten`(aktivert: Boolean) {
-        val overstyrt = mockk<BeregningKlient>()
+    fun `eksplisitt klientoverstyring beholdes og initialiserer ikke den interne klienten`() {
+        val overstyrt = mockk<BeregningKlientIntern>()
         val klientModule =
             KlientModule(
                 config = ConfigFactory.empty(),
-                env = env(aktivert = aktivert),
+                env = Miljoevariabler.httpClient(emptyMap()),
                 featureToggleService = featureToggleService,
                 beregningKlientIntern = { error("Skal ikke initialiseres") },
                 beregningKlientOverride = overstyrt,
@@ -171,47 +103,8 @@ internal class BeregningModuleTest {
         klientModule.beregningKlient shouldBe overstyrt
     }
 
-    @ParameterizedTest
-    @NullSource
-    @ValueSource(booleans = [false])
-    fun `deaktivert intern beregning initialiserer ikke den interne klienten`(aktivert: Boolean?) {
-        val modul = mockk<BeregningModule>()
-
-        klientModule(modul, aktivert = aktivert).beregningKlient.shouldBeInstanceOf<BeregningKlientImpl>()
-
-        verify { modul wasNot Called }
-    }
-
     @Test
-    fun `aktivert intern beregning feiler hvis den interne klienten mangler`() {
-        val klientModule =
-            KlientModule(
-                config = ConfigFactory.empty(),
-                env = env(aktivert = true),
-                featureToggleService = featureToggleService,
-            )
-
-        val feil = assertThrows<IllegalStateException> { klientModule.beregningKlient }
-
-        feil.message shouldBe "BRUK_INTERN_BEREGNING er aktivert, men intern klient mangler"
-        antallCrudKlienter shouldBe 0
-        verify {
-            dataSource wasNot Called
-            crudKlient wasNot Called
-        }
-    }
-
-    @Test
-    fun `ugyldig tekstverdi for aktivering stopper oppstart`() {
-        val envMedUgyldigAktivering = Miljoevariabler.httpClient(mapOf(BRUK_INTERN_BEREGNING to "tru"))
-
-        assertThrows<IllegalArgumentException> { modul(envMedUgyldigAktivering) }
-        antallCrudKlienter shouldBe 0
-        verify { serviceModule wasNot Called }
-    }
-
-    @Test
-    fun `aktivering registrerer alle rutefamiliene`() {
+    fun `behandling registrerer alle rutefamiliene`() {
         val modul = modul()
 
         testApplication {
@@ -226,7 +119,6 @@ internal class BeregningModuleTest {
             }
         }
 
-        antallCrudKlienter shouldBe 1
         verify { dataSource wasNot Called }
     }
 
@@ -275,70 +167,14 @@ internal class BeregningModuleTest {
                     }
                 response.status shouldBe HttpStatusCode.Unauthorized
             }
-            client.get("/api/beregning/finnes/ikke").status shouldBe HttpStatusCode.NotFound
+            client.get("/api/beregning/intern/beregning/${UUID.randomUUID()}").status shouldBe HttpStatusCode.NotFound
         }
 
-        verify {
-            dataSource wasNot Called
-            crudKlient wasNot Called
-        }
-    }
-
-    @ParameterizedTest
-    @NullSource
-    @ValueSource(booleans = [false])
-    fun `rutene bruker CRUD-klienten gjennom tjenestene som standard og med databasebryteren av`(egenDatabase: Boolean?) {
-        val behandlingId = UUID.randomUUID()
-        val lagret = sanksjon(behandlingId = behandlingId)
-        val sanksjonId = requireNotNull(lagret.id)
-        val ny = lagreSanksjon()
-        val oppdatert = ny.copy(id = sanksjonId, beskrivelse = "Oppdatert")
-        every { serviceModule.behandlingService.hentDetaljertBehandling(behandlingId, any()) } returns behandling(id = behandlingId)
-        justRun { crudKlient.opprettSanksjon(behandlingId, ny.sakId, any(), ny) }
-        every { crudKlient.hentSanksjon(behandlingId) } returns listOf(lagret)
-        every { crudKlient.hentSanksjonMedId(sanksjonId) } returns lagret
-        justRun { crudKlient.oppdaterSanksjon(oppdatert, any()) }
-        every { crudKlient.slettSanksjon(sanksjonId) } returns 1
-        val modul = modul(egenDatabase = egenDatabase)
-
-        testApplication {
-            val client =
-                runServer(server) {
-                    attachMockContext()
-                    modul.registrerRoutes(this)
-                }
-            val token = server.issueSystembrukerToken()
-            val sti = "/api/beregning/sanksjon/$behandlingId"
-
-            listOf(ny, oppdatert).forEach { sanksjon ->
-                client
-                    .post(sti) {
-                        header(HttpHeaders.Authorization, "Bearer $token")
-                        header(HttpHeaders.ContentType, ContentType.Application.Json.toString())
-                        setBody(sanksjon.toJson())
-                    }.status shouldBe HttpStatusCode.OK
-            }
-
-            val response = client.get(sti) { header(HttpHeaders.Authorization, "Bearer $token") }
-            response.status shouldBe HttpStatusCode.OK
-            response.body<List<Sanksjon>>() shouldBe listOf(lagret)
-
-            client
-                .delete("$sti/$sanksjonId") { header(HttpHeaders.Authorization, "Bearer $token") }
-                .status shouldBe HttpStatusCode.OK
-        }
-
-        verify(exactly = 1) {
-            crudKlient.opprettSanksjon(behandlingId, ny.sakId, any(), ny)
-            crudKlient.oppdaterSanksjon(oppdatert, any())
-            crudKlient.hentSanksjon(behandlingId)
-            crudKlient.slettSanksjon(sanksjonId)
-        }
         verify { dataSource wasNot Called }
     }
 
     @Test
-    fun `rutene bruker lokal JDBC naar databasebryteren er paa uten aa opprette CRUD-klienten`() {
+    fun `sanksjonsruten leser fra lokal JDBC`() {
         val behandlingId = UUID.randomUUID()
         val connection = mockk<Connection>(relaxed = true)
         val statement = mockk<PreparedStatement>(relaxed = true)
@@ -350,7 +186,7 @@ internal class BeregningModuleTest {
         every { resultSet.next() } returns false
         every { resultSet.isClosed } returns false
         justRun { resultSet.close() }
-        val modul = modul(egenDatabase = true)
+        val modul = modul()
 
         testApplication {
             val client = runServer(server) { modul.registrerRoutes(this) }
@@ -360,13 +196,11 @@ internal class BeregningModuleTest {
                 }.status shouldBe HttpStatusCode.NoContent
         }
 
-        antallCrudKlienter shouldBe 0
         verify(exactly = 1) {
             connection.prepareStatement("SELECT * FROM sanksjon WHERE behandling_id = ?")
             connection.commit()
             connection.close()
         }
-        verify { crudKlient wasNot Called }
     }
 
     @Test
@@ -389,8 +223,6 @@ internal class BeregningModuleTest {
                         }.status shouldBe HttpStatusCode.Forbidden
                 }
         }
-
-        verify { crudKlient wasNot Called }
     }
 
     @ParameterizedTest
@@ -414,117 +246,17 @@ internal class BeregningModuleTest {
                     setBody(lagreSanksjon().toJson())
                 }.status shouldBe HttpStatusCode.Forbidden
         }
-
-        verify { crudKlient wasNot Called }
     }
 
-    @Test
-    fun `konsumentene har tilgang til baade behandling og beregning under utrulling`() {
-        val prosjektrot =
-            generateSequence(File(".").canonicalFile) { it.parentFile }
-                .first { it.resolve("settings.gradle.kts").isFile }
-        listOf("dev", "prod").forEach { miljoe ->
-            val behandlingManifest = prosjektrot.resolve("apps/etterlatte-behandling/.nais/$miljoe.yaml").readText()
-            val inbound = behandlingManifest.substringAfter("    inbound:", "").substringBefore("    outbound:")
-            val konsumenter =
-                listOf(
-                    "etterlatte-saksbehandling-ui",
-                    "etterlatte-beregning-kafka",
-                    "etterlatte-brev-api",
-                    "etterlatte-statistikk",
-                ) + if (miljoe == "dev") listOf("etterlatte-testdata-behandler") else emptyList()
-            konsumenter.forEach { app ->
-                Regex("""- application: $app(\s|$)""").containsMatchIn(inbound) shouldBe true
-                val manifest = prosjektrot.resolve("apps/$app/.nais/$miljoe.yaml").readText()
-                val outbound = manifest.substringAfter("    outbound:", "").substringBefore("    inbound:")
-                listOf("etterlatte-behandling", "etterlatte-beregning").forEach { backend ->
-                    Regex("""- application: $backend(\s|$)""").containsMatchIn(outbound) shouldBe true
-                }
-            }
-        }
-    }
+    private fun modul() = BeregningModule(BeregningRepositoryModule(dataSource), serviceModule, featureToggleService)
 
-    @Test
-    fun `konsumentmanifestene konfigurerer URL og scope for begge backender`() {
-        val prosjektrot =
-            generateSequence(File(".").canonicalFile) { it.parentFile }
-                .first { it.resolve("settings.gradle.kts").isFile }
-        listOf("dev", "prod").forEach { miljoe ->
-            val apper =
-                listOf(
-                    "etterlatte-saksbehandling-ui",
-                    "etterlatte-beregning-kafka",
-                    "etterlatte-brev-api",
-                    "etterlatte-statistikk",
-                ) + if (miljoe == "dev") listOf("etterlatte-testdata-behandler") else emptyList()
-            apper.forEach { app ->
-                val manifest = prosjektrot.resolve("apps/$app/.nais/$miljoe.yaml").readText()
-                val env =
-                    Regex("""- name: (\w+)\s+value: ([^\r\n]+)""")
-                        .findAll(manifest)
-                        .associate { it.groupValues[1] to it.groupValues[2] }
-                listOf("BEREGNING", "BEHANDLING").forEach { backend ->
-                    val urlKey =
-                        when (app) {
-                            "etterlatte-saksbehandling-ui" -> "${backend}_API_URL"
-                            "etterlatte-brev-api", "etterlatte-testdata-behandler" -> "ETTERLATTE_${backend}_URL"
-                            else -> "${backend}_URL"
-                        }
-                    env[urlKey] shouldBe "http://etterlatte-${backend.lowercase()}"
-                    if (app !in listOf("etterlatte-brev-api", "etterlatte-testdata-behandler")) {
-                        val scopeKey =
-                            if (app == "etterlatte-saksbehandling-ui") "${backend}_API_SCOPE" else "${backend}_AZURE_SCOPE"
-                        env[scopeKey] shouldBe "api://$miljoe-gcp.etterlatte.etterlatte-${backend.lowercase()}/.default"
-                    } else {
-                        env["ETTERLATTE_${backend}_CLIENT_ID"].isNullOrBlank() shouldBe false
-                    }
-                }
-            }
-        }
-    }
-
-    private fun modul(
-        aktivert: Boolean? = true,
-        egenDatabase: Boolean? = null,
-    ): BeregningModule = modul(env(aktivert, egenDatabase))
-
-    private fun env(
-        aktivert: Boolean? = true,
-        egenDatabase: Boolean? = null,
-    ): Miljoevariabler {
-        val verdier =
-            buildMap<EnvEnum, String> {
-                aktivert?.let { put(BRUK_INTERN_BEREGNING, it.toString()) }
-                egenDatabase?.let { put(BRUK_EGEN_DATABASE_FOR_BEREGNING, it.toString()) }
-            }
-        return Miljoevariabler.httpClient(verdier)
-    }
-
-    private fun modul(env: Miljoevariabler): BeregningModule {
-        val repositories =
-            BeregningRepositoryModule(dataSource, env) {
-                antallCrudKlienter++
-                crudKlient
-            }
-        return BeregningModule(env, repositories, serviceModule, featureToggleService)
-    }
-
-    private fun klientModule(
-        modul: BeregningModule,
-        aktivert: Boolean? = true,
-    ) = KlientModule(
-        config =
-            ConfigFactory.parseMap(
-                mapOf(
-                    "azure.app.well.known.url" to server.wellKnownUrl("azure").toString(),
-                    "beregning.client.id" to "beregning",
-                    "beregning.resource.url" to "http://beregning",
-                ),
-            ),
-        env = env(aktivert = aktivert),
-        featureToggleService = featureToggleService,
-        beregningKlientIntern = { modul.beregningKlient },
-    )
+    private fun klientModule(modul: BeregningModule) =
+        KlientModule(
+            config = ConfigFactory.empty(),
+            env = Miljoevariabler.httpClient(emptyMap()),
+            featureToggleService = featureToggleService,
+            beregningKlientIntern = { modul.beregningKlient },
+        )
 
     private val teststier =
         listOf(

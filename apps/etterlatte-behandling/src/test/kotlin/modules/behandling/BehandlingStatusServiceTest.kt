@@ -58,8 +58,8 @@ import no.nav.etterlatte.modules.behandling.etteroppgjoer.EtteroppgjoerService
 import no.nav.etterlatte.modules.behandling.etteroppgjoer.forbehandling.EtteroppgjoerForbehandlingService
 import no.nav.etterlatte.modules.behandling.generellbehandling.GenerellBehandlingService
 import no.nav.etterlatte.modules.behandling.hendelse.HendelseType
-import no.nav.etterlatte.modules.behandling.revurdering.ForlengetOmsUnderUtvikling
 import no.nav.etterlatte.modules.behandling.revurdering.RevurderingInfoMedBegrunnelse
+import no.nav.etterlatte.modules.behandling.revurdering.RevurderingToggle
 import no.nav.etterlatte.modules.grunnlag.GrunnlagService
 import no.nav.etterlatte.modules.oppgave.OppgaveService
 import no.nav.etterlatte.modules.vilkaarsvurdering.dao.VilkaarsvurderingDao
@@ -71,7 +71,6 @@ import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestInstance
-import org.junit.jupiter.api.assertThrows
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.CsvSource
 import org.junit.jupiter.params.provider.EnumSource
@@ -113,12 +112,13 @@ internal class BehandlingStatusServiceTest {
             etteroppgjoerForbehandlingService,
             grunnlagService,
             vilkaarsvurderingDao,
-            DummyFeatureToggleService(),
+            DummyFeatureToggleService().apply { settBryter(RevurderingToggle.FORLENGET_OMS, true) },
         )
 
     @BeforeEach
     fun before() {
-        val user = mockk<SaksbehandlerMedEnheterOgRoller>().also { every { it.name() } returns this::class.java.simpleName }
+        val user =
+            mockk<SaksbehandlerMedEnheterOgRoller>().also { every { it.name() } returns this::class.java.simpleName }
         every { saksbehandlerService.hentNavnForIdent(any()) } returns "Roald Amundsen"
         nyKontekstMedBruker(user)
     }
@@ -138,26 +138,52 @@ internal class BehandlingStatusServiceTest {
     }
 
     @Test
-    fun `forlenget OMS kan ikke ferdigstilles mens nye regler og brev mangler`() {
+    fun `forlenget omstillingsstønad kan fatte vedtak`() {
         val fom = YearMonth.of(2027, 1)
         val tom = YearMonth.of(2027, 12)
         val behandling =
             revurdering(
                 sakId = sakId1,
                 sakType = SakType.OMSTILLINGSSTOENAD,
+                status = BehandlingStatus.AVKORTET,
                 revurderingAarsak = Revurderingaarsak.FORLENGET_OMS,
                 virkningstidspunkt = VirkningstidspunktTestData.virkningstidsunkt(fom),
                 revurderingInfo = RevurderingInfoMedBegrunnelse(RevurderingInfo.ForlengetOms(fom, tom), null),
                 opphoerFraOgMed = tom.plusMonths(1),
             )
+        val mockResultat =
+            mockk<VilkaarsvurderingResultat> { every { utfall } returns VilkaarsvurderingUtfall.OPPFYLT }
         every { behandlingService.hentBehandling(behandling.id) } returns behandling
+        every { vilkaarsvurderingDao.hent(behandling.id) } returns
+            mockk<Vilkaarsvurdering> { every { resultat } returns mockResultat }
 
-        assertThrows<ForlengetOmsUnderUtvikling> {
-            sut.sjekkOmKanFatteVedtak(behandling.id)
-        }
+        sut.sjekkOmKanFatteVedtak(behandling.id)
 
         verify { behandlingService.hentBehandling(behandling.id) }
         verify(exactly = 0) { behandlingDao.lagreStatus(any()) }
+    }
+
+    @Test
+    fun `avslag på forlenget omstillingsstønad kan fattes uten stønadsperiode`() {
+        val behandling =
+            revurdering(
+                sakId = sakId1,
+                sakType = SakType.OMSTILLINGSSTOENAD,
+                status = BehandlingStatus.VILKAARSVURDERT,
+                revurderingAarsak = Revurderingaarsak.FORLENGET_OMS,
+                virkningstidspunkt = VirkningstidspunktTestData.virkningstidsunkt(YearMonth.of(2027, 1)),
+                revurderingInfo = null,
+                opphoerFraOgMed = null,
+            )
+        val mockResultat =
+            mockk<VilkaarsvurderingResultat> { every { utfall } returns VilkaarsvurderingUtfall.IKKE_OPPFYLT }
+        every { behandlingService.hentBehandling(behandling.id) } returns behandling
+        every { vilkaarsvurderingDao.hent(behandling.id) } returns
+            mockk<Vilkaarsvurdering> { every { resultat } returns mockResultat }
+
+        sut.sjekkOmKanFatteVedtak(behandling.id)
+
+        verify { behandlingService.hentBehandling(behandling.id) }
     }
 
     @Test
@@ -302,7 +328,8 @@ internal class BehandlingStatusServiceTest {
         val vedtakHendelse = VedtakHendelse(1L, Tidspunkt.now(), "saksbehandler")
         val vedtakEndringDto =
             VedtakEndringDTO(SakIdOgReferanse(sakId, behandlingId.toString()), vedtakHendelse, VedtakType.AVSLAG)
-        val mockResultat = mockk<VilkaarsvurderingResultat> { every { utfall } returns VilkaarsvurderingUtfall.IKKE_OPPFYLT }
+        val mockResultat =
+            mockk<VilkaarsvurderingResultat> { every { utfall } returns VilkaarsvurderingUtfall.IKKE_OPPFYLT }
         val mockVilkaarsvurdering = mockk<Vilkaarsvurdering> { every { resultat } returns mockResultat }
 
         every { oppgaveService.tilAttestering(any(), any(), any()) } returns mockk()
@@ -355,7 +382,14 @@ internal class BehandlingStatusServiceTest {
                 sakId = sakId,
                 sakType = SakType.OMSTILLINGSSTOENAD,
                 status = BehandlingStatus.ATTESTERT,
-                virkningstidspunkt = VirkningstidspunktTestData.virkningstidsunkt(dato = YearMonth.of(2024, Month.MARCH)),
+                virkningstidspunkt =
+                    VirkningstidspunktTestData.virkningstidsunkt(
+                        dato =
+                            YearMonth.of(
+                                2024,
+                                Month.MARCH,
+                            ),
+                    ),
             )
         val behandlingId = behandling.id
         val iverksettVedtak = VedtakHendelse(1L, Tidspunkt.now(), "sbl")
@@ -408,7 +442,14 @@ internal class BehandlingStatusServiceTest {
                 sakId = sakId,
                 sakType = SakType.OMSTILLINGSSTOENAD,
                 status = BehandlingStatus.ATTESTERT,
-                virkningstidspunkt = VirkningstidspunktTestData.virkningstidsunkt(dato = YearMonth.of(virkAar, Month.MARCH)),
+                virkningstidspunkt =
+                    VirkningstidspunktTestData.virkningstidsunkt(
+                        dato =
+                            YearMonth.of(
+                                virkAar,
+                                Month.MARCH,
+                            ),
+                    ),
             )
 
         coEvery {
@@ -440,7 +481,14 @@ internal class BehandlingStatusServiceTest {
                 sakId = sakId,
                 sakType = SakType.OMSTILLINGSSTOENAD,
                 status = BehandlingStatus.ATTESTERT,
-                virkningstidspunkt = VirkningstidspunktTestData.virkningstidsunkt(dato = YearMonth.of(virkAar, Month.MARCH)),
+                virkningstidspunkt =
+                    VirkningstidspunktTestData.virkningstidsunkt(
+                        dato =
+                            YearMonth.of(
+                                virkAar,
+                                Month.MARCH,
+                            ),
+                    ),
             )
 
         runBlocking {
@@ -679,8 +727,19 @@ internal class BehandlingStatusServiceTest {
 
         every { behandlingService.hentBehandling(behandlingId) } returns behandling
         every { behandlingInfoDao.hentBrevutfall(behandlingId) } returns brevutfallDto(behandlingId, feilutbetalingValg)
-        every { oppgaveService.hentOppgaverForSak(sakId, OppgaveType.TILBAKEKREVING) } returns listOf(oppgave(oppgaveId, sakId))
-        every { oppgaveService.endrePaaVent(any(), any(), any(), any()) } returns oppgave(oppgaveId, sakId, Status.PAA_VENT)
+        every { oppgaveService.hentOppgaverForSak(sakId, OppgaveType.TILBAKEKREVING) } returns
+            listOf(
+                oppgave(
+                    oppgaveId,
+                    sakId,
+                ),
+            )
+        every { oppgaveService.endrePaaVent(any(), any(), any(), any()) } returns
+            oppgave(
+                oppgaveId,
+                sakId,
+                Status.PAA_VENT,
+            )
         every { grunnlagsendringshendelseService.settHendelseTilHistorisk(behandlingId) } just runs
 
         inTransaction {
@@ -695,7 +754,12 @@ internal class BehandlingStatusServiceTest {
             behandlingService.registrerVedtakHendelse(behandlingId, iverksettVedtak, HendelseType.IVERKSATT)
             behandlingInfoDao.hentBrevutfall(behandlingId)
             oppgaveService.hentOppgaverForSak(sakId, OppgaveType.TILBAKEKREVING)
-            oppgaveService.endrePaaVent(oppgaveId, true, "Venter på oppdatert kravgrunnlag", PaaVentAarsak.KRAVGRUNNLAG_SPERRET)
+            oppgaveService.endrePaaVent(
+                oppgaveId,
+                true,
+                "Venter på oppdatert kravgrunnlag",
+                PaaVentAarsak.KRAVGRUNNLAG_SPERRET,
+            )
             grunnlagsendringshendelseService.settHendelseTilHistorisk(behandlingId)
         }
     }

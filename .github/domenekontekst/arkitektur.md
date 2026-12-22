@@ -19,7 +19,7 @@ Se [fellesinstruksjonene](../copilot-instructions.md) for ufravikelige regler og
 | `etterlatte-egne-ansatte-lytter`                                       | Ruter saker for ansatte og familiemedlemmer til saksbehandlere med særskilt tilgang               |
 | `etterlatte-institusjonsopphold`                                       | Lytter på institusjonsoppholdshendelser                                                           |
 | `etterlatte-hendelser-pdl/joark/samordning/ufoere`                     | Oversetter eksterne Kafka-hendelser til intern Rapid                                              |
-| `etterlatte-beregning`, `etterlatte-brev-api`, `etterlatte-utbetaling` | Se egne [domenebeskrivelser](README.md)                                                           |
+| `etterlatte-brev-api`, `etterlatte-utbetaling` | Se egne [domenebeskrivelser](README.md)                                                           |
 
 Grunnlag, vilkårsvurdering, vedtaksvurdering og trygdetid er flyttet fra egne tjenester inn i behandling.
 `GrunnlagKlient` peker derfor på behandling. `etterlatte-vilkaarsvurdering-model` består som domenebibliotek, og `etterlatte-vilkaarsvurdering-kafka` og `etterlatte-vedtaksvurdering-kafka` er fortsatt egne apper.

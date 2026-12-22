@@ -12,8 +12,8 @@ import no.nav.etterlatte.libs.common.sak.SakId
 import no.nav.etterlatte.libs.common.vedtak.LoependeYtelseDTO
 import no.nav.etterlatte.libs.ktor.token.Systembruker
 import no.nav.etterlatte.modules.behandling.BehandlingService
+import no.nav.etterlatte.modules.behandling.beregning.BeregningKlientIntern
 import no.nav.etterlatte.modules.behandling.domain.Behandling
-import no.nav.etterlatte.modules.behandling.klienter.BeregningKlient
 import no.nav.etterlatte.modules.behandling.klienter.VedtakInternalService
 import no.nav.etterlatte.modules.behandling.revurdering.AutomatiskRevurderingService
 import no.nav.etterlatte.modules.behandling.revurdering.OmregningAvSakUnderSamordning
@@ -32,7 +32,7 @@ class AutomatiskRevurderingServiceTest {
     val vedtakInternalService = mockk<VedtakInternalService>()
 
     val beregningKlient =
-        mockk<BeregningKlient> {
+        mockk<BeregningKlientIntern> {
             coEvery { harOverstyrt(any(), any()) } returns false
         }
 

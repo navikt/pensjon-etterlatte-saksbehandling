@@ -49,10 +49,10 @@ import no.nav.etterlatte.libs.ktor.token.Fagsaksystem
 import no.nav.etterlatte.libs.ktor.token.HardkodaSystembruker
 import no.nav.etterlatte.libs.ktor.token.Saksbehandler
 import no.nav.etterlatte.modules.behandling.BehandlingService
+import no.nav.etterlatte.modules.behandling.beregning.BeregningKlientIntern
 import no.nav.etterlatte.modules.behandling.domain.Behandling
 import no.nav.etterlatte.modules.behandling.domain.Revurdering
 import no.nav.etterlatte.modules.behandling.etteroppgjoer.forbehandling.EtteroppgjoerForbehandlingService
-import no.nav.etterlatte.modules.behandling.klienter.BeregningKlient
 import no.nav.etterlatte.modules.behandling.klienter.VedtakInternalService
 import no.nav.etterlatte.modules.behandling.omregning.OmregningService
 import no.nav.etterlatte.modules.behandling.revurdering.RevurderingService
@@ -76,7 +76,7 @@ class AarligInntektsjusteringJobbService(
     private val grunnlagService: GrunnlagService,
     private val aldersovergangService: AldersovergangService,
     private val vedtakInternalService: VedtakInternalService,
-    private val beregningKlient: BeregningKlient,
+    private val beregningKlient: BeregningKlientIntern,
     private val pdlTjenesterKlient: PdlTjenesterKlient,
     private val oppgaveService: OppgaveService,
     private val rapid: KafkaProdusent<String, String>,
@@ -182,10 +182,6 @@ class AarligInntektsjusteringJobbService(
 
         val aapneOppgaver = oppgaveService.harSakAapenBehandlingOppgave(sakId)
 
-        if (sak.id.sakId == 28226L) {
-            nyOppgaveOgOppdaterKjoering(sakId, forrigeBehandling.id, kjoering, ANNEN)
-            return true
-        }
         if (aapneOppgaver) {
             nyOppgaveOgOppdaterKjoering(sakId, forrigeBehandling.id, kjoering, AAPEN_BEHANDLING)
             return true

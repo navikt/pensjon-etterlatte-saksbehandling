@@ -79,6 +79,7 @@ import no.nav.etterlatte.modules.vilkaarsvurdering.vilkaar.BarnepensjonVilkaar20
 import no.nav.etterlatte.modules.vilkaarsvurdering.vilkaar.OmstillingstoenadVilkaar
 import no.nav.etterlatte.nyKontekstMedBrukerOgDatabase
 import no.nav.etterlatte.revurdering
+import no.nav.etterlatte.vilkaarsvurdering.hentVilkaarMedHovedvilkaarType
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.BeforeAll
@@ -87,6 +88,10 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestInstance
 import org.junit.jupiter.api.assertThrows
 import org.junit.jupiter.api.extension.RegisterExtension
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.Arguments
+import org.junit.jupiter.params.provider.EnumSource
+import org.junit.jupiter.params.provider.MethodSource
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.Month
@@ -592,7 +597,7 @@ internal class VilkaarsvurderingServiceTest(
     }
 
     @Test
-    fun `forlenget OMS oppretter kun gjeldende vilkaar`() {
+    fun `forlenget omstillingsstønad oppretter kun gjeldende vilkaar`() {
         every { behandlingService.hentBehandling(behandlingId) } returns
             revurdering(
                 id = behandlingId,
@@ -611,6 +616,7 @@ internal class VilkaarsvurderingServiceTest(
 
         vilkaarsvurdering.vilkaar.map { it.hovedvilkaar.type } shouldContainExactlyInAnyOrder
             listOf(
+                VilkaarType.OMS_SAMMENHENGENDE_PERIODE,
                 VilkaarType.OMS_GJENLEVENDES_MEDLEMSKAP,
                 VilkaarType.OMS_DAGENS_SIVILSTAND,
             )
@@ -640,7 +646,7 @@ internal class VilkaarsvurderingServiceTest(
     }
 
     @Test
-    fun `forlenget OMS kopierer kun gjeldende vilkaar men krever et nytt eksplisitt utfall`() {
+    fun `forlenget omstillingsstønad kopierer kun gjeldende vilkaar men krever et nytt eksplisitt utfall`() {
         val opprinneligBehandlingId = randomUUID()
         val nyBehandlingId = randomUUID()
         val vilkaar =
@@ -685,6 +691,7 @@ internal class VilkaarsvurderingServiceTest(
             }
         kopiert.vilkaar.map { it.hovedvilkaar.type } shouldContainExactlyInAnyOrder
             listOf(
+                VilkaarType.OMS_SAMMENHENGENDE_PERIODE,
                 VilkaarType.OMS_DAGENS_SIVILSTAND,
                 VilkaarType.OMS_GJENLEVENDES_MEDLEMSKAP,
             )

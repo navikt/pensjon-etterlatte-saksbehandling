@@ -30,6 +30,7 @@ import no.nav.etterlatte.libs.common.feilhaandtering.InternfeilException
 import no.nav.etterlatte.libs.common.feilhaandtering.UgyldigForespoerselException
 import no.nav.etterlatte.libs.common.feilhaandtering.sjekk
 import no.nav.etterlatte.libs.common.logging.sikkerlogger
+import no.nav.etterlatte.libs.common.person.FolkeregisteridentifikatorValidator
 import no.nav.etterlatte.libs.common.sak.Sak
 import no.nav.etterlatte.libs.common.sak.SakId
 import no.nav.etterlatte.libs.common.tidspunkt.Tidspunkt
@@ -356,6 +357,14 @@ class BrevService(
         val lagretMottaker = brev.mottakere.single { it.id == mottaker.id }
         if (lagretMottaker.type != mottaker.type) {
             throw InternfeilException("Kan ikke sette hoved-/kopimottaker på vanlig oppdatering av mottaker")
+        }
+
+        val foedselsnummer = mottaker.foedselsnummer?.value
+        if (foedselsnummer != null && !FolkeregisteridentifikatorValidator.isValid(foedselsnummer)) {
+            throw UgyldigForespoerselException(
+                "MOTTAKER_FOEDSELSNUMMER_IKKE_GYLDIG",
+                "Fødselsnummeret er ikke gyldig. Sjekk at du har skrevet det riktig.",
+            )
         }
 
         val harUgyldigAdresse = mottaker.adresse.erGyldig()

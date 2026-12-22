@@ -19,9 +19,6 @@ spec:
     - application: etterlatte-behandling
       cluster: dev-gcp
       namespace: etterlatte
-    - application: etterlatte-beregning
-      cluster: dev-gcp
-      namespace: etterlatte
     - application: etterlatte-pdltjenester
       cluster: dev-gcp
       namespace: etterlatte

@@ -14,6 +14,10 @@ export interface VilkaarProps {
 
 export const ManueltVilkaar = (props: VilkaarProps) => {
   const vilkaar = props.vilkaar
+  const { beskrivelse } = vilkaar.hovedvilkaar
+  const innledendeLovdataLenke = beskrivelse?.match(
+    /^\[([^\]\r\n]+)\]\((https:\/\/lovdata\.no\/[^\s)]+)\)(?:(?:\r?\n)+|$)/
+  )
 
   const status = (): StatusIconProps => {
     if (vilkaar.vurdering) {
@@ -64,7 +68,19 @@ export const ManueltVilkaar = (props: VilkaarProps) => {
                 </>
               )}
               <Box marginBlock="space-12" marginInline="space-0" maxWidth="41rem" style={{ whiteSpace: 'pre-line' }}>
-                {vilkaar.hovedvilkaar.beskrivelse}
+                {innledendeLovdataLenke ? (
+                  <>
+                    <Box marginBlock="space-0 space-4">
+                      <Link href={innledendeLovdataLenke[2]} target="_blank" rel="noopener noreferrer">
+                        {innledendeLovdataLenke[1]}
+                        <ExternalLinkIcon aria-hidden />
+                      </Link>
+                    </Box>
+                    {beskrivelse.slice(innledendeLovdataLenke[0].length)}
+                  </>
+                ) : (
+                  beskrivelse
+                )}
               </Box>
             </VStack>
             <Vurdering

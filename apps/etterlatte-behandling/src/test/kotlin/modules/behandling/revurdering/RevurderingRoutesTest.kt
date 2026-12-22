@@ -185,7 +185,7 @@ internal class RevurderingRoutesTest {
     }
 
     @Test
-    fun `forlenget OMS er kun tilgjengelig for OMS naar toggle er paa`() {
+    fun `forlenget omstillingsstønad er kun tilgjengelig for OMS naar toggle er paa`() {
         every {
             applicationContext.featureToggleService.isEnabled(RevurderingToggle.FORLENGET_OMS, false)
         } returns true
@@ -204,7 +204,7 @@ internal class RevurderingRoutesTest {
     }
 
     @Test
-    fun `forlenget OMS kan ikke opprettes med toggle av selv ved direkte API-kall`() {
+    fun `forlenget omstillingsstønad kan ikke opprettes med toggle av selv ved direkte API-kall`() {
         every { applicationContext.sakService.finnSak(any()) } returns
             mockk {
                 every { sakType } returns SakType.OMSTILLINGSSTOENAD
@@ -223,7 +223,7 @@ internal class RevurderingRoutesTest {
     }
 
     @Test
-    fun `forlenget OMS kan opprettes med toggle paa`() {
+    fun `forlenget omstillingsstønad kan opprettes med toggle paa`() {
         every {
             applicationContext.featureToggleService.isEnabled(RevurderingToggle.FORLENGET_OMS, false)
         } returns true
@@ -257,7 +257,14 @@ internal class RevurderingRoutesTest {
         }
     }
 
-    private val token: String by lazy { mockOAuth2Server.issueSaksbehandlerToken(groups = listOf(azureAdSaksbehandlerGjennyClaim)) }
+    private val token: String by lazy {
+        mockOAuth2Server.issueSaksbehandlerToken(
+            groups =
+                listOf(
+                    azureAdSaksbehandlerGjennyClaim,
+                ),
+        )
+    }
 
     private fun withTestApplication(block: suspend (client: HttpClient) -> Unit) {
         testApplication {

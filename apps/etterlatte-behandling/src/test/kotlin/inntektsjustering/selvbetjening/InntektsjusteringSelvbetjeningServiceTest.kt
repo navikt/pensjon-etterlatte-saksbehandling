@@ -19,7 +19,7 @@ import no.nav.etterlatte.libs.common.sak.SakId
 import no.nav.etterlatte.libs.common.vedtak.LoependeYtelseDTO
 import no.nav.etterlatte.libs.inntektsjustering.MottattInntektsjustering
 import no.nav.etterlatte.modules.behandling.BehandlingService
-import no.nav.etterlatte.modules.behandling.klienter.BeregningKlient
+import no.nav.etterlatte.modules.behandling.beregning.BeregningKlientIntern
 import no.nav.etterlatte.modules.behandling.klienter.VedtakInternalService
 import no.nav.etterlatte.modules.oppgave.OppgaveService
 import no.nav.etterlatte.nyKontekstMedBruker
@@ -37,7 +37,7 @@ class InntektsjusteringSelvbetjeningServiceTest {
     private val rapid: KafkaProdusent<String, String> = mockk()
     private val featureToggleService: FeatureToggleService = mockk()
     private val behandlingService: BehandlingService = mockk()
-    private val beregningKlient: BeregningKlient = mockk()
+    private val beregningKlient: BeregningKlientIntern = mockk()
     private val vedtakInternalService: VedtakInternalService = mockk()
 
     val service =

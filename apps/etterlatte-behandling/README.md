@@ -112,138 +112,16 @@ Appen bygges og deployes automatisk ved commits til `apps/etterlatte-behandling/
 
 For å trigge **manuell deploy** kan du gå til `Actions -> (velg workflow) -> Run workflow from <branch>`
 
-### Aktivering og databasevalg for beregning
+### Beregning
 
-`BRUK_INTERN_BEREGNING=true` i behandling kobler beregningstjenestene til de valgte
-repositories, registrerer rutene under `/api/beregning` og lar alle interne brukere av
-`BeregningKlient` kalle de flyttede tjenestene direkte. Dette gjelder blant annet etteroppgjør,
-vedtaksbehandling og dataene til `VedtakOgBeregningSammenligner`. Standardverdien er `false`.
-Når bryteren er av, registreres ikke rutene, og de flyttede tjenestene opprettes ikke.
-Da bruker interne kall fortsatt `BeregningKlientImpl` mot beregningsappen.
-Feil fra de flyttede tjenestene sendes videre uten automatisk forsøk mot den gamle klienten.
-`BeregningModule` tilbyr en ikke-null intern klient. `KlientModule` velger mellom intern
-klient og HTTP-klient med bryteren. Hvis intern beregning er aktivert uten en konfigurert
-intern klient, feiler klientopprettelsen i stedet for å velge HTTP-klienten.
-Hver konsument har en egen miljøvariabel med samme navn som velger backend og tilhørende token-scope.
-
-Manifestene setter disse verdiene:
-
-| App | Miljøvariabel | Dev | Prod |
-| --- | --- | --- | --- |
-| Behandling | `BRUK_INTERN_BEREGNING` | `true` | `true` |
-| UI | `BRUK_INTERN_BEREGNING` | `true` | `true` |
-| Beregning-kafka | `BRUK_INTERN_BEREGNING` | `true` | `true` |
-| Brev-api | `BRUK_INTERN_BEREGNING` | `true` | `true` |
-| Statistikk | `BRUK_INTERN_BEREGNING` | `true` | `true` |
-| Testdata-behandler | `BRUK_INTERN_BEREGNING` | `true` | Ikke deployet |
-| Beregning (CRUD-ruter) | `BRUK_INTERN_BEREGNING` | `true` | `true` |
-| Behandling | `BRUK_EGEN_DATABASE_FOR_BEREGNING` | `false` | `false` |
-
-`BeregningRepositoryModule` velger database ved oppstart med miljøvariabelen
-`BRUK_EGEN_DATABASE_FOR_BEREGNING`. Standardverdien er `false`: når de flyttede tjenestene
-aktiveres, går lesinger og skrivinger til CRUD-endepunktene under `/api/beregning/intern`
-i `etterlatte-beregning`.
-Klienten bruker systemtoken fra behandling. Beregning må ha `BRUK_INTERN_BEREGNING=true`
-før disse operasjonene tas i bruk. Vent til beregning er ferdig deployet med CRUD-rutene
-aktivert før behandling aktiveres. Begge backend-aktiveringene må være ferdig deployet
-før konsumentene sender beregningskall til behandling.
-
-De flyttede tjenestene gjør validering, oppslag og responsmapping før CRUD-skriving der
-resultatet ikke avhenger av lagringen. Lokal behandlingsstatus oppdateres før det siste
-CRUD-kallet, og transaksjonen holdes åpen til kallet er fullført. Hvis kallet feiler,
-rulles lokale statusendringer tilbake. En eventuell transaksjon hos kalleren gjenbrukes.
-
-Etteroppgjør beregner både avkorting og resultat før én
-`PUT /api/beregning/intern/etteroppgjoer/{forbehandlingId}` lagrer dem atomisk.
-År og avkortingsreferanse kontrolleres før lagring. Beregning må deployes med dette
-endepunktet før behandling tar det i bruk. Ingen brytere eller databasedata flyttes av endringen.
-
-Dette gir ikke en felles transaksjon mellom appene: ved timeout etter at beregning har
-committet, kan fjernlagringen være gjennomført selv om behandling ruller tilbake.
-Den frittstående appen har allerede tilsvarende risiko fordi den lagrer før status
-oppdateres over HTTP. Ved uavklart utfall av en beregnings- eller avkortingslagring
-gjentas samme steg før arbeidet fortsetter. Dette gjelder ikke automatisk andre
-flertrinnsflyter. CRUD-klienten logger operasjon og tilgjengelig behandlings- eller
-ressursreferanse, uten payload, og sender feilen videre.
-Den samlede repository-operasjonen har også sin egen transaksjon ved lokal JDBC;
-den deltar ikke i behandling sin `DatabaseContext`.
-Resultatavhengig lokal lagring og hendelser i etteroppgjørsforbehandlingen skjer fortsatt
-etter beregningen. For øvrige flertrinnsflyter og gjenstående risiko, se
-[migreringsstatusen](../../.github/domenekontekst/beregning-migrering.md).
-
-Hold `BRUK_EGEN_DATABASE_FOR_BEREGNING=false` i prod gjennom CRUD-mellomsteget.
-Før lokal database aktiveres må dataflytting og de lokale transaksjonsgrensene avklares.
-Med `true` bruker alle seks repositories behandling sin database, uten HTTP-kall.
-Endringen krever deployment og omstart. Det finnes ingen automatisk fallback eller
-dobbeltskriving; ved bytte må dataene være oppdaterte i databasen som tas i bruk.
-
-Dev-manifestene konfigurerer beregning i behandling og lar UI og øvrige konsumenter bruke
-behandling. Prod-manifestene konfigurerer intern beregning i behandling, CRUD-rutene i
-beregningsappen og UI og øvrige konsumenter med `true`. Backend-aktiveringene må være
-ferdig deployet før konsumentendringen merges. `BRUK_EGEN_DATABASE_FOR_BEREGNING` forblir
-`false`. Manifestverdiene bekrefter ikke aktivering i et kjørende miljø.
-
-Ved aktivering deployer du først beregning med CRUD-rutene aktivert,
-deretter behandling med `BRUK_INTERN_BEREGNING=true`. Aktiver så én konsument om gangen
-med samme verdi i konsumentens eget manifest. URL og scope byttes samlet. Ved rollback
-må konsumentene flyttes tilbake før rutene i behandling deaktiveres.
-Kontroller at beregningsbryterne i Unleash også gjelder `etterlatte-behandling`.
-De flyttede UI-kallene og interne servicekall bruker denne appens Unleash-kontekst.
-Etter aktivering kan du teste begge datakildene i dev ved å endre
-`BRUK_EGEN_DATABASE_FOR_BEREGNING` i behandling og deploye på nytt.
-Bruk testdata som finnes i den valgte databasen,
-og kontroller både lagring, uthenting, oppdatering og sletting.
-Ved rollback flyttes UI og andre eksterne konsumenter tilbake til beregningsappen først.
-For UI setter du `BRUK_INTERN_BEREGNING=false` i BFF-en og deployer UI på nytt.
-Ikke deaktiver rutene i behandling mens konsumenter fortsatt sender forespørsler dit.
-Deretter kan du sette `BRUK_INTERN_BEREGNING=false` i behandling og deploye på nytt for
-å sende interne kall tilbake til beregningsappen. Behold CRUD-rutene i beregningsappen
-til ingen gamle instanser eller pågående kall trenger dem.
-Med uendret autoritativ database og bakoverkompatible datakontrakter krever dette
-ingen datasynkronisering. Rollback av rutingen angrer ikke lagrede endringer.
+Behandling eier beregning, beregningsgrunnlag, avkorting og sanksjoner. Konsumentene bruker `/api/beregning`, og behandling lagrer resultatene i `sakogbehandlinger`. Se [beregningsmodulen](../../.github/domenekontekst/beregning.md) og [avvikling av den gamle appen](../../.github/domenekontekst/beregning-migrering.md).
 
 ## Tester
 
-`BeregningDatakildeIntegrationTest` kjører beregning og avkorting med begge verdier av
-`BRUK_EGEN_DATABASE_FOR_BEREGNING`. Testene bruker ekte repositories, separate PostgreSQL-skjemaer
-og beregningsappens CRUD-ruter i en Ktor-testserver. Testavhengigheten til beregningsappen
-tar bare med klassene, slik at appenes Flyway-migreringer ikke blandes på classpath.
-Beregningsappens skjema migreres separat med appens egne SQL-skript.
-
-Begge implementasjoner bruker samme, komplette grunnbeløpshistorikk. Testen styrer
-grunnbeløpsoppslaget eksplisitt, slik at regler som tidligere tester har initialisert,
-ikke påvirker sammenligningen. De øvrige beregningsreglene og sammenligningen av
-regeltrær kjøres som før.
-
-Testene sammenligner full OMS-beregning og avkorting for to inntektsår med sanksjon,
-med både gamle og nye beregningsregler. Genererte beregnings- og periode-ID-er og
-kjøretidspunkter normaliseres. Beløp, perioder, grunnlag, regelversjoner og beregningens regeltrær sammenlignes.
-De dekker også bytte frem og tilbake med avstemte data, fravær av automatisk synkronisering
-og fallback, validerings- og databasefeil, HTTP-feil og timeout før og etter commit.
-Ugyldig JSON og uventet HTTP-status etter commit skal gi feil og lokal rollback.
-
-Testene sammenligner også de offentlige API-ene i den opprinnelige beregningsappen og
-den aktiverte behandlingsmodulen med begge datakilder. BP-beregning og anvendt trygdetid,
-OMS-beregning, avkorting og etteroppgjør prøves med ekte tjenester og repositories.
-Etteroppgjøret bruker faktisk inntekt og to utbetalingsperioder. Lagrede API-svar og
-referanser til avkorting og vedtak kontrolleres. Eksterne oppslag og tilgangssjekker er
-mocket; dette er ikke en test av hele produksjonsoppsettet.
-
-Feiltestene dekker også delvis kopiering av grunnlag og sanksjoner, erstatning av
-vedtaksperioder, deaktivering av overstyring og avkorting fra status `AVKORTET`.
-Samlet etteroppgjørslagring prøves med databasefeil og tapt CRUD-svar etter commit.
-Et nytt vellykket beregningsforsøk erstatter tidligere data uten dupliserte beregningsperioder.
-Anvendt trygdetid er derimot historikk og får nye rader ved nye forsøk.
-
-Testene dokumenterer gjenværende begrensninger, ikke en generell garanti for trygg
-rollback. Delvis kopiering kan ikke gjentas blindt, og `AVKORTET` kan bli stående selv
-om en skrivefeil gir et uavklart utfall. Ingen vedvarende sperre er lagt til.
-Databasene må avstemmes før databasevalget endres.
-
-Kjør testklassen fra rotmappen:
+`BeregningLokalIntegrationTest` dekker BP, OMS, avkorting og etteroppgjør med PostgreSQL. Den kontrollerer også hva som blir lagret ved databasefeil.
 
 ```sh
-./gradlew :apps:etterlatte-behandling:test --tests "no.nav.etterlatte.modules.beregning.BeregningDatakildeIntegrationTest"
+./gradlew :apps:etterlatte-behandling:test --tests "*BeregningLokalIntegrationTest"
 ```
 
 Noen av testene bruker https://www.testcontainers.org/ for å starte en docker-container.

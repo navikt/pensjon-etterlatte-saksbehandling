@@ -7,7 +7,7 @@ import java.util.UUID
 data class VilkaarsvurderingDto(
     val behandlingId: UUID,
     val vilkaar: List<Vilkaar>,
-    val virkningstidspunkt: YearMonth,
+    val virkningstidspunkt: YearMonth?,
     val resultat: VilkaarsvurderingResultat? = null,
     val grunnlagVersjon: Long,
     val behandlingGrunnlagVersjon: Long?,

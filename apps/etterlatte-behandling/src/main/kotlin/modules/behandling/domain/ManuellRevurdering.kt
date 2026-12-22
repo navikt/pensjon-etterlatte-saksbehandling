@@ -17,6 +17,7 @@ import no.nav.etterlatte.libs.common.tidspunkt.Tidspunkt
 import no.nav.etterlatte.libs.common.tidspunkt.toLocalDatetimeUTC
 import no.nav.etterlatte.modules.behandling.ViderefoertOpphoer
 import no.nav.etterlatte.modules.behandling.revurdering.RevurderingInfoMedBegrunnelse
+import no.nav.etterlatte.modules.behandling.revurdering.kanMangleVirkningstidspunkt
 import java.time.LocalDateTime
 import java.time.YearMonth
 import java.util.UUID
@@ -100,7 +101,8 @@ data class ManuellRevurdering(
     override fun tilOpprettet() = hvisRedigerbar { endreTilStatus(BehandlingStatus.OPPRETTET) }
 
     override fun tilVilkaarsvurdert(): Revurdering {
-        if (!erFyltUt()) {
+        // Forlenget omstillingsstønad kan vilkårsvurderes uten virkningstidspunkt, men det settes når utfall lagres
+        if (!erFyltUt() && !kanMangleVirkningstidspunkt()) {
             throw TilstandException.IkkeFyltUt(
                 "Behandling ($id) må ha satt virkningstidspunkt " +
                     "for å settes til vilkårsvurdert",

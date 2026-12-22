@@ -19,7 +19,7 @@ import no.nav.etterlatte.libs.inntektsjustering.MottattInntektsjustering
 import no.nav.etterlatte.libs.inntektsjustering.MottattInntektsjusteringHendelseType
 import no.nav.etterlatte.libs.ktor.token.HardkodaSystembruker
 import no.nav.etterlatte.modules.behandling.BehandlingService
-import no.nav.etterlatte.modules.behandling.klienter.BeregningKlient
+import no.nav.etterlatte.modules.behandling.beregning.BeregningKlientIntern
 import no.nav.etterlatte.modules.behandling.klienter.VedtakInternalService
 import no.nav.etterlatte.modules.oppgave.OppgaveService
 import no.nav.etterlatte.omregning.OmregningData
@@ -33,7 +33,7 @@ import java.util.UUID
 class InntektsjusteringSelvbetjeningService(
     private val oppgaveService: OppgaveService,
     private val behandlingService: BehandlingService,
-    private val beregningKlient: BeregningKlient,
+    private val beregningKlient: BeregningKlientIntern,
     private val vedtakInternalService: VedtakInternalService,
     private val rapid: KafkaProdusent<String, String>,
     private val featureToggleService: FeatureToggleService,

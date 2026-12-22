@@ -1,7 +1,7 @@
 import { Alert, BodyShort, Box, Heading, VStack } from '@navikt/ds-react'
 import { BehandlingHandlingKnapper } from '../handlinger/BehandlingHandlingKnapper'
 import { NesteOgTilbake } from '../handlinger/NesteOgTilbake'
-import { erBehandlingRedigerbar, requireNotNull } from '../felles/utils'
+import { erBehandlingRedigerbar, kanMangleVirkningstidspunkt, requireNotNull } from '../felles/utils'
 import Virkningstidspunkt from '~components/behandling/virkningstidspunkt/Virkningstidspunkt'
 import { Start } from '~components/behandling/handlinger/Start'
 import { IDetaljertBehandling } from '~shared/types/IDetaljertBehandling'
@@ -170,15 +170,17 @@ export const Revurderingsoversikt = (props: { behandling: IDetaljertBehandling }
             <RevurderingKravpakke behandling={behandling} />
           ))}
 
-        <Virkningstidspunkt
-          erBosattUtland={false}
-          redigerbar={redigerbar}
-          behandling={behandling}
-          hjemler={hjemler}
-          beskrivelse={beskrivelse}
-        >
-          <GrunnlagForVirkningstidspunkt />
-        </Virkningstidspunkt>
+        {revurderingsaarsak !== Revurderingaarsak.FORLENGET_OMS && (
+          <Virkningstidspunkt
+            erBosattUtland={false}
+            redigerbar={redigerbar}
+            behandling={behandling}
+            hjemler={hjemler}
+            beskrivelse={beskrivelse}
+          >
+            <GrunnlagForVirkningstidspunkt />
+          </Virkningstidspunkt>
+        )}
         {(erOmsNySoeknad || erBpNySoeknad) && (
           <>
             {personopplysninger && (
@@ -203,7 +205,12 @@ export const Revurderingsoversikt = (props: { behandling: IDetaljertBehandling }
 
         {redigerbar ? (
           <BehandlingHandlingKnapper>
-            <Start disabled={behandling.virkningstidspunkt === null || ikkeGyldigFremsattSoeknad} />
+            <Start
+              disabled={
+                (!behandling.virkningstidspunkt && !kanMangleVirkningstidspunkt(behandling)) ||
+                ikkeGyldigFremsattSoeknad
+              }
+            />
           </BehandlingHandlingKnapper>
         ) : (
           <NesteOgTilbake />

@@ -16,6 +16,8 @@ flowchart
     end
     subgraph etterlatte-behandling
         opprett-behandling
+        beregning
+        avkorting
         omregningkjoering-starta(Omregnignskjøring status STARTA)
     end
     subgraph etterlatte-vilkaarsvurdering-kafka
@@ -28,10 +30,6 @@ flowchart
     end
     subgraph etterlatte-beregning-kafka
         OmregningHendelserBeregningRiver
-    end
-    subgraph etterlatte-beregning
-        beregning
-        avkorting
     end
     subgraph etterlatte-vedtak-kafka
         OpprettVedtakforespoerselRiver

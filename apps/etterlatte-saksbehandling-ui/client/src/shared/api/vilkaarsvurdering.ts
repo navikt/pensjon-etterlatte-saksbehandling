@@ -66,7 +66,7 @@ export interface StatusOppdatert {
 export interface IVilkaarsvurdering {
   vilkaar: Vilkaar[]
   resultat?: VilkaarsvurderingVurdertResultat
-  virkningstidspunkt: string
+  virkningstidspunkt: string | null
   isYrkesskade: boolean
   isGrunnlagUtdatert?: boolean | null
 }

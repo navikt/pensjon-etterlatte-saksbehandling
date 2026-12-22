@@ -6,6 +6,8 @@ import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
 import no.nav.etterlatte.ConnectionAutoclosingTest
 import no.nav.etterlatte.DatabaseExtension
+import no.nav.etterlatte.Kontekst
+import no.nav.etterlatte.Self
 import no.nav.etterlatte.common.Enheter
 import no.nav.etterlatte.libs.common.behandling.SakType
 import no.nav.etterlatte.libs.common.feilhaandtering.InternfeilException
@@ -14,6 +16,9 @@ import no.nav.etterlatte.libs.common.sak.Sak
 import no.nav.etterlatte.libs.common.tidspunkt.Tidspunkt
 import no.nav.etterlatte.modules.sak.SakSkrivDao
 import no.nav.etterlatte.modules.sak.SakendringerDao
+import no.nav.etterlatte.nyKontekstMedBruker
+import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
@@ -28,6 +33,12 @@ class AktivitetspliktDaoTest(
 ) {
     private val dao = AktivitetspliktDao(ConnectionAutoclosingTest(ds))
     private val sakSkrivDao = SakSkrivDao(SakendringerDao(ConnectionAutoclosingTest(ds)))
+
+    @BeforeEach
+    fun settKontekst() = nyKontekstMedBruker(Self("aktivitetsplikt-test"))
+
+    @AfterEach
+    fun fjernKontekst() = Kontekst.remove()
 
     @Test
     fun `skal opprette ny aktivitet for behandling`() {

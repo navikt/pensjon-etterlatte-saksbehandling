@@ -30,6 +30,7 @@ import no.nav.etterlatte.libs.common.vedtak.VedtakType
 import no.nav.etterlatte.libs.ktor.token.BrukerTokenInfo
 import no.nav.etterlatte.libs.testdata.behandling.VirkningstidspunktTestData
 import no.nav.etterlatte.modules.behandling.BehandlingService
+import no.nav.etterlatte.modules.behandling.beregning.BeregningKlientIntern
 import no.nav.etterlatte.modules.behandling.etteroppgjoer.forbehandling.EtteroppgjoerForbehandling
 import no.nav.etterlatte.modules.behandling.etteroppgjoer.forbehandling.EtteroppgjoerForbehandlingDao
 import no.nav.etterlatte.modules.behandling.etteroppgjoer.inntektskomponent.InntektskomponentService
@@ -39,7 +40,6 @@ import no.nav.etterlatte.modules.behandling.etteroppgjoer.pensjonsgivendeinntekt
 import no.nav.etterlatte.modules.behandling.etteroppgjoer.sigrun.PensjonsgivendeInntektAarResponse
 import no.nav.etterlatte.modules.behandling.etteroppgjoer.sigrun.SigrunKlient
 import no.nav.etterlatte.modules.behandling.hendelse.HendelseDao
-import no.nav.etterlatte.modules.behandling.klienter.BeregningKlient
 import no.nav.etterlatte.modules.behandling.klienter.VedtakInternalService
 import no.nav.etterlatte.sak
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -64,7 +64,7 @@ class EtteroppgjoerServiceTest {
         val forbehandlingDao: EtteroppgjoerForbehandlingDao = mockk()
         val sigrunKlient: SigrunKlient = mockk()
         val inntektskomponentService: InntektskomponentService = mockk()
-        val beregningKlient: BeregningKlient = mockk()
+        val beregningKlient: BeregningKlientIntern = mockk()
         val behandlingService: BehandlingService = mockk()
         val vedtakInternalService: VedtakInternalService = mockk()
         val etteroppgjoerOppgaveService: EtteroppgjoerOppgaveService = mockk()

@@ -4,7 +4,6 @@ import { OpplysningerFraSkatteetaten } from '~components/etteroppgjoer/component
 import { BrukeroppgittInntektForInnvilgedePerioder } from '~components/etteroppgjoer/components/inntektsopplysninger/BrukeroppgittInntektForInnvilgedePerioder'
 import { OpplysningerFraAInntektSummert } from '~components/etteroppgjoer/components/inntektsopplysninger/OpplysningerFraAInntektSummert'
 import { EtteroppgjoerForbehandling } from '~shared/types/EtteroppgjoerForbehandling'
-import { formaterDato } from '~utils/formatering/dato'
 import React from 'react'
 import { OppdaterInntektsopplysninger } from './OppdaterInntektsopplysninger'
 
@@ -16,20 +15,20 @@ interface Props {
 export const Inntektsopplysninger = ({ forbehandling, erRedigerbar }: Props) => {
   const { opplysninger } = useEtteroppgjoerForbehandling()
 
-  const mottattSkatteOppgjoer = forbehandling.mottattSkatteoppgjoer
+  const erSkatteoppgjoerBekreftet = opplysninger.erSkatteoppgjoerBekreftet ?? forbehandling.mottattSkatteoppgjoer
 
   return (
     <>
       <Box maxWidth="60rem">
-        {mottattSkatteOppgjoer ? (
+        {erSkatteoppgjoerBekreftet ? (
           <BodyShort>
-            <b>Skatteoppgjør mottatt:</b> {formaterDato(forbehandling.opprettet)}
+            <b>Skatteoppgjør mottatt.</b>
+            {!opplysninger.summertPgi && ' Pensjonsgivende inntekt er ikke tilgjengelig.'}
           </BodyShort>
         ) : (
           <BodyShort>
-            <b>Ikke mottatt skatteoppgjoer:</b> Bruker har ikke skatteoppgjør for etteroppgjørsåret, dette kan være
-            fordi de ikke er kildeskattepliktig eller ikke har registrert kildeskatt i tide, eller de ikke hadde noen
-            utbetalinger i etteroppgjørsåret.
+            <b>Skatteoppgjør er ikke bekreftet.</b> Vi har verken registrert en melding om skatteoppgjør eller hentet
+            pensjonsgivende inntekt for etteroppgjørsåret.
           </BodyShort>
         )}
       </Box>

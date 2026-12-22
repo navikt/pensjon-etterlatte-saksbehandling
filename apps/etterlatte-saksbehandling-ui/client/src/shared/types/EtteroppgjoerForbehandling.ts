@@ -99,6 +99,7 @@ export interface SummerteInntekterAOrdningen {
 }
 
 export interface EtteroppgjoerOpplysninger {
+  erSkatteoppgjoerBekreftet?: boolean
   summertPgi?: PensjonsgivendeInntektFraSkatteetatenSummert
   summertAInntekt?: SummerteInntekterAOrdningen
   tidligereAvkorting?: Avkorting

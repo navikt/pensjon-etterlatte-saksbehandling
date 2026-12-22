@@ -14,7 +14,6 @@ import kotlinx.coroutines.runBlocking
 import no.nav.etterlatte.BehandlingIntegrationTest
 import no.nav.etterlatte.SaksbehandlerMedEnheterOgRoller
 import no.nav.etterlatte.behandling.randomSakId
-import no.nav.etterlatte.brev.BrevKlient
 import no.nav.etterlatte.brev.Brevkoder
 import no.nav.etterlatte.brev.Brevtype
 import no.nav.etterlatte.brev.model.Adresse
@@ -66,6 +65,7 @@ import no.nav.etterlatte.modules.behandling.klienter.VedtakInternalService
 import no.nav.etterlatte.modules.behandling.tilbakekreving.TilbakekrevingDao
 import no.nav.etterlatte.modules.behandling.tilbakekreving.TilbakekrevingService
 import no.nav.etterlatte.modules.behandling.tilbakekreving.TilbakekrevingUnderBehandlingFinnesAlleredeException
+import no.nav.etterlatte.modules.brev.BrevKlient
 import no.nav.etterlatte.modules.oppgave.OppgaveService
 import no.nav.etterlatte.modules.sak.SakSkrivDao
 import no.nav.etterlatte.nyKontekstMedBrukerOgDatabase

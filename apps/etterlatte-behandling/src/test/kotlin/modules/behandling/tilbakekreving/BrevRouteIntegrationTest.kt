@@ -22,7 +22,6 @@ import io.mockk.runs
 import no.nav.etterlatte.BehandlingIntegrationTest
 import no.nav.etterlatte.SaksbehandlerMedEnheterOgRoller
 import no.nav.etterlatte.behandling.randomSakId
-import no.nav.etterlatte.brev.BrevKlient
 import no.nav.etterlatte.brev.BrevPayload
 import no.nav.etterlatte.brev.Brevkoder
 import no.nav.etterlatte.brev.Brevtype
@@ -65,6 +64,7 @@ import no.nav.etterlatte.modules.behandling.klienter.BrevApiKlient
 import no.nav.etterlatte.modules.behandling.klienter.VedtakInternalService
 import no.nav.etterlatte.modules.behandling.tilbakekreving.kravgrunnlag
 import no.nav.etterlatte.modules.behandling.tilbakekreving.tilbakekrevingVurdering
+import no.nav.etterlatte.modules.brev.BrevKlient
 import no.nav.etterlatte.modules.grunnlag.GrunnlagService
 import no.nav.etterlatte.modules.grunnlag.OpplysningDao
 import no.nav.etterlatte.modules.sak.SakSkrivDao

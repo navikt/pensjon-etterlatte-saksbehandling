@@ -1,4 +1,4 @@
-package no.nav.etterlatte.brev
+package no.nav.etterlatte.modules.brev
 
 import io.mockk.coEvery
 import io.mockk.coVerify

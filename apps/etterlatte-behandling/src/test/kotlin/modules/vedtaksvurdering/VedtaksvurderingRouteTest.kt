@@ -30,7 +30,6 @@ import no.nav.etterlatte.Kontekst
 import no.nav.etterlatte.SaksbehandlerMedEnheterOgRoller
 import no.nav.etterlatte.azureAdAttestantGjennyClaim
 import no.nav.etterlatte.behandling.sakId1
-import no.nav.etterlatte.brev.BrevService
 import no.nav.etterlatte.common.Enheter
 import no.nav.etterlatte.ktor.runServer
 import no.nav.etterlatte.ktor.startRandomPort
@@ -57,6 +56,7 @@ import no.nav.etterlatte.libs.common.vedtak.VedtakInnholdDto
 import no.nav.etterlatte.libs.common.vedtak.VedtakSammendragDto
 import no.nav.etterlatte.libs.common.vedtak.VedtakStatus
 import no.nav.etterlatte.libs.common.vilkaarsvurdering.VilkaarsvurderingUtfall
+import no.nav.etterlatte.modules.brev.BrevService
 import no.nav.etterlatte.modules.vedtaksvurdering.routes.UnderkjennVedtakDto
 import no.nav.etterlatte.modules.vedtaksvurdering.routes.klagevedtakRoute
 import no.nav.etterlatte.modules.vedtaksvurdering.routes.vedtaksvurderingRoute

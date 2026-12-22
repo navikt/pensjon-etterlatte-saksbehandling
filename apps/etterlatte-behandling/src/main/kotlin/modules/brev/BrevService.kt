@@ -1,7 +1,9 @@
-package no.nav.etterlatte.brev
+package no.nav.etterlatte.modules.brev
 
 import io.ktor.client.call.body
 import io.ktor.client.plugins.ResponseException
+import no.nav.etterlatte.brev.BrevPayload
+import no.nav.etterlatte.brev.Brevtype
 import no.nav.etterlatte.brev.model.Brev
 import no.nav.etterlatte.brev.model.BrevID
 import no.nav.etterlatte.brev.model.Pdf

@@ -10,7 +10,6 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.fullPath
 import io.mockk.mockk
 import io.mockk.spyk
-import no.nav.etterlatte.brev.BrevKlient
 import no.nav.etterlatte.common.klienter.PdlTjenesterKlient
 import no.nav.etterlatte.common.klienter.SkjermingKlient
 import no.nav.etterlatte.config.ApplicationContext
@@ -28,6 +27,7 @@ import no.nav.etterlatte.modules.behandling.klienter.BrevApiKlient
 import no.nav.etterlatte.modules.behandling.klienter.Norg2Klient
 import no.nav.etterlatte.modules.behandling.klienter.TilbakekrevingKlient
 import no.nav.etterlatte.modules.behandling.klienter.VedtakInternalService
+import no.nav.etterlatte.modules.brev.BrevKlient
 import no.nav.etterlatte.modules.grunnlag.GrunnlagService
 import no.nav.etterlatte.tilgangsstyring.AzureKey
 import no.nav.security.mock.oauth2.MockOAuth2Server

@@ -36,6 +36,7 @@ import no.nav.etterlatte.libs.common.vedtak.VedtakSammendragDto
 import no.nav.etterlatte.libs.common.vedtak.VedtakType
 import no.nav.etterlatte.libs.testdata.behandling.VirkningstidspunktTestData
 import no.nav.etterlatte.modules.behandling.BehandlingService
+import no.nav.etterlatte.modules.behandling.beregning.BeregningKlientIntern
 import no.nav.etterlatte.modules.behandling.domain.Behandling
 import no.nav.etterlatte.modules.behandling.etteroppgjoer.forbehandling.BeregnFaktiskInntektRequest
 import no.nav.etterlatte.modules.behandling.etteroppgjoer.forbehandling.EtteroppgjoerForbehandling
@@ -46,7 +47,6 @@ import no.nav.etterlatte.modules.behandling.etteroppgjoer.forbehandling.FantIkke
 import no.nav.etterlatte.modules.behandling.etteroppgjoer.inntektskomponent.InntektskomponentService
 import no.nav.etterlatte.modules.behandling.etteroppgjoer.oppgave.EtteroppgjoerOppgaveService
 import no.nav.etterlatte.modules.behandling.etteroppgjoer.pensjonsgivendeinntekt.PensjonsgivendeInntektService
-import no.nav.etterlatte.modules.behandling.klienter.BeregningKlient
 import no.nav.etterlatte.modules.behandling.klienter.VedtakInternalService
 import no.nav.etterlatte.modules.oppgave.OppgaveService
 import no.nav.etterlatte.modules.sak.SakLesDao
@@ -72,7 +72,7 @@ class EtteroppgjoerForbehandlingServiceTest {
         val inntektskomponentService: InntektskomponentService = mockk()
         val pensjonsgivendeInntektService: PensjonsgivendeInntektService = mockk()
         val hendelserService: EtteroppgjoerForbehandlingHendelseService = mockk()
-        val beregningKlient: BeregningKlient = mockk()
+        val beregningKlient: BeregningKlientIntern = mockk()
         val behandlingService: BehandlingService = mockk()
         val vedtakInternalService: VedtakInternalService = mockk()
         val etteroppgjoerOppgaveService: EtteroppgjoerOppgaveService = EtteroppgjoerOppgaveService(oppgaveService)

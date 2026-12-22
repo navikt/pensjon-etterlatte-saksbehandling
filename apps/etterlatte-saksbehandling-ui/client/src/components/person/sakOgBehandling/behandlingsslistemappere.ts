@@ -93,6 +93,8 @@ export function mapAarsak(aarsak: BehandlingOgRevurderingsAarsakerType) {
       return 'Sluttbehandling'
     case Revurderingaarsak.NYTT_FNUMMER:
       return 'Nytt fødselsnummer / d-nummer'
+    case Revurderingaarsak.FORLENGET_OMS:
+      return 'Forlenget omstillingsstønad'
   }
 }
 

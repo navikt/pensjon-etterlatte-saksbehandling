@@ -52,6 +52,7 @@ import no.nav.etterlatte.libs.common.toJsonNode
 import no.nav.etterlatte.libs.ktor.route.lagGrunnlagsopplysning
 import no.nav.etterlatte.libs.ktor.token.BrukerTokenInfo
 import no.nav.etterlatte.libs.ktor.token.Saksbehandler
+import no.nav.etterlatte.modules.behandling.beregning.BeregningKlientIntern
 import no.nav.etterlatte.modules.behandling.domain.Behandling
 import no.nav.etterlatte.modules.behandling.domain.Foerstegangsbehandling
 import no.nav.etterlatte.modules.behandling.domain.Revurdering
@@ -69,8 +70,8 @@ import no.nav.etterlatte.modules.behandling.hendelse.HendelseDao
 import no.nav.etterlatte.modules.behandling.hendelse.HendelseType
 import no.nav.etterlatte.modules.behandling.hendelse.LagretHendelse
 import no.nav.etterlatte.modules.behandling.hendelse.registrerVedtakHendelseFelles
-import no.nav.etterlatte.modules.behandling.klienter.BeregningKlient
 import no.nav.etterlatte.modules.behandling.kommerbarnettilgode.KommerBarnetTilGodeDao
+import no.nav.etterlatte.modules.behandling.revurdering.sjekkAtVirkningstidspunktKanSettesDirekte
 import no.nav.etterlatte.modules.grunnlag.GrunnlagService
 import no.nav.etterlatte.modules.oppgave.OppgaveService
 import no.nav.etterlatte.modules.sak.PersonManglerSak
@@ -255,6 +256,8 @@ interface BehandlingService {
         overstyr: Boolean,
     ): Boolean
 
+    fun sjekkAtVirkningstidspunktKanSettesDirekte(behandlingId: UUID)
+
     fun oppdaterGrunnlagOgStatus(
         behandlingId: UUID,
         brukerTokenInfo: BrukerTokenInfo,
@@ -329,7 +332,7 @@ class BehandlingServiceImpl(
     private val kommerBarnetTilGodeDao: KommerBarnetTilGodeDao,
     private val oppgaveService: OppgaveService,
     private val grunnlagService: GrunnlagService,
-    private val beregningKlient: BeregningKlient,
+    private val beregningKlient: BeregningKlientIntern,
     private val etteroppgjoerDao: EtteroppgjoerDao,
     private val etteroppgjoerForbehandlingDao: EtteroppgjoerForbehandlingDao,
     private val etteroppgjoerForbehandlingHendelseService: EtteroppgjoerForbehandlingHendelseService,
@@ -592,6 +595,12 @@ class BehandlingServiceImpl(
                 throw Exception("BehandlingType ${behandling.type} er ikke støttet")
             }
         }
+    }
+
+    override fun sjekkAtVirkningstidspunktKanSettesDirekte(behandlingId: UUID) {
+        krevIkkeNull(hentBehandling(behandlingId)) {
+            "Fant ikke behandling $behandlingId"
+        }.sjekkAtVirkningstidspunktKanSettesDirekte()
     }
 
     /*

@@ -41,9 +41,9 @@ import no.nav.etterlatte.libs.ktor.token.BrukerTokenInfo
 import no.nav.etterlatte.migrering.KILDE_KEY
 import no.nav.etterlatte.modules.behandling.BehandlingService
 import no.nav.etterlatte.modules.behandling.BehandlingStatusService
+import no.nav.etterlatte.modules.behandling.beregning.BeregningKlientIntern
 import no.nav.etterlatte.modules.behandling.etteroppgjoer.forbehandling.EtteroppgjoerForbehandling
 import no.nav.etterlatte.modules.behandling.etteroppgjoer.revurdering.EtteroppgjoerRevurderingService
-import no.nav.etterlatte.modules.behandling.klienter.BeregningKlient
 import no.nav.etterlatte.modules.behandling.klienter.TrygdetidKlient
 import no.nav.etterlatte.modules.grunnlag.GrunnlagVersjonValidering.validerVersjon
 import no.nav.etterlatte.modules.sak.SakLesDao
@@ -72,7 +72,7 @@ import java.util.UUID
 
 class VedtakBehandlingService(
     private val vedtaksvurderingRepository: VedtaksvurderingRepository,
-    private val beregningKlient: BeregningKlient,
+    private val beregningKlient: BeregningKlientIntern,
     private val vilkaarsvurderingService: VilkaarsvurderingService,
     private val behandlingStatusService: BehandlingStatusService,
     private val behandlingService: BehandlingService,
@@ -645,7 +645,7 @@ class VedtakBehandlingService(
 
         VedtakType.AVSLAG -> {
             if (behandling.revurderingsaarsak == Revurderingaarsak.FORLENGET_OMS) {
-                null // TODO finne ut av her. Tror beste løsning er å ikke kreve opphørsdato på avslag (flytmessig og kodemessig)
+                null
             } else {
                 behandling.opphoerFraOgMed
             }

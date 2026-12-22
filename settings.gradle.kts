@@ -8,7 +8,6 @@ include(
     "apps:etterlatte-testdata-behandler",
     "apps:etterlatte-utbetaling",
     "apps:etterlatte-behandling-kafka",
-    "apps:etterlatte-beregning",
     "apps:etterlatte-beregning-kafka",
     "apps:etterlatte-vedtaksvurdering-kafka",
     "apps:etterlatte-brev-api",

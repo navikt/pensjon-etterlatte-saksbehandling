@@ -46,8 +46,8 @@ import no.nav.etterlatte.libs.common.vilkaarsvurdering.VilkaarsvurderingUtfall
 import no.nav.etterlatte.libs.testdata.behandling.VirkningstidspunktTestData
 import no.nav.etterlatte.libs.testdata.grunnlag.GrunnlagTestData
 import no.nav.etterlatte.modules.behandling.behandlinginfo.BehandlingInfoService
+import no.nav.etterlatte.modules.behandling.beregning.BeregningKlientIntern
 import no.nav.etterlatte.modules.behandling.klage.KlageService
-import no.nav.etterlatte.modules.behandling.klienter.BeregningKlient
 import no.nav.etterlatte.modules.behandling.klienter.TrygdetidKlient
 import no.nav.etterlatte.modules.behandling.klienter.VedtakInternalService
 import no.nav.etterlatte.modules.grunnlag.GrunnlagService
@@ -75,7 +75,7 @@ internal class VedtaksbrevServiceTest {
     private val trygdetidKlient = mockk<TrygdetidKlient>()
     private val vilkaarsvurderingService = mockk<VilkaarsvurderingService>()
     private val sakService = mockk<SakService>()
-    private val beregningKlient = mockk<BeregningKlient>()
+    private val beregningKlient = mockk<BeregningKlientIntern>()
 
     private val grunnlagService = mockk<GrunnlagService>()
     private val brevKlient = mockk<BrevKlient>()

@@ -23,10 +23,10 @@ import no.nav.etterlatte.libs.common.retryOgPakkUt
 import no.nav.etterlatte.libs.common.sak.SakId
 import no.nav.etterlatte.libs.ktor.token.BrukerTokenInfo
 import no.nav.etterlatte.modules.behandling.BehandlingService
+import no.nav.etterlatte.modules.behandling.beregning.BeregningKlientIntern
 import no.nav.etterlatte.modules.behandling.etteroppgjoer.EtteroppgjoerService
 import no.nav.etterlatte.modules.behandling.etteroppgjoer.forbehandling.DetaljertForbehandlingDto
 import no.nav.etterlatte.modules.behandling.etteroppgjoer.forbehandling.EtteroppgjoerForbehandlingService
-import no.nav.etterlatte.modules.behandling.klienter.BeregningKlient
 import no.nav.etterlatte.modules.behandling.klienter.BrevApiKlient
 import no.nav.etterlatte.modules.behandling.klienter.VedtakInternalService
 import no.nav.etterlatte.modules.grunnlag.GrunnlagService
@@ -40,7 +40,7 @@ class EtteroppgjoerRevurderingBrevService(
     private val brevKlient: BrevKlient,
     private val behandlingService: BehandlingService,
     private val etteroppgjoerForbehandlingService: EtteroppgjoerForbehandlingService,
-    private val beregningKlient: BeregningKlient,
+    private val beregningKlient: BeregningKlientIntern,
     private val brevApiKlient: BrevApiKlient,
     private val etteroppgjoerService: EtteroppgjoerService,
 ) {

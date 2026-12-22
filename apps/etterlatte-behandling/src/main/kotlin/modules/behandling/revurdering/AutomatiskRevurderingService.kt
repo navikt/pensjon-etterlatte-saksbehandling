@@ -21,9 +21,9 @@ import no.nav.etterlatte.libs.ktor.token.BrukerTokenInfo
 import no.nav.etterlatte.libs.ktor.token.Fagsaksystem
 import no.nav.etterlatte.libs.ktor.token.Systembruker
 import no.nav.etterlatte.modules.behandling.BehandlingService
+import no.nav.etterlatte.modules.behandling.beregning.BeregningKlientIntern
 import no.nav.etterlatte.modules.behandling.domain.Behandling
 import no.nav.etterlatte.modules.behandling.domain.OpphoerFraTidligereBehandling
-import no.nav.etterlatte.modules.behandling.klienter.BeregningKlient
 import no.nav.etterlatte.modules.behandling.klienter.VedtakInternalService
 import no.nav.etterlatte.modules.grunnlag.GrunnlagService
 import org.slf4j.LoggerFactory
@@ -35,7 +35,7 @@ class AutomatiskRevurderingService(
     private val behandlingService: BehandlingService,
     private val grunnlagService: GrunnlagService,
     private val vedtakInternalService: VedtakInternalService,
-    private val beregningKlient: BeregningKlient,
+    private val beregningKlient: BeregningKlientIntern,
 ) {
     private val logger = LoggerFactory.getLogger(this::class.java)
 

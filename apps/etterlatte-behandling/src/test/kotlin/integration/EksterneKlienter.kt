@@ -1,5 +1,6 @@
 package no.nav.etterlatte
 
+import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
 import no.nav.etterlatte.behandling.randomSakId
@@ -87,6 +88,7 @@ import no.nav.etterlatte.libs.ktor.token.BrukerTokenInfo
 import no.nav.etterlatte.libs.ktor.token.Saksbehandler
 import no.nav.etterlatte.libs.ktor.token.Systembruker
 import no.nav.etterlatte.libs.testdata.grunnlag.soeker
+import no.nav.etterlatte.modules.behandling.beregning.BeregningKlientIntern
 import no.nav.etterlatte.modules.behandling.domain.ArbeidsFordelingEnhet
 import no.nav.etterlatte.modules.behandling.domain.ArbeidsFordelingRequest
 import no.nav.etterlatte.modules.behandling.domain.Navkontor
@@ -96,7 +98,6 @@ import no.nav.etterlatte.modules.behandling.etteroppgjoer.inntektskomponent.Innt
 import no.nav.etterlatte.modules.behandling.etteroppgjoer.inntektskomponent.InntektskomponentenFilter
 import no.nav.etterlatte.modules.behandling.etteroppgjoer.sigrun.PensjonsgivendeInntektAarResponse
 import no.nav.etterlatte.modules.behandling.etteroppgjoer.sigrun.SigrunKlient
-import no.nav.etterlatte.modules.behandling.klienter.BeregningKlient
 import no.nav.etterlatte.modules.behandling.klienter.BrevApiKlient
 import no.nav.etterlatte.modules.behandling.klienter.EntraProxyKlient
 import no.nav.etterlatte.modules.behandling.klienter.NavAnsattKlient
@@ -118,10 +119,32 @@ import java.time.LocalDate
 import java.time.YearMonth
 import java.util.UUID
 
-class BeregningKlientTest :
-    BeregningKlient,
-    SakTilgangsSjekk {
-    override suspend fun hentBeregningOgAvkorting(
+fun beregningKlientForIntegrasjonstest(): BeregningKlientIntern {
+    val data = BeregningTestdata()
+    return mockk {
+        coEvery { hentBeregningOgAvkorting(any(), any()) } coAnswers { data.hentBeregningOgAvkorting(arg(0), arg(1)) }
+        coEvery { slettAvkorting(any(), any()) } coAnswers { data.slettAvkorting(arg(0), arg(1)) }
+        coEvery { harOverstyrt(any(), any()) } coAnswers { data.harOverstyrt(arg(0), arg(1)) }
+        coEvery { inntektsjusteringAvkortingInfoSjekk(any(), any(), any(), any()) } coAnswers
+            { data.inntektsjusteringAvkortingInfoSjekk(arg(0), arg(1), arg(2), arg(3)) }
+        coEvery { hentAvkortingForForbehandlingEtteroppgjoer(any(), any()) } coAnswers
+            { data.hentAvkortingForForbehandlingEtteroppgjoer(arg(0), arg(1)) }
+        coEvery { opprettBeregningsgrunnlagFraForrigeBehandling(any(), any(), any()) } coAnswers
+            { data.opprettBeregningsgrunnlagFraForrigeBehandling(arg(0), arg(1), arg(2)) }
+        coEvery { beregnBehandling(any(), any()) } coAnswers { data.beregnBehandling(arg(0), arg(1)) }
+        coEvery { hentSanksjoner(any(), any()) } coAnswers { data.hentSanksjoner(arg(0), arg(1)) }
+        coEvery { hentBeregningsgrunnlag(any(), any()) } coAnswers { data.hentBeregningsgrunnlag(arg(0), arg(1)) }
+        coEvery { hentOverstyrtBeregning(any(), any()) } coAnswers { data.hentOverstyrtBeregning(arg(0), arg(1)) }
+        coEvery { hentBeregning(any(), any()) } coAnswers { data.hentBeregning(arg(0), arg(1)) }
+        coEvery { hentAvkorting(any(), any()) } coAnswers { data.hentAvkorting(arg(0), arg(1)) }
+        coEvery { hentManglendeInntektsaar(any(), any()) } coAnswers { data.hentManglendeInntektsaar(arg(0), arg(1)) }
+        coEvery { harAvkortingMedSanksjonGamleRegler(any(), any(), any()) } coAnswers
+            { data.harAvkortingMedSanksjonGamleRegler(arg(0), arg(1), arg(2)) }
+    }
+}
+
+private class BeregningTestdata {
+    suspend fun hentBeregningOgAvkorting(
         behandlingId: UUID,
         brukerTokenInfo: BrukerTokenInfo,
     ): BeregningOgAvkortingDto {
@@ -138,35 +161,25 @@ class BeregningKlientTest :
         )
     }
 
-    override suspend fun slettAvkorting(
+    suspend fun slettAvkorting(
         behandlingId: UUID,
         brukerTokenInfo: BrukerTokenInfo,
     ) {
     }
 
-    override suspend fun harOverstyrt(
+    suspend fun harOverstyrt(
         behandlingId: UUID,
         brukerTokenInfo: BrukerTokenInfo,
     ): Boolean = false
 
-    override suspend fun hentGrunnbeloep(brukerTokenInfo: BrukerTokenInfo): Grunnbeloep {
-        TODO("Not yet implemented")
-    }
-
-    override suspend fun inntektsjusteringAvkortingInfoSjekk(
+    suspend fun inntektsjusteringAvkortingInfoSjekk(
         sakId: SakId,
         aar: Int,
         sisteBehandling: UUID,
         brukerTokenInfo: BrukerTokenInfo,
     ): InntektsjusteringAvkortingInfoResponse = mockk()
 
-    override suspend fun harTilgangTilSak(
-        sakId: SakId,
-        skrivetilgang: Boolean,
-        bruker: Saksbehandler,
-    ): Boolean = true
-
-    override suspend fun hentAvkortingForForbehandlingEtteroppgjoer(
+    suspend fun hentAvkortingForForbehandlingEtteroppgjoer(
         request: EtteroppgjoerBeregnetAvkortingRequest,
         brukerTokenInfo: BrukerTokenInfo,
     ): EtteroppgjoerBeregnetAvkorting =
@@ -178,37 +191,25 @@ class BeregningKlientTest :
             null,
         )
 
-    override suspend fun hentBeregnetEtteroppgjoerResultat(
-        request: EtteroppgjoerHentBeregnetResultatRequest,
-        brukerTokenInfo: BrukerTokenInfo,
-    ): BeregnetEtteroppgjoerResultatDto {
-        TODO("Not yet implemented")
-    }
-
-    override suspend fun beregnAvkortingFaktiskInntekt(
-        request: EtteroppgjoerBeregnFaktiskInntektRequest,
-        brukerTokenInfo: BrukerTokenInfo,
-    ): BeregnetEtteroppgjoerResultatDto = throw NotImplementedError("Ikke implementert for testklient")
-
-    override suspend fun opprettBeregningsgrunnlagFraForrigeBehandling(
+    suspend fun opprettBeregningsgrunnlagFraForrigeBehandling(
         behandlingId: UUID,
         forrigeBehandlingId: UUID,
         brukerTokenInfo: BrukerTokenInfo,
     ) {
     }
 
-    override suspend fun beregnBehandling(
+    suspend fun beregnBehandling(
         behandlingId: UUID,
         brukerTokenInfo: BrukerTokenInfo,
     ) {
     }
 
-    override suspend fun hentSanksjoner(
+    suspend fun hentSanksjoner(
         behandlingId: UUID,
         brukerTokenInfo: BrukerTokenInfo,
     ): List<Sanksjon> = emptyList()
 
-    override suspend fun hentBeregningsgrunnlag(
+    suspend fun hentBeregningsgrunnlag(
         behandlingId: UUID,
         brukerTokenInfo: BrukerTokenInfo,
     ): BeregningsGrunnlag =
@@ -222,27 +223,27 @@ class BeregningKlientTest :
             kunEnJuridiskForelder = null,
         )
 
-    override suspend fun hentOverstyrtBeregning(
+    suspend fun hentOverstyrtBeregning(
         behandlingId: UUID,
         brukerTokenInfo: BrukerTokenInfo,
     ): OverstyrBeregningDTO? = null
 
-    override suspend fun hentBeregning(
+    suspend fun hentBeregning(
         behandlingId: UUID,
         brukerTokenInfo: BrukerTokenInfo,
     ): BeregningDTO? = null
 
-    override suspend fun hentAvkorting(
+    suspend fun hentAvkorting(
         behandlingId: UUID,
         brukerTokenInfo: BrukerTokenInfo,
     ): AvkortingDto? = null
 
-    override suspend fun hentManglendeInntektsaar(
+    suspend fun hentManglendeInntektsaar(
         behandlingId: UUID,
         brukerTokenInfo: BrukerTokenInfo,
     ): List<Int> = emptyList()
 
-    override suspend fun harAvkortingMedSanksjonGamleRegler(
+    suspend fun harAvkortingMedSanksjonGamleRegler(
         behandlingId: UUID,
         inntektsaar: Int,
         brukerTokenInfo: BrukerTokenInfo,

@@ -18,6 +18,7 @@ import no.nav.etterlatte.libs.common.behandling.SakType
 import no.nav.etterlatte.libs.common.feilhaandtering.IkkeTillattException
 import no.nav.etterlatte.libs.common.sak.Sak
 import no.nav.etterlatte.modules.behandling.BehandlingService
+import no.nav.etterlatte.modules.behandling.beregning.BeregningKlientIntern
 import no.nav.etterlatte.modules.behandling.domain.Revurdering
 import no.nav.etterlatte.modules.behandling.etteroppgjoer.Etteroppgjoer
 import no.nav.etterlatte.modules.behandling.etteroppgjoer.EtteroppgjoerDao
@@ -27,7 +28,6 @@ import no.nav.etterlatte.modules.behandling.etteroppgjoer.EtteroppgjoerStatus
 import no.nav.etterlatte.modules.behandling.etteroppgjoer.forbehandling.EtteroppgjoerForbehandling
 import no.nav.etterlatte.modules.behandling.etteroppgjoer.forbehandling.EtteroppgjoerForbehandlingDao
 import no.nav.etterlatte.modules.behandling.etteroppgjoer.forbehandling.EtteroppgjoerForbehandlingService
-import no.nav.etterlatte.modules.behandling.klienter.BeregningKlient
 import no.nav.etterlatte.modules.behandling.klienter.TrygdetidKlient
 import no.nav.etterlatte.modules.behandling.revurdering.RevurderingService
 import no.nav.etterlatte.modules.grunnlag.GrunnlagService
@@ -128,7 +128,7 @@ class EtteroppgjoerRevurderingEgetInitiativIntegrationTest(
                     revurderingService = mockk<RevurderingService>(),
                     vilkaarsvurderingService = mockk<VilkaarsvurderingService>(),
                     trygdetidKlient = mockk<TrygdetidKlient>(),
-                    beregningKlient = mockk<BeregningKlient>(),
+                    beregningKlient = mockk<BeregningKlientIntern>(),
                     etteroppgjoerDataService = mockk<EtteroppgjoerDataService>(),
                 ),
             )

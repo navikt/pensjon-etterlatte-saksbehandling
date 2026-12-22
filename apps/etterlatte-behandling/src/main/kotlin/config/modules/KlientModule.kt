@@ -2,7 +2,6 @@ package no.nav.etterlatte.config.modules
 
 import com.typesafe.config.Config
 import io.ktor.client.HttpClient
-import no.nav.etterlatte.EnvKey.BRUK_INTERN_BEREGNING
 import no.nav.etterlatte.EnvKey.ETTERLATTE_KLAGE_API_URL
 import no.nav.etterlatte.EnvKey.ETTERLATTE_TILBAKEKREVING_URL
 import no.nav.etterlatte.EnvKey.NAVANSATT_URL
@@ -26,12 +25,11 @@ import no.nav.etterlatte.libs.common.Miljoevariabler
 import no.nav.etterlatte.libs.ktor.Pingable
 import no.nav.etterlatte.libs.ktor.httpClient
 import no.nav.etterlatte.libs.ktor.httpClientClientCredentials
+import no.nav.etterlatte.modules.behandling.beregning.BeregningKlientIntern
 import no.nav.etterlatte.modules.behandling.etteroppgjoer.inntektskomponent.InntektskomponentKlient
 import no.nav.etterlatte.modules.behandling.etteroppgjoer.inntektskomponent.InntektskomponentKlientImpl
 import no.nav.etterlatte.modules.behandling.etteroppgjoer.sigrun.SigrunKlient
 import no.nav.etterlatte.modules.behandling.etteroppgjoer.sigrun.SigrunKlientImpl
-import no.nav.etterlatte.modules.behandling.klienter.BeregningKlient
-import no.nav.etterlatte.modules.behandling.klienter.BeregningKlientImpl
 import no.nav.etterlatte.modules.behandling.klienter.BrevApiKlient
 import no.nav.etterlatte.modules.behandling.klienter.BrevApiKlientObo
 import no.nav.etterlatte.modules.behandling.klienter.EntraProxyKlient
@@ -43,7 +41,6 @@ import no.nav.etterlatte.modules.behandling.klienter.Norg2Klient
 import no.nav.etterlatte.modules.behandling.klienter.Norg2KlientImpl
 import no.nav.etterlatte.modules.behandling.klienter.TilbakekrevingKlient
 import no.nav.etterlatte.modules.behandling.klienter.TilbakekrevingKlientImpl
-import no.nav.etterlatte.modules.beregning.klienter.BeregningCrudKlient
 import no.nav.etterlatte.modules.vedtaksvurdering.klienter.SamordningsKlient
 import no.nav.etterlatte.modules.vedtaksvurdering.klienter.SamordningsKlientImpl
 import no.nav.etterlatte.oppgaveGosys.GosysOppgaveKlient
@@ -55,14 +52,14 @@ class KlientModule(
     private val config: Config,
     private val env: Miljoevariabler,
     private val featureToggleService: FeatureToggleService,
-    beregningKlientIntern: () -> BeregningKlient = {
-        error("BRUK_INTERN_BEREGNING er aktivert, men intern klient mangler")
+    beregningKlientIntern: () -> BeregningKlientIntern = {
+        error("Intern beregning er ikke konfigurert")
     },
     // Test overrides
     navAnsattKlientOverride: NavAnsattKlient? = null,
     norg2KlientOverride: Norg2Klient? = null,
     leaderElectionHttpClientOverride: HttpClient? = null,
-    beregningKlientOverride: BeregningKlient? = null,
+    beregningKlientOverride: BeregningKlientIntern? = null,
     trygdetidPesysKlientOverride: TrygdetidPesysKlient? = null,
     gosysOppgaveKlientOverride: GosysOppgaveKlient? = null,
     brevApiKlientOverride: BrevApiKlient? = null,
@@ -83,9 +80,6 @@ class KlientModule(
     private val httpClientFactory by lazy { HttpClientFactory(config) }
     private val standardHttpClient: HttpClient by lazy { httpClient() }
     private val httpClientForventSuksess: HttpClient by lazy { httpClient(forventSuksess = true) }
-    private val brukInternBeregning by lazy {
-        env.getOrDefault(BRUK_INTERN_BEREGNING, "false").toBooleanStrict()
-    }
 
     val navAnsattKlient: NavAnsattKlient by lazy {
         navAnsattKlientOverride ?: NavAnsattKlientImpl(
@@ -111,16 +105,8 @@ class KlientModule(
         norg2KlientOverride ?: Norg2KlientImpl(client = standardHttpClient, url = env.requireEnvValue(NORG2_URL))
     }
 
-    val beregningKlient: BeregningKlient by lazy {
-        beregningKlientOverride ?: if (brukInternBeregning) {
-            beregningKlientIntern()
-        } else {
-            BeregningKlientImpl(config = config, httpClient = standardHttpClient)
-        }
-    }
-
-    val beregningCrudKlient by lazy {
-        BeregningCrudKlient(httpClientFactory.beregningKlient(), config.getString("beregning.resource.url"))
+    val beregningKlient: BeregningKlientIntern by lazy {
+        beregningKlientOverride ?: beregningKlientIntern()
     }
 
     val gosysOppgaveKlient: GosysOppgaveKlient by lazy {

@@ -55,8 +55,8 @@ import no.nav.etterlatte.libs.common.vilkaarsvurdering.Utfall
 import no.nav.etterlatte.libs.common.vilkaarsvurdering.VilkaarType
 import no.nav.etterlatte.libs.ktor.token.BrukerTokenInfo
 import no.nav.etterlatte.modules.behandling.behandlinginfo.BehandlingInfoService
+import no.nav.etterlatte.modules.behandling.beregning.BeregningKlientIntern
 import no.nav.etterlatte.modules.behandling.klage.KlageService
-import no.nav.etterlatte.modules.behandling.klienter.BeregningKlient
 import no.nav.etterlatte.modules.behandling.klienter.TrygdetidKlient
 import no.nav.etterlatte.modules.behandling.klienter.VedtakInternalService
 import no.nav.etterlatte.modules.grunnlag.GrunnlagService
@@ -71,7 +71,7 @@ class VedtaksbrevService(
     private val vedtakInternalService: VedtakInternalService,
     private val brevKlient: BrevKlient,
     private val behandlingService: BehandlingService,
-    private val beregningKlient: BeregningKlient,
+    private val beregningKlient: BeregningKlientIntern,
     private val behandlingInfoService: BehandlingInfoService,
     private val trygdetidKlient: TrygdetidKlient,
     private val vilkaarsvurderingService: VilkaarsvurderingService,

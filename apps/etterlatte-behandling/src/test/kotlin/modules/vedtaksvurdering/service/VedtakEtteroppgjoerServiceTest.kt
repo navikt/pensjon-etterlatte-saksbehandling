@@ -12,6 +12,7 @@ import no.nav.etterlatte.behandling.randomSakId
 import no.nav.etterlatte.funksjonsbrytere.DummyFeatureToggleService
 import no.nav.etterlatte.libs.common.behandling.BehandlingType
 import no.nav.etterlatte.libs.common.behandling.SakType
+import no.nav.etterlatte.libs.common.person.Folkeregisteridentifikator
 import no.nav.etterlatte.libs.common.sak.SakId
 import no.nav.etterlatte.libs.common.sak.VedtakSak
 import no.nav.etterlatte.libs.common.vedtak.Behandling
@@ -148,7 +149,7 @@ class VedtakEtteroppgjoerServiceTest {
     ): VedtakSamordningDto =
         VedtakSamordningDto(
             vedtakId = vedtak.id,
-            fnr = "dontcare",
+            fnr = Folkeregisteridentifikator.of("18498248795"),
             status = VedtakStatus.IVERKSATT,
             virkningstidspunkt = YearMonth.now(),
             sak = VedtakSak(ident = "123", SakType.OMSTILLINGSSTOENAD, id = vedtak.sakId),

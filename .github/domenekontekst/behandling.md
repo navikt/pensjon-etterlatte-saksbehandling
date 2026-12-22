@@ -53,7 +53,7 @@ I brev-api gjelder flagget adresseoppslag for brevmottakere, som også kan være
 
 ## Avhengigheter
 
-Kaller: `etterlatte-beregning`, Pesys samordning (via `SamordningsKlient` – avgjør om OMS-ytelsen skal samordnes med TP-ordninger)  
+Kaller Pesys via `SamordningsKlient` for å avklare om OMS-ytelsen skal samordnes med TP-ordninger.
 Publiserer til: Kafka (`etterlatte.vedtakshendelser`)
 
 ## Saksbehandlere i oppgavebenken

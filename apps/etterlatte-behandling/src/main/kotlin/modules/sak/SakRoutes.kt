@@ -34,10 +34,10 @@ import no.nav.etterlatte.libs.ktor.route.sakId
 import no.nav.etterlatte.libs.ktor.token.brukerTokenInfo
 import no.nav.etterlatte.modules.behandling.BehandlingRequestLogger
 import no.nav.etterlatte.modules.behandling.BehandlingService
+import no.nav.etterlatte.modules.behandling.beregning.BeregningKlientIntern
 import no.nav.etterlatte.modules.behandling.domain.Grunnlagsendringshendelse
 import no.nav.etterlatte.modules.behandling.domain.TilstandException
 import no.nav.etterlatte.modules.behandling.hendelse.HendelseDao
-import no.nav.etterlatte.modules.behandling.klienter.BeregningKlient
 import no.nav.etterlatte.modules.oppgave.OppgaveService
 import no.nav.etterlatte.tilgangsstyring.kunSaksbehandlerMedSaksbehandlerrolle
 import no.nav.etterlatte.tilgangsstyring.kunSaksbehandlerMedSkrivetilgang
@@ -236,7 +236,7 @@ internal fun Route.sakWebRoutes(
     oppgaveService: OppgaveService,
     requestLogger: BehandlingRequestLogger,
     hendelseDao: HendelseDao,
-    beregningKlient: BeregningKlient,
+    beregningKlient: BeregningKlientIntern,
 ) {
     val logger = LoggerFactory.getLogger(this::class.java)
 

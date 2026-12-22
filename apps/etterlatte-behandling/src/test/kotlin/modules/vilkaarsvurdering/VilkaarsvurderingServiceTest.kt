@@ -597,7 +597,7 @@ internal class VilkaarsvurderingServiceTest(
     }
 
     @Test
-    fun `forlenget OMS oppretter kun gjeldende vilkaar`() {
+    fun `forlenget omstillingsstønad oppretter kun gjeldende vilkaar`() {
         every { behandlingService.hentBehandling(behandlingId) } returns
             revurdering(
                 id = behandlingId,
@@ -616,6 +616,7 @@ internal class VilkaarsvurderingServiceTest(
 
         vilkaarsvurdering.vilkaar.map { it.hovedvilkaar.type } shouldContainExactlyInAnyOrder
             listOf(
+                VilkaarType.OMS_SAMMENHENGENDE_PERIODE,
                 VilkaarType.OMS_GJENLEVENDES_MEDLEMSKAP,
                 VilkaarType.OMS_DAGENS_SIVILSTAND,
             )
@@ -645,7 +646,7 @@ internal class VilkaarsvurderingServiceTest(
     }
 
     @Test
-    fun `forlenget OMS kopierer kun gjeldende vilkaar men krever et nytt eksplisitt utfall`() {
+    fun `forlenget omstillingsstønad kopierer kun gjeldende vilkaar men krever et nytt eksplisitt utfall`() {
         val opprinneligBehandlingId = randomUUID()
         val nyBehandlingId = randomUUID()
         val vilkaar =
@@ -690,6 +691,7 @@ internal class VilkaarsvurderingServiceTest(
             }
         kopiert.vilkaar.map { it.hovedvilkaar.type } shouldContainExactlyInAnyOrder
             listOf(
+                VilkaarType.OMS_SAMMENHENGENDE_PERIODE,
                 VilkaarType.OMS_DAGENS_SIVILSTAND,
                 VilkaarType.OMS_GJENLEVENDES_MEDLEMSKAP,
             )

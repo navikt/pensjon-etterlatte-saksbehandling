@@ -3,19 +3,16 @@ package no.nav.etterlatte.modules.beregning.avkorting
 import no.nav.etterlatte.inTransactionIfNeeded
 import no.nav.etterlatte.libs.common.behandling.BehandlingType
 import no.nav.etterlatte.libs.common.behandling.DetaljertBehandling
-import no.nav.etterlatte.libs.common.feilhaandtering.InternfeilException
 import no.nav.etterlatte.libs.common.oppgave.OppgaveKilde
 import no.nav.etterlatte.libs.common.oppgave.OppgaveType
 import no.nav.etterlatte.libs.common.tidspunkt.Tidspunkt
 import no.nav.etterlatte.libs.ktor.token.BrukerTokenInfo
-import no.nav.etterlatte.modules.behandling.BehandlingService
 import no.nav.etterlatte.modules.beregning.AvkortingRepositoryOperasjoner
 import no.nav.etterlatte.modules.oppgave.OppgaveService
 import org.slf4j.LoggerFactory
 import java.time.LocalTime
 
 class AvkortingTidligAlderspensjonService(
-    private val behandlingService: BehandlingService,
     private val avkortingRepository: AvkortingRepositoryOperasjoner,
     private val oppgaveService: OppgaveService,
 ) {
@@ -29,14 +26,13 @@ class AvkortingTidligAlderspensjonService(
      * Systemet håndterer automatisk overgang ved 67 år, men har ingen informasjon om
      * uttak av tidlig alderspensjon. Saksbehandler må derfor legge inn opphøret manuelt.
      */
-    fun opprettOppgaveHvisTidligAlderspensjon(
-        behandling: DetaljertBehandling,
-        brukerTokenInfo: BrukerTokenInfo,
-    ) {
-        val behandling = behandling
+    fun opprettOppgaveHvisTidligAlderspensjon(behandling: DetaljertBehandling) {
         logger.info("Sjekker om vi skal opprette oppgave om opphør grunnen tidlig alderspensjon for sakId=${behandling.sak.sakId}")
         val avkorting =
-            avkortingRepository.hentAvkorting(behandling.id) ?: throw AvkortingFinnesIkkeException(behandling.id)
+            avkortingRepository.hentAvkorting(behandling.id) ?: run {
+                logger.error("Ingen avkorting for behandlingId=${behandling.id}, ingen oppgave om tidlig alderspensjon")
+                return
+            }
 
         val (overstyrtInntektsavkorting, aarsoppgjoer) = skalHaOppgaveTidligAlderspensjon(avkorting, behandling) ?: return
 

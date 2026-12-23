@@ -60,13 +60,6 @@ fun Route.behandlingGrunnlagRoute(grunnlagService: GrunnlagService) {
             }
         }
 
-        post("/laas") {
-            kunSkrivetilgang {
-                grunnlagService.laasVersjonForBehandling(behandlingId)
-                call.respond(HttpStatusCode.OK)
-            }
-        }
-
         post("/laas-til-behandling/{behandlingIdLaasesTil}") {
             kunSkrivetilgang {
                 val idSomLaasesTil = UUID.fromString(call.parameters["behandlingIdLaasesTil"].toString())

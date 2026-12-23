@@ -18,7 +18,6 @@ import no.nav.etterlatte.libs.common.sak.SakId
 import no.nav.etterlatte.libs.common.tidspunkt.Tidspunkt
 import no.nav.etterlatte.libs.ktor.token.BrukerTokenInfo
 import no.nav.etterlatte.libs.testdata.behandling.VirkningstidspunktTestData
-import no.nav.etterlatte.modules.behandling.BehandlingService
 import no.nav.etterlatte.modules.beregning.BeregningTestKontekst
 import no.nav.etterlatte.modules.beregning.regler.aarsoppgjoer
 import no.nav.etterlatte.modules.beregning.regler.avkortinggrunnlag
@@ -36,12 +35,10 @@ import java.util.UUID
 @ExtendWith(BeregningTestKontekst::class)
 class AvkortingTidligAlderspensjonServiceTest {
     private val oppgaveService = mockk<OppgaveService>()
-    private val behandlingService: BehandlingService = mockk()
     private val avkortingRepository: AvkortingRepository = mockk()
 
     private val service =
         AvkortingTidligAlderspensjonService(
-            behandlingService,
             avkortingRepository,
             oppgaveService = oppgaveService,
         )
@@ -60,7 +57,6 @@ class AvkortingTidligAlderspensjonServiceTest {
     @Test
     fun `Skal opprette oppgave hvis opphoer ved tidlig alderspensjon foerstegangsbehandling innevaerede aar`() {
         val behandlingId = UUID.randomUUID()
-        val brukerTokenInfo = mockk<BrukerTokenInfo>(relaxed = true)
         val fom = VirkningstidspunktTestData.virkningstidsunkt(YearMonth.of(2024, 1))
 
         val behandling =
@@ -100,7 +96,7 @@ class AvkortingTidligAlderspensjonServiceTest {
         } returns mockk()
 
         runBlocking {
-            service.opprettOppgaveHvisTidligAlderspensjon(behandling, brukerTokenInfo)
+            service.opprettOppgaveHvisTidligAlderspensjon(behandling)
         }
 
         val slotTidspunkt = slot<Tidspunkt>()
@@ -181,7 +177,7 @@ class AvkortingTidligAlderspensjonServiceTest {
         } returns mockk()
 
         runBlocking {
-            service.opprettOppgaveHvisTidligAlderspensjon(behandling, brukerTokenInfo)
+            service.opprettOppgaveHvisTidligAlderspensjon(behandling)
         }
 
         val slotTidspunkt = slot<Tidspunkt>()
@@ -245,7 +241,7 @@ class AvkortingTidligAlderspensjonServiceTest {
         } returns mockk()
 
         runBlocking {
-            service.opprettOppgaveHvisTidligAlderspensjon(behandling, brukerTokenInfo)
+            service.opprettOppgaveHvisTidligAlderspensjon(behandling)
         }
 
         val slotTidspunkt = slot<Tidspunkt>()

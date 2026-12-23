@@ -45,8 +45,6 @@ import no.nav.etterlatte.modules.behandling.beregning.BeregningKlientIntern
 import no.nav.etterlatte.modules.behandling.etteroppgjoer.forbehandling.EtteroppgjoerForbehandling
 import no.nav.etterlatte.modules.behandling.etteroppgjoer.revurdering.EtteroppgjoerRevurderingService
 import no.nav.etterlatte.modules.behandling.klienter.TrygdetidKlient
-import no.nav.etterlatte.modules.beregning.avkorting.AvkortingFinnesIkkeException
-import no.nav.etterlatte.modules.beregning.avkorting.AvkortingTidligAlderspensjonService
 import no.nav.etterlatte.modules.grunnlag.GrunnlagService
 import no.nav.etterlatte.modules.grunnlag.GrunnlagVersjonValidering.validerVersjon
 import no.nav.etterlatte.modules.sak.SakLesDao
@@ -319,7 +317,11 @@ class VedtakBehandlingService(
                 attestasjon,
             )
         grunnlagService.laasVersjonForBehandling(behandlingId)
-        beregningKlient.opprettOppgaveHvisTidligAlderspensjon(detaljertBehandling, brukerTokenInfo)
+        if (detaljertBehandling.sakType == SakType.OMSTILLINGSSTOENAD &&
+            vedtak.type in listOf(VedtakType.INNVILGELSE, VedtakType.ENDRING)
+        ) {
+            beregningKlient.opprettOppgaveHvisTidligAlderspensjon(detaljertBehandling)
+        }
 
         return VedtakOgRapid(
             attestertVedtak.toDto(),

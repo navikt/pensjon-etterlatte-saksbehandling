@@ -35,7 +35,7 @@ jackson-modulekotlin = { module = "tools.jackson.module:jackson-module-kotlin", 
 
 kafka-clients = { module = "org.apache.kafka:kafka-clients", version = "4.4.0" }
 kafka-avro = { module = "org.apache.avro:avro", version = "1.12.2" }
-kafka-avroserializer = { module = "io.confluent:kafka-avro-serializer", version = "8.2.0" }
+kafka-avroserializer = { module = "io.confluent:kafka-avro-serializer", version = "8.4.1" }
 
 klage-kodeverk = { module = "no.nav.klage:klage-kodeverk", version = "3.3.8" }
 

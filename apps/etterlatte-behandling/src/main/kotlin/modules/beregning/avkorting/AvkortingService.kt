@@ -18,7 +18,9 @@ import no.nav.etterlatte.libs.common.feilhaandtering.InternfeilException
 import no.nav.etterlatte.libs.common.feilhaandtering.ManglerTilgang
 import no.nav.etterlatte.libs.common.feilhaandtering.UgyldigForespoerselException
 import no.nav.etterlatte.libs.common.feilhaandtering.krevIkkeNull
+import no.nav.etterlatte.libs.common.feilhaandtering.sjekk
 import no.nav.etterlatte.libs.common.periode.Periode
+import no.nav.etterlatte.libs.common.sak.Sak
 import no.nav.etterlatte.libs.common.sak.SakId
 import no.nav.etterlatte.libs.common.vedtak.VedtakType
 import no.nav.etterlatte.libs.ktor.route.BehandlingTilgangsSjekk
@@ -333,10 +335,13 @@ class AvkortingService(
     ): Avkorting {
         tilstandssjekk(behandlingId, brukerTokenInfo)
         logger.info("Kopierer avkorting fra forrige behandling med behandlingId=$forrigeBehandlingId")
-        val forrigeAvkorting = hentForrigeAvkorting(forrigeBehandlingId)
         val behandling =
             inTransactionIfNeeded { behandlingService.hentDetaljertBehandling(behandlingId, brukerTokenInfo) }
                 ?: throw InternfeilException("Klarte ikke hente behandling med behandlingId=$behandlingId")
+        sjekk(hentSak(forrigeBehandlingId).id == behandling.sak) {
+            "Behandling $behandlingId og $forrigeBehandlingId hører til forskjellig saker"
+        }
+        val forrigeAvkorting = hentForrigeAvkorting(forrigeBehandlingId)
         val virkIBehandling =
             behandling.virkningstidspunkt?.dato ?: throw UgyldigForespoerselException(
                 "MANGLER_VIRKNINGSTIDSPUNKT",
@@ -603,6 +608,10 @@ class AvkortingService(
             YearMonth.of(periode.fom.year, it)
         }
     }
+
+    private fun hentSak(behandlingId: UUID): Sak =
+        behandlingService.hentBehandling(behandlingId)?.sak
+            ?: throw InternfeilException("Behandling $behandlingId har ingen sak")
 }
 
 class AvkortingFinnesIkkeException(

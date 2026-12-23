@@ -9,7 +9,6 @@ import io.mockk.mockk
 import no.nav.etterlatte.behandling.randomSakId
 import no.nav.etterlatte.brukerdialog.soeknad.pdf.PdfGeneratorKlient
 import no.nav.etterlatte.common.Enheter
-import no.nav.etterlatte.funksjonsbrytere.PdfgenrsFeatureToggle
 import no.nav.etterlatte.libs.common.behandling.SakType
 import no.nav.etterlatte.libs.common.event.SoeknadInnsendt
 import no.nav.etterlatte.libs.common.innsendtsoeknad.common.InnsendtSoeknad
@@ -36,9 +35,7 @@ internal class JournalfoerSoeknadServiceTest {
                         respond("Unknown path '/api/v1/genpdf/eypdfgen/forlenget_omstillingsstoenad_v1'", HttpStatusCode.NotFound)
                     },
                 ),
-                "http://ey-pdfgen/api/v1/genpdf/eypdfgen",
                 "http://ey-pdfgenrs/api/v1/genpdf/eypdfgen",
-                { PdfgenrsFeatureToggle.brukPdfgenrs(it, mockk()) },
             )
         val service = JournalfoerSoeknadService(dokarkivKlient, pdfgenKlient)
 

@@ -46,7 +46,7 @@ Søknadstypen er definert i `pensjon-etterlatte-felles/common` (`ForlengetOmstil
 
 Behandlingsløpet er ikke avklart ennå. Inntil videre gjør `NySoeknadRiver` dette:
 1. Finner eller oppretter OMS-sak
-2. Journalfører søknaden på saken med tittel «Søknad om forlengelse av omstillingsstønad» (PDF-mal `forlenget_omstillingsstoenad_v<versjon>` i ey-pdfgen)
+2. Journalfører søknaden på saken med tittel «Søknad om forlengelse av omstillingsstønad» (PDF-mal `forlenget_omstillingsstoenad_v<versjon>` i `ey-pdfgenrs`)
 3. Oppretter en `TILLEGGSINFORMASJON`-oppgave som saksbehandler håndterer manuelt
 4. Svarer med `soeknadFordelt = false`, slik at det **ikke** opprettes behandling
 
@@ -75,41 +75,13 @@ Det opprettes **ikke** automatisk en revurdering – det er saksbehandleroppgave
 
 **Rolle:** Delt infrastruktur, felles Kafka-topics, tjenestespesifikasjoner og verktøy for Team Etterlatte.
 
-### Gradvis migrering fra pdfgen til pdfgenrs
-
-`etterlatte-brev-api` og `etterlatte-behandling-kafka` har to PDF-endepunkter:
-`PDFGEN_URL` for `ey-pdfgen` og `PDFGENRS_URL` for `ey-pdfgenrs`. Begge URL-ene
-inkluderer `/api/v1/genpdf`. JSON-kontrakter og malstier er uendret.
-
-Unleash-bryterne under velger generator per mal. Standard er **av**, som beholder
-`ey-pdfgen`. Ukjente maler bruker alltid gammel generator.
-
-| Unleash-bryter | Konsument |
-|---------------|-----------|
-| `pdfgenrs-barnepensjon_v2` | `etterlatte-behandling-kafka` |
-| `pdfgenrs-omstillingsstoenad_v1` | `etterlatte-behandling-kafka` |
-| `pdfgenrs-oms_meldt_inn_endring_v1` | `etterlatte-behandling-kafka` |
-| `pdfgenrs-tom_mal` | `etterlatte-brev-api` |
-| `pdfgenrs-klage_oversendelse_blankett` | `etterlatte-brev-api` |
-
-Opprett bryterne i Unleash, og aktiver dem i dev én mal om gangen etter at
-generator og konsument er deployet. Deaktivering ruter nye forespørsler tilbake til
-gammel generator uten redeploy. Allerede lagrede PDF-er endres ikke.
-Det er ingen automatisk fallback ved genereringsfeil.
-
-For lokal kjøring brukes `PDFGEN_URL=http://localhost:8081/api/v1/genpdf` og
-`PDFGENRS_URL=http://localhost:8082/api/v1/genpdf`.
-
-Produksjonskonfigurasjonen for konsumentene er klargjort, men `ey-pdfgenrs` må
-ha en produksjonsdeployment med inbound-tilgang før bryterne aktiveres der.
-
 ### Apper
 
 | App | Beskrivelse |
 |-----|-------------|
 | `etterlatte-proxy` | GCP→On-Prem-proxy for SOAP-tjenester (tilbakekreving og oppdragssimulering) |
 | `etterlatte-notifikasjoner` | Sender SMS/e-post/Min side-varsler til sluttbrukere ved mottatt søknad |
-| `ey-pdfgen` | PDF-generator basert på [pdfgen](https://github.com/navikt/pdfgen), brukes til søknads-PDF-er, notater og klageblankett i Gjenny |
+| `ey-pdfgenrs` | PDF-generator basert på Typst, brukes til søknads-PDF-er, notater og klageblankett i Gjenny |
 | `etterlatte-kafkamanager` | Intern Kafka-oversikt for å følge flyten til en søknad |
 | `ey-slackbot` | Slack-botconfig for teamet |
 
@@ -148,9 +120,9 @@ ACL-lista i `.deploy/topic.yaml` viser alle apper som har tilgang – nyttig ved
 
 Proxy bruker STS (on-prem) for autentisering og er deployert i FSS.
 
-### ey-pdfgen – integrasjon mot Gjenny
+### ey-pdfgenrs – integrasjon mot Gjenny
 
-`ey-pdfgen` brukes av Gjenny for PDF-er som **ikke** er brev (brev genereres via Brevbaker). Kalles via `PdfGeneratorKlient`:
+`ey-pdfgenrs` brukes av Gjenny for PDF-er som **ikke** er brev (brev genereres via Brevbaker). Begge konsumentene kaller generatoren via `PdfGeneratorKlient` og bruker `PDFGENRS_URL` som basis-URL, inkludert `/api/v1/genpdf`. For lokal kjøring brukes `PDFGENRS_URL=http://localhost:8082/api/v1/genpdf`.
 
 - **`etterlatte-behandling-kafka`**: PDF av innsendt søknad og OMS meld-inn-endring ved journalføring
 - **`etterlatte-brev-api`**: Notater – `KLAGE_OVERSENDELSE_BLANKETT`, `NORDISK_VEDLEGG`, `MANUELL_SAMORDNING` og tom mal

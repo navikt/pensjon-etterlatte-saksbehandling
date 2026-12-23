@@ -132,7 +132,6 @@ class BeregningModule(
 
     private val tidligAlderspensjonService by lazy {
         AvkortingTidligAlderspensjonService(
-            behandlingService = serviceModule.behandlingService,
             avkortingRepository = repositoryModule.avkortingRepository,
             oppgaveService = serviceModule.oppgaveService,
         )

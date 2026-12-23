@@ -1300,12 +1300,54 @@ internal class VedtakBehandlingServiceTest(
             tidspunkt shouldNotBe null
         }
         verify { grunnlagService.laasVersjonForBehandling(behandlingId) }
+        coVerify(exactly = 0) { beregningKlientMock.opprettOppgaveHvisTidligAlderspensjon(any(), any()) }
 
         val hendelse = slot<VedtakEndringDTO>()
         coVerify(exactly = 1) { behandlingStatusService.sjekkOmKanAttestere(any()) }
         coVerify(exactly = 1) { behandlingStatusService.settAttestertVedtak(any(), capture(hendelse), any()) }
         hendelse.captured.vedtakHendelse.kommentar shouldBe KOMMENTAR
         hendelse.captured.sakIdOgReferanse.referanse shouldBe behandlingId.toString()
+    }
+
+    @Test
+    fun `attestering av omstillingsstoenad sjekker tidlig alderspensjon`() {
+        val behandlingId = randomUUID()
+        val virkningstidspunkt = VIRKNINGSTIDSPUNKT_JAN_2023
+        coEvery { behandlingStatusService.sjekkOmKanFatteVedtak(any()) } just runs
+        coEvery { sakLesDao.hentSak(any()) } returns
+            Sak(
+                ident = SAKSBEHANDLER_1,
+                sakType = SakType.OMSTILLINGSSTOENAD,
+                id = sakId1,
+                enhet = ENHET_2,
+                adressebeskyttelse = null,
+                erSkjermet = null,
+            )
+        coEvery { behandlingStatusService.sjekkOmKanAttestere(any()) } just runs
+        coEvery { behandlingStatusService.settAttestertVedtak(any(), any(), any()) } just runs
+        coEvery { behandlingStatusService.settFattetVedtak(any(), any(), any()) } just runs
+        coEvery { behandlingService.hentDetaljertBehandling(any(), any()) } returns
+            mockBehandling(
+                virk = virkningstidspunkt,
+                behandlingId = behandlingId,
+                saktype = SakType.OMSTILLINGSSTOENAD,
+            )
+        coEvery { behandlingService.hentBehandling(any()) } returns mockk()
+        coEvery { vilkaarsvurderingService.hentVilkaarsvurderingDto(any()) } returns mockVilkaarsvurdering()
+        coEvery { beregningKlientMock.hentBeregning(any(), any()) } returns
+            mockBeregning(virkningstidspunkt, behandlingId, Beregningstype.OMS)
+        coEvery { beregningKlientMock.hentAvkorting(any(), any()) } returns mockAvkorting(virkningstidspunkt)
+        coEvery { trygdetidKlientMock.hentTrygdetid(any(), any()) } returns trygdetidDtoUtenDiff()
+
+        runBlocking {
+            repository.opprettVedtak(
+                opprettVedtak(virkningstidspunkt = virkningstidspunkt, behandlingId = behandlingId),
+            )
+            service.fattVedtak(behandlingId, saksbehandler)
+            service.attesterVedtak(behandlingId, KOMMENTAR, attestant)
+        }
+
+        coVerify(exactly = 1) { beregningKlientMock.opprettOppgaveHvisTidligAlderspensjon(any(), any()) }
     }
 
     @Test

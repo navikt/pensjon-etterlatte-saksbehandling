@@ -67,7 +67,6 @@ class AvkortingRoutesTest {
     private val mockOAuth2Server = MockOAuth2Server()
     private val behandlingTilgangsSjekk = mockk<BehandlingTilgangsSjekk>()
     private val avkortingService = mockk<AvkortingService>()
-    private val avkortingTidligAlderspensjonService = mockk<AvkortingTidligAlderspensjonService>()
     private val aarligInntektsjusteringService = mockk<AarligInntektsjusteringService>()
     private val mottattInntektsjusteringService = mockk<MottattInntektsjusteringService>()
     private val etteroppgjoerService = mockk<EtteroppgjoerService>()
@@ -82,7 +81,6 @@ class AvkortingRoutesTest {
         clearMocks(
             behandlingTilgangsSjekk,
             avkortingService,
-            avkortingTidligAlderspensjonService,
             aarligInntektsjusteringService,
             mottattInntektsjusteringService,
             etteroppgjoerService,
@@ -374,7 +372,6 @@ class AvkortingRoutesTest {
     @ParameterizedTest
     @ValueSource(
         strings = [
-            "/00000000-0000-0000-0000-000000000001/haandter-tidlig-alderspensjon",
             "/aarlig-inntektsjustering",
             "/mottatt-inntektsjustering",
         ],
@@ -390,7 +387,6 @@ class AvkortingRoutesTest {
         }
 
         coVerify(exactly = 0) {
-            avkortingTidligAlderspensjonService.opprettOppgaveHvisTidligAlderspensjon(any(), any(),)
             aarligInntektsjusteringService.kopierAarligInntektsjustering(any(), any(), any(), any())
             mottattInntektsjusteringService.opprettAvkortingMedBrukeroppgittInntekt(any(), any())
         }

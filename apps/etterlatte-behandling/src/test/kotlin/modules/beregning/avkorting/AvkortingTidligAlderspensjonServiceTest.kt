@@ -18,7 +18,6 @@ import no.nav.etterlatte.libs.common.sak.SakId
 import no.nav.etterlatte.libs.common.tidspunkt.Tidspunkt
 import no.nav.etterlatte.libs.ktor.token.BrukerTokenInfo
 import no.nav.etterlatte.libs.testdata.behandling.VirkningstidspunktTestData
-import no.nav.etterlatte.modules.behandling.BehandlingService
 import no.nav.etterlatte.modules.beregning.BeregningTestKontekst
 import no.nav.etterlatte.modules.beregning.regler.aarsoppgjoer
 import no.nav.etterlatte.modules.beregning.regler.avkortinggrunnlag
@@ -36,12 +35,10 @@ import java.util.UUID
 @ExtendWith(BeregningTestKontekst::class)
 class AvkortingTidligAlderspensjonServiceTest {
     private val oppgaveService = mockk<OppgaveService>()
-    private val behandlingService: BehandlingService = mockk()
     private val avkortingRepository: AvkortingRepository = mockk()
 
     private val service =
         AvkortingTidligAlderspensjonService(
-            behandlingService,
             avkortingRepository,
             oppgaveService = oppgaveService,
         )
@@ -118,6 +115,38 @@ class AvkortingTidligAlderspensjonServiceTest {
 
         val oppgaveFrist = slotTidspunkt.captured.toLocalDate()
         oppgaveFrist shouldBe LocalDate.of(2024, Month.FEBRUARY, 1)
+    }
+
+    @Test
+    fun `Skal ikke opprette oppgave naar behandlingen ikke har avkorting`() {
+        val behandlingId = UUID.randomUUID()
+        val brukerTokenInfo = mockk<BrukerTokenInfo>(relaxed = true)
+        val behandling =
+            behandling(
+                id = behandlingId,
+                behandlingType = BehandlingType.FØRSTEGANGSBEHANDLING,
+                status = BehandlingStatus.IVERKSATT,
+                virkningstidspunkt = VirkningstidspunktTestData.virkningstidsunkt(YearMonth.of(2024, 1)),
+                sak = SakId(123),
+            )
+
+        coEvery { avkortingRepository.hentAvkorting(behandlingId) } returns null
+
+        runBlocking {
+            service.opprettOppgaveHvisTidligAlderspensjon(behandling, brukerTokenInfo)
+        }
+
+        coVerify(exactly = 1) { avkortingRepository.hentAvkorting(behandlingId) }
+        coVerify(exactly = 0) {
+            oppgaveService.opprettOppgave(
+                sakId = any(),
+                type = any(),
+                merknad = any(),
+                frist = any(),
+                kilde = any(),
+                referanse = any(),
+            )
+        }
     }
 
     @Test

@@ -26,14 +26,11 @@ class AvkortingTidligAlderspensjonService(
      * Systemet håndterer automatisk overgang ved 67 år, men har ingen informasjon om
      * uttak av tidlig alderspensjon. Saksbehandler må derfor legge inn opphøret manuelt.
      */
-    fun opprettOppgaveHvisTidligAlderspensjon(
-        behandling: DetaljertBehandling,
-        brukerTokenInfo: BrukerTokenInfo,
-    ) {
+    fun opprettOppgaveHvisTidligAlderspensjon(behandling: DetaljertBehandling) {
         logger.info("Sjekker om vi skal opprette oppgave om opphør grunnen tidlig alderspensjon for sakId=${behandling.sak.sakId}")
         val avkorting =
             avkortingRepository.hentAvkorting(behandling.id) ?: run {
-                logger.info("Ingen avkorting for behandlingId=${behandling.id}, ingen oppgave om tidlig alderspensjon")
+                logger.error("Ingen avkorting for behandlingId=${behandling.id}, ingen oppgave om tidlig alderspensjon")
                 return
             }
 

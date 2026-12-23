@@ -57,7 +57,6 @@ class AvkortingTidligAlderspensjonServiceTest {
     @Test
     fun `Skal opprette oppgave hvis opphoer ved tidlig alderspensjon foerstegangsbehandling innevaerede aar`() {
         val behandlingId = UUID.randomUUID()
-        val brukerTokenInfo = mockk<BrukerTokenInfo>(relaxed = true)
         val fom = VirkningstidspunktTestData.virkningstidsunkt(YearMonth.of(2024, 1))
 
         val behandling =
@@ -97,7 +96,7 @@ class AvkortingTidligAlderspensjonServiceTest {
         } returns mockk()
 
         runBlocking {
-            service.opprettOppgaveHvisTidligAlderspensjon(behandling, brukerTokenInfo)
+            service.opprettOppgaveHvisTidligAlderspensjon(behandling)
         }
 
         val slotTidspunkt = slot<Tidspunkt>()
@@ -115,38 +114,6 @@ class AvkortingTidligAlderspensjonServiceTest {
 
         val oppgaveFrist = slotTidspunkt.captured.toLocalDate()
         oppgaveFrist shouldBe LocalDate.of(2024, Month.FEBRUARY, 1)
-    }
-
-    @Test
-    fun `Skal ikke opprette oppgave naar behandlingen ikke har avkorting`() {
-        val behandlingId = UUID.randomUUID()
-        val brukerTokenInfo = mockk<BrukerTokenInfo>(relaxed = true)
-        val behandling =
-            behandling(
-                id = behandlingId,
-                behandlingType = BehandlingType.FØRSTEGANGSBEHANDLING,
-                status = BehandlingStatus.IVERKSATT,
-                virkningstidspunkt = VirkningstidspunktTestData.virkningstidsunkt(YearMonth.of(2024, 1)),
-                sak = SakId(123),
-            )
-
-        coEvery { avkortingRepository.hentAvkorting(behandlingId) } returns null
-
-        runBlocking {
-            service.opprettOppgaveHvisTidligAlderspensjon(behandling, brukerTokenInfo)
-        }
-
-        coVerify(exactly = 1) { avkortingRepository.hentAvkorting(behandlingId) }
-        coVerify(exactly = 0) {
-            oppgaveService.opprettOppgave(
-                sakId = any(),
-                type = any(),
-                merknad = any(),
-                frist = any(),
-                kilde = any(),
-                referanse = any(),
-            )
-        }
     }
 
     @Test
@@ -210,7 +177,7 @@ class AvkortingTidligAlderspensjonServiceTest {
         } returns mockk()
 
         runBlocking {
-            service.opprettOppgaveHvisTidligAlderspensjon(behandling, brukerTokenInfo)
+            service.opprettOppgaveHvisTidligAlderspensjon(behandling)
         }
 
         val slotTidspunkt = slot<Tidspunkt>()
@@ -274,7 +241,7 @@ class AvkortingTidligAlderspensjonServiceTest {
         } returns mockk()
 
         runBlocking {
-            service.opprettOppgaveHvisTidligAlderspensjon(behandling, brukerTokenInfo)
+            service.opprettOppgaveHvisTidligAlderspensjon(behandling)
         }
 
         val slotTidspunkt = slot<Tidspunkt>()

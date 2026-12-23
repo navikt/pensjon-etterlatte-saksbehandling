@@ -94,7 +94,6 @@ import no.nav.etterlatte.modules.vilkaarsvurdering.service.BehandlingstilstandEx
 import no.nav.etterlatte.modules.vilkaarsvurdering.service.VilkaarsvurderingService
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions
-import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestInstance
@@ -154,7 +153,7 @@ internal class VedtakBehandlingServiceTest(
         service = opprettService(repository)
         coEvery { trygdetidKlientMock.hentTrygdetid(any(), any()) } returns trygdetidDtoUtenDiff()
         coEvery { beregningKlientMock.hentManglendeInntektsaar(any(), any()) } returns emptyList()
-        coEvery { beregningKlientMock.opprettOppgaveHvisTidligAlderspensjon(any(), any()) } just runs
+        coEvery { beregningKlientMock.opprettOppgaveHvisTidligAlderspensjon(any()) } just runs
         every { grunnlagService.laasVersjonForBehandling(any()) } just runs
     }
 
@@ -1300,7 +1299,7 @@ internal class VedtakBehandlingServiceTest(
             tidspunkt shouldNotBe null
         }
         verify { grunnlagService.laasVersjonForBehandling(behandlingId) }
-        coVerify(exactly = 0) { beregningKlientMock.opprettOppgaveHvisTidligAlderspensjon(any(), any()) }
+        coVerify(exactly = 0) { beregningKlientMock.opprettOppgaveHvisTidligAlderspensjon(any()) }
 
         val hendelse = slot<VedtakEndringDTO>()
         coVerify(exactly = 1) { behandlingStatusService.sjekkOmKanAttestere(any()) }
@@ -1347,7 +1346,7 @@ internal class VedtakBehandlingServiceTest(
             service.attesterVedtak(behandlingId, KOMMENTAR, attestant)
         }
 
-        coVerify(exactly = 1) { beregningKlientMock.opprettOppgaveHvisTidligAlderspensjon(any(), any()) }
+        coVerify(exactly = 1) { beregningKlientMock.opprettOppgaveHvisTidligAlderspensjon(any()) }
     }
 
     @Test

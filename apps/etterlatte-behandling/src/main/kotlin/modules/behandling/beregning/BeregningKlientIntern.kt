@@ -213,10 +213,7 @@ class BeregningKlientIntern(
         }
     }
 
-    fun opprettOppgaveHvisTidligAlderspensjon(
-        detaljertBehandling: DetaljertBehandling,
-        brukerTokenInfo: BrukerTokenInfo
-    ) {
-        tidligAlderspensjonService.opprettOppgaveHvisTidligAlderspensjon(detaljertBehandling, brukerTokenInfo)
+    fun opprettOppgaveHvisTidligAlderspensjon(detaljertBehandling: DetaljertBehandling) {
+        tidligAlderspensjonService.opprettOppgaveHvisTidligAlderspensjon(detaljertBehandling)
     }
 }

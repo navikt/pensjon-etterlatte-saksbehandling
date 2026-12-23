@@ -7,7 +7,6 @@ import no.nav.etterlatte.brukerdialog.soeknad.NySoeknadRiver
 import no.nav.etterlatte.brukerdialog.soeknad.OpprettBehandlingRiver
 import no.nav.etterlatte.brukerdialog.soeknad.SoeknadSkyggeRiver
 import no.nav.etterlatte.grunnlag.GrunnlagHendelserRiver
-import no.nav.etterlatte.grunnlag.GrunnlagsversjoneringRiver
 import no.nav.etterlatte.inntektsjustering.AarligInntektsjusteringJobbRiver
 import no.nav.etterlatte.migrering.AvbrytBehandlingHvisMigreringFeilaRiver
 import no.nav.etterlatte.opplysningerfrasoknad.StartUthentingFraSoeknadRiver
@@ -83,5 +82,4 @@ private fun settOppRivers(
     )
 
     GrunnlagHendelserRiver(rapidsConnection, appBuilder.grunnlagKlient)
-    GrunnlagsversjoneringRiver(rapidsConnection, appBuilder.grunnlagKlient)
 }

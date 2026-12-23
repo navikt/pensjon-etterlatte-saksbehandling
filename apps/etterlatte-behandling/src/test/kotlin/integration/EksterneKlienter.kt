@@ -2,7 +2,9 @@ package no.nav.etterlatte
 
 import io.mockk.coEvery
 import io.mockk.every
+import io.mockk.just
 import io.mockk.mockk
+import io.mockk.runs
 import no.nav.etterlatte.behandling.randomSakId
 import no.nav.etterlatte.beregning.grunnlag.BeregningsGrunnlag
 import no.nav.etterlatte.brev.BrevKlient
@@ -27,7 +29,6 @@ import no.nav.etterlatte.common.klienter.PdlTjenesterKlient
 import no.nav.etterlatte.common.klienter.PesysKlient
 import no.nav.etterlatte.common.klienter.SakSammendragResponse
 import no.nav.etterlatte.common.klienter.SkjermingKlient
-import no.nav.etterlatte.grunnbeloep.Grunnbeloep
 import no.nav.etterlatte.kodeverk.Beskrivelse
 import no.nav.etterlatte.kodeverk.Betydning
 import no.nav.etterlatte.kodeverk.KodeverkKlient
@@ -140,6 +141,7 @@ fun beregningKlientForIntegrasjonstest(): BeregningKlientIntern {
         coEvery { hentManglendeInntektsaar(any(), any()) } coAnswers { data.hentManglendeInntektsaar(arg(0), arg(1)) }
         coEvery { harAvkortingMedSanksjonGamleRegler(any(), any(), any()) } coAnswers
             { data.harAvkortingMedSanksjonGamleRegler(arg(0), arg(1), arg(2)) }
+        every { opprettOppgaveHvisTidligAlderspensjon(any(), any()) } just runs
     }
 }
 

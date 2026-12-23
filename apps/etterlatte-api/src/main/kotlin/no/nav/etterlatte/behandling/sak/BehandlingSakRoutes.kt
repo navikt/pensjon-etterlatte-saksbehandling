@@ -43,6 +43,7 @@ fun Route.behandlingSakRoutes(
         route("oms/har_sak") {
             install(AuthorizationPlugin) {
                 accessPolicyRolesEllerAdGrupper = setOf("les-oms-sak")
+                issuers = setOf(Issuer.AZURE.issuerName)
             }
             post {
                 val foedselsnummer = hentFnrBody()
@@ -55,6 +56,7 @@ fun Route.behandlingSakRoutes(
         route("oms/har-loepende-sak") {
             install(AuthorizationPlugin) {
                 accessPolicyRolesEllerAdGrupper = setOf("les-oms-sak")
+                issuers = setOf(Issuer.AZURE.issuerName)
             }
             post {
                 val foedselsnummer = hentFnrBody()
@@ -67,6 +69,7 @@ fun Route.behandlingSakRoutes(
         route("/{$SAKID_CALL_PARAMETER}") {
             install(AuthorizationPlugin) {
                 accessPolicyRolesEllerAdGrupper = setOf("les-bp-sak", "les-oms-sak")
+                issuers = setOf(Issuer.AZURE.issuerName)
             }
             get {
                 val sak =

@@ -12,8 +12,7 @@ prometheus-version = "0.16.0"
 testcontainer-version = "1.21.4"
 tjenestespesifikasjoner-version = "1.1436e29"
 prosessering-version = "1.20260915130553_bb84d63"
-rapidsandrivers-version = "2026071513121784113927" # OBS! tbdlibs brukes av denne. De bør stemme overens
-tbdlibs-version = "20260823.1727" # OBS! rapidsandrivers bruker denne. De bør stemme overens
+rapidsandrivers-version = "2026120808331796715208"
 
 [libraries]
 cache-caffeine = { module = "com.github.ben-manes.caffeine:caffeine", version = "3.3.1" }
@@ -96,7 +95,7 @@ navfelles-tokenclientcore = { module = "no.nav.security:token-client-core", vers
 navfelles-tokenvalidationktor = { module = "no.nav.security:token-validation-ktor-v3", version.ref = "navfelles-token-version" }
 navfelles-mockoauth2server = { module = "no.nav.security:mock-oauth2-server", version = "6.0.3" }
 
-test-navfelles-rapidsandriversktor = { module = "com.github.navikt.tbd-libs:rapids-and-rivers-test", version.ref = "tbdlibs-version" }
+test-navfelles-rapidsandriversktor = { module = "com.github.navikt.tbd-libs:rapids-and-rivers-test", version.ref = "rapidsandrivers-version" }
 test-jupiter-api = { module = "org.junit.jupiter:junit-jupiter-api", version.ref = "jupiter-version" }
 test-jupiter-params = { module = "org.junit.jupiter:junit-jupiter-params", version.ref = "jupiter-version" }
 test-jupiter-engine = { module = "org.junit.jupiter:junit-jupiter-engine", version.ref = "jupiter-version" }

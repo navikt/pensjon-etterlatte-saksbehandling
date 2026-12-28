@@ -2,8 +2,6 @@ package no.nav.etterlatte.modules.behandling.klage
 
 import io.ktor.server.plugins.NotFoundException
 import kotlinx.coroutines.runBlocking
-import no.nav.etterlatte.brev.KlageAvvistBrevService
-import no.nav.etterlatte.brev.NyBrevflytToggles
 import no.nav.etterlatte.brev.model.Brev
 import no.nav.etterlatte.brev.model.MottakerType
 import no.nav.etterlatte.funksjonsbrytere.FeatureToggleService
@@ -48,6 +46,8 @@ import no.nav.etterlatte.modules.behandling.hendelse.HendelseType
 import no.nav.etterlatte.modules.behandling.klienter.KlageKlient
 import no.nav.etterlatte.modules.behandling.klienter.OpprettJournalpostDto
 import no.nav.etterlatte.modules.behandling.klienter.VedtakInternalService
+import no.nav.etterlatte.modules.brev.KlageAvvistBrevService
+import no.nav.etterlatte.modules.brev.NyBrevflytToggles
 import no.nav.etterlatte.modules.oppgave.OppgaveService
 import no.nav.etterlatte.modules.sak.SakLesDao
 import org.slf4j.Logger

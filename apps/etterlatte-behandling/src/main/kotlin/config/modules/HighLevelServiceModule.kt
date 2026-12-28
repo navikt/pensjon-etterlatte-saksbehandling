@@ -1,8 +1,5 @@
 package no.nav.etterlatte.config.modules
 
-import no.nav.etterlatte.brev.BrevService
-import no.nav.etterlatte.brev.KlageAvvistBrevService
-import no.nav.etterlatte.brev.TilbakekrevingBrevService
 import no.nav.etterlatte.funksjonsbrytere.FeatureToggleService
 import no.nav.etterlatte.modules.behandling.BehandlingFactory
 import no.nav.etterlatte.modules.behandling.VedtaksbrevService
@@ -17,6 +14,9 @@ import no.nav.etterlatte.modules.behandling.klage.KlageServiceImpl
 import no.nav.etterlatte.modules.behandling.omregning.MigreringService
 import no.nav.etterlatte.modules.behandling.revurdering.OmgjoeringKlageRevurderingService
 import no.nav.etterlatte.modules.behandling.tilbakekreving.TilbakekrevingService
+import no.nav.etterlatte.modules.brev.BrevService
+import no.nav.etterlatte.modules.brev.KlageAvvistBrevService
+import no.nav.etterlatte.modules.brev.TilbakekrevingBrevService
 import no.nav.etterlatte.modules.vedtaksvurdering.service.AutomatiskVedtakBehandlingService
 import no.nav.etterlatte.modules.vedtaksvurdering.service.VedtakBehandlingService
 import no.nav.etterlatte.oppgaveGosys.GosysOppgaveServiceImpl

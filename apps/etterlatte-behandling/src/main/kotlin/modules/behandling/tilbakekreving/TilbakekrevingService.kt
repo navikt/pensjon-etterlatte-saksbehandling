@@ -1,7 +1,6 @@
 package no.nav.etterlatte.modules.behandling.tilbakekreving
 
 import kotlinx.coroutines.runBlocking
-import no.nav.etterlatte.brev.BrevService
 import no.nav.etterlatte.inTransaction
 import no.nav.etterlatte.libs.common.behandling.PaaVentAarsak
 import no.nav.etterlatte.libs.common.behandling.SakType
@@ -38,6 +37,7 @@ import no.nav.etterlatte.modules.behandling.hendelse.HendelseDao
 import no.nav.etterlatte.modules.behandling.klienter.BrevApiKlient
 import no.nav.etterlatte.modules.behandling.klienter.TilbakekrevingKlient
 import no.nav.etterlatte.modules.behandling.klienter.VedtakInternalService
+import no.nav.etterlatte.modules.brev.BrevService
 import no.nav.etterlatte.modules.oppgave.OppgaveService
 import no.nav.etterlatte.modules.sak.SakLesDao
 import org.slf4j.Logger

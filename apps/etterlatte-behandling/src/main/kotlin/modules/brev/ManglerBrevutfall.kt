@@ -1,4 +1,4 @@
-package no.nav.etterlatte.brev
+package no.nav.etterlatte.modules.brev
 
 import no.nav.etterlatte.libs.common.feilhaandtering.UgyldigForespoerselException
 import java.util.UUID

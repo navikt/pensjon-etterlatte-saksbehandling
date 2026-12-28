@@ -144,7 +144,6 @@ internal class BeregningModuleTest {
                 HttpMethod.Get to "/avkorting/ugyldig-id/har-sanksjon-gamle-regler",
                 HttpMethod.Post to "/avkorting/ugyldig-id/liste",
                 HttpMethod.Post to "/avkorting/ugyldig-id/med/ugyldig-id",
-                HttpMethod.Post to "/avkorting/ugyldig-id/haandter-tidlig-alderspensjon",
                 HttpMethod.Delete to "/avkorting/ugyldig-id",
                 HttpMethod.Post to "/avkorting/aarlig-inntektsjustering-sjekk",
                 HttpMethod.Post to "/avkorting/aarlig-inntektsjustering",

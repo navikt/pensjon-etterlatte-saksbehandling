@@ -44,6 +44,7 @@ class BeregningModule(
             etteroppgjoerService = { etteroppgjoerService },
             beregningOgAvkortingBrevService = { beregningOgAvkortingBrevService },
             behandlingTilgangsSjekk = tilgangService,
+            tidligAlderspensjonService = { tidligAlderspensjonService },
         )
     }
 
@@ -131,7 +132,6 @@ class BeregningModule(
 
     private val tidligAlderspensjonService by lazy {
         AvkortingTidligAlderspensjonService(
-            behandlingService = serviceModule.behandlingService,
             avkortingRepository = repositoryModule.avkortingRepository,
             oppgaveService = serviceModule.oppgaveService,
         )
@@ -177,7 +177,6 @@ class BeregningModule(
             avkorting(
                 avkortingService,
                 tilgangService,
-                tidligAlderspensjonService,
                 aarligInntektsjusteringService,
                 mottattInntektsjusteringService,
                 etteroppgjoerService,

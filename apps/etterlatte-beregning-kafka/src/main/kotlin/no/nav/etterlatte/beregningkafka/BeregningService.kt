@@ -21,11 +21,6 @@ class BeregningService(
     private val beregningApp: HttpClient,
     private val url: String,
 ) {
-    fun hentOverstyrt(behandlingId: UUID): HttpResponse =
-        runBlocking {
-            beregningApp.get("$url/api/beregning/$behandlingId/overstyrt")
-        }
-
     fun beregn(behandlingId: UUID): HttpResponse =
         runBlocking {
             beregningApp.post("$url/api/beregning/$behandlingId")
@@ -47,11 +42,6 @@ class BeregningService(
     fun tilpassOverstyrtBeregningsgrunnlagForRegulering(omregningsId: UUID): HttpResponse =
         runBlocking {
             beregningApp.put("$url/api/beregning/beregningsgrunnlag/$omregningsId/overstyr/regulering")
-        }
-
-    fun haandterTidligAlderpensjon(behandlingId: UUID): HttpResponse =
-        runBlocking {
-            beregningApp.post("$url/api/beregning/avkorting/$behandlingId/haandter-tidlig-alderspensjon")
         }
 
     fun omregnAvkorting(

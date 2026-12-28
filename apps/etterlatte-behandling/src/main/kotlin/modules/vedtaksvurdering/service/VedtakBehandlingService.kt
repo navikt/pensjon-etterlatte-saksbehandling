@@ -45,6 +45,7 @@ import no.nav.etterlatte.modules.behandling.beregning.BeregningKlientIntern
 import no.nav.etterlatte.modules.behandling.etteroppgjoer.forbehandling.EtteroppgjoerForbehandling
 import no.nav.etterlatte.modules.behandling.etteroppgjoer.revurdering.EtteroppgjoerRevurderingService
 import no.nav.etterlatte.modules.behandling.klienter.TrygdetidKlient
+import no.nav.etterlatte.modules.grunnlag.GrunnlagService
 import no.nav.etterlatte.modules.grunnlag.GrunnlagVersjonValidering.validerVersjon
 import no.nav.etterlatte.modules.sak.SakLesDao
 import no.nav.etterlatte.modules.vedtaksvurdering.BehandlingsopplysningerForVedtak
@@ -80,6 +81,7 @@ class VedtakBehandlingService(
     private val trygdetidKlient: TrygdetidKlient,
     private val etteroppgjorRevurderingService: EtteroppgjoerRevurderingService,
     private val sakLesDao: SakLesDao,
+    private val grunnlagService: GrunnlagService,
 ) {
     private val logger = LoggerFactory.getLogger(this::class.java)
 
@@ -314,6 +316,12 @@ class VedtakBehandlingService(
                 behandlingId,
                 attestasjon,
             )
+        grunnlagService.laasVersjonForBehandling(behandlingId)
+        if (detaljertBehandling.sakType == SakType.OMSTILLINGSSTOENAD &&
+            vedtak.type in listOf(VedtakType.INNVILGELSE, VedtakType.ENDRING)
+        ) {
+            beregningKlient.opprettOppgaveHvisTidligAlderspensjon(detaljertBehandling)
+        }
 
         return VedtakOgRapid(
             attestertVedtak.toDto(),
@@ -401,7 +409,6 @@ class VedtakBehandlingService(
                 tekniskTid = Tidspunkt.now(),
                 behandlingId = behandlingId,
             )
-
         return VedtakOgRapid(oppdatertVedtak.toDto(), tilSamordning)
     }
 

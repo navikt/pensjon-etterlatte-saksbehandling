@@ -16,7 +16,7 @@ fun main() {
         val vedtakService = appBuilder.lagVedtakService()
         val utbetalingService = appBuilder.lagUtbetalingService()
         val brevService = appBuilder.lagBrevService()
-        LoependeYtelserforespoerselRiver(rapidsConnection, vedtakService)
+        LoependeYtelserforespoerselRiver(rapidsConnection, vedtakService, appBuilder.lagBeregningKlient())
         OpprettVedtakforespoerselRiver(
             rapidsConnection,
             vedtakService,

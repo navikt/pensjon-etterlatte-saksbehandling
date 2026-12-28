@@ -2043,7 +2043,7 @@ internal class VedtakBehandlingServiceTest(
             repository.opprettVedtak(opprettVedtak(behandlingId = behandlingId, status = VedtakStatus.FATTET_VEDTAK))
 
             assertThrows<InternfeilException> {
-                service.tilSamordningVedtak(behandlingId, attestant)
+                service.tilSamordningVedtak(behandlingId)
             }
 
             coVerify { behandlingStatusService wasNot Called }
@@ -2065,7 +2065,7 @@ internal class VedtakBehandlingServiceTest(
                 ),
             )
 
-            val oppdatertVedtak = service.tilSamordningVedtak(behandlingId, attestant)
+            val oppdatertVedtak = service.tilSamordningVedtak(behandlingId)
 
             oppdatertVedtak.vedtak.status shouldBe VedtakStatus.TIL_SAMORDNING
 
@@ -2158,12 +2158,12 @@ internal class VedtakBehandlingServiceTest(
                     revurderingAarsak = Revurderingaarsak.INNTEKTSENDRING,
                 ),
             )
-            service.tilSamordningVedtak(behandlingId, attestant)
-            val oppdatertVedtak = service.samordnetVedtak(behandlingId, attestant)!!
+            service.tilSamordningVedtak(behandlingId)
+            val oppdatertVedtak = service.samordnetVedtak(behandlingId)!!
 
             oppdatertVedtak.vedtak.status shouldBe VedtakStatus.SAMORDNET
 
-            service.samordnetVedtak(behandlingId, attestant) shouldBe null
+            service.samordnetVedtak(behandlingId) shouldBe null
 
             verify(exactly = 1) { repository.samordnetVedtak(behandlingId) }
             coVerify(exactly = 1) { behandlingStatusService.settTilSamordnetVedtak(any(), any()) }
@@ -2186,7 +2186,7 @@ internal class VedtakBehandlingServiceTest(
         val behandlingId = randomUUID()
         val vedtak = repository.opprettVedtak(opprettVedtak(behandlingId = behandlingId, status = status))
 
-        service.samordnetVedtak(behandlingId, attestant) shouldBe null
+        service.samordnetVedtak(behandlingId) shouldBe null
 
         repository.hentVedtak(behandlingId) shouldBe vedtak
         verify(exactly = 0) { repository.samordnetVedtak(any()) }
@@ -2200,7 +2200,7 @@ internal class VedtakBehandlingServiceTest(
         repository.opprettVedtak(opprettVedtak(behandlingId = behandlingId, status = VedtakStatus.ATTESTERT))
 
         assertThrows<InternfeilException> {
-            service.samordnetVedtak(behandlingId = behandlingId, brukerTokenInfo = attestant)
+            service.samordnetVedtak(behandlingId = behandlingId)
         }
 
         coVerify { behandlingStatusService wasNot Called }

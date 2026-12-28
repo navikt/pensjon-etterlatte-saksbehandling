@@ -13,7 +13,6 @@ import no.nav.etterlatte.brev.BrevService
 import no.nav.etterlatte.inTransaction
 import no.nav.etterlatte.libs.common.feilhaandtering.GenerellIkkeFunnetException
 import no.nav.etterlatte.libs.common.feilhaandtering.IkkeFunnetException
-import no.nav.etterlatte.libs.common.feilhaandtering.InternfeilException
 import no.nav.etterlatte.libs.common.feilhaandtering.krevIkkeNull
 import no.nav.etterlatte.libs.common.person.Folkeregisteridentifikator
 import no.nav.etterlatte.libs.common.vedtak.AttesterVedtakDto
@@ -91,25 +90,6 @@ fun Route.vedtaksvurderingRoute(
             logger.info("Henter alle vedtak for sak $sakId")
             val vedtak = inTransaction { vedtakService.hentVedtakISak(sakId) }
             call.respond(vedtak.map { it.toVedtakSammendragDto() })
-        }
-
-        get("/sak/med-utbetaling/{inntektsaar}") {
-            val inntektsaar =
-                krevIkkeNull(call.parameters["inntektsaar"]?.toInt()) {
-                    "Inntektsaar mangler"
-                }
-            call.respond(inTransaction { vedtakService.hentSakIdMedUtbetalingForInntektsaar(inntektsaar) })
-        }
-
-        get("/sak/{$SAKID_CALL_PARAMETER}/har-utbetaling-for-inntektsaar/{inntektsaar}") {
-            val inntektsaar =
-                krevIkkeNull(call.parameters["inntektsaar"]?.toInt()) {
-                    "Inntektsaar mangler"
-                }
-
-            logger.info("Sjekker om sak $sakId har utbetaling for inntektsår $inntektsaar")
-            val harUtbetaling = inTransaction { vedtakService.harSakUtbetalingForInntektsaar(sakId, inntektsaar) }
-            call.respond(mapOf("harUtbetaling" to harUtbetaling))
         }
 
         get("/sak/{$SAKID_CALL_PARAMETER}/innvilgede-perioder") {
@@ -279,7 +259,7 @@ fun Route.vedtaksvurderingRoute(
             kunSkrivetilgang {
                 logger.info("Vedtak er til samordning for behandling $behandlingId")
                 val vedtak =
-                    inTransaction { vedtakBehandlingService.tilSamordningVedtak(behandlingId, brukerTokenInfo) }
+                    inTransaction { vedtakBehandlingService.tilSamordningVedtak(behandlingId) }
                 rapidService.sendToRapid(vedtak)
                 call.respond(HttpStatusCode.OK, vedtak.rapidInfo1.vedtak)
             }
@@ -297,7 +277,7 @@ fun Route.vedtaksvurderingRoute(
         post("/{$BEHANDLINGID_CALL_PARAMETER}/samordnet") {
             kunSkrivetilgang {
                 logger.info("Vedtak ferdig samordning for behandling $behandlingId")
-                val vedtak = inTransaction { vedtakBehandlingService.samordnetVedtak(behandlingId, brukerTokenInfo) }
+                val vedtak = inTransaction { vedtakBehandlingService.samordnetVedtak(behandlingId) }
                 vedtak?.let { v ->
                     rapidService.sendToRapid(v)
                     call.respond(HttpStatusCode.OK, v.rapidInfo1.vedtak)
@@ -358,7 +338,7 @@ fun Route.vedtaksvurderingRoute(
                             ?: throw GenerellIkkeFunnetException()
                     }
                 val samordnetVedtak =
-                    inTransaction { vedtakBehandlingService.samordnetVedtak(vedtak.behandlingId, brukerTokenInfo) }
+                    inTransaction { vedtakBehandlingService.samordnetVedtak(vedtak.behandlingId) }
                 samordnetVedtak
                     ?.let { sv ->
                         rapidService.sendToRapid(sv)
@@ -381,3 +361,8 @@ private suspend fun opprettEllerOppdaterVedtak(
         }
     }
 }
+
+data class UnderkjennVedtakDto(
+    val kommentar: String,
+    val valgtBegrunnelse: String,
+)

@@ -688,7 +688,7 @@ internal class VedtaksvurderingRouteTest(
     fun `skal returnere allerede samordnet vedtak uten aa publisere ny hendelse`() {
         val samordnetVedtak = vedtak().copy(status = VedtakStatus.SAMORDNET)
         every { vedtaksvurderingService.hentVedtak(samordnetVedtak.id) } returns samordnetVedtak
-        every { vedtakBehandlingService.samordnetVedtak(samordnetVedtak.behandlingId, any()) } returns null
+        every { vedtakBehandlingService.samordnetVedtak(samordnetVedtak.behandlingId) } returns null
 
         withTestApplication(context) { client ->
             val response =
@@ -704,7 +704,7 @@ internal class VedtaksvurderingRouteTest(
 
             coVerify(exactly = 1) {
                 vedtaksvurderingService.hentVedtak(samordnetVedtak.id)
-                vedtakBehandlingService.samordnetVedtak(samordnetVedtak.behandlingId, any())
+                vedtakBehandlingService.samordnetVedtak(samordnetVedtak.behandlingId)
             }
             coVerify(exactly = 0) { rapidService.sendToRapid(any()) }
         }

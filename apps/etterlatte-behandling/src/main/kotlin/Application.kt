@@ -64,7 +64,6 @@ import no.nav.etterlatte.modules.vedtaksvurdering.routes.automatiskVedtakBehandl
 import no.nav.etterlatte.modules.vedtaksvurdering.routes.etteroppgjoerSystembrukerVedtakRoute
 import no.nav.etterlatte.modules.vedtaksvurdering.routes.klagevedtakRoute
 import no.nav.etterlatte.modules.vedtaksvurdering.routes.samordningSystembrukerVedtakRoute
-import no.nav.etterlatte.modules.vedtaksvurdering.routes.tilbakekrevingvedtakRoute
 import no.nav.etterlatte.modules.vedtaksvurdering.routes.vedtaksvurderingRoute
 import no.nav.etterlatte.modules.vilkaarsvurdering.aldersovergang
 import no.nav.etterlatte.modules.vilkaarsvurdering.vilkaarsvurdering
@@ -300,7 +299,6 @@ private fun Route.settOppRoutes(applicationContext: ApplicationContext) {
 
     etteroppgjoerSystembrukerVedtakRoute(applicationContext.vedtakEtteroppgjoerService)
     samordningSystembrukerVedtakRoute(applicationContext.vedtakSamordningService)
-    tilbakekrevingvedtakRoute(applicationContext.vedtakTilbakekrevingService)
 }
 
 private fun Route.settOppTilganger(

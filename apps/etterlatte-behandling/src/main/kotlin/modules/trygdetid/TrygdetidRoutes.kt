@@ -287,21 +287,6 @@ fun Route.trygdetid(
                 }
             }
 
-            post("/kopier-grunnlag/{kildeBehandlingId}") {
-                // Alias for kopier-og-overskriv (temp)
-                kunSkrivetilgang {
-                    withUuidParam("kildeBehandlingId") { kildeBehandlingId ->
-                        call.respond(
-                            trygdetidService.kopierOgOverskrivTrygdetid(
-                                behandlingId = behandlingId,
-                                kildeBehandlingId = kildeBehandlingId,
-                                brukerTokenInfo = brukerTokenInfo,
-                            ),
-                        )
-                    }
-                }
-            }
-
             post("/kopier-og-overskriv/{kildeBehandlingId}") {
                 kunSkrivetilgang {
                     withUuidParam("kildeBehandlingId") { kildeBehandlingId ->

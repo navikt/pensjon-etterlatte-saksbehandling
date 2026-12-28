@@ -332,7 +332,7 @@ class VedtakBehandlingService(
         )
     }
 
-    suspend fun underkjennVedtak(
+    fun underkjennVedtak(
         behandlingId: UUID,
         brukerTokenInfo: BrukerTokenInfo,
         begrunnelse: UnderkjennVedtakDto,
@@ -378,7 +378,6 @@ class VedtakBehandlingService(
 
     fun tilSamordningVedtak(
         behandlingId: UUID,
-        brukerTokenInfo: BrukerTokenInfo,
     ): VedtakOgRapid {
         logger.info("Setter vedtak til til_samordning for behandling med behandlingId=$behandlingId")
         val vedtak = hentVedtakNonNull(behandlingId)
@@ -429,7 +428,6 @@ class VedtakBehandlingService(
 
     fun samordnetVedtak(
         behandlingId: UUID,
-        brukerTokenInfo: BrukerTokenInfo,
     ): VedtakOgRapid? {
         logger.info("Setter vedtak til samordnet for behandling med behandlingId=$behandlingId")
         val vedtak = hentVedtakNonNull(behandlingId)
@@ -683,12 +681,16 @@ class VedtakBehandlingService(
                             etteroppgjoerResultat?.resultatType == EtteroppgjoerResultatType.INGEN_ENDRING_MED_UTBETALING ||
                                 etteroppgjoerResultat?.resultatType == EtteroppgjoerResultatType.INGEN_ENDRING_UTEN_UTBETALING
 
-                        if (revurderingaarsak == Revurderingaarsak.FORLENGET_OMS) {
-                            VedtakType.INNVILGELSE // TODO sjekke både på vilkårsvurdering OG på aktivitetsside
-                        } else if (revurderingaarsak == Revurderingaarsak.ETTEROPPGJOER && resultatIngenEndring) {
-                            VedtakType.INGEN_ENDRING
-                        } else {
-                            VedtakType.ENDRING
+                        when (revurderingaarsak) {
+                            Revurderingaarsak.FORLENGET_OMS -> {
+                                VedtakType.INNVILGELSE // TODO sjekke både på vilkårsvurdering OG på aktivitetsside
+                            }
+                            Revurderingaarsak.ETTEROPPGJOER if resultatIngenEndring -> {
+                                VedtakType.INGEN_ENDRING
+                            }
+                            else -> {
+                                VedtakType.ENDRING
+                            }
                         }
                     }
 
@@ -1008,3 +1010,4 @@ class VirkningstidspunktOgOpphoerFomPaaSammeDatoException :
         code = "VIRKNINGSTIDSPUNKT_OG_OPPHOER_FRA_OG_MED_PAA_SAMME_DATO",
         detail = "Virkningstidspunkt og opphør fra og med kan ikke være på samme dato",
     )
+

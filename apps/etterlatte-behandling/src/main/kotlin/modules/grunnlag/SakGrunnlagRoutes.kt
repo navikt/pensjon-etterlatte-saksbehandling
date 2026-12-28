@@ -30,14 +30,6 @@ fun Route.sakGrunnlagRoute(grunnlagService: GrunnlagService) {
             call.respond(grunnlagFinnes)
         }
 
-        get("/persongalleri") {
-            val persongalleri =
-                grunnlagService.hentPersongalleri(sakId)
-                    ?: throw GenerellIkkeFunnetException()
-
-            call.respond(persongalleri)
-        }
-
         post("opprett-grunnlag") {
             kunSkrivetilgang {
                 val opplysningsbehov = call.receive<Opplysningsbehov>()

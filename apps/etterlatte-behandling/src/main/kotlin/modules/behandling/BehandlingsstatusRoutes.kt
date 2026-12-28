@@ -16,49 +16,11 @@ import no.nav.etterlatte.libs.ktor.route.BEHANDLINGID_CALL_PARAMETER
 import no.nav.etterlatte.libs.ktor.route.behandlingId
 import no.nav.etterlatte.libs.ktor.route.kunSystembruker
 import no.nav.etterlatte.libs.ktor.token.brukerTokenInfo
-import no.nav.etterlatte.tilgangsstyring.kunAttestant
 import no.nav.etterlatte.tilgangsstyring.kunSkrivetilgang
 import no.nav.etterlatte.vedtaksvurdering.VedtakHendelse
 
 internal fun Route.behandlingsstatusRoutes(behandlingsstatusService: BehandlingStatusService) {
     route("/behandlinger/{$BEHANDLINGID_CALL_PARAMETER}") {
-        get("/opprett") {
-            // TODO: kan slettes
-            // Kalles kun av vilkårsvurdering når total-vurdering slettes
-            haandterStatusEndring {
-                inTransaction {
-                    behandlingsstatusService.settOpprettet(behandlingId, brukerTokenInfo)
-                }
-            }
-        }
-        post("/opprett") {
-            // TODO: kan slettes
-            // Kalles kun av vilkårsvurdering når total-vurdering slettes
-            kunSkrivetilgang {
-                haandterStatusEndring {
-                    inTransaction {
-                        behandlingsstatusService.settOpprettet(behandlingId, brukerTokenInfo, false)
-                    }
-                }
-            }
-        }
-
-        get("/vilkaarsvurder") {
-            haandterStatusEndring {
-                inTransaction {
-                    behandlingsstatusService.settVilkaarsvurdert(behandlingId, brukerTokenInfo)
-                }
-            }
-        }
-        post("/vilkaarsvurder") {
-            kunSkrivetilgang {
-                haandterStatusEndring {
-                    inTransaction {
-                        behandlingsstatusService.settVilkaarsvurdert(behandlingId, brukerTokenInfo, false)
-                    }
-                }
-            }
-        }
 
         get("/oppdaterTrygdetid") {
             haandterStatusEndring {
@@ -72,67 +34,6 @@ internal fun Route.behandlingsstatusRoutes(behandlingsstatusService: BehandlingS
                 haandterStatusEndring {
                     inTransaction {
                         behandlingsstatusService.settTrygdetidOppdatert(behandlingId, brukerTokenInfo, false)
-                    }
-                }
-            }
-        }
-
-        get("/beregn") {
-            haandterStatusEndring {
-                inTransaction {
-                    behandlingsstatusService.settBeregnet(behandlingId, brukerTokenInfo)
-                }
-            }
-        }
-
-        post("/beregn") {
-            kunSkrivetilgang {
-                haandterStatusEndring {
-                    inTransaction {
-                        behandlingsstatusService.settBeregnet(behandlingId, brukerTokenInfo, false)
-                    }
-                }
-            }
-        }
-
-        get("/avkort") {
-            haandterStatusEndring {
-                inTransaction {
-                    behandlingsstatusService.settAvkortet(behandlingId, brukerTokenInfo)
-                }
-            }
-        }
-
-        post("/avkort") {
-            kunSkrivetilgang {
-                haandterStatusEndring {
-                    inTransaction {
-                        behandlingsstatusService.settAvkortet(behandlingId, brukerTokenInfo, false)
-                    }
-                }
-            }
-        }
-
-        get("/fatteVedtak") {
-            haandterStatusEndring {
-                inTransaction {
-                    behandlingsstatusService.sjekkOmKanFatteVedtak(behandlingId)
-                }
-            }
-        }
-        get("/returner") {
-            haandterStatusEndring {
-                inTransaction {
-                    behandlingsstatusService.sjekkOmKanReturnereVedtak(behandlingId)
-                }
-            }
-        }
-
-        get("/attester") {
-            kunAttestant {
-                haandterStatusEndring {
-                    inTransaction {
-                        behandlingsstatusService.sjekkOmKanAttestere(behandlingId)
                     }
                 }
             }

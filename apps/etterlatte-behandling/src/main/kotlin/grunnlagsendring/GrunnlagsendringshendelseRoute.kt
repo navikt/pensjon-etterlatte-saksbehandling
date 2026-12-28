@@ -7,7 +7,6 @@ import io.ktor.server.routing.Route
 import io.ktor.server.routing.get
 import io.ktor.server.routing.post
 import io.ktor.server.routing.route
-import no.nav.etterlatte.inTransaction
 import no.nav.etterlatte.institusjonsopphold.model.InstitusjonsoppholdHendelseBeriket
 import no.nav.etterlatte.libs.common.pdlhendelse.Adressebeskyttelse
 import no.nav.etterlatte.libs.common.pdlhendelse.Bostedsadresse
@@ -142,10 +141,6 @@ internal fun Route.grunnlagsendringshendelseRoute(grunnlagsendringshendelseServi
         route("/{$SAKID_CALL_PARAMETER}") {
             get {
                 call.respond(GrunnlagsendringsListe(grunnlagsendringshendelseService.hentAlleHendelserForSak(sakId)))
-            }
-
-            get("/gyldigehendelser") {
-                call.respond(inTransaction { grunnlagsendringshendelseService.hentGyldigeHendelserForSak(sakId) })
             }
         }
     }

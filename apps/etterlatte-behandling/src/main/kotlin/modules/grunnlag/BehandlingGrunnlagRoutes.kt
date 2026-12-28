@@ -1,7 +1,6 @@
 package no.nav.etterlatte.modules.grunnlag
 
 import io.ktor.http.HttpStatusCode
-import io.ktor.server.application.call
 import io.ktor.server.request.receive
 import io.ktor.server.response.respond
 import io.ktor.server.routing.Route
@@ -17,7 +16,6 @@ import no.nav.etterlatte.libs.common.grunnlag.opplysningstyper.Opplysningstype
 import no.nav.etterlatte.libs.ktor.route.BEHANDLINGID_CALL_PARAMETER
 import no.nav.etterlatte.libs.ktor.route.behandlingId
 import no.nav.etterlatte.tilgangsstyring.kunSkrivetilgang
-import java.util.UUID
 
 fun Route.behandlingGrunnlagRoute(grunnlagService: GrunnlagService) {
     route("/behandling/{$BEHANDLINGID_CALL_PARAMETER}") {
@@ -63,17 +61,6 @@ fun Route.behandlingGrunnlagRoute(grunnlagService: GrunnlagService) {
         post("/laas") {
             kunSkrivetilgang {
                 grunnlagService.laasVersjonForBehandling(behandlingId)
-                call.respond(HttpStatusCode.OK)
-            }
-        }
-
-        post("/laas-til-behandling/{behandlingIdLaasesTil}") {
-            kunSkrivetilgang {
-                val idSomLaasesTil = UUID.fromString(call.parameters["behandlingIdLaasesTil"].toString())
-                grunnlagService.laasTilVersjonForBehandling(
-                    skalLaasesId = behandlingId,
-                    idLaasesTil = idSomLaasesTil,
-                )
                 call.respond(HttpStatusCode.OK)
             }
         }

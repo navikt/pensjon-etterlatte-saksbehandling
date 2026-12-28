@@ -27,6 +27,7 @@ on:
       - "!docker/**"
       - "!gradle/libs.versions.toml"
       - "!settings.gradle.kts"
+      - "README.md"
 
 permissions:
   contents: read

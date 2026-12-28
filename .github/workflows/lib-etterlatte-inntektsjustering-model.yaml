@@ -1,4 +1,4 @@
-name: etterlatte-omregning-model
+name: etterlatte-inntektsjustering-model
 
 on:
   workflow_dispatch: # Allow manually triggered workflow run

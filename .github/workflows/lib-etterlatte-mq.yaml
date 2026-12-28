@@ -1,4 +1,4 @@
-name: etterlatte-ktor
+name: etterlatte-mq
 
 on:
   workflow_dispatch: # Allow manually triggered workflow run

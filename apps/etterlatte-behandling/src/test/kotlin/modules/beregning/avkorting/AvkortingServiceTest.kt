@@ -997,7 +997,6 @@ internal class AvkortingServiceTest {
             runBlocking {
                 service.hentAvkortingForrigeBehandling(
                     behandling = behandling,
-                    brukerTokenInfo = bruker,
                     virkningstidspunkt = YearMonth.now(),
                 )
             }
@@ -1038,7 +1037,6 @@ internal class AvkortingServiceTest {
             runBlocking {
                 service.hentAvkortingForrigeBehandling(
                     behandling = behandling,
-                    brukerTokenInfo = bruker,
                     virkningstidspunkt = YearMonth.of(2026, Month.MARCH),
                 )
             }

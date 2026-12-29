@@ -21,8 +21,6 @@ import no.nav.etterlatte.libs.common.oppgave.OppgaveSoekRespons
 import no.nav.etterlatte.libs.common.oppgave.OppgaveType
 import no.nav.etterlatte.libs.common.oppgave.OppgavebenkStats
 import no.nav.etterlatte.libs.common.oppgave.Status
-import no.nav.etterlatte.libs.common.oppgave.VentefristGaarUt
-import no.nav.etterlatte.libs.common.oppgave.VentefristGaarUtRequest
 import no.nav.etterlatte.libs.common.oppgave.opprettNyOppgaveMedReferanseOgSak
 import no.nav.etterlatte.libs.common.sak.Sak
 import no.nav.etterlatte.libs.common.sak.SakId
@@ -779,9 +777,6 @@ class OppgaveService(
                 }
             }
     }
-
-    fun hentFristGaarUt(request: VentefristGaarUtRequest): List<VentefristGaarUt> =
-        oppgaveDao.hentFristGaarUt(request.dato, request.type, request.oppgaveKilde, request.oppgaver, request.grense)
 
     fun tilbakestillOppgaverUnderAttestering(saker: List<SakId>) {
         val oppgaverTilAttestering =

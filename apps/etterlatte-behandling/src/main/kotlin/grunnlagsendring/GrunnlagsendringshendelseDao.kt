@@ -247,12 +247,6 @@ open class GrunnlagsendringshendelseDao(
             }
         }
 
-    fun hentGrunnlagsendringshendelserSomErSjekketAvJobb(sakId: SakId): List<Grunnlagsendringshendelse> =
-        hentGrunnlagsendringshendelserMedStatuserISak(
-            sakId,
-            listOf(GrunnlagsendringStatus.SJEKKET_AV_JOBB),
-        )
-
     private fun ResultSet.asGrunnlagsendringshendelse(): Grunnlagsendringshendelse =
         Grunnlagsendringshendelse(
             id = getObject("id") as UUID,

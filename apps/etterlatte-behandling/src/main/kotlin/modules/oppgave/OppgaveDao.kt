@@ -15,27 +15,22 @@ import no.nav.etterlatte.libs.common.oppgave.OppgaveSoekRespons
 import no.nav.etterlatte.libs.common.oppgave.OppgaveType
 import no.nav.etterlatte.libs.common.oppgave.OppgavebenkStats
 import no.nav.etterlatte.libs.common.oppgave.Status
-import no.nav.etterlatte.libs.common.oppgave.VentefristGaarUt
 import no.nav.etterlatte.libs.common.person.maskerFnr
 import no.nav.etterlatte.libs.common.sak.SakId
 import no.nav.etterlatte.libs.common.tidspunkt.Tidspunkt
 import no.nav.etterlatte.libs.common.tidspunkt.getTidspunkt
 import no.nav.etterlatte.libs.common.tidspunkt.getTidspunktOrNull
 import no.nav.etterlatte.libs.common.tidspunkt.setTidspunkt
-import no.nav.etterlatte.libs.common.tidspunkt.toTidspunkt
 import no.nav.etterlatte.libs.database.setNullableInt
 import no.nav.etterlatte.libs.database.setSakId
 import no.nav.etterlatte.libs.database.single
 import no.nav.etterlatte.libs.database.singleOrNull
 import no.nav.etterlatte.libs.database.toList
-import no.nav.etterlatte.modules.behandling.hendelse.getUUID
 import no.nav.etterlatte.modules.behandling.tilbakekreving.getIntOrNull
 import no.nav.etterlatte.modules.behandling.tilbakekreving.setInt
 import org.slf4j.LoggerFactory
 import java.sql.PreparedStatement
 import java.sql.ResultSet
-import java.time.LocalDate
-import java.time.LocalTime
 import java.util.UUID
 
 const val VISALLE = "VISALLE"
@@ -131,14 +126,6 @@ interface OppgaveDao {
         oppgaveId: UUID,
         referanse: String,
     )
-
-    fun hentFristGaarUt(
-        dato: LocalDate,
-        type: Collection<OppgaveType>,
-        kilde: Collection<OppgaveKilde>,
-        oppgaver: List<UUID>,
-        grense: Int,
-    ): List<VentefristGaarUt>
 
     fun hentOppgaverTilSaker(
         saker: List<SakId>,
@@ -842,47 +829,6 @@ class OppgaveDaoImpl(
             }
         }
     }
-
-    override fun hentFristGaarUt(
-        dato: LocalDate,
-        type: Collection<OppgaveType>,
-        kilde: Collection<OppgaveKilde>,
-        oppgaver: List<UUID>,
-        grense: Int,
-    ): List<VentefristGaarUt> =
-        connectionAutoclosing.hentConnection {
-            with(it) {
-                val statement =
-                    prepareStatement(
-                        """
-                        SELECT o.id, o.referanse, o.sak_id, o.kilde, o.merknad
-                        FROM oppgave o LEFT JOIN saksbehandler_info si ON o.saksbehandler = si.id
-                        WHERE o.frist <= ?
-                        and type = ANY(?)
-                        and kilde = ANY(?)
-                        and status = 'PAA_VENT'
-                        LIMIT ?
-                        """.trimIndent(),
-                    )
-                statement.setTidspunkt(1, dato.atTime(LocalTime.NOON).toTidspunkt())
-                statement.setArray(2, createArrayOf("text", type.map { i -> i.name }.toTypedArray()))
-                statement.setArray(3, createArrayOf("text", kilde.map { i -> i.name }.toTypedArray()))
-                statement.setInt(4, grense)
-                statement
-                    .executeQuery()
-                    .toList {
-                        VentefristGaarUt(
-                            oppgaveId = getUUID("id"),
-                            sakId = SakId(getLong("sak_id")),
-                            referanse = getString("referanse"),
-                            oppgavekilde = OppgaveKilde.valueOf(getString("kilde")),
-                            merknad = getString("merknad"),
-                        )
-                    }.also { utgaatte ->
-                        logger.info("Hentet ${utgaatte.size} oppgaver der fristen går ut for dato $dato og type $type")
-                    }.filter { oppgave -> oppgaver.isEmpty() || oppgaver.contains(oppgave.oppgaveId) }
-            }
-        }
 
     private fun ResultSet.asOppgave(): OppgaveIntern =
         OppgaveIntern(

@@ -1,12 +1,8 @@
 package no.nav.etterlatte.modules.beregning
 
 import com.typesafe.config.ConfigFactory
-import io.kotest.assertions.withClue
-import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
-import io.ktor.client.call.body
-import io.ktor.client.request.delete
 import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.client.request.post
@@ -22,7 +18,6 @@ import io.mockk.every
 import io.mockk.justRun
 import io.mockk.mockk
 import io.mockk.verify
-import kotlinx.coroutines.runBlocking
 import no.nav.etterlatte.attachMockContext
 import no.nav.etterlatte.config.modules.BeregningModule
 import no.nav.etterlatte.config.modules.BeregningRepositoryModule
@@ -32,27 +27,19 @@ import no.nav.etterlatte.funksjonsbrytere.FeatureToggleService
 import no.nav.etterlatte.ktor.runServer
 import no.nav.etterlatte.ktor.token.issueSaksbehandlerToken
 import no.nav.etterlatte.ktor.token.issueSystembrukerToken
-import no.nav.etterlatte.libs.common.EnvEnum
 import no.nav.etterlatte.libs.common.Miljoevariabler
 import no.nav.etterlatte.libs.common.behandling.BehandlingStatus
-import no.nav.etterlatte.libs.common.beregning.Sanksjon
 import no.nav.etterlatte.libs.common.toJson
-import no.nav.etterlatte.libs.ktor.token.HardkodaSystembruker
 import no.nav.etterlatte.mockSaksbehandler
 import no.nav.etterlatte.modules.behandling.beregning.BeregningKlientIntern
 import no.nav.etterlatte.modules.beregning.regler.behandling
 import no.nav.etterlatte.modules.beregning.regler.lagreSanksjon
-import no.nav.etterlatte.modules.beregning.regler.sanksjon
 import no.nav.security.mock.oauth2.MockOAuth2Server
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
-import org.junit.jupiter.api.assertThrows
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.EnumSource
-import org.junit.jupiter.params.provider.NullSource
-import org.junit.jupiter.params.provider.ValueSource
-import java.io.File
 import java.sql.Connection
 import java.sql.PreparedStatement
 import java.sql.ResultSet
@@ -141,17 +128,14 @@ internal class BeregningModuleTest {
                 HttpMethod.Get to "/avkorting/ugyldig-id",
                 HttpMethod.Get to "/avkorting/ugyldig-id/ferdig",
                 HttpMethod.Get to "/avkorting/ugyldig-id/manglende-inntektsaar",
-                HttpMethod.Get to "/avkorting/ugyldig-id/har-sanksjon-gamle-regler",
                 HttpMethod.Post to "/avkorting/ugyldig-id/liste",
                 HttpMethod.Post to "/avkorting/ugyldig-id/med/ugyldig-id",
                 HttpMethod.Post to "/avkorting/ugyldig-id/haandter-tidlig-alderspensjon",
                 HttpMethod.Delete to "/avkorting/ugyldig-id",
-                HttpMethod.Post to "/avkorting/aarlig-inntektsjustering-sjekk",
                 HttpMethod.Post to "/avkorting/aarlig-inntektsjustering",
                 HttpMethod.Post to "/avkorting/mottatt-inntektsjustering",
                 HttpMethod.Post to "/avkorting/etteroppgjoer/hent",
                 HttpMethod.Post to "/avkorting/etteroppgjoer/beregn-faktisk-inntekt",
-                HttpMethod.Post to "/avkorting/etteroppgjoer/hent-beregnet-resultat",
                 HttpMethod.Get to "/sanksjon/ugyldig-id",
                 HttpMethod.Post to "/sanksjon/ugyldig-id",
                 HttpMethod.Delete to "/sanksjon/ugyldig-id/ugyldig-id",

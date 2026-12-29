@@ -5,7 +5,6 @@ import io.ktor.server.request.receive
 import io.ktor.server.response.respond
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.RoutingContext
-import io.ktor.server.routing.get
 import io.ktor.server.routing.post
 import io.ktor.server.routing.route
 import kotlinx.coroutines.runBlocking
@@ -15,29 +14,11 @@ import no.nav.etterlatte.libs.common.sak.SakslisteDTO
 import no.nav.etterlatte.libs.ktor.route.BEHANDLINGID_CALL_PARAMETER
 import no.nav.etterlatte.libs.ktor.route.behandlingId
 import no.nav.etterlatte.libs.ktor.route.kunSystembruker
-import no.nav.etterlatte.libs.ktor.token.brukerTokenInfo
 import no.nav.etterlatte.tilgangsstyring.kunSkrivetilgang
 import no.nav.etterlatte.vedtaksvurdering.VedtakHendelse
 
 internal fun Route.behandlingsstatusRoutes(behandlingsstatusService: BehandlingStatusService) {
     route("/behandlinger/{$BEHANDLINGID_CALL_PARAMETER}") {
-
-        get("/oppdaterTrygdetid") {
-            haandterStatusEndring {
-                inTransaction {
-                    behandlingsstatusService.settTrygdetidOppdatert(behandlingId, brukerTokenInfo)
-                }
-            }
-        }
-        post("/oppdaterTrygdetid") {
-            kunSkrivetilgang {
-                haandterStatusEndring {
-                    inTransaction {
-                        behandlingsstatusService.settTrygdetidOppdatert(behandlingId, brukerTokenInfo, false)
-                    }
-                }
-            }
-        }
 
         post("/tilsamordning") {
             kunSkrivetilgang {

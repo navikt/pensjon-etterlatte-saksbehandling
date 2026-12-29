@@ -6,7 +6,6 @@ import no.nav.etterlatte.libs.common.Enhetsnummer
 import no.nav.etterlatte.libs.common.behandling.PaaVentAarsak
 import no.nav.etterlatte.libs.common.feilhaandtering.krevIkkeNull
 import no.nav.etterlatte.libs.common.oppgave.OppgaveIntern
-import no.nav.etterlatte.libs.common.oppgave.OppgaveKilde
 import no.nav.etterlatte.libs.common.oppgave.OppgaveSoekRequest
 import no.nav.etterlatte.libs.common.oppgave.OppgaveSoekRespons
 import no.nav.etterlatte.libs.common.oppgave.OppgaveType
@@ -21,7 +20,6 @@ import no.nav.etterlatte.libs.database.toList
 import no.nav.etterlatte.modules.behandling.objectMapper
 import tools.jackson.module.kotlin.readValue
 import java.sql.ResultSet
-import java.time.LocalDate
 import java.util.UUID
 
 interface OppgaveDaoMedEndringssporing : OppgaveDao {
@@ -254,14 +252,6 @@ class OppgaveDaoMedEndringssporingImpl(
             oppgaveDao.endreTilKildeBehandlingOgOppdaterReferanse(oppgaveId, referanse)
         }
     }
-
-    override fun hentFristGaarUt(
-        dato: LocalDate,
-        type: Collection<OppgaveType>,
-        kilde: Collection<OppgaveKilde>,
-        oppgaver: List<UUID>,
-        grense: Int,
-    ) = oppgaveDao.hentFristGaarUt(dato, type, kilde, oppgaver, grense)
 
     override fun hentOppgaverTilSaker(
         saker: List<SakId>,

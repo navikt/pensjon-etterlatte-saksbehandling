@@ -15,12 +15,9 @@ import no.nav.etterlatte.libs.common.beregning.AvkortingGrunnlagKildeDto
 import no.nav.etterlatte.libs.common.beregning.AvkortingOverstyrtInnvilgaMaanederDto
 import no.nav.etterlatte.libs.common.beregning.EtteroppgjoerBeregnFaktiskInntektRequest
 import no.nav.etterlatte.libs.common.beregning.EtteroppgjoerBeregnetAvkortingRequest
-import no.nav.etterlatte.libs.common.beregning.EtteroppgjoerHentBeregnetResultatRequest
 import no.nav.etterlatte.libs.common.beregning.FaktiskInntektDto
 import no.nav.etterlatte.libs.common.beregning.ForventetInntektDto
-import no.nav.etterlatte.libs.common.beregning.InntektsjusteringAvkortingInfoRequest
 import no.nav.etterlatte.libs.common.beregning.MottattInntektsjusteringAvkortigRequest
-import no.nav.etterlatte.libs.common.feilhaandtering.UgyldigForespoerselException
 import no.nav.etterlatte.libs.ktor.route.BEHANDLINGID_CALL_PARAMETER
 import no.nav.etterlatte.libs.ktor.route.BehandlingTilgangsSjekk
 import no.nav.etterlatte.libs.ktor.route.kunSystembruker
@@ -83,21 +80,6 @@ fun Route.avkorting(
             }
         }
 
-        /*
-         * ser om det er avkortet med sanksjon og gamle regler for beregning av sanksjon i den aktuelle behandlingen
-         */
-        get("har-sanksjon-gamle-regler") {
-            withBehandlingId(behandlingTilgangsSjekk) { behandlingId ->
-                logger.info("Henter komplett historisk avkorting med behandlingId=$behandlingId")
-                val inntektsaar =
-                    call.parameters["inntektsaar"]?.toInt() ?: throw UgyldigForespoerselException(
-                        "MANGLER_INNTEKTSAAR",
-                        "inntektsaar er obligatorisk",
-                    )
-                call.respond(avkortingService.harAvkortingMedSanksjonGamleRegler(behandlingId, inntektsaar, brukerTokenInfo))
-            }
-        }
-
         post("liste") {
             withBehandlingId(behandlingTilgangsSjekk, skrivetilgang = true) { behandlingId ->
                 medBody<AvkortingGrunnlagFlereInntekterDto> { avkortingGrunnlag ->
@@ -142,13 +124,6 @@ fun Route.avkorting(
     }
 
     route("/api/beregning/avkorting") {
-        post("aarlig-inntektsjustering-sjekk") {
-            val request = call.receive<InntektsjusteringAvkortingInfoRequest>()
-            logger.info("Henter har inntekt for ${request.aar} for sakId=${request.sakId}")
-            val respons = aarligInntektsjusteringService.hentSjekkAarligInntektsjustering(request)
-            call.respond(respons)
-        }
-
         post("aarlig-inntektsjustering") {
             kunSystembruker {
                 val request = call.receive<AarligInntektsjusteringAvkortingRequest>()
@@ -207,27 +182,6 @@ fun Route.avkorting(
                     val resultat =
                         etteroppgjoerService.beregnOgLagreEtteroppgjoer(request, brukerTokenInfo)
                     call.respond(resultat.toDto())
-                }
-            }
-
-            post("hent-beregnet-resultat") {
-                val request = call.receive<EtteroppgjoerHentBeregnetResultatRequest>()
-                withBehandlingId(
-                    behandlingId = request.forbehandlingId,
-                    behandlingTilgangsSjekk = behandlingTilgangsSjekk,
-                    skrivetilgang = false,
-                ) {
-                    val resultat =
-                        etteroppgjoerService.hentBeregnetEtteroppgjoerResultat(
-                            request.forbehandlingId,
-                            request.sisteIverksatteBehandlingId,
-                            request.aar,
-                        )
-
-                    when (resultat) {
-                        null -> call.respond(HttpStatusCode.NoContent)
-                        else -> call.respond(resultat.toDto())
-                    }
                 }
             }
         }

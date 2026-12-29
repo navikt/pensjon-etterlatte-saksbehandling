@@ -1,8 +1,6 @@
 package no.nav.etterlatte.modules.oppgave
 
 import io.ktor.http.HttpStatusCode
-import io.ktor.server.application.ApplicationCall
-import io.ktor.server.application.call
 import io.ktor.server.request.receive
 import io.ktor.server.response.respond
 import io.ktor.server.routing.Route
@@ -12,7 +10,6 @@ import io.ktor.server.routing.get
 import io.ktor.server.routing.post
 import io.ktor.server.routing.put
 import io.ktor.server.routing.route
-import io.ktor.util.pipeline.PipelineContext
 import no.nav.etterlatte.Kontekst
 import no.nav.etterlatte.inTransaction
 import no.nav.etterlatte.libs.common.feilhaandtering.UgyldigForespoerselException
@@ -25,9 +22,6 @@ import no.nav.etterlatte.libs.common.oppgave.OppgaveSoekRequest
 import no.nav.etterlatte.libs.common.oppgave.OppgaveType
 import no.nav.etterlatte.libs.common.oppgave.RedigerFristRequest
 import no.nav.etterlatte.libs.common.oppgave.SaksbehandlerEndringDto
-import no.nav.etterlatte.libs.common.oppgave.Status
-import no.nav.etterlatte.libs.common.oppgave.VentefristGaarUtRequest
-import no.nav.etterlatte.libs.common.oppgave.VentefristerGaarUtResponse
 import no.nav.etterlatte.libs.ktor.route.OPPGAVEID_CALL_PARAMETER
 import no.nav.etterlatte.libs.ktor.route.SAKID_CALL_PARAMETER
 import no.nav.etterlatte.libs.ktor.route.kunSaksbehandler
@@ -336,23 +330,6 @@ internal fun Route.oppgaveRoutes(
                     },
                 )
             }
-        }
-
-        put("ventefrist-gaar-ut") {
-            val request = call.receive<VentefristGaarUtRequest>()
-            val oppgaver =
-                inTransaction {
-                    val oppgaver = service.hentFristGaarUt(request)
-                    oppgaver.forEach {
-                        service.oppdaterStatusOgMerknad(
-                            it.oppgaveId,
-                            "",
-                            Status.UNDER_BEHANDLING,
-                        )
-                    }
-                    oppgaver
-                }
-            call.respond(VentefristerGaarUtResponse(oppgaver))
         }
     }
 }

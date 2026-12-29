@@ -25,7 +25,6 @@ import no.nav.etterlatte.libs.common.oppgave.OppgaveType
 import no.nav.etterlatte.libs.common.oppgave.RedigerFristRequest
 import no.nav.etterlatte.libs.common.oppgave.SaksbehandlerEndringDto
 import no.nav.etterlatte.libs.common.oppgave.Status
-import no.nav.etterlatte.libs.common.oppgave.VentefristGaarUtRequest
 import no.nav.etterlatte.libs.common.sak.Sak
 import no.nav.etterlatte.libs.common.tidspunkt.Tidspunkt
 import no.nav.etterlatte.libs.ktor.route.FoedselsnummerDTO
@@ -36,7 +35,6 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestInstance
-import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 import java.util.UUID
 
@@ -183,23 +181,6 @@ class OppgaveRoutesTest : BehandlingIntegrationTest() {
                     assertEquals(HttpStatusCode.OK, it.status)
                 }
             assertEquals(hentOppgave(client, oppgave.id).status, Status.PAA_VENT)
-
-            client
-                .put("/oppgaver/ventefrist-gaar-ut") {
-                    val dto =
-                        VentefristGaarUtRequest(
-                            dato = LocalDate.now().plusMonths(3),
-                            type = setOf(OppgaveType.JOURNALFOERING),
-                            oppgaveKilde = setOf(OppgaveKilde.EKSTERN),
-                            oppgaver = emptyList(),
-                        )
-                    addAuthToken(this@OppgaveRoutesTest.systemBruker)
-                    header(HttpHeaders.ContentType, ContentType.Application.Json.toString())
-                    setBody(dto)
-                }.also {
-                    assertEquals(HttpStatusCode.OK, it.status)
-                }
-            assertEquals(hentOppgave(client, oppgave.id).status, Status.UNDER_BEHANDLING)
         }
     }
 

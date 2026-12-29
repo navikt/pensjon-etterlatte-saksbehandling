@@ -54,8 +54,6 @@ class GrunnlagsendringshendelseService(
 ) {
     private val logger = LoggerFactory.getLogger(this::class.java)
 
-    fun hentGyldigeHendelserForSak(sakId: SakId) = grunnlagsendringshendelseDao.hentGrunnlagsendringshendelserSomErSjekketAvJobb(sakId)
-
     fun hentAlleHendelserForSak(sakId: SakId): List<Grunnlagsendringshendelse> =
         grunnlagsendringshendelseDao
             .hentGrunnlagsendringshendelserMedStatuserISak(

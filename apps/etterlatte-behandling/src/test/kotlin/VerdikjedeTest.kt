@@ -269,40 +269,6 @@ class VerdikjedeTest : BehandlingIntegrationTest() {
                 }
 
             client
-                .post("/behandlinger/$behandlingId/vilkaarsvurder") {
-                    addAuthToken(tokenSaksbehandler)
-                    header(HttpHeaders.ContentType, ContentType.Application.Json.toString())
-                    setBody("{}")
-                }.also {
-                    val actual =
-                        BehandlingDao(
-                            KommerBarnetTilGodeDao(ConnectionAutoclosingTest(dataSource)),
-                            RevurderingDao(ConnectionAutoclosingTest(dataSource)),
-                            ConnectionAutoclosingTest(dataSource),
-                        ).hentBehandling(behandlingId)!!
-                    assertEquals(BehandlingStatus.VILKAARSVURDERT, actual.status)
-
-                    assertEquals(HttpStatusCode.OK, it.status)
-                }
-
-            client
-                .post("/behandlinger/$behandlingId/oppdaterTrygdetid") {
-                    addAuthToken(tokenSaksbehandler)
-                    header(HttpHeaders.ContentType, ContentType.Application.Json.toString())
-                    setBody("{}")
-                }.also {
-                    val actual =
-                        BehandlingDao(
-                            KommerBarnetTilGodeDao(ConnectionAutoclosingTest(dataSource)),
-                            RevurderingDao(ConnectionAutoclosingTest(dataSource)),
-                            ConnectionAutoclosingTest(dataSource),
-                        ).hentBehandling(behandlingId)!!
-                    assertEquals(BehandlingStatus.TRYGDETID_OPPDATERT, actual.status)
-
-                    assertEquals(HttpStatusCode.OK, it.status)
-                }
-
-            client
                 .post("/behandlinger/$behandlingId/beregn") {
                     addAuthToken(tokenSaksbehandler)
                 }.also {

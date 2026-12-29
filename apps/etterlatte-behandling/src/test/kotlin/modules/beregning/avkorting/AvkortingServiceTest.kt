@@ -1203,6 +1203,65 @@ internal class AvkortingServiceTest {
     inner class KopierAvkorting {
 
         @Test
+        fun `skal kopiere avkorting mellom behandlinger i samme sak`() {
+            val sakId = randomSakId()
+            val behandlingId = UUID.randomUUID()
+            val forrigeBehandlingId = UUID.randomUUID()
+            val virkningstidspunkt = YearMonth.of(2024, 1)
+            val systembruker = HardkodaSystembruker.etteroppgjoer
+            val behandling =
+                behandling(
+                    id = behandlingId,
+                    sak = sakId,
+                    behandlingType = BehandlingType.REVURDERING,
+                    virkningstidspunkt = VirkningstidspunktTestData.virkningstidsunkt(virkningstidspunkt),
+                )
+            val forrigeAvkorting = mockk<Avkorting>()
+            val kopiertAvkorting = mockk<Avkorting>()
+            val beregnetAvkorting = mockk<Avkorting>()
+            val beregning = mockk<Beregning>()
+
+            every { behandlingService.hentDetaljertBehandling(behandlingId, systembruker) } returns behandling
+            every { behandlingService.hentBehandling(forrigeBehandlingId) } returns
+                    foerstegangsbehandling(id = forrigeBehandlingId, sakId = sakId, status = BehandlingStatus.IVERKSATT)
+            every { avkortingRepository.hentAvkorting(forrigeBehandlingId) } returns forrigeAvkorting
+            every { forrigeAvkorting.aarsoppgjoer } returns listOf(aarsoppgjoer(virkningstidspunkt.year))
+            every { forrigeAvkorting.kopierAvkorting(behandling.opphoerFraOgMed) } returns kopiertAvkorting
+            every { beregningService.hentBeregningNonnull(behandlingId) } returns beregning
+            every {
+                kopiertAvkorting.beregnAvkorting(
+                    virkningstidspunkt,
+                    beregning,
+                    emptyList(),
+                    behandling.opphoerFraOgMed,
+                    any()
+                )
+            } returns beregnetAvkorting
+            every { avkortingRepository.lagreAvkorting(behandlingId, sakId, beregnetAvkorting) } returns Unit
+
+            runBlocking {
+                service.kopierAvkorting(
+                    behandlingId,
+                    forrigeBehandlingId,
+                    systembruker
+                ) shouldBeSameInstanceAs beregnetAvkorting
+            }
+
+            verify(exactly = 1) {
+                behandlingService.hentDetaljertBehandling(behandlingId, systembruker)
+                behandlingService.hentBehandling(forrigeBehandlingId)
+                avkortingRepository.hentAvkorting(forrigeBehandlingId)
+                beregningService.hentBeregningNonnull(behandlingId)
+                sanksjonService.hentSanksjon(behandlingId)
+                behandlingStatusService.settAvkortet(behandlingId, systembruker, false)
+                avkortingRepository.lagreAvkorting(behandlingId, sakId, beregnetAvkorting)
+            }
+            verify(exactly = 2) {
+                behandlingStatusService.settAvkortet(behandlingId, systembruker, true)
+            }
+        }
+
+        @Test
         fun `skal ikke tillate kildebehandling fra annen sak`() {
             coEvery { behandlingStatusService.settAvkortet(any(), any(), any()) } returns Unit
             val maalBehandling = UUID.randomUUID()

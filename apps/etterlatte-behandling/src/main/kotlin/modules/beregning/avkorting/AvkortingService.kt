@@ -611,16 +611,14 @@ class AvkortingService(
     private fun sjekkSammeSak(
         behandling1: DetaljertBehandling,
         behandling2Id: UUID,
-    ) {
+    ) = inTransactionIfNeeded {
         val sakForForrigeBehandling = (behandlingService.hentBehandling(behandling2Id)?.sak
             ?: throw InternfeilException("Behandling $behandling2Id har ingen sak"))
-        inTransactionIfNeeded {
-            if ((sakForForrigeBehandling).id != behandling1.sak) {
-                throw UgyldigForespoerselException(
-                    "BEHANDLINGER_I_ULIKE_SAKER",
-                    "Behandling ${behandling1.id} og $behandling2Id hører til forskjellige saker",
-                )
-            }
+        if ((sakForForrigeBehandling).id != behandling1.sak) {
+            throw UgyldigForespoerselException(
+                "BEHANDLINGER_I_ULIKE_SAKER",
+                "Behandling ${behandling1.id} og $behandling2Id hører til forskjellige saker",
+            )
         }
     }
 }

@@ -50,23 +50,19 @@ internal class AppBuilderTest {
             val behandlingId = UUID.randomUUID()
             val forrigeId = UUID.randomUUID()
 
-            service.hentOverstyrt(behandlingId)
             service.hentBeregning(behandlingId)
             service.beregn(behandlingId)
             service.opprettBeregningsgrunnlagFraForrigeBehandling(behandlingId, forrigeId)
             service.tilpassOverstyrtBeregningsgrunnlagForRegulering(behandlingId)
-            service.haandterTidligAlderpensjon(behandlingId)
             service.omregnAvkorting(behandlingId, forrigeId)
             service.hentAvkorting(behandlingId)
 
             assertEquals(
                 listOf(
-                    "GET /api/beregning/$behandlingId/overstyrt",
                     "GET /api/beregning/$behandlingId",
                     "POST /api/beregning/$behandlingId",
                     "POST /api/beregning/beregningsgrunnlag/$behandlingId/fra/$forrigeId",
                     "PUT /api/beregning/beregningsgrunnlag/$behandlingId/overstyr/regulering",
-                    "POST /api/beregning/avkorting/$behandlingId/haandter-tidlig-alderspensjon",
                     "POST /api/beregning/avkorting/$behandlingId/med/$forrigeId",
                     "GET /api/beregning/avkorting/$behandlingId/ferdig",
                 ),

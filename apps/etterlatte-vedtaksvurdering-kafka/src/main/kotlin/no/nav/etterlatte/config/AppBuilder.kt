@@ -9,6 +9,8 @@ import no.nav.etterlatte.config.VedtakKafkaKey.ETTERLATTE_BEHANDLING_URL
 import no.nav.etterlatte.config.VedtakKafkaKey.ETTERLATTE_UTBETALING_URL
 import no.nav.etterlatte.funksjonsbrytere.FeatureToggleProperties
 import no.nav.etterlatte.funksjonsbrytere.FeatureToggleService
+import no.nav.etterlatte.klienter.BeregningKlient
+import no.nav.etterlatte.klienter.BeregningKlientImpl
 import no.nav.etterlatte.klienter.BrevService
 import no.nav.etterlatte.klienter.UtbetalingKlient
 import no.nav.etterlatte.klienter.UtbetalingKlientImpl
@@ -31,6 +33,8 @@ class AppBuilder(
     fun lagVedtakService(): VedtakServiceImpl = VedtakServiceImpl(behandlingHttpKlient, behandlingUrl)
 
     fun lagBrevService(): BrevService = BrevService(behandlingHttpKlient, behandlingUrl)
+
+    fun lagBeregningKlient(): BeregningKlient = BeregningKlientImpl(behandlingHttpKlient, behandlingUrl)
 
     fun lagUtbetalingService(): UtbetalingKlient = UtbetalingKlientImpl(utbetalingHttpKlient, utbetalingUrl)
 

@@ -18,13 +18,7 @@ import no.nav.etterlatte.libs.common.sak.SakId
 import no.nav.etterlatte.libs.common.tidspunkt.Tidspunkt
 import no.nav.etterlatte.libs.ktor.token.BrukerTokenInfo
 import no.nav.etterlatte.libs.testdata.behandling.VirkningstidspunktTestData
-import no.nav.etterlatte.modules.behandling.BehandlingService
 import no.nav.etterlatte.modules.beregning.BeregningTestKontekst
-import no.nav.etterlatte.modules.beregning.avkorting.Avkorting
-import no.nav.etterlatte.modules.beregning.avkorting.AvkortingRepository
-import no.nav.etterlatte.modules.beregning.avkorting.AvkortingTidligAlderspensjonService
-import no.nav.etterlatte.modules.beregning.avkorting.Inntektsavkorting
-import no.nav.etterlatte.modules.beregning.avkorting.OverstyrtInnvilgaMaanederAarsak
 import no.nav.etterlatte.modules.beregning.regler.aarsoppgjoer
 import no.nav.etterlatte.modules.beregning.regler.avkortinggrunnlag
 import no.nav.etterlatte.modules.beregning.regler.behandling
@@ -41,12 +35,10 @@ import java.util.UUID
 @ExtendWith(BeregningTestKontekst::class)
 class AvkortingTidligAlderspensjonServiceTest {
     private val oppgaveService = mockk<OppgaveService>()
-    private val behandlingService: BehandlingService = mockk()
     private val avkortingRepository: AvkortingRepository = mockk()
 
     private val service =
         AvkortingTidligAlderspensjonService(
-            behandlingService,
             avkortingRepository,
             oppgaveService = oppgaveService,
         )
@@ -65,7 +57,6 @@ class AvkortingTidligAlderspensjonServiceTest {
     @Test
     fun `Skal opprette oppgave hvis opphoer ved tidlig alderspensjon foerstegangsbehandling innevaerede aar`() {
         val behandlingId = UUID.randomUUID()
-        val brukerTokenInfo = mockk<BrukerTokenInfo>(relaxed = true)
         val fom = VirkningstidspunktTestData.virkningstidsunkt(YearMonth.of(2024, 1))
 
         val behandling =
@@ -91,7 +82,6 @@ class AvkortingTidligAlderspensjonServiceTest {
 
         val avkorting = Avkorting(aarsoppgjoer = listOf(aarsoppgjoer))
 
-        coEvery { behandlingService.hentDetaljertBehandling(behandlingId, brukerTokenInfo) } returns behandling
         coEvery { avkortingRepository.hentAvkorting(behandlingId) } returns avkorting
 
         coEvery {
@@ -106,7 +96,7 @@ class AvkortingTidligAlderspensjonServiceTest {
         } returns mockk()
 
         runBlocking {
-            service.opprettOppgaveHvisTidligAlderspensjon(behandlingId, brukerTokenInfo)
+            service.opprettOppgaveHvisTidligAlderspensjon(behandling)
         }
 
         val slotTidspunkt = slot<Tidspunkt>()
@@ -120,7 +110,6 @@ class AvkortingTidligAlderspensjonServiceTest {
                 referanse = behandlingId.toString(),
             )
             avkortingRepository.hentAvkorting(behandlingId)
-            behandlingService.hentDetaljertBehandling(behandlingId, brukerTokenInfo)
         }
 
         val oppgaveFrist = slotTidspunkt.captured.toLocalDate()
@@ -174,7 +163,6 @@ class AvkortingTidligAlderspensjonServiceTest {
 
         val avkorting = Avkorting(aarsoppgjoer = listOf(foesteAarsoppjoer, nesteAarsoppgjoer))
 
-        coEvery { behandlingService.hentDetaljertBehandling(behandlingId, brukerTokenInfo) } returns behandling
         coEvery { avkortingRepository.hentAvkorting(behandlingId) } returns avkorting
 
         coEvery {
@@ -189,7 +177,7 @@ class AvkortingTidligAlderspensjonServiceTest {
         } returns mockk()
 
         runBlocking {
-            service.opprettOppgaveHvisTidligAlderspensjon(behandlingId, brukerTokenInfo)
+            service.opprettOppgaveHvisTidligAlderspensjon(behandling)
         }
 
         val slotTidspunkt = slot<Tidspunkt>()
@@ -203,7 +191,6 @@ class AvkortingTidligAlderspensjonServiceTest {
                 referanse = behandlingId.toString(),
             )
             avkortingRepository.hentAvkorting(behandlingId)
-            behandlingService.hentDetaljertBehandling(behandlingId, brukerTokenInfo)
         }
 
         val oppgaveFrist = slotTidspunkt.captured.toLocalDate()
@@ -240,7 +227,6 @@ class AvkortingTidligAlderspensjonServiceTest {
 
         val avkorting = Avkorting(aarsoppgjoer = listOf(aarsoppgjoer))
 
-        coEvery { behandlingService.hentDetaljertBehandling(behandlingId, brukerTokenInfo) } returns behandling
         coEvery { avkortingRepository.hentAvkorting(behandlingId) } returns avkorting
 
         coEvery {
@@ -255,7 +241,7 @@ class AvkortingTidligAlderspensjonServiceTest {
         } returns mockk()
 
         runBlocking {
-            service.opprettOppgaveHvisTidligAlderspensjon(behandlingId, brukerTokenInfo)
+            service.opprettOppgaveHvisTidligAlderspensjon(behandling)
         }
 
         val slotTidspunkt = slot<Tidspunkt>()
@@ -269,7 +255,6 @@ class AvkortingTidligAlderspensjonServiceTest {
                 referanse = behandlingId.toString(),
             )
             avkortingRepository.hentAvkorting(behandlingId)
-            behandlingService.hentDetaljertBehandling(behandlingId, brukerTokenInfo)
         }
 
         val oppgaveFrist = slotTidspunkt.captured.toLocalDate()

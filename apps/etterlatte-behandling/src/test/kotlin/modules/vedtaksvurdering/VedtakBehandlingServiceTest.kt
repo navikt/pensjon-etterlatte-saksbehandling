@@ -77,6 +77,7 @@ import no.nav.etterlatte.modules.behandling.beregning.BeregningKlientIntern
 import no.nav.etterlatte.modules.behandling.domain.Behandling
 import no.nav.etterlatte.modules.behandling.etteroppgjoer.revurdering.EtteroppgjoerRevurderingService
 import no.nav.etterlatte.modules.behandling.klienter.TrygdetidKlient
+import no.nav.etterlatte.modules.grunnlag.GrunnlagService
 import no.nav.etterlatte.modules.grunnlag.UlikVersjonGrunnlag
 import no.nav.etterlatte.modules.sak.SakLesDao
 import no.nav.etterlatte.modules.vedtaksvurdering.klienter.SamordningsKlient
@@ -93,7 +94,6 @@ import no.nav.etterlatte.modules.vilkaarsvurdering.service.BehandlingstilstandEx
 import no.nav.etterlatte.modules.vilkaarsvurdering.service.VilkaarsvurderingService
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions
-import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestInstance
@@ -129,16 +129,9 @@ internal class VedtakBehandlingServiceTest(
     private val behandlingStatusService = mockk<BehandlingStatusService>()
     private val behandlingService = mockk<BehandlingService>()
     private val sakLesDao = mockk<SakLesDao>()
+    private val grunnlagService = mockk<GrunnlagService>()
 
     private lateinit var service: VedtakBehandlingService
-
-    @BeforeAll
-    fun beforeAll() {
-        coEvery { trygdetidKlientMock.hentTrygdetid(any(), any()) } returns trygdetidDtoUtenDiff()
-
-        repository = spyk(VedtaksvurderingRepository(ConnectionAutoclosingTest(dataSource)))
-        service = opprettService(repository)
-    }
 
     private fun opprettService(repository: VedtaksvurderingRepository) =
         VedtakBehandlingService(
@@ -151,11 +144,17 @@ internal class VedtakBehandlingServiceTest(
             vilkaarsvurderingService = vilkaarsvurderingService,
             behandlingStatusService = behandlingStatusService,
             behandlingService = behandlingService,
+            grunnlagService = grunnlagService,
         )
 
     @BeforeEach
     fun beforeEach() {
+        repository = spyk(VedtaksvurderingRepository(ConnectionAutoclosingTest(dataSource)))
+        service = opprettService(repository)
+        coEvery { trygdetidKlientMock.hentTrygdetid(any(), any()) } returns trygdetidDtoUtenDiff()
         coEvery { beregningKlientMock.hentManglendeInntektsaar(any(), any()) } returns emptyList()
+        coEvery { beregningKlientMock.opprettOppgaveHvisTidligAlderspensjon(any()) } just runs
+        every { grunnlagService.laasVersjonForBehandling(any()) } just runs
     }
 
     @AfterEach
@@ -1299,12 +1298,55 @@ internal class VedtakBehandlingServiceTest(
             attesterendeEnhet shouldBe ENHET_2
             tidspunkt shouldNotBe null
         }
+        verify { grunnlagService.laasVersjonForBehandling(behandlingId) }
+        coVerify(exactly = 0) { beregningKlientMock.opprettOppgaveHvisTidligAlderspensjon(any()) }
 
         val hendelse = slot<VedtakEndringDTO>()
         coVerify(exactly = 1) { behandlingStatusService.sjekkOmKanAttestere(any()) }
         coVerify(exactly = 1) { behandlingStatusService.settAttestertVedtak(any(), capture(hendelse), any()) }
         hendelse.captured.vedtakHendelse.kommentar shouldBe KOMMENTAR
         hendelse.captured.sakIdOgReferanse.referanse shouldBe behandlingId.toString()
+    }
+
+    @Test
+    fun `attestering av omstillingsstoenad sjekker tidlig alderspensjon`() {
+        val behandlingId = randomUUID()
+        val virkningstidspunkt = VIRKNINGSTIDSPUNKT_JAN_2023
+        coEvery { behandlingStatusService.sjekkOmKanFatteVedtak(any()) } just runs
+        coEvery { sakLesDao.hentSak(any()) } returns
+            Sak(
+                ident = SAKSBEHANDLER_1,
+                sakType = SakType.OMSTILLINGSSTOENAD,
+                id = sakId1,
+                enhet = ENHET_2,
+                adressebeskyttelse = null,
+                erSkjermet = null,
+            )
+        coEvery { behandlingStatusService.sjekkOmKanAttestere(any()) } just runs
+        coEvery { behandlingStatusService.settAttestertVedtak(any(), any(), any()) } just runs
+        coEvery { behandlingStatusService.settFattetVedtak(any(), any(), any()) } just runs
+        coEvery { behandlingService.hentDetaljertBehandling(any(), any()) } returns
+            mockBehandling(
+                virk = virkningstidspunkt,
+                behandlingId = behandlingId,
+                saktype = SakType.OMSTILLINGSSTOENAD,
+            )
+        coEvery { behandlingService.hentBehandling(any()) } returns mockk()
+        coEvery { vilkaarsvurderingService.hentVilkaarsvurderingDto(any()) } returns mockVilkaarsvurdering()
+        coEvery { beregningKlientMock.hentBeregning(any(), any()) } returns
+            mockBeregning(virkningstidspunkt, behandlingId, Beregningstype.OMS)
+        coEvery { beregningKlientMock.hentAvkorting(any(), any()) } returns mockAvkorting(virkningstidspunkt)
+        coEvery { trygdetidKlientMock.hentTrygdetid(any(), any()) } returns trygdetidDtoUtenDiff()
+
+        runBlocking {
+            repository.opprettVedtak(
+                opprettVedtak(virkningstidspunkt = virkningstidspunkt, behandlingId = behandlingId),
+            )
+            service.fattVedtak(behandlingId, saksbehandler)
+            service.attesterVedtak(behandlingId, KOMMENTAR, attestant)
+        }
+
+        coVerify(exactly = 1) { beregningKlientMock.opprettOppgaveHvisTidligAlderspensjon(any()) }
     }
 
     @Test

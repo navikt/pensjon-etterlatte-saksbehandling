@@ -98,6 +98,7 @@ class HighLevelServiceModule(
             trygdetidKlient = serviceModule.trygdetidKlient,
             etteroppgjorRevurderingService = etteroppgjoerRevurderingService,
             sakLesDao = daoModule.sakLesDao,
+            grunnlagService = serviceModule.grunnlagService,
         )
     }
 

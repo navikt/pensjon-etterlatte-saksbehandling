@@ -16,7 +16,8 @@ internal class BeregningIsolasjonTest {
             "apps/etterlatte-behandling/src/main/kotlin/config/modules/BeregningModule.kt",
             "apps/etterlatte-behandling/src/main/kotlin/config/modules/BeregningRepositoryModule.kt",
             "apps/etterlatte-behandling/src/main/kotlin/modules/behandling/beregning/BeregningKlientIntern.kt",
-        )
+            "apps/etterlatte-behandling/src/main/kotlin/modules/vedtaksvurdering/service/VedtakBehandlingService.kt",
+            )
 
     @Test
     fun `beregningsmodulen skal bare brukes i egen pakke og godkjente koblingsfiler`() {
@@ -105,7 +106,7 @@ internal class BeregningIsolasjonTest {
     @ValueSource(
         strings = [
             "apps/etterlatte-behandling/src/main/kotlin/config/modules/ServiceModule.kt",
-            "apps/etterlatte-behandling/src/main/kotlin/modules/behandling/klienter/KlientModule.kt",
+            "apps/etterlatte-behandling/src/main/kotlin/behandling/klienter/KlientModule.kt",
         ],
     )
     fun `avviser referanser fra andre filer selv om mappen eller filnavnet ligner`(filsti: String) {

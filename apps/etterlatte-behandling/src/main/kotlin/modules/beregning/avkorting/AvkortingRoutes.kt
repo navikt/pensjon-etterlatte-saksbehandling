@@ -36,7 +36,6 @@ import java.time.YearMonth
 fun Route.avkorting(
     avkortingService: AvkortingService,
     behandlingTilgangsSjekk: BehandlingTilgangsSjekk,
-    tidligAlderspensjonService: AvkortingTidligAlderspensjonService,
     aarligInntektsjusteringService: AarligInntektsjusteringService,
     mottattInntektsjusteringService: MottattInntektsjusteringService,
     etteroppgjoerService: EtteroppgjoerService,
@@ -118,16 +117,6 @@ fun Route.avkorting(
                     val forrigeBehandlingId = call.uuid("forrigeBehandlingId")
                     val avkorting = avkortingService.kopierAvkorting(behandlingId, forrigeBehandlingId, brukerTokenInfo)
                     call.respond(avkorting.toDto())
-                }
-            }
-        }
-
-        post("/haandter-tidlig-alderspensjon") {
-            kunSystembruker {
-                withBehandlingId(behandlingTilgangsSjekk) {
-                    logger.info("Haandterer oppgave hvis tidlig alderspensjon (behandlingId=$it)")
-                    tidligAlderspensjonService.opprettOppgaveHvisTidligAlderspensjon(it, brukerTokenInfo)
-                    call.respond(HttpStatusCode.OK)
                 }
             }
         }

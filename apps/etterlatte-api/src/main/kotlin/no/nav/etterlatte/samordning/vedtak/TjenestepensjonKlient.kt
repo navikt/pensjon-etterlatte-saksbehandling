@@ -30,7 +30,7 @@ class TjenestepensjonKlient(
         tpNummer: Tjenestepensjonnummer,
         orgnr: String,
     ): Boolean {
-        logger.info("Sjekker om det finnes tjenestepensjonsforhold. fnr=${fnr.value}, tpnr=${tpNummer.value}, orgnr=$orgnr")
+        logger.info("Sjekker om det finnes tjenestepensjonsforhold. fnr=$fnr, tpnr=${tpNummer.value}, orgnr=$orgnr")
 
         val respons: TjenestepensjonRespons =
             handleFeil(fnr, tpNummer, orgnr) {

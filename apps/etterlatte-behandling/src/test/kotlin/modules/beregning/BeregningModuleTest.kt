@@ -155,6 +155,7 @@ internal class BeregningModuleTest {
                 HttpMethod.Post to "/sanksjon/ugyldig-id",
                 HttpMethod.Delete to "/sanksjon/ugyldig-id/ugyldig-id",
                 HttpMethod.Get to "/ytelse-med-grunnlag/ugyldig-id",
+                HttpMethod.Post to "/omregning/ugyldig-id",
             )
 
         testApplication {

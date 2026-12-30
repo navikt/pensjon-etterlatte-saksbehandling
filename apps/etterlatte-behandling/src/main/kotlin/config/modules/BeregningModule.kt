@@ -21,6 +21,8 @@ import no.nav.etterlatte.modules.beregning.grunnbeloep.GrunnbeloepService
 import no.nav.etterlatte.modules.beregning.grunnbeloep.grunnbeloep
 import no.nav.etterlatte.modules.beregning.grunnlag.BeregningsGrunnlagService
 import no.nav.etterlatte.modules.beregning.grunnlag.beregningsGrunnlag
+import no.nav.etterlatte.modules.beregning.omregning.OmregningBeregningService
+import no.nav.etterlatte.modules.beregning.omregning.omregningBeregning
 import no.nav.etterlatte.modules.beregning.sanksjon.SanksjonService
 import no.nav.etterlatte.modules.beregning.sanksjon.sanksjon
 import no.nav.etterlatte.modules.beregning.ytelseMedGrunnlag.BeregningOgAvkortingBrevService
@@ -147,6 +149,17 @@ class BeregningModule(
 
     private val mottattInntektsjusteringService by lazy { MottattInntektsjusteringService(avkortingService) }
 
+    private val omregningBeregningService by lazy {
+        OmregningBeregningService(
+            beregningsGrunnlagService = beregningsGrunnlagService,
+            beregningService = beregningService,
+            avkortingService = avkortingService,
+            aarligInntektsjusteringService = aarligInntektsjusteringService,
+            mottattInntektsjusteringService = mottattInntektsjusteringService,
+            grunnbeloepService = grunnbeloepService,
+        )
+    }
+
     private val etteroppgjoerService by lazy {
         EtteroppgjoerService(
             avkortingRepository = repositoryModule.avkortingRepository,
@@ -184,6 +197,7 @@ class BeregningModule(
             sanksjon(sanksjonService, tilgangService)
             ytelseMedGrunnlag(beregningOgAvkortingBrevService, tilgangService)
             grunnbeloep(grunnbeloepService)
+            omregningBeregning(omregningBeregningService)
         }
     }
 }

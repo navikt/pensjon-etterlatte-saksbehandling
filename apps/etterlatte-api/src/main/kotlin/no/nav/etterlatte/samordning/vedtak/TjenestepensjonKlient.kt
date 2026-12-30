@@ -10,11 +10,10 @@ import io.ktor.client.request.setBody
 import io.ktor.client.request.url
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.HttpStatusCode
+import kotlinx.coroutines.runBlocking
 import no.nav.etterlatte.libs.common.deserialize
 import no.nav.etterlatte.libs.common.logging.sikkerlogger
-import no.nav.etterlatte.libs.common.objectMapper
 import no.nav.etterlatte.libs.common.person.Folkeregisteridentifikator
-import no.nav.etterlatte.libs.common.tidspunkt.Tidspunkt
 import org.slf4j.LoggerFactory
 
 class TjenestepensjonKlient(
@@ -66,14 +65,8 @@ class TjenestepensjonKlient(
                 }
 
                 HttpStatusCode.NotFound -> {
-                    val tpError = e.toTjenestepensjonFeil()
-                    if (tpError.message.contains("Person ikke funnet")) {
-                        logWarn(fnr, tpNummer, orgnr, "Fant ikke person i oppslag av TP")
-                        throw TjenestepensjonIkkeFunnetException("TP: Person ikke funnet")
-                    } else {
-                        logError("Fant ikke forespurt ressurs i TP-registeret", fnr, tpNummer, orgnr, e)
-                        throw TjenestepensjonInternFeil("TP: Ressurs ikke funnet")
-                    }
+                    logWarn(fnr, tpNummer, orgnr, "Fant ikke person i oppslag av TP", e)
+                    throw TjenestepensjonIkkeFunnetException("TP: Person ikke funnet")
                 }
 
                 else -> {
@@ -89,10 +82,12 @@ class TjenestepensjonKlient(
         fnr: Folkeregisteridentifikator,
         tpNummer: Tjenestepensjonnummer,
         orgnr: String,
-        e: Throwable,
+        e: ClientRequestException,
     ) {
-        logger.error("$melding for [fnr=$fnr, tpnr=${tpNummer.value}, orgnr=$orgnr]", e)
-        sikkerLogg.error("$melding for [fnr=${fnr.value}, tpnr=${tpNummer.value}, orgnr=$orgnr]", e)
+        logger.error("$melding for [fnr=$fnr, tpnr=${tpNummer.value}, orgnr=$orgnr]. Se sikkerlogg")
+
+        val responstekst = runBlocking { e.response.bodyAsText() }
+        sikkerLogg.error("$melding for [fnr=${fnr.value}, tpnr=${tpNummer.value}, orgnr=$orgnr, responstekst=$responstekst]", e)
     }
 
     @Suppress("SameParameterValue")
@@ -101,23 +96,15 @@ class TjenestepensjonKlient(
         tpNummer: Tjenestepensjonnummer,
         orgnr: String,
         melding: String,
+        e: ClientRequestException,
     ) {
-        logger.warn("$melding for [fnr=$fnr, tpnr=${tpNummer.value}, orgnr=$orgnr]")
-        sikkerLogg.warn("$melding for [fnr=${fnr.value}, tpnr=${tpNummer.value}, orgnr=$orgnr]")
+        logger.warn("$melding for [fnr=$fnr, tpnr=${tpNummer.value}, orgnr=$orgnr]. Se sikkerlogg")
+
+        val responstekst = runBlocking { e.response.bodyAsText() }
+        sikkerLogg.warn("$melding for [fnr=${fnr.value}, tpnr=${tpNummer.value}, orgnr=$orgnr, responstekst=$responstekst]", e)
     }
 }
-
-data class TjenestepensjonFeil(
-    val status: Int,
-    val error: String,
-    val message: String,
-    val path: String,
-    val timestamp: Tidspunkt,
-)
 
 internal data class TjenestepensjonRespons(
     val forhold: Boolean,
 )
-
-private suspend fun ClientRequestException.toTjenestepensjonFeil() =
-    objectMapper.readValue(this.response.bodyAsText(), TjenestepensjonFeil::class.java)

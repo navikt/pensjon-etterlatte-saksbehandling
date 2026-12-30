@@ -10,7 +10,6 @@ import io.ktor.client.request.setBody
 import io.ktor.client.request.url
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.HttpStatusCode
-import kotlinx.coroutines.runBlocking
 import no.nav.etterlatte.libs.common.deserialize
 import no.nav.etterlatte.libs.common.logging.sikkerlogger
 import no.nav.etterlatte.libs.common.person.Folkeregisteridentifikator
@@ -77,7 +76,7 @@ class TjenestepensjonKlient(
         }
     }
 
-    private fun logError(
+    private suspend fun logError(
         melding: String,
         fnr: Folkeregisteridentifikator,
         tpNummer: Tjenestepensjonnummer,
@@ -86,12 +85,12 @@ class TjenestepensjonKlient(
     ) {
         logger.error("$melding for [fnr=$fnr, tpnr=${tpNummer.value}, orgnr=$orgnr]. Se sikkerlogg")
 
-        val responstekst = runBlocking { e.response.bodyAsText() }
+        val responstekst = e.response.bodyAsText()
         sikkerLogg.error("$melding for [fnr=${fnr.value}, tpnr=${tpNummer.value}, orgnr=$orgnr, responstekst=$responstekst]", e)
     }
 
     @Suppress("SameParameterValue")
-    private fun logWarn(
+    private suspend fun logWarn(
         fnr: Folkeregisteridentifikator,
         tpNummer: Tjenestepensjonnummer,
         orgnr: String,
@@ -100,7 +99,7 @@ class TjenestepensjonKlient(
     ) {
         logger.warn("$melding for [fnr=$fnr, tpnr=${tpNummer.value}, orgnr=$orgnr]. Se sikkerlogg")
 
-        val responstekst = runBlocking { e.response.bodyAsText() }
+        val responstekst = e.response.bodyAsText()
         sikkerLogg.warn("$melding for [fnr=${fnr.value}, tpnr=${tpNummer.value}, orgnr=$orgnr, responstekst=$responstekst]", e)
     }
 }

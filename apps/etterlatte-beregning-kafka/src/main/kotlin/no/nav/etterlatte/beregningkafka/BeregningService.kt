@@ -2,90 +2,36 @@ package no.nav.etterlatte.beregningkafka
 
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
-import io.ktor.client.request.get
+import io.ktor.client.plugins.timeout
 import io.ktor.client.request.post
-import io.ktor.client.request.put
 import io.ktor.client.request.setBody
-import io.ktor.client.statement.HttpResponse
 import io.ktor.http.ContentType
 import io.ktor.http.contentType
-import io.ktor.http.isSuccess
-import kotlinx.coroutines.runBlocking
-import no.nav.etterlatte.grunnbeloep.Grunnbeloep
-import no.nav.etterlatte.libs.common.beregning.AarligInntektsjusteringAvkortingRequest
-import no.nav.etterlatte.libs.common.beregning.MottattInntektsjusteringAvkortigRequest
-import no.nav.etterlatte.libs.common.feilhaandtering.krev
+import no.nav.etterlatte.omregning.OmregningBeregningRequest
+import no.nav.etterlatte.omregning.OmregningBeregningResultat
+import java.time.Duration
 import java.util.UUID
 
 class BeregningService(
     private val beregningApp: HttpClient,
     private val url: String,
 ) {
-    fun beregn(behandlingId: UUID): HttpResponse =
-        runBlocking {
-            beregningApp.post("$url/api/beregning/$behandlingId")
-        }
-
-    fun hentBeregning(behandlingId: UUID): HttpResponse =
-        runBlocking {
-            beregningApp.get("$url/api/beregning/$behandlingId")
-        }
-
-    fun opprettBeregningsgrunnlagFraForrigeBehandling(
-        omregningsId: UUID,
-        forrigeBehandlingId: UUID,
-    ): HttpResponse =
-        runBlocking {
-            beregningApp.post("$url/api/beregning/beregningsgrunnlag/$omregningsId/fra/$forrigeBehandlingId")
-        }
-
-    fun tilpassOverstyrtBeregningsgrunnlagForRegulering(omregningsId: UUID): HttpResponse =
-        runBlocking {
-            beregningApp.put("$url/api/beregning/beregningsgrunnlag/$omregningsId/overstyr/regulering")
-        }
-
-    fun omregnAvkorting(
+    suspend fun beregnOmregning(
         behandlingId: UUID,
-        forrigeBehandlingId: UUID,
-    ): HttpResponse =
-        runBlocking {
-            beregningApp.post("$url/api/beregning/avkorting/$behandlingId/med/$forrigeBehandlingId")
-        }
-
-    fun hentAvkorting(behandlingId: UUID) =
-        runBlocking {
-            beregningApp.get("$url/api/beregning/avkorting/$behandlingId/ferdig")
-        }
-
-    fun omregnAarligInntektsjustering(
-        aar: Int,
-        behandlingId: UUID,
-        forrigeBehandlingId: UUID,
-    ): HttpResponse =
-        runBlocking {
-            beregningApp.post("$url/api/beregning/avkorting/aarlig-inntektsjustering") {
-                contentType(ContentType.Application.Json)
-                setBody(
-                    AarligInntektsjusteringAvkortingRequest(
-                        aar = aar,
-                        nyBehandling = behandlingId,
-                        forrigeBehandling = forrigeBehandlingId,
-                    ),
-                )
-            }
-        }
-
-    fun omregnMottattInntektsjustering(request: MottattInntektsjusteringAvkortigRequest): HttpResponse =
-        runBlocking {
-            beregningApp.post("$url/api/beregning/avkorting/mottatt-inntektsjustering") {
+        request: OmregningBeregningRequest,
+    ): OmregningBeregningResultat =
+        beregningApp
+            .post("$url/api/beregning/omregning/$behandlingId") {
                 contentType(ContentType.Application.Json)
                 setBody(request)
-            }
-        }
+                // Ett kall gjør hele omregningsberegningen og kan ta lenger tid enn standard timeout
+                timeout {
+                    requestTimeoutMillis = OMREGNING_TIMEOUT.toMillis()
+                    socketTimeoutMillis = OMREGNING_TIMEOUT.toMillis()
+                }
+            }.body()
 
-    suspend fun hentGrunnbeloep(): Grunnbeloep =
-        beregningApp
-            .get("$url/api/beregning/grunnbeloep")
-            .also { krev(it.status.isSuccess()) { "Kunne ikke hente grunnbeloep" } }
-            .body<Grunnbeloep>()
+    private companion object {
+        val OMREGNING_TIMEOUT: Duration = Duration.ofSeconds(60)
+    }
 }

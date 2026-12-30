@@ -108,7 +108,6 @@ class BeregningOgAvkortingBrevService(
                         val forrigeAvkorting =
                             avkortingService.hentAvkortingForrigeBehandling(
                                 behandling,
-                                brukerTokenInfo,
                                 behandling.virkningstidspunkt().dato,
                             )
                         val sisteBeloep =

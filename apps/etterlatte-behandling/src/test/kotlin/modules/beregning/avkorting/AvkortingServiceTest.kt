@@ -1,7 +1,6 @@
 package no.nav.etterlatte.modules.beregning.avkorting
 
 import io.kotest.assertions.throwables.shouldThrow
-import io.kotest.matchers.ints.exactly
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeSameInstanceAs
 import io.mockk.clearAllMocks
@@ -16,6 +15,8 @@ import io.mockk.unmockkObject
 import io.mockk.verify
 import kotlinx.coroutines.runBlocking
 import no.nav.etterlatte.behandling.randomSakId
+import no.nav.etterlatte.foerstegangsbehandling
+import no.nav.etterlatte.funksjonsbrytere.DummyFeatureToggleService
 import no.nav.etterlatte.funksjonsbrytere.FeatureToggleService
 import no.nav.etterlatte.libs.common.behandling.BehandlingStatus
 import no.nav.etterlatte.libs.common.behandling.BehandlingType
@@ -24,6 +25,7 @@ import no.nav.etterlatte.libs.common.beregning.AvkortingFrontendDto
 import no.nav.etterlatte.libs.common.beregning.AvkortingGrunnlagLagreDto
 import no.nav.etterlatte.libs.common.feilhaandtering.InternfeilException
 import no.nav.etterlatte.libs.common.feilhaandtering.ManglerTilgang
+import no.nav.etterlatte.libs.common.feilhaandtering.UgyldigForespoerselException
 import no.nav.etterlatte.libs.common.sak.SakId
 import no.nav.etterlatte.libs.common.vedtak.Periode
 import no.nav.etterlatte.libs.ktor.route.BehandlingTilgangsSjekk
@@ -60,16 +62,18 @@ import java.util.UUID
 
 @ExtendWith(BeregningTestKontekst::class)
 internal class AvkortingServiceTest {
-    private val behandlingStatusService = mockk<BehandlingStatusService>()
-    private val behandlingTilgangsSjekk = mockk<BehandlingTilgangsSjekk>()
+    private val behandlingStatusService: BehandlingStatusService = mockk()
+    private val behandlingTilgangsSjekk: BehandlingTilgangsSjekk = mockk()
     private val behandlingService: BehandlingService = mockk()
     private val avkortingRepository: AvkortingRepository = mockk()
     private val beregningService: BeregningService = mockk()
     private val sanksjonService: SanksjonService = mockk()
     private val aldersovergangService: AldersovergangService = mockk()
     private val vedtaksvurderingService: VedtaksvurderingService = mockk()
-    private val featureToggleService: FeatureToggleService = mockk()
     private val avkortingReparerAarsoppgjoeret: AvkortingReparerAarsoppgjoeret = mockk()
+
+    private val featureToggleService: FeatureToggleService = DummyFeatureToggleService()
+
     private val service =
         AvkortingService(
             behandlingService,
@@ -80,8 +84,8 @@ internal class AvkortingServiceTest {
             vedtaksvurderingService,
             avkortingReparerAarsoppgjoeret,
             featureToggleService,
-            behandlingStatusService = behandlingStatusService,
-            behandlingTilgangsSjekk = behandlingTilgangsSjekk,
+            behandlingStatusService,
+            behandlingTilgangsSjekk,
         )
 
     @BeforeEach
@@ -89,7 +93,6 @@ internal class AvkortingServiceTest {
         clearAllMocks()
         coEvery { behandlingTilgangsSjekk.harTilgangTilBehandling(any(), any(), any()) } returns true
         coEvery { behandlingStatusService.settAvkortet(any(), any(), any()) } returns Unit
-        every { featureToggleService.isEnabled(any(), any(), any()) } returnsArgument 1
         every { sanksjonService.hentSanksjon(any()) } returns emptyList()
         coEvery { vedtaksvurderingService.hentInnvilgedePerioder(any<SakId>()) } returns
             listOf(
@@ -102,7 +105,17 @@ internal class AvkortingServiceTest {
 
     @AfterEach
     fun afterEach() {
-        confirmVerified()
+        confirmVerified(
+            behandlingStatusService,
+            behandlingTilgangsSjekk,
+            behandlingService,
+            avkortingRepository,
+            beregningService,
+            sanksjonService,
+            aldersovergangService,
+            vedtaksvurderingService,
+            avkortingReparerAarsoppgjoeret
+        )
         clearAllMocks()
         unmockkObject(AvkortingMapper, AvkortingValider)
     }
@@ -226,7 +239,6 @@ internal class AvkortingServiceTest {
                     any(),
                     any(),
                 )
-                featureToggleService.isEnabled(any(), any(), any())
             }
         }
 
@@ -268,7 +280,6 @@ internal class AvkortingServiceTest {
                     behandlingStatusService.settAvkortet(behandlingId, bruker, true)
                     behandlingTilgangsSjekk.harTilgangTilBehandling(behandlingId, true, bruker)
                     sanksjonService.hentSanksjon(behandlingId)
-                    featureToggleService.isEnabled(any(), any(), any())
                     AvkortingValider.paakrevdeInntekterForBeregningAvAvkorting(any(), any(), any(), any(), any())
                 }
                 verify(exactly = 0) { avkortingRepository.lagreAvkorting(any(), any(), any()) }
@@ -351,7 +362,6 @@ internal class AvkortingServiceTest {
                 )
             }
             coVerify(exactly = 2) {
-                featureToggleService.isEnabled(any(), any(), any())
                 beregningService.hentBeregningNonnull(behandlingId)
                 behandlingService.hentDetaljertBehandling(behandlingId, bruker)
                 sanksjonService.hentSanksjon(behandlingId)
@@ -438,7 +448,6 @@ internal class AvkortingServiceTest {
                     any(),
                     any(),
                 )
-                featureToggleService.isEnabled(any(), any(), any())
                 vedtaksvurderingService.hentInnvilgedePerioder(behandling.sak)
                 sanksjonService.hentSanksjon(behandlingId)
             }
@@ -534,7 +543,6 @@ internal class AvkortingServiceTest {
             }
             coVerify(exactly = 2) {
                 sanksjonService.hentSanksjon(behandlingId)
-                featureToggleService.isEnabled(any(), any(), any())
                 beregningService.hentBeregningNonnull(behandlingId)
                 behandlingService.hentDetaljertBehandling(behandlingId, bruker)
             }
@@ -637,7 +645,6 @@ internal class AvkortingServiceTest {
                 vedtaksvurderingService.hentInnvilgedePerioder(sakId)
             }
             coVerify(exactly = 2) {
-                featureToggleService.isEnabled(any(), any(), any())
                 beregningService.hentBeregningNonnull(behandlingId)
                 behandlingService.hentDetaljertBehandling(behandlingId, bruker)
                 sanksjonService.hentSanksjon(behandlingId)
@@ -681,7 +688,6 @@ internal class AvkortingServiceTest {
                     behandlingService.hentDetaljertBehandling(behandlingId, bruker)
                     avkortingRepository.hentAvkorting(behandlingId)
                     beregningService.hentBeregningNonnull(behandlingId)
-                    featureToggleService.isEnabled(any(), any(), any())
                     sanksjonService.hentSanksjon(behandlingId)
                     vedtaksvurderingService.hentInnvilgedePerioder(behandling.sak)
                     AvkortingValider.validerInntekter(any(), any(), any(), any(), any(), any(), any())
@@ -774,9 +780,6 @@ internal class AvkortingServiceTest {
             }
             coVerify(exactly = 1) {
                 avkortingRepository.hentAvkorting(behandlingId)
-            }
-            coVerify(exactly = 3) {
-                featureToggleService.isEnabled(any(), any(), any())
             }
         }
 
@@ -873,9 +876,6 @@ internal class AvkortingServiceTest {
             }
             coVerify(exactly = 2) {
                 vedtaksvurderingService.hentInnvilgedePerioder(sakId)
-            }
-            coVerify(exactly = 3) {
-                featureToggleService.isEnabled(any(), any(), any())
             }
         }
 
@@ -979,7 +979,6 @@ internal class AvkortingServiceTest {
                 avkortingRepository.hentAvkorting(behandlingId)
             }
 
-            coVerify(exactly = 3) { featureToggleService.isEnabled(any(), any(), any()) }
         }
     }
 
@@ -998,7 +997,6 @@ internal class AvkortingServiceTest {
             runBlocking {
                 service.hentAvkortingForrigeBehandling(
                     behandling = behandling,
-                    brukerTokenInfo = bruker,
                     virkningstidspunkt = YearMonth.now(),
                 )
             }
@@ -1039,7 +1037,6 @@ internal class AvkortingServiceTest {
             runBlocking {
                 service.hentAvkortingForrigeBehandling(
                     behandling = behandling,
-                    brukerTokenInfo = bruker,
                     virkningstidspunkt = YearMonth.of(2026, Month.MARCH),
                 )
             }
@@ -1094,7 +1091,6 @@ internal class AvkortingServiceTest {
             coVerify {
                 behandlingService.hentDetaljertBehandling(behandlingId, bruker)
                 beregningService.hentBeregningNonnull(behandlingId)
-                featureToggleService.isEnabled(any(), any(), any())
                 sanksjonService.hentSanksjon(behandlingId)
                 AvkortingValider.paakrevdeInntekterForBeregningAvAvkorting(
                     avkorting,
@@ -1142,7 +1138,6 @@ internal class AvkortingServiceTest {
             coVerify {
                 behandlingService.hentDetaljertBehandling(behandlingId, bruker)
                 beregningService.hentBeregningNonnull(behandlingId)
-                featureToggleService.isEnabled(any(), any(), any())
                 sanksjonService.hentSanksjon(behandlingId)
                 AvkortingValider.paakrevdeInntekterForBeregningAvAvkorting(
                     avkorting,
@@ -1190,7 +1185,6 @@ internal class AvkortingServiceTest {
             coVerify {
                 behandlingService.hentDetaljertBehandling(behandlingId, bruker)
                 beregningService.hentBeregningNonnull(behandlingId)
-                featureToggleService.isEnabled(any(), any(), any())
                 sanksjonService.hentSanksjon(behandlingId)
                 AvkortingValider.paakrevdeInntekterForBeregningAvAvkorting(
                     avkorting,
@@ -1201,6 +1195,96 @@ internal class AvkortingServiceTest {
                     any(),
                     any(),
                 )
+            }
+        }
+    }
+
+    @Nested
+    inner class KopierAvkorting {
+
+        @Test
+        fun `skal kopiere avkorting mellom behandlinger i samme sak`() {
+            val sakId = randomSakId()
+            val behandlingId = UUID.randomUUID()
+            val forrigeBehandlingId = UUID.randomUUID()
+            val virkningstidspunkt = YearMonth.of(2024, 1)
+            val systembruker = HardkodaSystembruker.etteroppgjoer
+            val behandling =
+                behandling(
+                    id = behandlingId,
+                    sak = sakId,
+                    behandlingType = BehandlingType.REVURDERING,
+                    virkningstidspunkt = VirkningstidspunktTestData.virkningstidsunkt(virkningstidspunkt),
+                )
+            val forrigeAvkorting = mockk<Avkorting>()
+            val kopiertAvkorting = mockk<Avkorting>()
+            val beregnetAvkorting = mockk<Avkorting>()
+            val beregning = mockk<Beregning>()
+
+            every { behandlingService.hentDetaljertBehandling(behandlingId, systembruker) } returns behandling
+            every { behandlingService.hentBehandling(forrigeBehandlingId) } returns
+                    foerstegangsbehandling(id = forrigeBehandlingId, sakId = sakId, status = BehandlingStatus.IVERKSATT)
+            every { avkortingRepository.hentAvkorting(forrigeBehandlingId) } returns forrigeAvkorting
+            every { forrigeAvkorting.aarsoppgjoer } returns listOf(aarsoppgjoer(virkningstidspunkt.year))
+            every { forrigeAvkorting.kopierAvkorting(behandling.opphoerFraOgMed) } returns kopiertAvkorting
+            every { beregningService.hentBeregningNonnull(behandlingId) } returns beregning
+            every {
+                kopiertAvkorting.beregnAvkorting(
+                    virkningstidspunkt,
+                    beregning,
+                    emptyList(),
+                    behandling.opphoerFraOgMed,
+                    any()
+                )
+            } returns beregnetAvkorting
+            every { avkortingRepository.lagreAvkorting(behandlingId, sakId, beregnetAvkorting) } returns Unit
+
+            runBlocking {
+                service.kopierAvkorting(
+                    behandlingId,
+                    forrigeBehandlingId,
+                    systembruker
+                ) shouldBeSameInstanceAs beregnetAvkorting
+            }
+
+            verify(exactly = 1) {
+                behandlingService.hentDetaljertBehandling(behandlingId, systembruker)
+                behandlingService.hentBehandling(forrigeBehandlingId)
+                avkortingRepository.hentAvkorting(forrigeBehandlingId)
+                beregningService.hentBeregningNonnull(behandlingId)
+                sanksjonService.hentSanksjon(behandlingId)
+                behandlingStatusService.settAvkortet(behandlingId, systembruker, false)
+                avkortingRepository.lagreAvkorting(behandlingId, sakId, beregnetAvkorting)
+            }
+            verify(exactly = 2) {
+                behandlingStatusService.settAvkortet(behandlingId, systembruker, true)
+            }
+        }
+
+        @Test
+        fun `skal ikke tillate kildebehandling fra annen sak`() {
+            coEvery { behandlingStatusService.settAvkortet(any(), any(), any()) } returns Unit
+            val maalBehandling = UUID.randomUUID()
+            val kildeBehandling = UUID.randomUUID()
+            every { behandlingService.hentDetaljertBehandling(maalBehandling, any()) } returns behandling(
+                sak = SakId(9)
+            )
+            every { behandlingService.hentBehandling(kildeBehandling) } returns foerstegangsbehandling(
+                sakId = SakId(43)
+            )
+            shouldThrow<UgyldigForespoerselException> {
+                runBlocking {
+                    service.kopierAvkorting(
+                        behandlingId = maalBehandling,
+                        forrigeBehandlingId = kildeBehandling,
+                        brukerTokenInfo = bruker)
+                }
+            }
+            coVerify(exactly = 1) {
+                behandlingTilgangsSjekk.harTilgangTilBehandling(maalBehandling, true, bruker)
+                behandlingStatusService.settAvkortet(any(), any(), true)
+                behandlingService.hentDetaljertBehandling(maalBehandling, any())
+                behandlingService.hentBehandling(kildeBehandling)
             }
         }
     }

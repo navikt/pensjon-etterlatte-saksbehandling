@@ -14,8 +14,6 @@ import no.nav.etterlatte.libs.common.beregning.AvkortingGrunnlagFlereInntekterDt
 import no.nav.etterlatte.libs.common.beregning.AvkortingGrunnlagKildeDto
 import no.nav.etterlatte.libs.common.beregning.AvkortingOverstyrtInnvilgaMaanederDto
 import no.nav.etterlatte.libs.common.beregning.EtteroppgjoerBeregnFaktiskInntektRequest
-import no.nav.etterlatte.libs.common.beregning.EtteroppgjoerBeregnetAvkortingRequest
-import no.nav.etterlatte.libs.common.beregning.EtteroppgjoerHentBeregnetResultatRequest
 import no.nav.etterlatte.libs.common.beregning.FaktiskInntektDto
 import no.nav.etterlatte.libs.common.beregning.ForventetInntektDto
 import no.nav.etterlatte.libs.common.beregning.InntektsjusteringAvkortingInfoRequest
@@ -113,11 +111,13 @@ fun Route.avkorting(
         }
 
         post("/med/{forrigeBehandlingId}") {
-            withBehandlingId(behandlingTilgangsSjekk, skrivetilgang = true) { behandlingId ->
-                logger.info("Kopierer avkorting for behandlingId=$behandlingId")
-                val forrigeBehandlingId = call.uuid("forrigeBehandlingId")
-                val avkorting = avkortingService.kopierAvkorting(behandlingId, forrigeBehandlingId, brukerTokenInfo)
-                call.respond(avkorting.toDto())
+            kunSystembruker {
+                withBehandlingId(behandlingTilgangsSjekk, skrivetilgang = true) { behandlingId ->
+                    logger.info("Kopierer avkorting for behandlingId=$behandlingId")
+                    val forrigeBehandlingId = call.uuid("forrigeBehandlingId")
+                    val avkorting = avkortingService.kopierAvkorting(behandlingId, forrigeBehandlingId, brukerTokenInfo)
+                    call.respond(avkorting.toDto())
+                }
             }
         }
 
@@ -163,28 +163,6 @@ fun Route.avkorting(
         }
 
         route("etteroppgjoer") {
-            post("hent") {
-                val request = call.receive<EtteroppgjoerBeregnetAvkortingRequest>()
-                withBehandlingId(
-                    behandlingId = request.forbehandling,
-                    behandlingTilgangsSjekk = behandlingTilgangsSjekk,
-                    skrivetilgang = false,
-                ) {
-                    logger.info(
-                        "Henter avkorting for siste iverksatte behandling for etteroppgjør år=${request.aar} id=${request.sisteIverksatteBehandling}",
-                    )
-                    val dto =
-                        etteroppgjoerService.hentBeregnetAvkorting(
-                            forbehandlingId = request.forbehandling,
-                            sisteIverksatteBehandlingId = request.sisteIverksatteBehandling,
-                            aar = request.aar,
-                            sakId = request.sakId,
-                            brukerTokenInfo = brukerTokenInfo,
-                        )
-                    call.respond(dto)
-                }
-            }
-
             post("beregn-faktisk-inntekt") {
                 val request = call.receive<EtteroppgjoerBeregnFaktiskInntektRequest>()
                 withBehandlingId(
@@ -196,27 +174,6 @@ fun Route.avkorting(
                     val resultat =
                         etteroppgjoerService.beregnOgLagreEtteroppgjoer(request, brukerTokenInfo)
                     call.respond(resultat.toDto())
-                }
-            }
-
-            post("hent-beregnet-resultat") {
-                val request = call.receive<EtteroppgjoerHentBeregnetResultatRequest>()
-                withBehandlingId(
-                    behandlingId = request.forbehandlingId,
-                    behandlingTilgangsSjekk = behandlingTilgangsSjekk,
-                    skrivetilgang = false,
-                ) {
-                    val resultat =
-                        etteroppgjoerService.hentBeregnetEtteroppgjoerResultat(
-                            request.forbehandlingId,
-                            request.sisteIverksatteBehandlingId,
-                            request.aar,
-                        )
-
-                    when (resultat) {
-                        null -> call.respond(HttpStatusCode.NoContent)
-                        else -> call.respond(resultat.toDto())
-                    }
                 }
             }
         }

@@ -16,7 +16,6 @@ import no.nav.etterlatte.libs.common.feilhaandtering.UgyldigForespoerselExceptio
 import no.nav.etterlatte.libs.ktor.route.BEHANDLINGID_CALL_PARAMETER
 import no.nav.etterlatte.libs.ktor.route.BehandlingTilgangsSjekk
 import no.nav.etterlatte.libs.ktor.route.logger
-import no.nav.etterlatte.libs.ktor.route.uuid
 import no.nav.etterlatte.libs.ktor.route.withBehandlingId
 import no.nav.etterlatte.libs.ktor.token.brukerTokenInfo
 
@@ -25,17 +24,6 @@ fun Route.beregningsGrunnlag(
     behandlingTilgangsSjekk: BehandlingTilgangsSjekk,
 ) {
     route("/api/beregning/beregningsgrunnlag") {
-        post("/{$BEHANDLINGID_CALL_PARAMETER}/fra/{forrigeBehandlingId}") {
-            withBehandlingId(behandlingTilgangsSjekk, skrivetilgang = true) { behandlingId ->
-                val forrigeBehandlingId = call.uuid("forrigeBehandlingId")
-
-                logger.info("Dupliserer beregningsgrunnlag for behandling $behandlingId fra $forrigeBehandlingId")
-                beregningsGrunnlagService.dupliserBeregningsGrunnlag(behandlingId, forrigeBehandlingId, brukerTokenInfo)
-
-                call.respond(HttpStatusCode.NoContent)
-            }
-        }
-
         post("/{$BEHANDLINGID_CALL_PARAMETER}") {
             withBehandlingId(behandlingTilgangsSjekk, skrivetilgang = true) { behandlingId ->
                 logger.info("Lagrer beregningsgrunnlag for behandling $behandlingId")

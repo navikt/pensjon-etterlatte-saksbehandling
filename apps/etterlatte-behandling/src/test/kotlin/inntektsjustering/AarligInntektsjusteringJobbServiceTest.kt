@@ -54,6 +54,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestInstance
 import org.junit.jupiter.api.assertThrows
 import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.CsvSource
 import org.junit.jupiter.params.provider.MethodSource
 import java.time.LocalDate
 import java.time.YearMonth
@@ -204,14 +205,23 @@ class AarligInntektsjusteringJobbServiceTest {
         }
     }
 
-    @Test
-    fun `skal opprette manuell inntektsjustering og slette oppgave`() {
+    @ParameterizedTest
+    @CsvSource("2026-01, 2027-01", "2026-12, 2027-01", "2027-01, 2028-01")
+    fun `skal opprette manuell inntektsjustering fra foerste januar etter siste virk og slette oppgave`(
+        sisteVirk: YearMonth,
+        forventetVirk: YearMonth,
+    ) {
         val sak = sak(sakType = SakType.OMSTILLINGSSTOENAD)
         val oppgave = lagNyOppgave(sak)
 
         every { oppgaveService.aapneBehandlingOppgaver(sak.id) } returns listOf(oppgave)
         every { oppgaveService.ferdigstillOppgave(oppgave.id, any()) } returns mockk()
         every { oppgaveService.hentOppgave(oppgave.id) } returns oppgave
+
+        coEvery { vedtakInternalService.hentIverksatteVedtak(sak.id, any()) } returns
+            listOf(sisteVirk, YearMonth.of(2025, 1), null).map { virk ->
+                mockk { every { virkningstidspunkt } returns virk }
+            }
 
         val revurdering = service.opprettRevurderingForAarligInntektsjustering(sak.id, oppgave.id, mockk())
         verify {
@@ -223,7 +233,7 @@ class AarligInntektsjusteringJobbServiceTest {
                 prosessType = any(),
                 kilde = any(),
                 revurderingAarsak = any(),
-                virkningstidspunkt = any(),
+                virkningstidspunkt = match { it.dato == forventetVirk },
                 begrunnelse = any(),
                 saksbehandlerIdent = any(),
                 relatertBehandlingId = any(),

@@ -8,7 +8,6 @@ import no.nav.etterlatte.grunnlag.Personopplysning
 import no.nav.etterlatte.inTransaction
 import no.nav.etterlatte.inntektsjustering.AarligInntektsjusteringAarsakManuell.AAPEN_BEHANDLING
 import no.nav.etterlatte.inntektsjustering.AarligInntektsjusteringAarsakManuell.ALDERSOVERGANG_67
-import no.nav.etterlatte.inntektsjustering.AarligInntektsjusteringAarsakManuell.ANNEN
 import no.nav.etterlatte.inntektsjustering.AarligInntektsjusteringAarsakManuell.HAR_OPPHOER_FOM
 import no.nav.etterlatte.inntektsjustering.AarligInntektsjusteringAarsakManuell.HAR_OVERSTYRT_BEREGNING
 import no.nav.etterlatte.inntektsjustering.AarligInntektsjusteringAarsakManuell.HAR_SANKSJON
@@ -115,12 +114,25 @@ class AarligInntektsjusteringJobbService(
         }
 
         val begrunnelse = oppgaveService.hentOppgave(oppgaveId).merknad
-        val loependeFom = AarligInntektsjusteringRequest.utledLoependeFom()
+        val loependeFom = utledVirkningstidspunkt(sakId, saksbehandler)
         val revurdering = nyManuellRevurdering(sakId, hentForrigeBehandling(sakId), loependeFom, begrunnelse!!)
 
         oppgaveService.ferdigstillOppgave(oppgaveId, saksbehandler)
 
         return revurdering
+    }
+
+    // Bruker seneste virk, ikke sist iverksatte vedtak, fordi revurderinger tilbake i tid (f.eks. etteroppgjør) ellers gir feil år.
+    private fun utledVirkningstidspunkt(
+        sakId: SakId,
+        saksbehandler: Saksbehandler,
+    ): YearMonth {
+        val sisteVirk =
+            runBlocking { vedtakInternalService.hentIverksatteVedtak(sakId, saksbehandler) }
+                .mapNotNull { it.virkningstidspunkt }
+                .maxOrNull()
+                ?: throw InternfeilException("Fant ikke iverksatt vedtak med virkningstidspunkt i sak=$sakId")
+        return YearMonth.of(sisteVirk.year + 1, 1)
     }
 
     private fun startEnkeltSak(

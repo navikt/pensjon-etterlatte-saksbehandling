@@ -10,6 +10,7 @@ import io.ktor.client.engine.mock.MockRequestHandler
 import io.ktor.client.engine.mock.respond
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.http.ContentType
+import io.ktor.http.HttpStatusCode
 import io.ktor.http.fullPath
 import io.ktor.http.headersOf
 import io.ktor.serialization.jackson3.JacksonConverter
@@ -65,6 +66,17 @@ class TjenestepensjonKlientTest {
         }
     }
 
+    @Test
+    fun `tp sier 404`() {
+        gittAtHttpClientGir404()
+
+        shouldThrow<TjenestepensjonIkkeFunnetException> {
+            runBlocking {
+                tpKlient.harTpForhold(Folkeregisteridentifikator.of(fnr), tpNummer, orgnr)
+            }
+        }
+    }
+
     private fun gittAtHttpClientSvarer(respons: String) {
         httpClient =
             createHttpClient { request ->
@@ -75,6 +87,18 @@ class TjenestepensjonKlientTest {
                 }
             }
     }
+
+    private fun gittAtHttpClientGir404() {
+        httpClient =
+            createHttpClient { request ->
+                if (request.url.fullPath == "/api/tjenestepensjon/hasForhold?orgnr=$orgnr") {
+                    respond("whatever", status = HttpStatusCode.NotFound)
+                } else {
+                    fail("Requesten (${request.url.fullPath}) er ikke gyldig")
+                }
+            }
+    }
+
 
     private fun createHttpClient(handler: MockRequestHandler): HttpClient {
         val httpClient =
